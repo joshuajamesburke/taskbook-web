@@ -1,0 +1,13 @@
+node_modules
+.git
+.claude
+.wrangler
+.DS_Store
+.gitignore
+.assetsignore
+wrangler.jsonc
+package.json
+bun.lock
+bun.lockb
+serve.mjs
+README.md
