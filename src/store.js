@@ -1,0 +1,355 @@
+/* ---------------------------------------------------------------
+   store.js — single source of truth, localStorage persistence,
+   undo stack, derived selectors.
+   --------------------------------------------------------------- */
+import { uid, today, ymd, addDays, dayDiff, parseYmd, sortBy, sum } from './util.js';
+import { nextOccurrence } from './recur.js';
+
+const KEY = 'taskbook.v1';
+
+const DEFAULT_SETTINGS = {
+  theme: 'light',
+  weekStart: 1,
+  workStart: '09:00',
+  workEnd: '17:30',
+  workDays: [1, 2, 3, 4, 5],
+  deepWorkCapMin: 240,
+  dailyCapMin: 390,
+  breakMin: 10,
+  lunch: { start: '12:30', len: 45 },
+  dailyGoal: 5,
+  weeklyGoal: 30,
+  aiMode: 'local',          // 'local' | 'api'
+  apiKey: '',
+  model: 'claude-opus-5',
+  autoCritique: true,
+  showCompleted: false,
+  smartSort: true,
+};
+
+export const state = {
+  tasks: [], projects: [], sections: [], labels: [], filters: [],
+  activity: [], settings: { ...DEFAULT_SETTINGS },
+  ui: {
+    view: { type: 'today' },      // {type:'today'|'inbox'|'upcoming'|'project'|'label'|'filter'|'search'|'stats'|'completed'|'graph', id?, q?}
+    selectedTask: null,
+    sortBy: 'default', groupBy: 'default',
+    layout: {},                    // per-project view override
+    collapsed: {}, expanded: {},
+    sidebarCollapsed: false,
+    aiPanel: null,                 // {tab, ctx}
+    calRange: 'week', calAnchor: today(),
+    multiSelect: new Set(),
+  },
+};
+
+/* ---------------- pub/sub ---------------- */
+const subs = new Set();
+export const subscribe = (fn) => { subs.add(fn); return () => subs.delete(fn); };
+
+/* Coalesce renders into one frame. A hidden tab stops servicing
+   requestAnimationFrame, so a timer runs alongside it — otherwise the
+   pending-frame flag would never clear and updates would stop for good. */
+let frame = null, timer = null;
+export function emit() {
+  if (frame !== null || timer !== null) return;
+  const run = () => {
+    if (frame !== null) cancelAnimationFrame(frame);
+    clearTimeout(timer);
+    frame = timer = null;
+    subs.forEach((f) => { try { f(); } catch (e) { console.error('render failed', e); } });
+  };
+  frame = requestAnimationFrame(run);
+  timer = setTimeout(run, 60);
+}
+
+/* ---------------- persistence ---------------- */
+let saveTimer = null;
+export function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        tasks: state.tasks, projects: state.projects, sections: state.sections,
+        labels: state.labels, filters: state.filters, activity: state.activity.slice(-400),
+        settings: state.settings,
+        ui: { collapsed: state.ui.collapsed, expanded: state.ui.expanded, layout: state.ui.layout, sidebarCollapsed: state.ui.sidebarCollapsed },
+      }));
+    } catch (e) { console.warn('save failed', e); }
+  }, 180);
+}
+export function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return false;
+    const d = JSON.parse(raw);
+    Object.assign(state, {
+      tasks: d.tasks || [], projects: d.projects || [], sections: d.sections || [],
+      labels: d.labels || [], filters: d.filters || [], activity: d.activity || [],
+      settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) },
+    });
+    Object.assign(state.ui, d.ui || {});
+    state.ui.multiSelect = new Set();
+    return true;
+  } catch (e) { console.warn('load failed', e); return false; }
+}
+export function resetAll() { localStorage.removeItem(KEY); location.reload(); }
+
+/* ---------------- undo ---------------- */
+const undoStack = [];
+export function snapshot(label) {
+  undoStack.push({
+    label,
+    data: JSON.stringify({ tasks: state.tasks, projects: state.projects, sections: state.sections, labels: state.labels, filters: state.filters }),
+  });
+  if (undoStack.length > 60) undoStack.shift();
+}
+export function undo() {
+  const s = undoStack.pop();
+  if (!s) return null;
+  const d = JSON.parse(s.data);
+  Object.assign(state, d);
+  save(); emit();
+  return s.label;
+}
+export const canUndo = () => undoStack.length > 0;
+
+/* ---------------- activity log ---------------- */
+export function logActivity(type, text, meta = {}) {
+  state.activity.push({ id: uid('act'), type, text, at: Date.now(), ...meta });
+  if (state.activity.length > 500) state.activity.splice(0, state.activity.length - 500);
+}
+
+/* ---------------- lookups ---------------- */
+export const getTask = (id) => state.tasks.find((t) => t.id === id);
+export const getProject = (id) => state.projects.find((p) => p.id === id);
+export const getSection = (id) => state.sections.find((s) => s.id === id);
+export const getLabel = (name) => state.labels.find((l) => l.name === name);
+export const getFilter = (id) => state.filters.find((f) => f.id === id);
+export const inbox = () => state.projects.find((p) => p.inbox) || state.projects[0];
+
+export const childrenOf = (taskId) => sortBy(state.tasks.filter((t) => t.parentId === taskId), (t) => t.order);
+export const descendantsOf = (taskId) => { const out = []; const walk = (id) => childrenOf(id).forEach((c) => { out.push(c); walk(c.id); }); walk(taskId); return out; };
+export const ancestorsOf = (taskId) => { const out = []; let t = getTask(taskId); while (t?.parentId) { t = getTask(t.parentId); if (!t) break; out.push(t); } return out; };
+export const projectTasks = (pid, { includeDone = false } = {}) =>
+  state.tasks.filter((t) => t.projectId === pid && (includeDone || !t.completed));
+export const subprojects = (pid) => sortBy(state.projects.filter((p) => p.parentId === pid && !p.archived), (p) => p.order);
+export const projectTree = (pid = null) => sortBy(state.projects.filter((p) => (p.parentId || null) === pid && !p.archived && !p.inbox), (p) => p.order);
+
+export function projectPath(pid) {
+  const out = []; let p = getProject(pid);
+  while (p) { out.unshift(p); p = p.parentId ? getProject(p.parentId) : null; }
+  return out;
+}
+/** All tasks in a project + its descendant projects. */
+export function projectFamilyTasks(pid, opts) {
+  const ids = [pid]; const walk = (id) => subprojects(id).forEach((p) => { ids.push(p.id); walk(p.id); });
+  walk(pid);
+  return ids.flatMap((id) => projectTasks(id, opts));
+}
+
+/* ---------------- dependencies ---------------- */
+export const blockers = (t) => (t.dependsOn || []).map(getTask).filter((x) => x && !x.completed);
+export const isBlocked = (t) => blockers(t).length > 0;
+export const dependents = (id) => state.tasks.filter((t) => (t.dependsOn || []).includes(id) && !t.completed);
+
+/** Detect cycles in the dependency graph; returns array of id-cycles. */
+export function findCycles() {
+  const cycles = [], color = {}, stack = [];
+  const visit = (id) => {
+    color[id] = 1; stack.push(id);
+    for (const dep of getTask(id)?.dependsOn || []) {
+      if (!getTask(dep)) continue;
+      if (color[dep] === 1) cycles.push(stack.slice(stack.indexOf(dep)).concat(dep));
+      else if (!color[dep]) visit(dep);
+    }
+    color[id] = 2; stack.pop();
+  };
+  state.tasks.filter((t) => !t.completed).forEach((t) => { if (!color[t.id]) visit(t.id); });
+  return cycles;
+}
+/** Topological order (dependencies first). Falls back gracefully on cycles. */
+export function topoSort(tasks) {
+  const ids = new Set(tasks.map((t) => t.id)), seen = {}, out = [];
+  const visit = (t) => {
+    if (seen[t.id]) return; seen[t.id] = 1;
+    for (const d of t.dependsOn || []) if (ids.has(d)) visit(getTask(d));
+    seen[t.id] = 2; out.push(t);
+  };
+  tasks.forEach(visit);
+  return out;
+}
+
+/* ---------------- mutations ---------------- */
+export function addTask(data = {}, { silent = false } = {}) {
+  const projectId = data.projectId || inbox()?.id;
+  const siblings = state.tasks.filter((t) => t.projectId === projectId && (t.parentId || null) === (data.parentId || null));
+  const t = {
+    id: uid('t'), content: '', description: '', projectId,
+    sectionId: data.sectionId || null, parentId: data.parentId || null,
+    priority: 4, labels: [], due: null, deadline: null, duration: null,
+    dependsOn: [], energy: null, timeBlock: null, comments: [], reminders: [],
+    completed: false, completedAt: null, createdAt: Date.now(),
+    order: siblings.length ? Math.max(...siblings.map((s) => s.order ?? 0)) + 1 : 0,
+    aiMeta: null,
+    ...data,
+  };
+  state.tasks.push(t);
+  if (!silent) { logActivity('add', `Added “${t.content}”`, { taskId: t.id }); save(); emit(); }
+  return t;
+}
+export function updateTask(id, patch, { silent = false } = {}) {
+  const t = getTask(id); if (!t) return null;
+  Object.assign(t, patch);
+  if (!silent) { save(); emit(); }
+  return t;
+}
+export function deleteTask(id, { cascade = true } = {}) {
+  const kill = new Set([id]);
+  if (cascade) descendantsOf(id).forEach((d) => kill.add(d.id));
+  state.tasks = state.tasks.filter((t) => !kill.has(t.id));
+  state.tasks.forEach((t) => { if (t.dependsOn?.length) t.dependsOn = t.dependsOn.filter((d) => !kill.has(d)); });
+  if (kill.has(state.ui.selectedTask)) state.ui.selectedTask = null;
+  save(); emit();
+  return kill.size;
+}
+
+/** Complete/uncomplete. Handles recurrence + subtask cascade. */
+export function toggleTask(id) {
+  const t = getTask(id); if (!t) return;
+  if (t.completed) {
+    t.completed = false; t.completedAt = null;
+    logActivity('uncomplete', `Reopened “${t.content}”`, { taskId: id });
+  } else {
+    if (t.due?.recurring) {
+      const next = nextOccurrence(t.due, t.due.date || today());
+      if (next) {
+        logActivity('complete', `Completed “${t.content}” (recurring)`, { taskId: id, karma: karmaFor(t) });
+        t.due = { ...t.due, date: next };
+        if (t.timeBlock) t.timeBlock = null;
+        save(); emit(); return;
+      }
+    }
+    t.completed = true; t.completedAt = Date.now();
+    descendantsOf(id).forEach((d) => { if (!d.completed) { d.completed = true; d.completedAt = Date.now(); } });
+    logActivity('complete', `Completed “${t.content}”`, { taskId: id, karma: karmaFor(t) });
+  }
+  save(); emit();
+}
+export const karmaFor = (t) => ({ 1: 8, 2: 6, 3: 4, 4: 3 }[t.priority] || 3) + (t.due ? 2 : 0);
+
+export function moveTask(id, { projectId, sectionId, parentId, beforeId, afterId }) {
+  const t = getTask(id); if (!t) return;
+  if (projectId !== undefined && projectId !== t.projectId) {
+    descendantsOf(id).forEach((d) => { d.projectId = projectId; d.sectionId = null; });
+    t.projectId = projectId; t.sectionId = null;
+  }
+  if (sectionId !== undefined) t.sectionId = sectionId;
+  if (parentId !== undefined) {
+    if (parentId && (parentId === id || descendantsOf(id).some((d) => d.id === parentId))) return; // no cycles
+    t.parentId = parentId;
+  }
+  const peers = sortBy(state.tasks.filter((x) => x.id !== id && x.projectId === t.projectId && (x.parentId || null) === (t.parentId || null) && (x.sectionId || null) === (t.sectionId || null)), (x) => x.order);
+  let idx = peers.length;
+  if (beforeId) idx = Math.max(0, peers.findIndex((p) => p.id === beforeId));
+  else if (afterId) idx = peers.findIndex((p) => p.id === afterId) + 1;
+  peers.splice(idx, 0, t);
+  peers.forEach((p, i) => { p.order = i; });
+  save(); emit();
+}
+
+/* projects */
+export function addProject(data = {}) {
+  const p = {
+    id: uid('p'), name: 'New project', color: 'charcoal', parentId: null,
+    favorite: false, archived: false, inbox: false, view: 'list',
+    order: state.projects.length, createdAt: Date.now(), goal: '', deadline: null,
+    ...data,
+  };
+  state.projects.push(p); save(); emit(); return p;
+}
+export function updateProject(id, patch) { const p = getProject(id); if (p) { Object.assign(p, patch); save(); emit(); } return p; }
+export function deleteProject(id) {
+  const ids = [id]; const walk = (x) => state.projects.filter((p) => p.parentId === x).forEach((p) => { ids.push(p.id); walk(p.id); });
+  walk(id);
+  state.tasks = state.tasks.filter((t) => !ids.includes(t.projectId));
+  state.sections = state.sections.filter((s) => !ids.includes(s.projectId));
+  state.projects = state.projects.filter((p) => !ids.includes(p.id));
+  if (state.ui.view.type === 'project' && ids.includes(state.ui.view.id)) state.ui.view = { type: 'today' };
+  save(); emit();
+}
+export function addSection(projectId, name) {
+  const peers = state.sections.filter((s) => s.projectId === projectId);
+  const s = { id: uid('s'), projectId, name, order: peers.length, createdAt: Date.now() };
+  state.sections.push(s); save(); emit(); return s;
+}
+export function deleteSection(id, { keepTasks = true } = {}) {
+  if (keepTasks) state.tasks.forEach((t) => { if (t.sectionId === id) t.sectionId = null; });
+  else state.tasks = state.tasks.filter((t) => t.sectionId !== id);
+  state.sections = state.sections.filter((s) => s.id !== id);
+  save(); emit();
+}
+export function addLabel(name, color = 'sky') {
+  if (!name) return null;
+  const ex = getLabel(name); if (ex) return ex;
+  const l = { id: uid('l'), name, color, favorite: false, order: state.labels.length };
+  state.labels.push(l); save(); emit(); return l;
+}
+export function deleteLabel(name) {
+  state.labels = state.labels.filter((l) => l.name !== name);
+  state.tasks.forEach((t) => { t.labels = (t.labels || []).filter((x) => x !== name); });
+  save(); emit();
+}
+export function addFilter(data) {
+  const f = { id: uid('f'), name: 'New filter', query: '', color: 'indigo', favorite: false, order: state.filters.length, ...data };
+  state.filters.push(f); save(); emit(); return f;
+}
+export function deleteFilter(id) { state.filters = state.filters.filter((f) => f.id !== id); save(); emit(); }
+
+/* ---------------- derived / stats ---------------- */
+export const isOverdue = (t) => !t.completed && t.due?.date && dayDiff(t.due.date, today()) < 0;
+export const isToday = (t) => !t.completed && t.due?.date && t.due.date <= today();
+
+export function counts() {
+  const t = today();
+  const active = state.tasks.filter((x) => !x.completed);
+  return {
+    inbox: active.filter((x) => x.projectId === inbox()?.id).length,
+    today: active.filter((x) => x.due?.date && x.due.date <= t).length,
+    overdue: active.filter((x) => x.due?.date && x.due.date < t).length,
+    upcoming: active.filter((x) => x.due?.date && x.due.date > t && dayDiff(x.due.date, t) <= 30).length,
+  };
+}
+
+export function karmaStats() {
+  const done = state.tasks.filter((t) => t.completed && t.completedAt);
+  const byDay = {};
+  for (const a of state.activity) if (a.type === 'complete') { const d = ymd(new Date(a.at)); byDay[d] = (byDay[d] || 0) + 1; }
+  for (const t of done) { const d = ymd(new Date(t.completedAt)); if (!byDay[d]) byDay[d] = (byDay[d] || 0) + 1; }
+  const karma = sum(state.activity.filter((a) => a.type === 'complete').map((a) => a.karma || 4));
+  // streak
+  let streak = 0, cur = today();
+  if (!byDay[cur]) cur = addDays(cur, -1);
+  while ((byDay[cur] || 0) >= 1) { streak++; cur = addDays(cur, -1); }
+  const levels = [['Beginner', 0], ['Novice', 200], ['Intermediate', 700], ['Professional', 1800], ['Expert', 4000], ['Master', 9000], ['Grandmaster', 20000], ['Enlightened', 50000]];
+  let li = 0; for (let i = 0; i < levels.length; i++) if (karma >= levels[i][1]) li = i;
+  const nextAt = levels[li + 1]?.[1] ?? null;
+  return {
+    karma, level: levels[li][0], nextAt, prevAt: levels[li][1], streak, byDay,
+    todayDone: byDay[today()] || 0,
+    weekDone: sum(Array.from({ length: 7 }, (_, i) => byDay[addDays(today(), -i)] || 0)),
+    totalDone: done.length,
+  };
+}
+
+/** Estimated minutes of work due on a given day (for load balancing). */
+export function loadForDay(day) {
+  return sum(state.tasks.filter((t) => !t.completed && t.due?.date === day).map((t) => t.duration || 30));
+}
+export function capacityForDay(day) {
+  const s = state.settings;
+  if (!s.workDays.includes(parseYmd(day).getDay())) return 0;
+  return s.dailyCapMin;
+}
+
+export { DEFAULT_SETTINGS };

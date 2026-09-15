@@ -1,0 +1,11 @@
+{
+  "name": "taskbook",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A task manager with a planning assistant that decomposes work, time-blocks it, and finds the flaws in the plan.",
+  "scripts": {
+    "start": "node serve.mjs",
+    "dev": "node serve.mjs"
+  }
+}
