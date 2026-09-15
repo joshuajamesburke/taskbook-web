@@ -11,6 +11,7 @@ import { renderAI } from './ui/aipanel.js';
 import { installShortcuts } from './ui/shortcuts.js';
 import { toast } from './ui/shell.js';
 import { critique } from './ai/engine.js';
+import { startSync, sync } from './sync.js';
 
 /* ------------------------------ boot ------------------------------ */
 if (!load()) seed();
@@ -44,6 +45,7 @@ function render() {
 subscribe(render);
 render();
 installShortcuts();
+startSync();   // after boot, so loading and seeding never count as edits to upload
 
 /* ------------------------ scroll shadow ------------------------ */
 view.addEventListener('scroll', () => topbar.classList.toggle('scrolled', view.scrollTop > 4), { passive: true });
@@ -83,4 +85,4 @@ setTimeout(async () => {
 }, 1600);
 
 /* ------------------------ diagnostics ------------------------ */
-window.taskbook = { state, save, emit };
+window.taskbook = { state, save, emit, sync };

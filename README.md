@@ -7,7 +7,7 @@ startable pieces**, it **fits that work into your actual calendar**, and it
 **argues with your plan** — checking the arithmetic, the dependency graph and
 the reasoning in how the plan is written.
 
-It runs entirely in the browser. No build step, no backend, no account.
+It runs entirely in the browser. No build step and no backend of its own; signing in (Settings → Sync) is optional and keeps a copy in Supabase.
 
 ```bash
 node serve.mjs

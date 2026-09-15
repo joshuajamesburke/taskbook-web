@@ -64,32 +64,41 @@ export function emit() {
 }
 
 /* ---------------- persistence ---------------- */
+const saveHooks = new Set();
+/** Runs on every save, ahead of the debounced write — sync.js queues its cloud upload here. */
+export const onSave = (fn) => { saveHooks.add(fn); return () => saveHooks.delete(fn); };
+
+/** Everything that survives a reload. */
+export const persisted = () => ({
+  tasks: state.tasks, projects: state.projects, sections: state.sections,
+  labels: state.labels, filters: state.filters, activity: state.activity.slice(-400),
+  settings: state.settings,
+  ui: { collapsed: state.ui.collapsed, expanded: state.ui.expanded, layout: state.ui.layout, sidebarCollapsed: state.ui.sidebarCollapsed },
+});
+export function applyPersisted(d) {
+  Object.assign(state, {
+    tasks: d.tasks || [], projects: d.projects || [], sections: d.sections || [],
+    labels: d.labels || [], filters: d.filters || [], activity: d.activity || [],
+    settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) },
+  });
+  Object.assign(state.ui, d.ui || {});
+  state.ui.multiSelect = new Set();
+}
+
 let saveTimer = null;
 export function save() {
+  saveHooks.forEach((f) => { try { f(); } catch (e) { console.warn('save hook failed', e); } });
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify({
-        tasks: state.tasks, projects: state.projects, sections: state.sections,
-        labels: state.labels, filters: state.filters, activity: state.activity.slice(-400),
-        settings: state.settings,
-        ui: { collapsed: state.ui.collapsed, expanded: state.ui.expanded, layout: state.ui.layout, sidebarCollapsed: state.ui.sidebarCollapsed },
-      }));
-    } catch (e) { console.warn('save failed', e); }
+    try { localStorage.setItem(KEY, JSON.stringify(persisted())); }
+    catch (e) { console.warn('save failed', e); }
   }, 180);
 }
 export function load() {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return false;
-    const d = JSON.parse(raw);
-    Object.assign(state, {
-      tasks: d.tasks || [], projects: d.projects || [], sections: d.sections || [],
-      labels: d.labels || [], filters: d.filters || [], activity: d.activity || [],
-      settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) },
-    });
-    Object.assign(state.ui, d.ui || {});
-    state.ui.multiSelect = new Set();
+    applyPersisted(JSON.parse(raw));
     return true;
   } catch (e) { console.warn('load failed', e); return false; }
 }

@@ -1,0 +1,184 @@
+/* ---------------------------------------------------------------
+   sync.js — optional cloud copy in Supabase. One row per user holds
+   the same blob localStorage does; this browser stays the working
+   copy, so the app still runs offline and signed out.
+   --------------------------------------------------------------- */
+import { el } from './util.js';
+import { state, emit, save, onSave, persisted, applyPersisted, getTask, getProject } from './store.js';
+import { modal, toast } from './ui/shell.js';
+
+const SUPABASE_URL = 'https://vzgfjwswkotvvykwiqzd.supabase.co';
+// Publishable key: meant for browsers. Row Level Security keeps each user to their own row.
+const SUPABASE_KEY = 'sb_publishable_r8mBWguvrFsEh6usCwmopw_RXm-8ozU';
+const SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const META = 'taskbook.sync';          // { userId, dirty, cloudAt } — which account this browser mirrors
+const PUSH_DELAY = 1500;
+
+/** status: 'off' | 'syncing' | 'synced' | 'error' */
+export const sync = { user: null, status: 'off', lastSyncedAt: null, error: null };
+
+const listeners = new Set();
+export const onSyncChange = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
+function setStatus(s) {
+  sync.status = s;
+  if (s !== 'error') sync.error = null;
+  listeners.forEach((f) => f());
+}
+function fail(e) {
+  const msg = e?.message || String(e);
+  if (sync.status !== 'error') toast(`Sync failed: ${msg}`);
+  sync.error = msg;
+  sync.status = 'error';
+  listeners.forEach((f) => f());
+}
+
+const readMeta = () => { try { return JSON.parse(localStorage.getItem(META)) || {}; } catch { return {}; } };
+const writeMeta = (m) => { try { localStorage.setItem(META, JSON.stringify(m)); } catch { /* private mode */ } };
+
+/* The API key never leaves this browser, and layout state is per-device. */
+const cloudData = () => {
+  const { ui, ...d } = persisted();
+  return { ...d, settings: { ...d.settings, apiKey: '' } };
+};
+
+/* ---------------- client ---------------- */
+let connecting = null;
+function connect() {
+  connecting ||= import(SDK).then(({ createClient }) => {
+    const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+    sb.auth.onAuthStateChange((event, session) => {
+      const user = session?.user ?? null;
+      if (user?.id === sync.user?.id) { if (user) sync.user = user; return; }
+      sync.user = user;
+      if (!user) { clearTimeout(pushTimer); pushTimer = null; sync.lastSyncedAt = null; setStatus('off'); return; }
+      setTimeout(() => reconcile(user), 0); // Supabase calls must not be awaited inside this callback
+    });
+    return sb;
+  }).catch((e) => { connecting = null; throw e; });
+  return connecting;
+}
+
+/* ---------------- push ---------------- */
+let pushTimer = null, edits = 0, applying = false;
+
+function queuePush() {
+  if (applying) return;
+  const meta = readMeta();
+  if (!meta.userId) return;
+  edits++;
+  if (!meta.dirty) writeMeta({ ...meta, dirty: true });
+  if (!sync.user) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(push, PUSH_DELAY);
+}
+
+async function push() {
+  clearTimeout(pushTimer); pushTimer = null;
+  const user = sync.user; if (!user) return;
+  const at = edits;
+  setStatus('syncing');
+  try {
+    const sb = await connect();
+    const { data: row, error } = await sb.from('taskbooks')
+      .upsert({ user_id: user.id, data: cloudData(), updated_at: new Date().toISOString() })
+      .select('updated_at').single();
+    if (error) throw error;
+    if (sync.user?.id !== user.id) return;
+    writeMeta({ userId: user.id, dirty: edits !== at, cloudAt: Date.parse(row.updated_at) });
+    sync.lastSyncedAt = Date.now();
+    setStatus('synced');
+  } catch (e) { fail(e); }
+}
+
+/* ---------------- pull ---------------- */
+function applyCloud(data) {
+  const { apiKey } = state.settings;
+  applying = true;
+  try {
+    applyPersisted(data);
+    state.settings.apiKey = apiKey;
+    if (state.ui.selectedTask && !getTask(state.ui.selectedTask)) state.ui.selectedTask = null;
+    if (state.ui.view.type === 'project' && !getProject(state.ui.view.id)) state.ui.view = { type: 'today' };
+    document.documentElement.dataset.theme = state.settings.theme || 'light';
+    save();
+  } finally { applying = false; }
+  emit();
+}
+
+/** First sign-in on a browser that already has tasks: never overwrite either side silently. */
+function chooseCopy(row) {
+  return new Promise((resolve) => {
+    let done = false;
+    const pick = (v) => () => { done = true; m.close(); resolve(v); };
+    const m = modal({
+      title: 'Choose which taskbook to keep',
+      body: el('p', { class: 'dialog-text' },
+        `Your account already has ${(row.data?.tasks || []).length} tasks saved. This browser has ${state.tasks.length}. The copy you don't pick is replaced.`),
+      footer: [
+        el('button', { class: 'btn ghost', onClick: pick('local') }, 'Keep this browser’s'),
+        el('button', { class: 'btn primary', onClick: pick('cloud') }, 'Load account copy'),
+      ],
+      onClose: () => { if (!done) resolve(null); },
+    });
+  });
+}
+
+let reconciling = false;
+async function reconcile(user) {
+  if (reconciling) return;
+  reconciling = true;
+  setStatus('syncing');
+  try {
+    const sb = await connect();
+    const { data: row, error } = await sb.from('taskbooks').select('data, updated_at').maybeSingle();
+    if (error) throw error;
+    if (sync.user?.id !== user.id) return;
+    const meta = readMeta();
+    const linked = meta.userId === user.id;
+
+    // Nothing in the cloud yet, or this browser has edits the cloud never received.
+    if (!row || (linked && meta.dirty)) return await push();
+
+    const cloudAt = Date.parse(row.updated_at);
+    if (!linked) {
+      const pick = await chooseCopy(row);
+      if (pick === null) return await signOut();
+      if (pick === 'local') return await push();
+    }
+    if (!linked || meta.cloudAt !== cloudAt) applyCloud(row.data);
+    writeMeta({ userId: user.id, dirty: false, cloudAt });
+    sync.lastSyncedAt = Date.now();
+    setStatus('synced');
+  } catch (e) { fail(e); }
+  finally { reconciling = false; }
+}
+
+/* ---------------- public ---------------- */
+export async function signIn(email) {
+  const sb = await connect();
+  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
+  if (error) throw error;
+}
+
+export async function signOut() {
+  if (pushTimer) await push();
+  const sb = await connect();
+  writeMeta({});
+  await sb.auth.signOut({ scope: 'local' });
+}
+
+/* Only fetch the SDK for people who have signed in, or are arriving from a sign-in link. */
+const hasStoredSession = () => { try { return Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch { return false; } };
+
+export function startSync() {
+  onSave(queuePush);
+  document.addEventListener('visibilitychange', () => {
+    if (!sync.user) return;
+    if (document.hidden) { if (pushTimer) push(); }
+    else if (!pushTimer) reconcile(sync.user);   // pick up edits made on another device
+  });
+  window.addEventListener('online', () => { if (sync.user && readMeta().dirty) push(); });
+  if (hasStoredSession() || /[#&?](access_token|code|error_description)=/.test(location.href)) {
+    connect().catch((e) => console.warn('sync unavailable', e));
+  }
+}

@@ -1,23 +1,25 @@
 /* ---------------------------------------------------------------
    settings.js — preferences, working hours, AI provider, data.
    --------------------------------------------------------------- */
-import { el, icon, DOW, fmtDur, hhmmToMin } from '../util.js';
+import { el, icon, DOW, fmtDur, hhmmToMin, relTime } from '../util.js';
 import { state, save, emit, resetAll } from '../store.js';
 import { modal, toast, confirmDialog, segmented } from './shell.js';
+import { sync, signIn, signOut, onSyncChange } from '../sync.js';
 
 export function openSettings(tab = 'general') {
   const s = state.settings;
   const body = el('div');
   const tabs = el('div', { class: 'ai-tabs modal-tabs' });
-  const PAGES = [['general', 'General'], ['hours', 'Working hours'], ['ai', 'Assistant'], ['data', 'Data']];
+  const PAGES = [['general', 'General'], ['hours', 'Working hours'], ['ai', 'Assistant'], ['account', 'Sync'], ['data', 'Data']];
   let cur = tab;
 
   const draw = () => {
     tabs.replaceChildren(...PAGES.map(([id, label]) => el('button', {
       class: 'ai-tab' + (id === cur ? ' on' : ''), onClick: () => { cur = id; draw(); },
     }, label)));
-    body.replaceChildren({ general, hours, ai, data }[cur]());
+    body.replaceChildren({ general, hours, ai, account, data }[cur]());
   };
+  const unsubscribe = onSyncChange(() => { if (cur === 'account') draw(); });
 
   const commit = () => { save(); emit(); };
   const field = (label, node, hint) => el('div', { class: 'field' }, el('label', {}, label), node, hint ? el('div', { class: 'hint' }, hint) : null);
@@ -82,6 +84,44 @@ export function openSettings(tab = 'general') {
     );
   }
 
+  function account() {
+    if (!sync.user) {
+      const email = el('input', { class: 'inp', type: 'email', placeholder: 'you@example.com', autocomplete: 'email', spellcheck: 'false' });
+      const send = el('button', {
+        class: 'btn primary', onClick: async () => {
+          const v = email.value.trim();
+          if (!v) { email.focus(); return; }
+          send.disabled = true;
+          try { await signIn(v); toast(`Sign-in link sent to ${v}`); }
+          catch (err) { toast('Could not send the link: ' + err.message); }
+          finally { send.disabled = false; }
+        },
+      }, 'Send sign-in link');
+      email.addEventListener('keydown', (e) => { if (e.key === 'Enter') send.click(); });
+      return el('div', {},
+        el('div', { class: 'card2' }, el('div', { class: 'c2b' },
+          'Sign in to keep a copy of your taskbook in your account and pick it up on other devices. This browser stays the working copy, so everything still works offline; changes upload a moment after you make them. Your Claude API key is never uploaded.')),
+        field('Email', email, 'A sign-in link is emailed to you — no password. Open it in this browser to finish.'),
+        send,
+      );
+    }
+    const status = {
+      off: 'Connecting…',
+      syncing: 'Syncing…',
+      synced: sync.lastSyncedAt ? `Synced ${relTime(sync.lastSyncedAt)}` : 'Synced',
+      error: `Sync failed: ${sync.error}`,
+    }[sync.status];
+    return el('div', {},
+      field('Signed in as', el('div', {}, sync.user.email), status),
+      field('Sign out', el('button', {
+        class: 'btn ghost', onClick: async () => {
+          try { await signOut(); toast('Signed out. Your tasks stay in this browser.'); }
+          catch (err) { toast('Could not sign out: ' + err.message); }
+        },
+      }, 'Sign out'), 'Stops syncing this browser. The copy in your account is kept.'),
+    );
+  }
+
   function data() {
     return el('div', {},
       field('Export', el('button', {
@@ -90,7 +130,9 @@ export function openSettings(tab = 'general') {
           const a = el('a', { href: URL.createObjectURL(blob), download: `taskbook-${new Date().toISOString().slice(0, 10)}.json` });
           document.body.append(a); a.click(); a.remove();
         },
-      }, icon('download'), 'Download JSON'), 'Everything lives in this browser\'s localStorage. Export before clearing site data.'),
+      }, icon('download'), 'Download JSON'), sync.user
+        ? 'Everything lives in this browser\'s localStorage, with a copy synced to your account.'
+        : 'Everything lives in this browser\'s localStorage. Export before clearing site data.'),
       field('Import', el('input', {
         class: 'inp', type: 'file', accept: '.json', onChange: async (e) => {
           const f = e.target.files[0]; if (!f) return;
@@ -107,7 +149,12 @@ export function openSettings(tab = 'general') {
       el('div', { class: 'hr' }),
       field('Reset', el('button', {
         class: 'btn danger',
-        onClick: async () => { if (await confirmDialog({ title: 'Delete everything?', message: 'All tasks, projects and settings will be erased and the demo data reloaded. This cannot be undone.', confirmLabel: 'Erase', danger: true })) resetAll(); },
+        onClick: async () => {
+          const message = sync.user
+            ? 'All tasks, projects and settings in this browser will be erased. You are signed in, so your account copy loads again when the page reopens — sign out first to erase this browser only.'
+            : 'All tasks, projects and settings will be erased and the demo data reloaded. This cannot be undone.';
+          if (await confirmDialog({ title: 'Delete everything?', message, confirmLabel: 'Erase', danger: true })) resetAll();
+        },
       }, icon('trash'), 'Erase all data')),
       el('div', { class: 'hint' }, `${state.tasks.length} tasks · ${state.projects.length} projects · ${state.labels.length} labels · ${state.filters.length} filters`),
     );
@@ -115,7 +162,7 @@ export function openSettings(tab = 'general') {
 
   draw();
   const m = modal({
-    title: 'Settings', icon: 'settings', wide: true,
+    title: 'Settings', icon: 'settings', wide: true, onClose: unsubscribe,
     body: el('div', {}, tabs, body),
     footer: [el('button', { class: 'btn primary', onClick: () => m.close() }, 'Done')],
   });
