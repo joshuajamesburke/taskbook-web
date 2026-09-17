@@ -11,7 +11,7 @@ import { toastUndo, modal, spinner, md, ring, bar, segmented, emptyState } from 
 import { openDetail } from './detail.js';
 import {
   decomposeTask, decomposeProject, critique, applyFix, planSchedule, applyPlan,
-  explainPlan, dailyPlan, weeklyReview, extractTasks, nextUp, llmReady,
+  explainPlan, dailyPlan, weeklyReview, extractTasks, nextUp, llmReady, provider,
 } from '../ai/engine.js';
 
 const TABS = [
@@ -39,7 +39,7 @@ export function renderAI() {
   node = el('div', { class: 'ai-panel', dataset: { key: p.key, tab: p.tab } });
   node.append(el('div', { class: 'ai-head' },
     el('span', { class: 'ttl' }, icon('assist'), 'Assist'),
-    el('span', { class: 'ai-source' }, llmReady() ? 'claude' : 'on-device'),
+    el('span', { class: 'ai-source' }, provider() || 'on-device'),
     el('span', { class: 'spacer' }),
     el('button', { class: 'iconbtn', title: 'Settings', onClick: () => import('./settings.js').then((m) => m.openSettings('ai')) }, icon('settings')),
     el('button', { class: 'iconbtn', title: 'Close', onClick: closeAI }, icon('x'))));
@@ -290,7 +290,7 @@ function findingCard(f, project) {
       el('span', { class: 'sev ' + f.severity }),
       el('span', { class: 'grow' }, f.title),
       f.category === 'reasoning' ? el('span', { class: 'badge' }, 'reasoning') : null,
-      f.fromLLM ? el('span', { class: 'badge assist' }, 'claude') : null),
+      f.fromLLM ? el('span', { class: 'badge assist' }, provider() || 'assist') : null),
     el('div', { class: 'c2b' }, md(f.why)));
 
   if (f.detail) card.append(el('div', { class: 'c2b detail-mono' }, f.detail));

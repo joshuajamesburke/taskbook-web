@@ -6,6 +6,7 @@ import { state, save, emit, resetAll, inbox, projectTree } from '../store.js';
 import { modal, toast, confirmDialog, segmented } from './shell.js';
 import { sync, signIn, signOut, onSyncChange } from '../sync.js';
 import { todoist, connectTodoist, disconnectTodoist, setTodoistProject, flushTodoist, onTodoistChange } from '../todoist.js';
+import { CLAUDE_MODELS, GEMINI_MODELS } from '../ai/llm.js';
 
 export function openSettings(tab = 'general') {
   const s = state.settings;
@@ -71,18 +72,25 @@ export function openSettings(tab = 'general') {
   }
 
   function ai() {
-    const keyInput = el('input', {
-      class: 'inp', type: 'password', value: s.apiKey, placeholder: 'sk-ant-…', spellcheck: 'false',
-      onChange: (e) => { s.apiKey = e.target.value.trim(); commit(); },
+    const keyField = (key, placeholder) => el('input', {
+      class: 'inp', type: 'password', value: s[key], placeholder, spellcheck: 'false',
+      onChange: (e) => { s[key] = e.target.value.trim(); commit(); },
     });
+    const modelField = (key, models) => el('select', {
+      class: 'inp', onChange: (e) => { s[key] = e.target.value; commit(); },
+    }, ...models.map((m) => el('option', { value: m, selected: s[key] === m }, m)));
+
     return el('div', {},
       el('div', { class: 'card2' }, el('div', { class: 'c2b' },
-        'Every assistant feature runs on-device by default — decomposition, the plan review, the fallacy detector and the scheduler are all local, deterministic and work offline. Adding a Claude API key swaps in the model for the parts where judgement helps: breakdowns of unusual work, extra findings a rule cannot express, and note extraction. The local engine stays as the fallback if a call fails.')),
-      field('Engine', segmented([{ label: 'On-device', value: 'local' }, { label: 'Claude API', value: 'api' }], s.aiMode, (v) => { s.aiMode = v; commit(); draw(); })),
-      s.aiMode === 'api' ? field('API key', keyInput, 'Stored in this browser only, and sent directly to api.anthropic.com. A key in a browser is visible to anything running on this page — use a scoped key you can revoke.') : null,
-      s.aiMode === 'api' ? field('Model', el('select', {
-        class: 'inp', onChange: (e) => { s.model = e.target.value; commit(); },
-      }, ...['claude-opus-5', 'claude-sonnet-5', 'claude-haiku-4-5-20251001'].map((m) => el('option', { value: m, selected: s.model === m }, m)))) : null,
+        'Every assistant feature runs on-device by default — decomposition, the plan review, the fallacy detector and the scheduler are all local, deterministic and work offline. Adding an API key swaps in a model for the parts where judgement helps: breakdowns of unusual work, extra findings a rule cannot express, and note extraction. The local engine stays as the fallback if a call fails, and the scheduler stays local either way.')),
+      field('Engine', segmented([{ label: 'On-device', value: 'local' }, { label: 'Claude', value: 'claude' }, { label: 'Gemini', value: 'gemini' }], s.aiMode, (v) => { s.aiMode = v; commit(); draw(); })),
+
+      s.aiMode === 'claude' ? field('Claude API key', keyField('apiKey', 'sk-ant-…'), 'Stored in this browser only, and sent directly to api.anthropic.com. A key in a browser is visible to anything running on this page — use a scoped key you can revoke.') : null,
+      s.aiMode === 'claude' ? field('Model', modelField('model', CLAUDE_MODELS)) : null,
+
+      s.aiMode === 'gemini' ? field('Gemini API key', keyField('geminiKey', 'AIza…'), 'From Google AI Studio → Get API key. Stored in this browser only, and sent directly to Google. Free-tier prompts can be used to improve Google\'s products, and your task and project names travel in them — keep private work on Claude or on-device.') : null,
+      s.aiMode === 'gemini' ? field('Model', modelField('geminiModel', GEMINI_MODELS), 'Flash models are the fast, free-tier-friendly ones. Which your key covers is shown in AI Studio under rate limits; over the limit, the assistant falls back to the on-device engine.') : null,
+
       field('Automatic review', el('label', { class: 'flex clickable' },
         el('input', { type: 'checkbox', checked: s.autoCritique, onChange: (e) => { s.autoCritique = e.target.checked; commit(); } }),
         el('span', { class: 'small' }, 'Surface high-severity plan problems without being asked'))),

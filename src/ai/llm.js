@@ -1,29 +1,41 @@
 /* ---------------------------------------------------------------
-   llm.js — optional Claude API adapter.
+   llm.js — optional model adapter: Claude or Gemini.
    The app ships with a fully offline heuristic engine; when the user
    supplies an API key in Settings, these calls take over and the
    heuristic output becomes the fallback if the request fails.
    --------------------------------------------------------------- */
 import { state } from '../store.js';
 
-const ENDPOINT = 'https://api.anthropic.com/v1/messages';
+const CLAUDE_ENDPOINT = 'https://api.anthropic.com/v1/messages';
+const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 
-export const llmReady = () => state.settings.aiMode === 'api' && !!state.settings.apiKey?.trim();
+export const CLAUDE_MODELS = ['claude-opus-5', 'claude-sonnet-5', 'claude-haiku-4-5-20251001'];
+export const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-pro'];
+
+/** Which provider is configured right now, or null for the on-device engine. */
+export function provider() {
+  const s = state.settings;
+  if (s.aiMode === 'claude' || s.aiMode === 'api') return s.apiKey?.trim() ? 'claude' : null;   // 'api' predates Gemini
+  if (s.aiMode === 'gemini') return s.geminiKey?.trim() ? 'gemini' : null;
+  return null;
+}
+export const llmReady = () => !!provider();
 
 /**
- * Ask Claude for a JSON object matching `schemaHint`.
+ * Ask the configured model for a JSON object matching `schemaHint`.
  * @returns {Promise<object>} parsed JSON
  */
-export async function askJSON({ system, prompt, schemaHint, maxTokens = 2000, temperature = 0.4 }) {
-  if (!llmReady()) throw new Error('LLM not configured');
-  const body = {
-    model: state.settings.model || 'claude-opus-5',
-    max_tokens: maxTokens,
-    temperature,
-    system: (system || '') + `\n\nRespond with a single JSON object and nothing else. Shape:\n${schemaHint}`,
-    messages: [{ role: 'user', content: prompt }],
-  };
-  const res = await fetch(ENDPOINT, {
+export async function askJSON(opts) {
+  const p = provider();
+  if (!p) throw new Error('LLM not configured');
+  return extractJSON(p === 'gemini' ? await askGemini(opts) : await askClaude(opts));
+}
+
+const jsonInstruction = (system, schemaHint) =>
+  `${system || ''}\n\nRespond with a single JSON object and nothing else. Shape:\n${schemaHint}`;
+
+async function askClaude({ system, prompt, schemaHint, maxTokens = 2000, temperature = 0.4 }) {
+  const res = await fetch(CLAUDE_ENDPOINT, {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
@@ -31,12 +43,40 @@ export async function askJSON({ system, prompt, schemaHint, maxTokens = 2000, te
       'anthropic-version': '2023-06-01',
       'anthropic-dangerous-direct-browser-access': 'true',
     },
-    body: JSON.stringify(body),
+    body: JSON.stringify({
+      model: state.settings.model || CLAUDE_MODELS[0],
+      max_tokens: maxTokens,
+      temperature,
+      system: jsonInstruction(system, schemaHint),
+      messages: [{ role: 'user', content: prompt }],
+    }),
   });
   if (!res.ok) throw new Error(`Claude API ${res.status}: ${(await res.text()).slice(0, 200)}`);
   const data = await res.json();
-  const text = (data.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
-  return extractJSON(text);
+  return (data.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
+}
+
+async function askGemini({ system, prompt, schemaHint, maxTokens = 2000, temperature = 0.4 }) {
+  const s = state.settings;
+  const model = s.geminiModel || GEMINI_MODELS[0];
+  const res = await fetch(`${GEMINI_ENDPOINT}/${encodeURIComponent(model)}:generateContent`, {
+    method: 'POST',
+    // The key travels as a header: the ?key= form ends up in history, proxies and server logs.
+    headers: { 'content-type': 'application/json', 'x-goog-api-key': s.geminiKey.trim() },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: jsonInstruction(system, schemaHint) }] },
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      // Gemini can emit JSON natively rather than being asked to in the prompt.
+      generationConfig: { temperature, maxOutputTokens: Math.max(maxTokens, 1024), responseMimeType: 'application/json' },
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`Gemini API ${res.status}: ${String(data.error?.message || '').slice(0, 200)}`);
+  const candidate = data.candidates?.[0];
+  const text = (candidate?.content?.parts || []).map((p) => p.text).filter(Boolean).join('');
+  // A thinking model can spend the whole budget before answering; the caller falls back to the local engine.
+  if (!text) throw new Error(`Gemini returned no text (${candidate?.finishReason || 'no candidates'})`);
+  return text;
 }
 
 export function extractJSON(text) {

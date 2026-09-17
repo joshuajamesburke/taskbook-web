@@ -38,7 +38,7 @@ const writeMeta = (m) => { try { localStorage.setItem(META, JSON.stringify(m)); 
 /* The API key never leaves this browser, and layout state is per-device. */
 const cloudData = () => {
   const { ui, ...d } = persisted();
-  return { ...d, settings: { ...d.settings, apiKey: '' } };
+  return { ...d, settings: { ...d.settings, apiKey: '', geminiKey: '' } };
 };
 
 /* ---------------- client ---------------- */

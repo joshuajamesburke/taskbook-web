@@ -12,7 +12,7 @@
    --------------------------------------------------------------- */
 import { state, getTask, childrenOf, blockers, dependents, findCycles, projectFamilyTasks, capacityForDay } from '../store.js';
 import { today, addDays, dayDiff, parseYmd, sum, uniq, groupBy, fmtDate, fmtDur } from '../util.js';
-import { llmReady, askJSON, serializeTasks } from './llm.js';
+import { llmReady, provider, askJSON, serializeTasks } from './llm.js';
 import { estimateMinutes, detectArchetype } from './decompose.js';
 
 let seq = 0;
@@ -432,7 +432,7 @@ export async function critique(scope = {}) {
   const rank = { high: 0, med: 1, low: 2 };
   findings.sort((a, b) => rank[a.severity] - rank[b.severity]);
   const score = healthScore(findings, tasks);
-  return { findings, score, summary: summarize(findings, score, tasks, project), source: llmReady() ? 'claude' : 'local' };
+  return { findings, score, summary: summarize(findings, score, tasks, project), source: provider() || 'local' };
 }
 
 /**
@@ -545,7 +545,7 @@ async function critiqueViaLLM(project, tasks, already) {
   });
   return (res.findings || []).map((f) => F({
     severity: ['high', 'med', 'low'].includes(f.severity) ? f.severity : 'med',
-    category: f.category || 'structure', code: 'claude',
+    category: f.category || 'structure', code: provider() || 'llm',
     title: String(f.title || '').slice(0, 160), why: String(f.why || ''),
     evidence: (f.taskIds || []).map((id) => getTask(id)).filter(Boolean).slice(0, 4).map((t) => ({ taskId: t.id, text: t.content })),
     fromLLM: true,

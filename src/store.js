@@ -19,9 +19,11 @@ const DEFAULT_SETTINGS = {
   lunch: { start: '12:30', len: 45 },
   dailyGoal: 5,
   weeklyGoal: 30,
-  aiMode: 'local',          // 'local' | 'api'
+  aiMode: 'local',          // 'local' | 'claude' | 'gemini'
   apiKey: '',
   model: 'claude-opus-5',
+  geminiKey: '',
+  geminiModel: 'gemini-2.5-flash',
   autoCritique: true,
   showCompleted: false,
   smartSort: true,
@@ -83,6 +85,7 @@ export function applyPersisted(d) {
     labels: d.labels || [], filters: d.filters || [], activity: d.activity || [],
     settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) },
   });
+  if (state.settings.aiMode === 'api') state.settings.aiMode = 'claude';   // the setting predates the Gemini option
   Object.assign(state.ui, d.ui || {});
   state.ui.multiSelect = new Set();
 }

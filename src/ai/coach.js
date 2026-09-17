@@ -7,7 +7,7 @@ import { state, getProject, childrenOf, blockers, isBlocked, dependents, karmaSt
 import { today, addDays, dayDiff, fmtDate, fmtDur, sum, sortBy, groupBy, uniq, ymd, parseYmd, DOW_FULL } from '../util.js';
 import { urgency, inferEnergy } from './schedule.js';
 import { estimateMinutes, detectArchetype, extractObject } from './decompose.js';
-import { llmReady, askJSON, serializeTasks } from './llm.js';
+import { llmReady, provider, askJSON, serializeTasks } from './llm.js';
 import { parseQuickAdd } from '../nlp.js';
 
 const est = (t) => t.duration || estimateMinutes(t.content, detectArchetype(t.content));
@@ -329,7 +329,7 @@ async function extractViaLLM(text, opts) {
       labels: Array.isArray(t.labels) ? t.labels.slice(0, 3) : [],
       confidence: 'high',
     })).filter((t) => t.content),
-    source: 'claude',
+    source: provider(),
   };
 }
 

@@ -5,7 +5,7 @@
    Every step is small enough to start in one sitting (default target
    25–90 min) and phrased as a concrete action.
    --------------------------------------------------------------- */
-import { llmReady, askJSON } from './llm.js';
+import { llmReady, provider, askJSON } from './llm.js';
 import { state, getProject, childrenOf } from '../store.js';
 
 /* ------------------------- archetype library ------------------------- */
@@ -477,7 +477,7 @@ async function decomposeViaLLM(task, opts) {
     energy: ['deep', 'light', 'social'].includes(s.energy) ? s.energy : 'deep', note: s.note || null, order: i,
   })).filter((s) => s.content);
   if (!subtasks.length) throw new Error('empty result');
-  return { archetype: 'llm', archetypeLabel: res.archetypeLabel || 'Plan', subtasks, totalMin: subtasks.reduce((a, s) => a + s.duration, 0), rationale: res.rationale || '', source: 'claude' };
+  return { archetype: 'llm', archetypeLabel: res.archetypeLabel || 'Plan', subtasks, totalMin: subtasks.reduce((a, s) => a + s.duration, 0), rationale: res.rationale || '', source: provider() };
 }
 
 async function decomposeProjectViaLLM(project, opts) {
@@ -493,7 +493,7 @@ async function decomposeProjectViaLLM(project, opts) {
     schemaHint: '{"rationale":string,"sections":[{"name":string,"tasks":[{"content":string,"duration":number,"energy":"deep"|"light"|"social","note":string|null}]}]}',
     maxTokens: 2000,
   });
-  return { archetype: 'llm', archetypeLabel: 'Plan', sections: res.sections || [], rationale: res.rationale || '', source: 'claude' };
+  return { archetype: 'llm', archetypeLabel: 'Plan', sections: res.sections || [], rationale: res.rationale || '', source: provider() };
 }
 
 /** Split an ordered template into named phases, weighted towards the middle. */
