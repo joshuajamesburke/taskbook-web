@@ -65,6 +65,26 @@ Other pieces worth knowing: `nlp.js` parses quick-add text ("tomorrow at 2pm for
 - Redirect URLs in Supabase → Authentication must include the scheme. A bare hostname in **Site URL**
   sends magic links to `https://<ref>.supabase.co/<hostname>` → `{"error":"requested path is invalid"}`.
 
+## Todoist mirror (optional)
+
+`src/todoist.js` pushes the projects ticked in Settings → Todoist to Todoist, **one way**. It talks to the
+unified API v1 Sync endpoint (`POST api.todoist.com/api/v1/sync`, form-encoded, ≤100 commands per request)
+straight from the browser — Todoist's CORS allows it. REST v2 is shut down (HTTP 410); ignore examples
+that use it.
+
+- Auth is the user's personal API token, kept in `localStorage['taskbook.todoist']` with the per-device
+  `known` map (Taskbook id → Todoist id) used to detect deletions. Never put the token in `state`.
+- Change detection is a diff, not per-mutation hooks: every task, project and section carries a
+  `todoist` link (`{id, h, hd, loc, done, at}` on tasks) holding fingerprints of what Todoist last got.
+  Links live in `state`, so they sync through Supabase and a second device doesn't create duplicates.
+  Anything that mutates tasks is picked up automatically — don't add Todoist calls to mutations.
+- Mapping quirks: priority is inverted (Taskbook p1 → API `4`); times go as floating
+  `YYYY-MM-DDTHH:MM:SS`; recurrence goes as a due `string`; duration is only sent for timed tasks.
+- Recurring completion: Taskbook advances the date itself, so the mirror sends `item_close` (which
+  advances Todoist's copy) and skips the date change.
+- Safety: more than 3 deletions in one pass asks first; a flush waits for Supabase's first download
+  (`sync.ready`); Todoist-side deletions mark the link `gone` rather than re-creating the task.
+
 ## Deploy
 
 Cloudflare Workers static assets, auto-deployed on push to `main`:

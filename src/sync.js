@@ -15,7 +15,7 @@ const META = 'taskbook.sync';          // { userId, dirty, cloudAt } — which a
 const PUSH_DELAY = 1500;
 
 /** status: 'off' | 'syncing' | 'synced' | 'error' */
-export const sync = { user: null, status: 'off', lastSyncedAt: null, error: null };
+export const sync = { user: null, status: 'off', lastSyncedAt: null, error: null, ready: false };   // ready: sign-in state is known and any first download has landed
 
 const listeners = new Set();
 export const onSyncChange = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
@@ -48,6 +48,7 @@ function connect() {
     const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
     sb.auth.onAuthStateChange((event, session) => {
       const user = session?.user ?? null;
+      if (!user) sync.ready = true;
       if (user?.id === sync.user?.id) { if (user) sync.user = user; return; }
       sync.user = user;
       if (!user) { clearTimeout(pushTimer); pushTimer = null; sync.lastSyncedAt = null; setStatus('off'); return; }
@@ -150,7 +151,7 @@ async function reconcile(user) {
     sync.lastSyncedAt = Date.now();
     setStatus('synced');
   } catch (e) { fail(e); }
-  finally { reconciling = false; }
+  finally { reconciling = false; sync.ready = true; }
 }
 
 /* ---------------- public ---------------- */
@@ -179,6 +180,8 @@ export function startSync() {
   });
   window.addEventListener('online', () => { if (sync.user && readMeta().dirty) push(); });
   if (hasStoredSession() || /[#&?](access_token|code|error_description)=/.test(location.href)) {
-    connect().catch((e) => console.warn('sync unavailable', e));
+    connect().catch((e) => { sync.ready = true; console.warn('sync unavailable', e); });
+  } else {
+    sync.ready = true;
   }
 }

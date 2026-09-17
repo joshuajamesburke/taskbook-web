@@ -672,3 +672,4 @@ body.cal-drag,body.cal-drag *{user-select:none!important;-webkit-user-select:non
 body.cal-drag-move,body.cal-drag-move *{cursor:grabbing!important}
 body.cal-drag-resize,body.cal-drag-resize *{cursor:ns-resize!important}
 body.cal-drag .cal-cell:hover{box-shadow:none}
+.check-list{display:flex;flex-direction:column;gap:var(--s-2)}

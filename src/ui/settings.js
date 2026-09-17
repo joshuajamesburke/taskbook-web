@@ -1,25 +1,30 @@
 /* ---------------------------------------------------------------
    settings.js — preferences, working hours, AI provider, data.
    --------------------------------------------------------------- */
-import { el, icon, DOW, fmtDur, hhmmToMin, relTime } from '../util.js';
-import { state, save, emit, resetAll } from '../store.js';
+import { el, icon, DOW, fmtDur, hhmmToMin, relTime, colorOf } from '../util.js';
+import { state, save, emit, resetAll, inbox, projectTree } from '../store.js';
 import { modal, toast, confirmDialog, segmented } from './shell.js';
 import { sync, signIn, signOut, onSyncChange } from '../sync.js';
+import { todoist, connectTodoist, disconnectTodoist, setTodoistProject, flushTodoist, onTodoistChange } from '../todoist.js';
 
 export function openSettings(tab = 'general') {
   const s = state.settings;
   const body = el('div');
   const tabs = el('div', { class: 'ai-tabs modal-tabs' });
-  const PAGES = [['general', 'General'], ['hours', 'Working hours'], ['ai', 'Assistant'], ['account', 'Sync'], ['data', 'Data']];
+  const PAGES = [['general', 'General'], ['hours', 'Working hours'], ['ai', 'Assistant'], ['account', 'Sync'], ['todoist', 'Todoist'], ['data', 'Data']];
   let cur = tab;
 
   const draw = () => {
     tabs.replaceChildren(...PAGES.map(([id, label]) => el('button', {
       class: 'ai-tab' + (id === cur ? ' on' : ''), onClick: () => { cur = id; draw(); },
     }, label)));
-    body.replaceChildren({ general, hours, ai, account, data }[cur]());
+    body.replaceChildren({ general, hours, ai, account, todoist: todoistPage, data }[cur]());
   };
-  const unsubscribe = onSyncChange(() => { if (cur === 'account') draw(); });
+  const unsubscribers = [
+    onSyncChange(() => { if (cur === 'account') draw(); }),
+    onTodoistChange(() => { if (cur === 'todoist') draw(); }),
+  ];
+  const unsubscribe = () => unsubscribers.forEach((f) => f());
 
   const commit = () => { save(); emit(); };
   const field = (label, node, hint) => el('div', { class: 'field' }, el('label', {}, label), node, hint ? el('div', { class: 'hint' }, hint) : null);
@@ -119,6 +124,71 @@ export function openSettings(tab = 'general') {
           catch (err) { toast('Could not sign out: ' + err.message); }
         },
       }, 'Sign out'), 'Stops syncing this browser. The copy in your account is kept.'),
+    );
+  }
+
+  function todoistPage() {
+    if (!todoist.user) {
+      const token = el('input', { class: 'inp', type: 'password', placeholder: 'Paste your API token', spellcheck: 'false', autocomplete: 'off' });
+      const go = el('button', {
+        class: 'btn primary', onClick: async () => {
+          const v = token.value.trim();
+          if (!v) { token.focus(); return; }
+          go.disabled = true;
+          try { await connectTodoist(v); toast('Connected to Todoist'); }
+          catch (err) { toast('Could not connect: ' + err.message); }
+          finally { go.disabled = false; }
+        },
+      }, 'Connect');
+      token.addEventListener('keydown', (e) => { if (e.key === 'Enter') go.click(); });
+      return el('div', {},
+        el('div', { class: 'card2' }, el('div', { class: 'c2b' },
+          'Send the projects you pick to Todoist. New tasks, edits, completions and deletions here show up there a few seconds later. It only goes one way: changes made in Todoist are not brought back, and are overwritten the next time that task changes in Taskbook.')),
+        field('API token', token, 'In Todoist, open Settings → Integrations → Developer and copy the API token. It stays in this browser and is never uploaded to your Taskbook account.'),
+        go,
+      );
+    }
+
+    const status = {
+      syncing: 'Sending changes…',
+      idle: todoist.error || (todoist.lastAt ? `Up to date · last sent ${relTime(todoist.lastAt)}` : 'Up to date'),
+      error: `Stopped: ${todoist.error}`,
+    }[todoist.status];
+
+    const chosen = new Set(s.todoistProjects || []);
+    const rows = [];
+    const row = (p, depth) => rows.push(el('label', { class: 'flex clickable', style: { paddingLeft: depth * 16 + 'px' } },
+      el('input', {
+        type: 'checkbox', checked: chosen.has(p.id), onChange: async (e) => {
+          const on = e.target.checked;
+          if (on) {
+            const n = state.tasks.filter((t) => t.projectId === p.id && !t.completed && !t.todoist?.id).length;
+            const ok = !n || await confirmDialog({
+              title: `Send “${p.name}” to Todoist?`,
+              message: `${n} open task${n === 1 ? '' : 's'} will be added to Todoist now. Changes follow automatically from then on.`,
+              confirmLabel: 'Send',
+            });
+            if (!ok) { e.target.checked = false; return; }
+          }
+          setTodoistProject(p.id, on);
+          draw();
+        },
+      }),
+      el('span', { class: 'dot', style: { background: colorOf(p.color) } }),
+      el('span', { class: 'small' }, p.name)));
+    const walk = (pid, depth) => projectTree(pid).forEach((p) => { row(p, depth); walk(p.id, depth + 1); });
+    if (inbox()) row(inbox(), 0);
+    walk(null, 0);
+
+    return el('div', {},
+      field('Connected as', el('div', {}, todoist.user.name || todoist.user.email), status),
+      field('Projects to send', el('div', { class: 'check-list' }, ...rows),
+        'Unticking a project stops sending its changes. Tasks already in Todoist stay there.'),
+      el('div', { class: 'field flex' },
+        el('button', { class: 'btn ghost', onClick: () => flushTodoist() }, icon('refresh'), 'Send now'),
+        el('button', {
+          class: 'btn ghost', onClick: () => { disconnectTodoist(); toast('Disconnected. Nothing was removed from Todoist.'); },
+        }, 'Disconnect')),
     );
   }
 

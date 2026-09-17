@@ -25,6 +25,8 @@ const DEFAULT_SETTINGS = {
   autoCritique: true,
   showCompleted: false,
   smartSort: true,
+  todoistProjects: [],      // project ids mirrored to Todoist
+  todoistUser: null,        // Todoist account the task links belong to
 };
 
 export const state = {
