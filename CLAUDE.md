@@ -67,7 +67,8 @@ Other pieces worth knowing: `nlp.js` parses quick-add text ("tomorrow at 2pm for
 
 ## Todoist mirror (optional)
 
-`src/todoist.js` pushes the projects ticked in Settings → Todoist to Todoist, **one way**. It talks to the
+`src/todoist.js` keeps the projects ticked in Settings → Todoist in step with Todoist, **both ways**
+(each pass pulls, then pushes). It talks to the
 unified API v1 Sync endpoint (`POST api.todoist.com/api/v1/sync`, form-encoded, ≤100 commands per request)
 straight from the browser — Todoist's CORS allows it. REST v2 is shut down (HTTP 410); ignore examples
 that use it.
@@ -82,8 +83,14 @@ that use it.
   `YYYY-MM-DDTHH:MM:SS`; recurrence goes as a due `string`; duration is only sent for timed tasks.
 - Recurring completion: Taskbook advances the date itself, so the mirror sends `item_close` (which
   advances Todoist's copy) and skips the date change.
-- Safety: more than 3 deletions in one pass asks first; a flush waits for Supabase's first download
-  (`sync.ready`); Todoist-side deletions mark the link `gone` rather than re-creating the task.
+- Safety: more than 3 deletions in either direction asks first; a pass waits for Supabase's first download
+  (`sync.ready`); a task deleted in Todoist that we then fail to update marks the link `gone`.
+- Pulling (`pullChanges`) uses the stored `syncToken` for incremental reads, so a closed app catches up on
+  open; a 30s poll and a visibilitychange handler cover an open one. Conflict rule: an unsent local edit
+  (`hash(fieldsOf(t)) !== link.h`) wins, otherwise Todoist's version is applied; anything matching the
+  fingerprint is our own echo. `meta.since` is the starting line — Todoist tasks older than the connection
+  are never imported. A recurring task completed in Todoist arrives as a date jump, so it is logged as a
+  completion here (keeping streaks honest) and `link.at` is set so it isn't closed back.
 
 ## Deploy
 

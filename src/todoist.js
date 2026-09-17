@@ -4,8 +4,13 @@
    fingerprint of what Todoist last received, and only the difference
    is sent, batched through the v1 Sync endpoint.
    --------------------------------------------------------------- */
-import { state, save, onSave, getTask, getProject, getSection, ancestorsOf } from './store.js';
-import { confirmDialog, toast } from './ui/shell.js';
+import { ymd, pad } from './util.js';
+import {
+  state, save, emit, onSave, getTask, getProject, getSection, ancestorsOf,
+  addTask, deleteTask, addSection, deleteSection, addLabel, snapshot, logActivity, karmaFor,
+} from './store.js';
+import { parseRecurrence } from './recur.js';
+import { confirmDialog, toast, toastUndo } from './ui/shell.js';
 import { sync } from './sync.js';
 
 const ENDPOINT = 'https://api.todoist.com/api/v1/sync';
@@ -82,6 +87,59 @@ function fieldsOf(t) {
 
 const isNotFound = (err) => /NOT_FOUND/i.test(err?.error_tag || '') || /not found/i.test(err?.error || '');
 
+/** Where a task sits, in the form both directions compare. */
+const locOf = (t, parentLinked) => `${t.projectId}|${parentLinked ? 'p:' + t.parentId : t.sectionId ? 's:' + t.sectionId : ''}`;
+const parentLinkOf = (t) => {
+  const p = t.parentId ? getTask(t.parentId) : null;
+  return !!(p && p.projectId === t.projectId && p.todoist?.id);
+};
+
+/* ---------------- mapping back ---------------- */
+function dueFromItem(d) {
+  if (!d?.date) return null;
+  let date = d.date, time = null;
+  if (date.length > 10) {
+    if (date.endsWith('Z')) { const local = new Date(date); date = ymd(local); time = `${pad(local.getHours())}:${pad(local.getMinutes())}`; }
+    else { time = date.slice(11, 16); date = date.slice(0, 10); }
+  }
+  const out = { date };
+  if (time) out.time = time;
+  if (d.is_recurring && d.string) {
+    // Taskbook keeps the time separately, so "every friday at 09:00" becomes "every friday" + 09:00
+    out.recurring = time ? d.string.replace(/\s+at\s+\d{1,2}(:\d{2})?\s*(am|pm)?$/i, '') : d.string;
+    const rule = parseRecurrence(out.recurring);
+    if (rule) out.rule = rule;
+  }
+  return out;
+}
+
+const minutesOf = (d) => (d ? (d.unit === 'day' ? d.amount * 1440 : d.amount) : null);
+
+/** The same shape fieldsOf() produces, built from a Todoist item, so the two can be compared. */
+function fieldsFromItem(it) {
+  const due = dueFromItem(it.due);
+  return {
+    content: it.content || '',
+    description: it.description || '',
+    priority: it.priority || 1,
+    labels: it.labels || [],
+    due: dueOf(due),
+    deadline: it.deadline?.date ? { date: it.deadline.date } : null,
+    duration: it.duration && due?.time ? { amount: minutesOf(it.duration), unit: 'minute' } : null,
+  };
+}
+
+function applyFields(t, it) {
+  t.content = it.content ?? t.content;
+  t.description = it.description || '';
+  t.priority = 5 - (it.priority || 1);
+  t.labels = [...(it.labels || [])];
+  t.labels.forEach((name) => addLabel(name));
+  t.due = dueFromItem(it.due);
+  t.deadline = it.deadline?.date || null;
+  t.duration = minutesOf(it.duration) ?? t.duration;   // Todoist drops durations on untimed tasks; keep ours rather than wiping it
+}
+
 /* ---------------- one pass ---------------- */
 async function pushChanges(meta) {
   const scope = new Set(state.settings.todoistProjects || []);
@@ -146,7 +204,7 @@ async function pushChanges(meta) {
     const parentRef = parent && parent.projectId === t.projectId ? ref(parent) : null;
     const section = !parentRef && t.sectionId ? getSection(t.sectionId) : null;
     const where = parentRef ? { parent_id: parentRef } : section ? { section_id: ref(section) } : { project_id: ref(getProject(t.projectId)) };
-    const loc = `${t.projectId}|${parentRef ? 'p:' + t.parentId : section ? 's:' + section.id : ''}`;
+    const loc = locOf(t, !!parentRef);
     const link = t.todoist;
 
     if (!link?.id) {
@@ -233,6 +291,130 @@ async function pushChanges(meta) {
   return rejected;
 }
 
+/* ---------------- the other direction ---------------- */
+/**
+ * Ask Todoist what changed since the last pass and apply it here.
+ * Rules: a Taskbook edit that hasn't been sent yet wins; anything Todoist
+ * reports that matches our fingerprint is our own change coming back.
+ */
+async function pullChanges(meta) {
+  const res = await call(meta.token, { sync_token: meta.syncToken || '*', resource_types: ['items', 'sections', 'projects'] });
+  writeMeta({ ...readMeta(), syncToken: res.sync_token });
+
+  const scope = new Set(state.settings.todoistProjects || []);
+  const taskById = new Map(state.tasks.filter((t) => t.todoist?.id).map((t) => [t.todoist.id, t]));
+  const projById = new Map(state.projects.filter((p) => p.todoist?.id).map((p) => [p.todoist.id, p]));
+  const secById = new Map(state.sections.filter((s) => s.todoist?.id).map((s) => [s.todoist.id, s]));
+  const since = meta.since ? Date.parse(meta.since) : Date.now();
+  const removed = [];
+  let changed = false, created = 0, updated = 0;
+
+  for (const rp of res.projects || []) {
+    const p = projById.get(rp.id);
+    if (!p) continue;
+    if (rp.is_deleted) { delete p.todoist; changed = true; }          // the project stays here, just untracked
+    else if (rp.name !== p.name) { p.name = rp.name; p.todoist.name = rp.name; changed = true; }
+  }
+
+  for (const rs of res.sections || []) {
+    const s = secById.get(rs.id);
+    if (rs.is_deleted) { if (s) { deleteSection(s.id); changed = true; } continue; }
+    if (s) { if (rs.name !== s.name) { s.name = rs.name; s.todoist.name = rs.name; changed = true; } continue; }
+    const p = projById.get(rs.project_id);
+    if (p && scope.has(p.id)) {
+      const ns = addSection(p.id, rs.name);
+      ns.todoist = { id: rs.id, name: rs.name };
+      secById.set(rs.id, ns);
+      changed = true;
+    }
+  }
+
+  for (const it of res.items || []) {
+    let t = taskById.get(it.id);
+    if (it.is_deleted) { if (t) removed.push(t); continue; }
+
+    const project = projById.get(it.project_id);
+    if (!t) {
+      // Tasks that predate the mirror are left alone; only ones added to a mirrored project since then come over.
+      if (!project || !scope.has(project.id) || it.checked) continue;
+      if (Date.parse(it.added_at || 0) < since) continue;
+      const parent = it.parent_id ? taskById.get(it.parent_id) : null;
+      const section = it.section_id ? secById.get(it.section_id) : null;
+      t = addTask({
+        projectId: project.id,
+        parentId: parent && parent.projectId === project.id ? parent.id : null,
+        sectionId: section?.projectId === project.id ? section.id : null,
+      }, { silent: true });
+      applyFields(t, it);
+      taskById.set(it.id, t);
+      created++;
+      changed = true;
+    } else {
+      if (!project || !scope.has(project.id)) { delete t.todoist; changed = true; continue; }   // moved somewhere we don't mirror
+
+      const link = t.todoist;
+      // An edit of ours Todoist hasn't received yet wins — leave everything alone and let the push below send it.
+      if (hash(fieldsOf(t)) !== link.h) continue;
+      const remote = fieldsFromItem(it);
+
+      // A recurring task completed in Todoist arrives as a jump to its next date, not as a completion.
+      const advanced = t.due?.recurring && it.due?.is_recurring && it.due.date?.slice(0, 10) > (t.due.date || '');
+      if (advanced) {
+        logActivity('complete', `Completed “${t.content}” in Todoist`, { taskId: t.id, karma: karmaFor(t) });
+        link.at = state.activity[state.activity.length - 1].at;      // already handled, so don't close it again
+        changed = true;
+      }
+      if (hash(remote) !== link.h) { applyFields(t, it); updated++; changed = true; }
+      else if (advanced) { t.due = { ...t.due, date: it.due.date.slice(0, 10) }; }
+
+      if (!t.due?.recurring && !!it.checked !== !!t.completed) {
+        t.completed = !!it.checked;
+        t.completedAt = it.checked ? Date.parse(it.completed_at || Date.now()) : null;
+        if (it.checked) logActivity('complete', `Completed “${t.content}” in Todoist`, { taskId: t.id, karma: karmaFor(t) });
+        link.done = !!it.checked;
+        changed = true;
+      }
+
+      const parent = it.parent_id ? taskById.get(it.parent_id) : null;
+      const section = it.section_id ? secById.get(it.section_id) : null;
+      const want = {
+        projectId: project.id,
+        parentId: parent && parent.projectId === project.id ? parent.id : null,
+        sectionId: !parent && section?.projectId === project.id ? section.id : null,
+      };
+      if (t.projectId !== want.projectId || (t.parentId || null) !== want.parentId || (t.sectionId || null) !== want.sectionId) {
+        Object.assign(t, want);
+        changed = true;
+      }
+    }
+    // Record what we now believe Todoist holds, so this doesn't bounce straight back.
+    const f = fieldsOf(t);
+    Object.assign(t.todoist ||= {}, { id: it.id, h: hash(f), hd: hash(f.due), loc: locOf(t, parentLinkOf(t)), done: !!it.checked });
+    t.todoist.at ??= 0;
+  }
+
+  if (removed.length) {
+    snapshot('Todoist deletions');
+    const ok = removed.length <= BULK_DELETE || await confirmDialog({
+      title: `Delete ${removed.length} tasks here too?`,
+      message: `${removed.length} tasks were deleted in Todoist. Cancel keeps them in Taskbook and stops syncing them.`,
+      confirmLabel: 'Delete here', danger: true,
+    });
+    if (ok) {
+      const m = readMeta();
+      removed.forEach((t) => { deleteTask(t.id); delete m.known?.[t.id]; });   // Todoist already dropped them; don't delete them again
+      writeMeta(m);
+      toastUndo(`${removed.length} task${removed.length > 1 ? 's' : ''} deleted in Todoist`);
+    } else {
+      removed.forEach((t) => { delete t.todoist; });
+    }
+    changed = true;
+  }
+
+  if (changed) { writing = true; try { save(); } finally { writing = false; } emit(); }
+  if (created || updated) toast(`Todoist: ${[created && `${created} new`, updated && `${updated} updated`].filter(Boolean).join(', ')}`);
+}
+
 /* ---------------- scheduling ---------------- */
 let timer = null, busy = false, again = false, writing = false;
 
@@ -252,7 +434,10 @@ export async function flushTodoist() {
   busy = true; again = false;
   setStatus('syncing');
   try {
-    const rejected = await pushChanges(meta);
+    // Pull first: Todoist's changes land before ours go out, so a push never overwrites something unseen.
+    try { await pullChanges(meta); }
+    catch (e) { if (/token was rejected/.test(e.message)) throw e; console.warn('todoist pull failed', e); }
+    const rejected = await pushChanges(readMeta());
     todoist.lastAt = Date.now();
     if (rejected.length) toast(`Todoist rejected ${rejected.length} change${rejected.length > 1 ? 's' : ''}: ${rejected[0]}`);
     setStatus('idle', rejected.length ? `${rejected.length} change${rejected.length > 1 ? 's' : ''} rejected: ${rejected[0]}` : null);
@@ -266,7 +451,8 @@ export async function flushTodoist() {
 
 /* ---------------- public ---------------- */
 export async function connectTodoist(token) {
-  const { user } = await readResources(token, ['user']);
+  const res = await readResources(token, ['user']);
+  const user = res.user;
   if (!user?.id) throw new Error('Todoist did not return an account for that token');
   // Links from a different Todoist account point at tasks this one can't see.
   if (state.settings.todoistUser && state.settings.todoistUser !== user.id) {
@@ -274,7 +460,8 @@ export async function connectTodoist(token) {
   }
   state.settings.todoistUser = user.id;
   const profile = { id: user.id, name: user.full_name, email: user.email };
-  writeMeta({ token, user: profile, inboxId: user.inbox_project_id, known: {} });
+  // since: the mirror's starting line — Todoist tasks older than this are left where they are
+  writeMeta({ token, user: profile, inboxId: user.inbox_project_id, known: {}, syncToken: res.sync_token, since: new Date().toISOString() });
   todoist.user = profile;
   setStatus('idle');
   save();
@@ -297,6 +484,10 @@ export function setTodoistProject(projectId, on) {
 export function startTodoist() {
   onSave(() => schedule());
   window.addEventListener('online', () => schedule(0));
+  // Check Todoist while the app is open and on returning to the tab; anything missed arrives on the next open.
+  const poll = () => { if (document.visibilityState === 'visible') schedule(0); };
+  document.addEventListener('visibilitychange', poll);
+  setInterval(poll, 30000);
   const meta = readMeta();
   if (!meta.token) return;
   todoist.user = meta.user;

@@ -143,7 +143,7 @@ export function openSettings(tab = 'general') {
       token.addEventListener('keydown', (e) => { if (e.key === 'Enter') go.click(); });
       return el('div', {},
         el('div', { class: 'card2' }, el('div', { class: 'c2b' },
-          'Send the projects you pick to Todoist. New tasks, edits, completions and deletions here show up there a few seconds later. It only goes one way: changes made in Todoist are not brought back, and are overwritten the next time that task changes in Taskbook.')),
+          'Keep the projects you pick in step with Todoist, both ways. Changes here reach Todoist a few seconds later; changes there arrive while Taskbook is open, and catch up the next time you open it. Edited in both places at once, the Taskbook copy wins.')),
         field('API token', token, 'In Todoist, open Settings → Integrations → Developer and copy the API token. It stays in this browser and is never uploaded to your Taskbook account.'),
         go,
       );
