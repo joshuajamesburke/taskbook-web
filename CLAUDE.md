@@ -1,0 +1,94 @@
+# Taskbook
+
+A task manager with a planning assistant that decomposes work, time-blocks it, and finds the flaws in
+the plan. Vanilla ES modules in the browser — **no build step, no framework, no bundler, no npm
+dependencies.** `index.html` loads `src/main.js` as `<script type="module">` and the browser does the rest.
+Keep it that way: anything new must run unbundled from source in a browser.
+
+## Run it
+
+```bash
+npm start          # node serve.mjs → http://localhost:4173
+```
+
+`serve.mjs` is a ~30-line static file server for local preview only. It is not used in production and is
+excluded from the deploy. There are no tests, no linter and no typechecker; verify changes in the browser.
+
+## Architecture
+
+```
+index.html → src/main.js ──→ src/store.js      state + persistence + mutations
+                         ├─→ src/ui/*.js       render functions (no framework)
+                         ├─→ src/ai/*.js       the assistant
+                         └─→ src/sync.js       optional Supabase copy
+```
+
+**State and rendering.** `store.js` holds one mutable `state` object — the single source of truth.
+Mutations (`addTask`, `toggleTask`, `moveTask`, …) change it, then call `save()` and `emit()`. `emit()`
+coalesces subscribers into one frame (rAF plus a timer, because a hidden tab never services rAF), and
+`main.js`'s `render()` redraws the whole shell from scratch. There is no virtual DOM and no diffing:
+render functions build nodes with `el()` from `util.js` and replace their host's children. Scroll position
+is preserved manually around the redraw.
+
+**Never mutate `state` without `save(); emit()`** — the UI will silently go stale.
+
+`state.ui` holds view/selection state; the small persistent parts of it (collapsed sections, layout,
+sidebar width) are saved, the rest is per-session.
+
+**Undo** is a JSON snapshot stack. Call `snapshot(label)` *before* a destructive mutation, then
+`toastUndo(msg)` to offer the revert.
+
+**Persistence.** `persisted()` builds the blob, `applyPersisted(d)` restores it, `save()` debounces the
+`localStorage` write by 180ms and runs `onSave` hooks synchronously first. Key: `taskbook.v1`.
+
+**The assistant** (`src/ai/`) is local, deterministic and offline by default: `decompose.js` (archetype
+templates), `critique.js` (a structural arithmetic/graph pass plus a rhetorical-tell pass), `schedule.js`
+(time blocking against working hours, dependencies and a deep-work cap), `coach.js` (briefs, reviews,
+note extraction). `llm.js` swaps in the Claude API when the user supplies a key in Settings, and falls
+back to the local result whenever a call fails. `engine.js` is the only module the UI imports from —
+it re-exports everything and resolves `fix` descriptors into real mutations. Keep that boundary.
+
+Other pieces worth knowing: `nlp.js` parses quick-add text ("tomorrow at 2pm for 90m every other friday"),
+`filters.js` implements the Todoist-style filter query language, `recur.js` handles recurrence.
+
+## Supabase sync (optional)
+
+`src/sync.js` keeps a cloud copy of the same blob `localStorage` holds — one row per user in
+`public.taskbooks` (`user_id` primary key, `data` jsonb, RLS on), magic-link email auth, project
+`vzgfjwswkotvvykwiqzd`. The publishable key in that file is meant to be public; RLS is what protects rows.
+
+- The browser is always the working copy. Sync is additive — signed out and offline must keep working.
+- Uploads are debounced 1.5s behind `onSave`; a `taskbook.sync` meta entry tracks `{userId, dirty, cloudAt}`
+  so edits made offline push on the next load.
+- `apiKey` and per-device layout are stripped before upload.
+- Never overwrite either side silently: first sign-in on a browser with existing tasks asks which copy wins.
+- Redirect URLs in Supabase → Authentication must include the scheme. A bare hostname in **Site URL**
+  sends magic links to `https://<ref>.supabase.co/<hostname>` → `{"error":"requested path is invalid"}`.
+
+## Deploy
+
+Cloudflare Workers static assets, auto-deployed on push to `main`:
+<https://taskbook.vtcjoshua.workers.dev>
+
+- Build command: empty. Deploy command: `npx wrangler deploy`. Manual deploy: the same command locally.
+- `wrangler.jsonc` serves the repo root; `.assetsignore` keeps `node_modules`, `README.md`, `serve.mjs`
+  and the config files from being published. **A missing `wrangler.jsonc` makes Wrangler self-configure on
+  the build server and upload `node_modules`, which fails on the 25 MiB per-file limit.**
+
+## UI conventions
+
+The look is warm minimalist — the user rejected an earlier version as "vibecoded", so hold this line:
+
+- Warm neutral base, no pure black or white. Exactly **one** accent (sage `--accent`) for primary actions
+  and AI state; `--critical` only for overdue, over-capacity and destructive.
+- Hairline 1px borders instead of shadows. 4px/8px spacing grid. One sans-serif, strict hierarchy.
+- Hover and focus are gentle colour shifts, never layout pops.
+- AI surfaces are marked with the `assist` icon and small caps, or the 2px accent `.lead` rule —
+  **never sparkle emoji, glows or gradients.**
+- Style with classes in `styles/app.css`. Inline `style:` objects are reserved for data-driven values
+  (chart heights, colour swatches, grid spans).
+- Reuse the primitives in `ui/shell.js` (`modal`, `menu`, `toast`, `confirmDialog`, `segmented`, `ring`)
+  and the pickers in `ui/pickers.js` rather than building new ones.
+
+Code style: 2-space indent, semicolons, single quotes, no semicolon-free lines; each module opens with a
+banner comment saying what it is. Comments explain *why* (see the rAF/timer note in `store.js`), not what.
