@@ -11,7 +11,7 @@ import { toastUndo, modal, spinner, md, ring, bar, segmented, emptyState } from 
 import { openDetail } from './detail.js';
 import {
   decomposeTask, decomposeProject, critique, applyFix, planSchedule, applyPlan,
-  explainPlan, dailyPlan, weeklyReview, extractTasks, nextUp, llmReady, provider,
+  explainPlan, dailyPlan, weeklyReview, extractTasks, nextUp, llmReady, provider, llmStatus,
 } from '../ai/engine.js';
 
 const TABS = [
@@ -39,7 +39,10 @@ export function renderAI() {
   node = el('div', { class: 'ai-panel', dataset: { key: p.key, tab: p.tab } });
   node.append(el('div', { class: 'ai-head' },
     el('span', { class: 'ttl' }, icon('assist'), 'Assist'),
-    el('span', { class: 'ai-source' }, provider() || 'on-device'),
+    el('span', {
+      class: 'ai-source',
+      title: llmStatus.lastError ? `Last ${llmStatus.provider} call fell back to the on-device engine: ${llmStatus.lastError}` : '',
+    }, llmStatus.lastError ? `on-device · ${llmStatus.provider} failed` : provider() || 'on-device'),
     el('span', { class: 'spacer' }),
     el('button', { class: 'iconbtn', title: 'Settings', onClick: () => import('./settings.js').then((m) => m.openSettings('ai')) }, icon('settings')),
     el('button', { class: 'iconbtn', title: 'Close', onClick: closeAI }, icon('x'))));

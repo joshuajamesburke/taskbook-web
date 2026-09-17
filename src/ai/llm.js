@@ -21,6 +21,9 @@ export function provider() {
 }
 export const llmReady = () => !!provider();
 
+/** Why the last call fell back to the on-device engine — callers swallow the error, so it is kept here. */
+export const llmStatus = { lastError: null, at: 0, provider: null };
+
 /**
  * Ask the configured model for a JSON object matching `schemaHint`.
  * @returns {Promise<object>} parsed JSON
@@ -28,7 +31,27 @@ export const llmReady = () => !!provider();
 export async function askJSON(opts) {
   const p = provider();
   if (!p) throw new Error('LLM not configured');
-  return extractJSON(p === 'gemini' ? await askGemini(opts) : await askClaude(opts));
+  try {
+    const out = extractJSON(p === 'gemini' ? await askGemini(opts) : await askClaude(opts));
+    llmStatus.lastError = null; llmStatus.at = Date.now(); llmStatus.provider = p;
+    return out;
+  } catch (e) {
+    llmStatus.lastError = e.message || String(e); llmStatus.at = Date.now(); llmStatus.provider = p;
+    throw e;
+  }
+}
+
+/** A minimal live call, so a misconfigured key reports itself instead of silently falling back. */
+export async function testProvider() {
+  const p = provider();
+  if (!p) throw new Error('No API key set for the selected engine');
+  const res = await askJSON({
+    system: 'You are a connection test.',
+    prompt: 'Reply with {"ok": true} and nothing else.',
+    schemaHint: '{"ok":boolean}',
+    maxTokens: 256,
+  });
+  return { provider: p, model: p === 'gemini' ? (state.settings.geminiModel || GEMINI_MODELS[0]) : (state.settings.model || CLAUDE_MODELS[0]), reply: res };
 }
 
 const jsonInstruction = (system, schemaHint) =>
@@ -66,8 +89,13 @@ async function askGemini({ system, prompt, schemaHint, maxTokens = 2000, tempera
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: jsonInstruction(system, schemaHint) }] },
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      // Gemini can emit JSON natively rather than being asked to in the prompt.
-      generationConfig: { temperature, maxOutputTokens: Math.max(maxTokens, 1024), responseMimeType: 'application/json' },
+      generationConfig: {
+        temperature,
+        maxOutputTokens: Math.max(maxTokens, 1024),
+        responseMimeType: 'application/json',   // Gemini emits JSON natively rather than being asked to in the prompt
+        // 2.5 Flash thinks by default and can spend the whole output budget before writing anything.
+        ...(/^gemini-2\.5-flash/.test(model) ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+      },
     }),
   });
   const data = await res.json().catch(() => ({}));

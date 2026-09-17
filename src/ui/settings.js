@@ -6,7 +6,7 @@ import { state, save, emit, resetAll, inbox, projectTree } from '../store.js';
 import { modal, toast, confirmDialog, segmented } from './shell.js';
 import { sync, signIn, signOut, onSyncChange } from '../sync.js';
 import { todoist, connectTodoist, disconnectTodoist, setTodoistProject, flushTodoist, onTodoistChange } from '../todoist.js';
-import { CLAUDE_MODELS, GEMINI_MODELS } from '../ai/llm.js';
+import { CLAUDE_MODELS, GEMINI_MODELS, testProvider, llmStatus } from '../ai/llm.js';
 
 export function openSettings(tab = 'general') {
   const s = state.settings;
@@ -80,6 +80,25 @@ export function openSettings(tab = 'general') {
       class: 'inp', onChange: (e) => { s[key] = e.target.value; commit(); },
     }, ...models.map((m) => el('option', { value: m, selected: s[key] === m }, m)));
 
+    const testButton = () => {
+      const btn = el('button', {
+        class: 'btn ghost', onClick: async () => {
+          btn.disabled = true;
+          btn.replaceChildren('Testing…');
+          try {
+            const r = await testProvider();
+            toast(`${r.provider} answered — ${r.model} is working`);
+          } catch (err) {
+            toast(`Test failed: ${err.message}`, { ms: 12000 });
+          } finally {
+            btn.disabled = false;
+            draw();
+          }
+        },
+      }, icon('zap'), 'Test connection');
+      return btn;
+    };
+
     return el('div', {},
       el('div', { class: 'card2' }, el('div', { class: 'c2b' },
         'Every assistant feature runs on-device by default — decomposition, the plan review, the fallacy detector and the scheduler are all local, deterministic and work offline. Adding an API key swaps in a model for the parts where judgement helps: breakdowns of unusual work, extra findings a rule cannot express, and note extraction. The local engine stays as the fallback if a call fails, and the scheduler stays local either way.')),
@@ -90,6 +109,9 @@ export function openSettings(tab = 'general') {
 
       s.aiMode === 'gemini' ? field('Gemini API key', keyField('geminiKey', 'AIza…'), 'From Google AI Studio → Get API key. Stored in this browser only, and sent directly to Google. Free-tier prompts can be used to improve Google\'s products, and your task and project names travel in them — keep private work on Claude or on-device.') : null,
       s.aiMode === 'gemini' ? field('Model', modelField('geminiModel', GEMINI_MODELS), 'Flash models are the fast, free-tier-friendly ones. Which your key covers is shown in AI Studio under rate limits; over the limit, the assistant falls back to the on-device engine.') : null,
+
+      s.aiMode !== 'local' ? field('Connection', testButton(),
+        llmStatus.lastError ? `Last call fell back to the on-device engine: ${llmStatus.lastError}` : 'A failed call falls back to the on-device engine, so test the key here to see the real error.') : null,
 
       field('Automatic review', el('label', { class: 'flex clickable' },
         el('input', { type: 'checkbox', checked: s.autoCritique, onChange: (e) => { s.autoCritique = e.target.checked; commit(); } }),

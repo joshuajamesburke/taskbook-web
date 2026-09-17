@@ -44,8 +44,11 @@ sidebar width) are saved, the rest is per-session.
 **The assistant** (`src/ai/`) is local, deterministic and offline by default: `decompose.js` (archetype
 templates), `critique.js` (a structural arithmetic/graph pass plus a rhetorical-tell pass), `schedule.js`
 (time blocking against working hours, dependencies and a deep-work cap), `coach.js` (briefs, reviews,
-note extraction). `llm.js` swaps in the Claude API when the user supplies a key in Settings, and falls
-back to the local result whenever a call fails. `engine.js` is the only module the UI imports from —
+note extraction). `llm.js` swaps in a model when the user supplies a key in Settings — Claude
+(`api.anthropic.com/v1/messages`) or Gemini (`generativelanguage.googleapis.com`, key in the
+`x-goog-api-key` header, never `?key=`) — and falls back to the local result whenever a call fails.
+`provider()` is the single source of truth for which is active; label results with it rather than
+hardcoding a provider name, and strip any new key from `cloudData()` in `sync.js`. `engine.js` is the only module the UI imports from —
 it re-exports everything and resolves `fix` descriptors into real mutations. Keep that boundary.
 
 Other pieces worth knowing: `nlp.js` parses quick-add text ("tomorrow at 2pm for 90m every other friday"),
