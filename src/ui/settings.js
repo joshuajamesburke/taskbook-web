@@ -7,23 +7,25 @@ import { modal, toast, confirmDialog, segmented } from './shell.js';
 import { sync, signIn, signOut, onSyncChange } from '../sync.js';
 import { todoist, connectTodoist, disconnectTodoist, setTodoistProject, flushTodoist, onTodoistChange } from '../todoist.js';
 import { CLAUDE_MODELS, GEMINI_MODELS, testProvider, llmStatus } from '../ai/llm.js';
+import { gcal, connectGcal, disconnectGcal, syncGcal, preloadGis, onGcalChange } from '../gcal.js';
 
 export function openSettings(tab = 'general') {
   const s = state.settings;
   const body = el('div');
   const tabs = el('div', { class: 'ai-tabs modal-tabs' });
-  const PAGES = [['general', 'General'], ['hours', 'Working hours'], ['ai', 'Assistant'], ['account', 'Sync'], ['todoist', 'Todoist'], ['data', 'Data']];
+  const PAGES = [['general', 'General'], ['hours', 'Working hours'], ['ai', 'Assistant'], ['account', 'Sync'], ['todoist', 'Todoist'], ['calendar', 'Calendar'], ['data', 'Data']];
   let cur = tab;
 
   const draw = () => {
     tabs.replaceChildren(...PAGES.map(([id, label]) => el('button', {
       class: 'ai-tab' + (id === cur ? ' on' : ''), onClick: () => { cur = id; draw(); },
     }, label)));
-    body.replaceChildren({ general, hours, ai, account, todoist: todoistPage, data }[cur]());
+    body.replaceChildren({ general, hours, ai, account, todoist: todoistPage, calendar: calendarPage, data }[cur]());
   };
   const unsubscribers = [
     onSyncChange(() => { if (cur === 'account') draw(); }),
     onTodoistChange(() => { if (cur === 'todoist') draw(); }),
+    onGcalChange(() => { if (cur === 'calendar') draw(); }),
   ];
   const unsubscribe = () => unsubscribers.forEach((f) => f());
 
@@ -218,6 +220,55 @@ export function openSettings(tab = 'general') {
         el('button', { class: 'btn ghost', onClick: () => flushTodoist() }, icon('refresh'), 'Send now'),
         el('button', {
           class: 'btn ghost', onClick: () => { disconnectTodoist(); toast('Disconnected. Nothing was removed from Todoist.'); },
+        }, 'Disconnect')),
+    );
+  }
+
+  function calendarPage() {
+    preloadGis().catch(() => {});   // so the Google window can open straight from the click
+    const signIn = (label, prompt, cls = 'btn primary') => {
+      const btn = el('button', {
+        class: cls, disabled: !s.gcalClientId, onClick: async () => {
+          btn.disabled = true;
+          try { await connectGcal({ prompt }); toast('Connected to Google Calendar'); }
+          catch (err) { toast(`Could not connect: ${err.message}`, { ms: 10000 }); }
+          finally { btn.disabled = false; }
+        },
+      }, label);
+      return btn;
+    };
+
+    if (gcal.status === 'off') {
+      const clientId = el('input', {
+        class: 'inp', value: s.gcalClientId, placeholder: '…apps.googleusercontent.com', spellcheck: 'false',
+        onChange: (e) => { s.gcalClientId = e.target.value.trim(); commit(); draw(); },
+      });
+      return el('div', {},
+        el('div', { class: 'card2' }, el('div', { class: 'c2b' },
+          'Time blocks appear on a “Taskbook” calendar in Google Calendar, and moving or deleting one there moves or clears it here. The scheduler also reads when your main calendar is busy, so it never plans work on top of a meeting. Taskbook only writes to its own calendar, and sees your other events as busy or free — never their titles.')),
+        field('OAuth client ID', clientId,
+          `One-time setup in Google Cloud Console: enable the Google Calendar API, create an OAuth client ID of type “Web application”, and add ${location.origin} as an authorised JavaScript origin.`),
+        signIn('Connect Google Calendar', 'consent'),
+      );
+    }
+
+    const status = {
+      idle: gcal.lastAt ? `Up to date · last synced ${relTime(gcal.lastAt)}` : 'Connected',
+      syncing: 'Syncing…',
+      expired: 'Google sign-ins last an hour in a browser app. Reconnect to keep syncing.',
+      error: `Stopped: ${gcal.error}`,
+    }[gcal.status];
+
+    return el('div', {},
+      field('Google Calendar', el('div', {}, 'Writing to the “Taskbook” calendar'), status),
+      gcal.status === 'expired' ? el('div', { class: 'field' }, signIn('Reconnect', '')) : null,
+      field('Meetings', el('label', { class: 'flex clickable' },
+        el('input', { type: 'checkbox', checked: s.gcalBusy, onChange: (e) => { s.gcalBusy = e.target.checked; commit(); } }),
+        el('span', { class: 'small' }, 'Plan time blocks around busy time in my main calendar'))),
+      el('div', { class: 'field flex' },
+        el('button', { class: 'btn ghost', onClick: () => syncGcal() }, icon('refresh'), 'Sync now'),
+        el('button', {
+          class: 'btn ghost', onClick: () => { disconnectGcal(); toast('Disconnected. The Taskbook calendar and its events stay in Google Calendar.'); },
         }, 'Disconnect')),
     );
   }

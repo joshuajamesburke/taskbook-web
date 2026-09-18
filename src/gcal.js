@@ -1,0 +1,345 @@
+/* ---------------------------------------------------------------
+   gcal.js — Google Calendar. Time blocks go out to a calendar
+   Taskbook creates for itself; moving or deleting one there comes
+   back; and free/busy from the primary calendar lets the scheduler
+   plan around meetings.
+   Browser-only OAuth: an access token lasts an hour and can't be
+   renewed without a click, so an expired session asks for one.
+   --------------------------------------------------------------- */
+import { ymd, pad, parseYmd } from './util.js';
+import { state, save, emit, onSave, getTask, getProject } from './store.js';
+import { toast } from './ui/shell.js';
+import { sync } from './sync.js';
+
+const API = 'https://www.googleapis.com/calendar/v3';
+const GIS = 'https://accounts.google.com/gsi/client';
+// The narrowest pair that covers this: manage only calendars this app created, and see busy/free elsewhere.
+const SCOPES = ['https://www.googleapis.com/auth/calendar.app.created', 'https://www.googleapis.com/auth/calendar.freebusy'];
+const META = 'taskbook.gcal';   // { connected, token, expiresAt, syncToken, known, busy, busyAt } — this browser only
+const DELAY = 3000;
+const POLL = 60000;
+const BUSY_DAYS = 21;
+const BUSY_TTL = 5 * 60000;
+const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+/** status: 'off' | 'idle' | 'syncing' | 'expired' | 'error' */
+export const gcal = { status: 'off', error: null, lastAt: null };
+
+const listeners = new Set();
+export const onGcalChange = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
+function setStatus(s, error = null) {
+  gcal.status = s;
+  gcal.error = error;
+  listeners.forEach((f) => f());
+}
+
+const readMeta = () => { try { return JSON.parse(localStorage.getItem(META)) || {}; } catch { return {}; } };
+const writeMeta = (m) => { try { localStorage.setItem(META, JSON.stringify(m)); } catch { /* private mode */ } };
+const patchMeta = (p) => writeMeta({ ...readMeta(), ...p });
+
+const localIso = (d) => `${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+/* ---------------- sign-in ---------------- */
+let gisLoading = null;
+/** Load Google's sign-in library ahead of the click: the popup is blocked if the click has gone stale. */
+export function preloadGis() {
+  gisLoading ||= new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = GIS; s.async = true;
+    s.onload = () => resolve(window.google.accounts.oauth2);
+    s.onerror = () => { gisLoading = null; reject(new Error('could not load Google sign-in')); };
+    document.head.append(s);
+  });
+  return gisLoading;
+}
+
+/** Must run from a click. `consent` forces the permission screen; '' reuses an earlier grant. */
+export async function connectGcal({ prompt = '' } = {}) {
+  const clientId = state.settings.gcalClientId?.trim();
+  if (!clientId) throw new Error('add your OAuth client ID first');
+  const oauth = await preloadGis();
+  const res = await new Promise((resolve, reject) => {
+    oauth.initTokenClient({
+      client_id: clientId,
+      scope: SCOPES.join(' '),
+      callback: (r) => (r.error ? reject(new Error(r.error_description || r.error)) : resolve(r)),
+      error_callback: (e) => reject(new Error(e.type === 'popup_closed' ? 'the Google window was closed' : e.message || e.type || 'sign-in failed')),
+    }).requestAccessToken({ prompt });
+  });
+  if (!oauth.hasGrantedAllScopes(res, ...SCOPES)) throw new Error('both calendar permissions are needed — tick them on the Google screen');
+  patchMeta({ connected: true, token: res.access_token, expiresAt: Date.now() + (Number(res.expires_in) - 60) * 1000 });
+  expiredToastShown = false;
+  setStatus('idle');
+  schedule(0);
+}
+
+export function disconnectGcal() {
+  const { token } = readMeta();
+  if (token) preloadGis().then((o) => o.revoke(token, () => {})).catch(() => {});
+  clearTimeout(timer); timer = null;
+  try { localStorage.removeItem(META); } catch { /* private mode */ }
+  busyCache = null;
+  // The calendar id and event links stay, so reconnecting the same account carries on without duplicates.
+  setStatus('off');
+  emit();
+}
+
+const currentToken = () => { const m = readMeta(); return m.token && m.expiresAt > Date.now() ? m.token : null; };
+
+let expiredToastShown = false;
+function markExpired() {
+  patchMeta({ token: null });
+  setStatus('expired');
+  if (expiredToastShown) return;
+  expiredToastShown = true;
+  toast('Google Calendar sign-in expired', { actionLabel: 'Reconnect', action: () => connectGcal().catch((e) => toast(`Could not reconnect: ${e.message}`)), ms: 15000 });
+}
+
+/* ---------------- api ---------------- */
+const expired = () => Object.assign(new Error('session expired'), { expired: true });
+
+async function api(path, { method = 'GET', body, query } = {}) {
+  const token = currentToken();
+  if (!token) throw expired();
+  const res = await fetch(`${API}${path}${query ? '?' + new URLSearchParams(query) : ''}`, {
+    method,
+    headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (res.status === 401) throw expired();
+  if (res.status === 204) return null;
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(data.error?.message || `Google returned HTTP ${res.status}`), { status: res.status });
+  return data;
+}
+const gone = (e) => e.status === 404 || e.status === 410;
+
+/* ---------------- the Taskbook calendar ---------------- */
+let calendarChecked = false;
+async function ensureCalendar() {
+  const id = state.settings.gcalCalendarId;
+  if (id && calendarChecked) return id;
+  if (id) {
+    try { await api(`/calendars/${encodeURIComponent(id)}`); calendarChecked = true; return id; }
+    catch (e) { if (!gone(e)) throw e; }   // deleted in Google Calendar: make a fresh one
+  }
+  const cal = await api('/calendars', {
+    method: 'POST',
+    body: { summary: 'Taskbook', description: 'Time blocks scheduled by Taskbook. Move or delete one here and Taskbook follows.', timeZone: TZ },
+  });
+  state.settings.gcalCalendarId = cal.id;
+  for (const t of state.tasks) delete t.gcal;   // links to the old calendar's events mean nothing now
+  patchMeta({ syncToken: null, known: {} });
+  calendarChecked = true;
+  persist();
+  return cal.id;
+}
+
+/* ---------------- out: time blocks → events ---------------- */
+/** Blocks that should exist as events. A finished task keeps its past sessions and loses the future ones. */
+function wantedBlocks(t) {
+  const now = localIso(new Date());
+  return (t.timeBlock || []).filter((b) => b?.start && b?.end && (!t.completed || b.end <= now))
+    .map((b) => ({ start: b.start, end: b.end })).sort((a, b) => a.start.localeCompare(b.start));
+}
+
+const eventBody = (t, b) => ({
+  summary: t.content || 'Untitled task',
+  description: [getProject(t.projectId)?.name, 'Scheduled by Taskbook.'].filter(Boolean).join(' · '),
+  start: { dateTime: `${b.start}:00`, timeZone: TZ },
+  end: { dateTime: `${b.end}:00`, timeZone: TZ },
+  extendedProperties: { private: { taskbookTask: t.id } },
+});
+
+/**
+ * Pair wanted blocks with existing events: identical times first, then the rest in order (a move),
+ * then create or delete whatever is left. Every writer replaces time blocks wholesale, so comparing
+ * sets is the only identity that survives.
+ */
+async function pushChanges(cal) {
+  const path = `/calendars/${encodeURIComponent(cal)}/events`;
+  const failures = [];
+  let changed = false;
+
+  for (const t of state.tasks) {
+    const want = wantedBlocks(t);
+    const have = [...(t.gcal || [])].sort((a, b) => a.start.localeCompare(b.start));
+    if (!want.length && !have.length) continue;
+
+    const used = new Set(), kept = [], loose = [];
+    for (const w of want) {
+      const i = have.findIndex((h, k) => !used.has(k) && h.start === w.start && h.end === w.end);
+      if (i >= 0) { used.add(i); kept.push(have[i]); } else loose.push(w);
+    }
+    const spare = have.filter((_, k) => !used.has(k));
+    const moves = loose.splice(0, Math.min(loose.length, spare.length)).map((w, i) => [w, spare[i]]);
+    const removes = spare.slice(moves.length);
+    const next = [];
+
+    for (const h of kept) {
+      if (h.s === t.content) { next.push(h); continue; }
+      try { await api(`${path}/${h.id}`, { method: 'PATCH', body: { summary: eventBody(t, h).summary } }); next.push({ ...h, s: t.content }); }
+      catch (e) { if (!gone(e)) { failures.push(e.message); next.push(h); } }
+    }
+    for (const [w, h] of moves) {
+      try { await api(`${path}/${h.id}`, { method: 'PATCH', body: eventBody(t, w) }); next.push({ id: h.id, ...w, s: t.content }); }
+      catch (e) {
+        if (gone(e)) loose.push(w);   // deleted on Google's side: create it again below
+        else { failures.push(e.message); next.push(h); }
+      }
+    }
+    for (const w of loose) {
+      try { const ev = await api(path, { method: 'POST', body: eventBody(t, w) }); next.push({ id: ev.id, ...w, s: t.content }); }
+      catch (e) { failures.push(e.message); }
+    }
+    for (const h of removes) {
+      try { await api(`${path}/${h.id}`, { method: 'DELETE' }); }
+      catch (e) { if (!gone(e)) { failures.push(e.message); next.push(h); } }
+    }
+
+    const before = JSON.stringify(t.gcal || []);
+    if (next.length) t.gcal = next; else delete t.gcal;
+    if (JSON.stringify(t.gcal || []) !== before) changed = true;
+  }
+
+  // Tasks deleted here: their events have nothing left to point at.
+  const known = readMeta().known || {};
+  for (const [taskId, ids] of Object.entries(known)) {
+    if (getTask(taskId)) continue;
+    for (const id of ids) {
+      try { await api(`${path}/${id}`, { method: 'DELETE' }); }
+      catch (e) { if (!gone(e)) failures.push(e.message); }
+    }
+  }
+  patchMeta({ known: Object.fromEntries(state.tasks.filter((t) => t.gcal?.length).map((t) => [t.id, t.gcal.map((h) => h.id)])) });
+
+  if (changed) persist();
+  if (failures.length) throw new Error(`${failures.length} calendar change${failures.length > 1 ? 's' : ''} failed: ${failures[0]}`);
+}
+
+/* ---------------- in: edits made in Google Calendar ---------------- */
+async function pullChanges(cal) {
+  const path = `/calendars/${encodeURIComponent(cal)}/events`;
+  let syncToken = readMeta().syncToken;
+  const baseline = !syncToken;   // the first read only establishes a starting point
+  const events = [];
+  let pageToken;
+  try {
+    do {
+      const page = await api(path, { query: { ...(syncToken ? { syncToken } : {}), ...(pageToken ? { pageToken } : {}), maxResults: '250' } });
+      events.push(...(page.items || []));
+      pageToken = page.nextPageToken;
+      if (page.nextSyncToken) syncToken = page.nextSyncToken;
+    } while (pageToken);
+  } catch (e) {
+    if (e.status === 410) { patchMeta({ syncToken: null }); return; }   // token too old: next pass takes a fresh baseline
+    throw e;
+  }
+  patchMeta({ syncToken });
+  if (baseline) return;
+
+  let changed = false;
+  for (const ev of events) {
+    const t = getTask(ev.extendedProperties?.private?.taskbookTask);
+    const link = t?.gcal?.find((h) => h.id === ev.id);
+    if (!t || t.completed || !link) continue;   // not ours, or our own delete coming back
+
+    if (ev.status === 'cancelled') {
+      t.timeBlock = (t.timeBlock || []).filter((b) => !(b.start === link.start && b.end === link.end));
+      t.gcal = t.gcal.filter((h) => h !== link);
+      changed = true;
+      continue;
+    }
+    if (!ev.start?.dateTime || !ev.end?.dateTime) continue;   // turned into an all-day event: no time to take
+    const start = localIso(new Date(ev.start.dateTime)), end = localIso(new Date(ev.end.dateTime));
+    if (start === link.start && end === link.end) continue;   // our own write coming back
+    const block = (t.timeBlock || []).find((b) => b.start === link.start && b.end === link.end);
+    if (!block) continue;   // changed here as well; the push reconciles it
+    block.start = start; block.end = end;
+    link.start = start; link.end = end;
+    changed = true;
+  }
+  if (changed) { persist(); toast('Time blocks updated from Google Calendar'); }
+}
+
+/* ---------------- busy time for the scheduler ---------------- */
+let busyCache = null;
+async function refreshBusy() {
+  if (!state.settings.gcalBusy || Date.now() - (readMeta().busyAt || 0) < BUSY_TTL) return;
+  const from = new Date(); from.setHours(0, 0, 0, 0);
+  const to = new Date(from); to.setDate(to.getDate() + BUSY_DAYS);
+  const r = await api('/freeBusy', {
+    method: 'POST',
+    body: { timeMin: from.toISOString(), timeMax: to.toISOString(), timeZone: TZ, items: [{ id: 'primary' }] },
+  });
+  const primary = r.calendars?.primary;
+  if (primary?.errors?.length) throw new Error(`could not read free/busy (${primary.errors[0].reason})`);
+  busyCache = (primary?.busy || []).map((b) => [b.start, b.end]);
+  patchMeta({ busy: busyCache, busyAt: Date.now() });
+  emit();
+}
+
+/** Meetings on `day` as [startMin, endMin] in local time. The scheduler treats them as taken. */
+export function busyOn(day) {
+  if (!state.settings.gcalBusy || !readMeta().connected) return [];
+  busyCache ||= readMeta().busy || [];
+  const midnight = parseYmd(day).getTime(), out = [];
+  for (const [s, e] of busyCache) {
+    const a = Math.round((Date.parse(s) - midnight) / 60000), b = Math.round((Date.parse(e) - midnight) / 60000);
+    if (b > 0 && a < 1440) out.push([Math.max(0, a), Math.min(1440, b)]);
+  }
+  return out;
+}
+
+/* ---------------- scheduling ---------------- */
+let timer = null, running = false, again = false, writing = false;
+
+function persist() {
+  writing = true;
+  try { save(); } finally { writing = false; }
+  emit();
+}
+
+function schedule(ms = DELAY) {
+  if (writing || !readMeta().connected) return;
+  clearTimeout(timer);
+  timer = setTimeout(syncGcal, ms);
+}
+
+export async function syncGcal() {
+  clearTimeout(timer); timer = null;
+  if (!readMeta().connected) return;
+  if (running) { again = true; return; }
+  // Let the account copy arrive first, so another device's event links are known before anything is created.
+  if (!sync.ready || sync.status === 'syncing') { schedule(); return; }
+  if (!currentToken()) { markExpired(); return; }
+  running = true; again = false;
+  setStatus('syncing');
+  try {
+    const cal = await ensureCalendar();
+    await pullChanges(cal);    // their edits land before ours go out
+    await pushChanges(cal);
+    await refreshBusy();
+    gcal.lastAt = Date.now();
+    setStatus('idle');
+  } catch (e) {
+    if (e.expired) markExpired();
+    else {
+      if (gone(e)) calendarChecked = false;   // the calendar itself may have been deleted; re-check next pass
+      setStatus('error', e.message || String(e));
+    }
+  } finally {
+    running = false;
+    if (again) schedule();
+  }
+}
+
+export function startGcal() {
+  onSave(() => schedule());
+  const poll = () => { if (document.visibilityState === 'visible') schedule(0); };
+  document.addEventListener('visibilitychange', poll);
+  setInterval(poll, POLL);
+  if (!readMeta().connected) return;
+  gcal.status = currentToken() ? 'idle' : 'expired';
+  schedule(3000);
+}

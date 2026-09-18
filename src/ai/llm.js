@@ -94,8 +94,8 @@ async function askGemini({ system, prompt, schemaHint, maxTokens = 2000, tempera
         // Thinking tokens come out of this budget, so leave headroom or the answer is truncated away.
         maxOutputTokens: Math.max(maxTokens, 1024) + 2048,
         responseMimeType: 'application/json',   // Gemini emits JSON natively rather than being asked to in the prompt
-        // 3.x models always think; 'low' is the least any of them will do (they reject 'minimal').
-        thinkingLevel: 'low',
+        // 3.x models always think; LOW is the least every model in the list accepts (3.8 rejects MINIMAL).
+        thinkingConfig: { thinkingLevel: 'LOW' },
       },
     }),
   });

@@ -29,6 +29,9 @@ const DEFAULT_SETTINGS = {
   smartSort: true,
   todoistProjects: [],      // project ids mirrored to Todoist
   todoistUser: null,        // Todoist account the task links belong to
+  gcalClientId: '',         // Google OAuth client ID — public by design, so it syncs
+  gcalCalendarId: null,     // the "Taskbook" calendar, shared so a second device doesn't make another
+  gcalBusy: true,           // plan time blocks around busy time in the primary calendar
 };
 
 export const state = {

@@ -20,7 +20,9 @@ excluded from the deploy. There are no tests, no linter and no typechecker; veri
 index.html → src/main.js ──→ src/store.js      state + persistence + mutations
                          ├─→ src/ui/*.js       render functions (no framework)
                          ├─→ src/ai/*.js       the assistant
-                         └─→ src/sync.js       optional Supabase copy
+                         ├─→ src/sync.js       optional Supabase copy
+                         ├─→ src/todoist.js    optional two-way Todoist mirror
+                         └─→ src/gcal.js       optional Google Calendar sync
 ```
 
 **State and rendering.** `store.js` holds one mutable `state` object — the single source of truth.
@@ -94,6 +96,29 @@ that use it.
   fingerprint is our own echo. `meta.since` is the starting line — Todoist tasks older than the connection
   are never imported. A recurring task completed in Todoist arrives as a date jump, so it is logged as a
   completion here (keeping streaks honest) and `link.at` is set so it isn't closed back.
+
+## Google Calendar (optional)
+
+`src/gcal.js` writes time blocks to a calendar Taskbook creates for itself ("Taskbook"), pulls moves and
+deletions made there back into the blocks, and reads free/busy from the primary calendar so
+`schedule.js`'s `pinned()` treats meetings as taken (`busyOn(day)`).
+
+- Browser-only OAuth via Google Identity Services' token client. Scopes are deliberately the narrowest:
+  `calendar.app.created` (only calendars this app made) + `calendar.freebusy` (availability, no titles).
+  The OAuth client ID is public and lives in `state.settings.gcalClientId`; the access token lives in
+  `localStorage['taskbook.gcal']` and is never put in `state`.
+- **Access tokens last an hour and cannot be renewed without a user click** (the Google popup is blocked
+  otherwise). An expired session shows a Reconnect toast; `preloadGis()` runs when the Settings tab opens
+  so the click isn't spent waiting for the script. Silent renewal would need a server holding a refresh
+  token (a Worker route + client secret).
+- Identity is a set diff, not per-block ids: every writer replaces `timeBlock` wholesale, so `t.gcal`
+  holds the last-synced `{id, start, end, s}` per event and each pass pairs wanted blocks with events —
+  same times first, then leftovers in order (a move), then create/delete the rest. Pull matches an event
+  back to its block through `t.gcal`, so our own writes are recognised as echoes.
+- A finished task keeps its past sessions as events and loses its future ones. Deleting a task deletes
+  its events (tracked through the per-device `known` map, as with Todoist).
+- `gcalCalendarId` is in `state.settings` so a second device reuses the calendar; a pass waits for
+  `sync.ready` for the same reason.
 
 ## Deploy
 

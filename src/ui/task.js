@@ -127,7 +127,7 @@ export function taskMenu(anchor, t) {
     { sep: true },
     { label: 'Move to project', icon: 'hash', onClick: () => projectMenu(anchor, t.projectId, (pid, sid) => { snapshot('move task'); moveTask(t.id, { projectId: pid, sectionId: sid }); }) },
     { label: 'Add sub-task', icon: 'layers', onClick: () => { state.ui.expanded[t.id] = true; const n = addTask({ projectId: t.projectId, parentId: t.id, content: 'New sub-task' }); openDetail(n.id, { editTitle: true }); } },
-    { label: 'Duplicate', icon: 'copy', onClick: () => { snapshot('duplicate'); const c = { ...t, id: undefined, completed: false, completedAt: null, createdAt: Date.now(), timeBlock: [], comments: [] }; delete c.id; addTask(c); toast('Duplicated'); } },
+    { label: 'Duplicate', icon: 'copy', onClick: () => { snapshot('duplicate'); const c = { ...t, id: undefined, completed: false, completedAt: null, createdAt: Date.now(), timeBlock: [], comments: [] }; delete c.id; delete c.todoist; delete c.gcal; addTask(c); toast('Duplicated'); } },
     { sep: true },
     { label: 'Postpone to tomorrow', icon: 'chevronRight', onClick: () => { snapshot('postpone'); updateTask(t.id, { due: { ...(t.due || {}), date: addDays(t.due?.date || today(), 1) } }); toastUndo('Moved to tomorrow'); } },
     { label: 'Delete', icon: 'trash', danger: true, right: '⌫', onClick: async () => {

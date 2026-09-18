@@ -8,6 +8,7 @@
 import { state, getTask, topoSort, blockers, capacityForDay } from '../store.js';
 import { today, addDays, dayDiff, parseYmd, pad, hhmmToMin, minToHhmm, fmtDur, fmtDate, sum, sortBy } from '../util.js';
 import { estimateMinutes, detectArchetype } from './decompose.js';
+import { busyOn } from '../gcal.js';
 /* removed: unused import from './llm.js' */
 
 const MAX_SESSION = 90;      // no single block longer than this
@@ -48,6 +49,7 @@ function pinned(day, exclude = new Set()) {
       out.push([s, s + (t.duration || 30), t.id]);
     }
   }
+  for (const [s, e] of busyOn(day)) out.push([s, e, null]);   // meetings in Google Calendar
   return sortBy(out, (x) => x[0]);
 }
 

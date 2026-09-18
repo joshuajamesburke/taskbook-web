@@ -13,6 +13,7 @@ import { toast } from './ui/shell.js';
 import { critique } from './ai/engine.js';
 import { startSync, sync } from './sync.js';
 import { startTodoist, todoist } from './todoist.js';
+import { startGcal, gcal } from './gcal.js';
 
 /* ------------------------------ boot ------------------------------ */
 if (!load()) seed();
@@ -48,6 +49,7 @@ render();
 installShortcuts();
 startSync();   // after boot, so loading and seeding never count as edits to upload
 startTodoist();
+startGcal();
 
 /* ------------------------ scroll shadow ------------------------ */
 view.addEventListener('scroll', () => topbar.classList.toggle('scrolled', view.scrollTop > 4), { passive: true });
