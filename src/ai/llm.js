@@ -10,7 +10,7 @@ const CLAUDE_ENDPOINT = 'https://api.anthropic.com/v1/messages';
 const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 export const CLAUDE_MODELS = ['claude-opus-5', 'claude-sonnet-5', 'claude-haiku-4-5-20251001'];
-export const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-pro'];
+export const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.8-flash'];
 
 /** Which provider is configured right now, or null for the on-device engine. */
 export function provider() {
@@ -91,10 +91,11 @@ async function askGemini({ system, prompt, schemaHint, maxTokens = 2000, tempera
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
       generationConfig: {
         temperature,
-        maxOutputTokens: Math.max(maxTokens, 1024),
+        // Thinking tokens come out of this budget, so leave headroom or the answer is truncated away.
+        maxOutputTokens: Math.max(maxTokens, 1024) + 2048,
         responseMimeType: 'application/json',   // Gemini emits JSON natively rather than being asked to in the prompt
-        // 2.5 Flash thinks by default and can spend the whole output budget before writing anything.
-        ...(/^gemini-2\.5-flash/.test(model) ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+        // 3.x models always think; 'low' is the least any of them will do (they reject 'minimal').
+        thinkingLevel: 'low',
       },
     }),
   });

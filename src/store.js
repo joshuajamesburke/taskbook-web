@@ -23,7 +23,7 @@ const DEFAULT_SETTINGS = {
   apiKey: '',
   model: 'claude-opus-5',
   geminiKey: '',
-  geminiModel: 'gemini-2.5-flash',
+  geminiModel: 'gemini-3.5-flash-lite',
   autoCritique: true,
   showCompleted: false,
   smartSort: true,
@@ -86,6 +86,7 @@ export function applyPersisted(d) {
     settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) },
   });
   if (state.settings.aiMode === 'api') state.settings.aiMode = 'claude';   // the setting predates the Gemini option
+  if (/^gemini-2\.5/.test(state.settings.geminiModel || '')) state.settings.geminiModel = DEFAULT_SETTINGS.geminiModel;
   Object.assign(state.ui, d.ui || {});
   state.ui.multiSelect = new Set();
 }
