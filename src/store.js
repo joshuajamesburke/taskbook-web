@@ -32,6 +32,7 @@ const DEFAULT_SETTINGS = {
   gcalClientId: '',         // Google OAuth client ID — public by design, so it syncs
   gcalCalendarId: null,     // the "Taskbook" calendar, shared so a second device doesn't make another
   gcalBusy: true,           // plan time blocks around busy time in the primary calendar
+  gcalTimedTasks: true,     // a task with a due time gets an event of its own
 };
 
 export const state = {

@@ -346,6 +346,8 @@ button.chip:hover{background:var(--press);color:var(--ink-1)}
 .blk .bt{font-weight:500;color:var(--ink-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .blk .bm{color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .blk.ghost{background:transparent;box-shadow:inset 0 0 0 1px var(--line-strong)}
+.blk.busy{z-index:2;background:var(--block);color:var(--ink-3);box-shadow:inset 0 0 0 1px var(--line-strong);cursor:default;pointer-events:none}
+.blk.busy .bt{font-weight:400;color:var(--ink-3)}
 .blk.done{opacity:.5}
 .blk.done .bt{text-decoration:line-through}
 .unsched{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2);margin-bottom:var(--s-4);padding:var(--s-3) var(--s-4);border:1px solid var(--line);border-radius:var(--r-lg)}

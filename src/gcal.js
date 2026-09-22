@@ -6,7 +6,7 @@
    Browser-only OAuth: an access token lasts an hour and can't be
    renewed without a click, so an expired session asks for one.
    --------------------------------------------------------------- */
-import { ymd, pad, parseYmd } from './util.js';
+import { ymd, pad, parseYmd, hhmmToMin, minToHhmm } from './util.js';
 import { state, save, emit, onSave, getTask, getProject } from './store.js';
 import { toast } from './ui/shell.js';
 import { sync, supabaseToken } from './sync.js';
@@ -202,7 +202,14 @@ async function ensureCalendar() {
 /** Blocks that should exist as events. A finished task keeps its past sessions and loses the future ones. */
 function wantedBlocks(t) {
   const now = localIso(new Date());
-  return (t.timeBlock || []).filter((b) => b?.start && b?.end && (!t.completed || b.end <= now))
+  const blocks = (t.timeBlock || []).filter((b) => b?.start && b?.end);
+  // A task with a time but no sessions is an appointment: it earns one event of its own.
+  if (!blocks.length && state.settings.gcalTimedTasks && t.due?.date && t.due.time && !t.completed) {
+    const start = hhmmToMin(t.due.time);
+    const end = Math.min(1439, start + (t.duration || 30));   // never spill past midnight
+    return [{ start: `${t.due.date}T${minToHhmm(start)}`, end: `${t.due.date}T${minToHhmm(end)}`, due: true }];
+  }
+  return blocks.filter((b) => !t.completed || b.end <= now)
     .map((b) => ({ start: b.start, end: b.end })).sort((a, b) => a.start.localeCompare(b.start));
 }
 
@@ -308,7 +315,8 @@ async function pullChanges(cal) {
     if (!t || t.completed || !link) continue;   // not ours, or our own delete coming back
 
     if (ev.status === 'cancelled') {
-      t.timeBlock = (t.timeBlock || []).filter((b) => !(b.start === link.start && b.end === link.end));
+      if (link.due) { const due = { ...t.due }; delete due.time; t.due = due; }   // no longer an appointment
+      else t.timeBlock = (t.timeBlock || []).filter((b) => !(b.start === link.start && b.end === link.end));
       t.gcal = t.gcal.filter((h) => h !== link);
       changed = true;
       continue;
@@ -316,13 +324,21 @@ async function pullChanges(cal) {
     if (!ev.start?.dateTime || !ev.end?.dateTime) continue;   // turned into an all-day event: no time to take
     const start = localIso(new Date(ev.start.dateTime)), end = localIso(new Date(ev.end.dateTime));
     if (start === link.start && end === link.end) continue;   // our own write coming back
-    const block = (t.timeBlock || []).find((b) => b.start === link.start && b.end === link.end);
-    if (!block) continue;   // changed here as well; the push reconciles it
-    block.start = start; block.end = end;
+
+    if (link.due) {
+      // This event stands for the task's own time, so move the task rather than a session.
+      t.due = { ...t.due, date: start.slice(0, 10), time: start.slice(11) };
+      const length = hhmmToMin(end.slice(11)) - hhmmToMin(start.slice(11));
+      if (length > 0) t.duration = length;
+    } else {
+      const block = (t.timeBlock || []).find((b) => b.start === link.start && b.end === link.end);
+      if (!block) continue;   // changed here as well; the push reconciles it
+      block.start = start; block.end = end;
+    }
     link.start = start; link.end = end;
     changed = true;
   }
-  if (changed) { persist(); toast('Time blocks updated from Google Calendar'); }
+  if (changed) { persist(); toast('Updated from Google Calendar'); }
 }
 
 /* ---------------- busy time for the scheduler ---------------- */

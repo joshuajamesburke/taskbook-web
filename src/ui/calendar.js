@@ -10,6 +10,7 @@ import { state, getTask, updateTask, snapshot, emit, capacityForDay } from '../s
 import { taskRow } from './task.js';
 import { getDragId } from './task.js';
 import { openDetail } from './detail.js';
+import { busyOn } from '../gcal.js';
 /* removed: unused import from './composer.js' */
 import { menu, toastUndo, bar } from './shell.js';
 import { openAI } from './aipanel.js';
@@ -119,6 +120,17 @@ function renderTimeGrid(host, opts, days) {
       const r0 = first.getBoundingClientRect();
       const layer = el('div', { style: { position: 'absolute', left: (r0.left - gridRect.left) + 'px', top: (r0.top - gridRect.top) + 'px', width: r0.width + 'px', height: (h1 - h0) * (ROW + 1) + 'px', pointerEvents: 'none' } });
       layers.push({ day: d, node: layer });
+      // Meetings from Google Calendar, behind everything else: the scheduler already avoids them,
+      // and seeing them explains why. Busy time only — Taskbook never receives their titles.
+      for (const [bs, be] of busyOn(d)) {
+        if (be <= h0 * 60 || bs >= h1 * 60) continue;
+        const top = Math.max(0, ((bs - h0 * 60) / 60) * (ROW + 1));
+        const bottom = ((Math.min(be, h1 * 60) - h0 * 60) / 60) * (ROW + 1);
+        layer.append(el('div', {
+          class: 'blk busy', style: { top: top + 'px', height: Math.max(8, bottom - top - 2) + 'px' },
+          title: `Busy in Google Calendar · ${fmtTime(minToHhmm(bs))}–${fmtTime(minToHhmm(be))}`,
+        }, el('div', { class: 'bt' }, 'Busy')));
+      }
       for (const b of blocksFor(d)) {
         const s = hhmmToMin(b.start.slice(11)), e = hhmmToMin(b.end.slice(11));
         const top = ((s - h0 * 60) / 60) * (ROW + 1);
