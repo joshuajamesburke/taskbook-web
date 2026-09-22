@@ -358,6 +358,12 @@ async function refreshBusy() {
   emit();
 }
 
+/** What the last free/busy read produced, for the Settings line that says whether meetings arrived. */
+export function busyStatus() {
+  const m = readMeta();
+  return { count: (m.busy || []).length, checkedAt: m.busyAt || 0, days: BUSY_DAYS };
+}
+
 /** Meetings on `day` as [startMin, endMin] in local time. The scheduler treats them as taken. */
 export function busyOn(day) {
   if (!state.settings.gcalBusy || !readMeta().connected) return [];

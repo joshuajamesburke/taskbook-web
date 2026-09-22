@@ -7,7 +7,7 @@ import { modal, toast, confirmDialog, segmented } from './shell.js';
 import { sync, signIn, signOut, onSyncChange } from '../sync.js';
 import { todoist, connectTodoist, disconnectTodoist, setTodoistProject, flushTodoist, onTodoistChange } from '../todoist.js';
 import { CLAUDE_MODELS, GEMINI_MODELS, testProvider, llmStatus } from '../ai/llm.js';
-import { gcal, connectGcal, disconnectGcal, syncGcal, preloadGis, onGcalChange, needsOwnClientId } from '../gcal.js';
+import { gcal, connectGcal, disconnectGcal, syncGcal, preloadGis, onGcalChange, needsOwnClientId, busyStatus } from '../gcal.js';
 
 export function openSettings(tab = 'general') {
   const s = state.settings;
@@ -268,7 +268,12 @@ export function openSettings(tab = 'general') {
       field('Meetings', el('label', { class: 'flex clickable' },
         el('input', { type: 'checkbox', checked: s.gcalBusy, onChange: (e) => { s.gcalBusy = e.target.checked; commit(); emit(); } }),
         el('span', { class: 'small' }, 'Plan around my meetings, and show them in the calendar')),
-        'Taskbook sees only that you are busy — never what the meeting is.'),
+        (() => {
+          const b = busyStatus();
+          if (!s.gcalBusy) return 'Taskbook sees only that you are busy — never what the meeting is.';
+          if (!b.checkedAt) return 'No reading yet — press Sync now.';
+          return `${b.count} busy period${b.count === 1 ? '' : 's'} found in your main calendar over the next ${b.days} days, checked ${relTime(b.checkedAt)}. They show as grey blocks in the calendar. Meetings on your other calendars are not visible to Taskbook.`;
+        })()),
       field('Timed tasks', el('label', { class: 'flex clickable' },
         el('input', { type: 'checkbox', checked: s.gcalTimedTasks, onChange: (e) => { s.gcalTimedTasks = e.target.checked; commit(); } }),
         el('span', { class: 'small' }, 'Also add tasks that have a due time, not just time blocks')),
