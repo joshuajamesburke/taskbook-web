@@ -5,7 +5,7 @@
   "main": "worker/index.js",
   "assets": { "directory": ".", "binding": "ASSETS" },
   "vars": {
-    "GOOGLE_CLIENT_ID": "",
+    "GOOGLE_CLIENT_ID": "843481769133-bf61b3mum709ndrtek5l28qrba3g7vqv.apps.googleusercontent.com",
     "SUPABASE_URL": "https://vzgfjwswkotvvykwiqzd.supabase.co",
     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_r8mBWguvrFsEh6usCwmopw_RXm-8ozU"
   }

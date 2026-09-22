@@ -18,7 +18,7 @@ const GIS = 'https://accounts.google.com/gsi/client';
  * key in sync.js. Fill this in once and every user's setup is a single Connect click. Left empty,
  * Settings falls back to asking for one, which is only reasonable for a fork running on its own domain.
  */
-const APP_CLIENT_ID = '';
+const APP_CLIENT_ID = '843481769133-bf61b3mum709ndrtek5l28qrba3g7vqv.apps.googleusercontent.com';
 // The narrowest pair that covers this: manage only calendars this app created, and see busy/free elsewhere.
 const SCOPES = ['https://www.googleapis.com/auth/calendar.app.created', 'https://www.googleapis.com/auth/calendar.freebusy'];
 const META = 'taskbook.gcal';   // { connected, token, expiresAt, syncToken, known, busy, busyAt } — this browser only
