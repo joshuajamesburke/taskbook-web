@@ -290,8 +290,8 @@ button.chip:hover{background:var(--press);color:var(--ink-1)}
 /* ============================== composer ============================== */
 .composer{margin:var(--s-2) 0;padding:var(--s-3) var(--s-4);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r-lg);transition:border-color var(--dur) var(--ease)}
 .composer:focus-within{border-color:var(--ink-4)}
-.composer .ci{display:block;width:100%;background:none;border:0;outline:0;resize:none;overflow:hidden;font-size:14px;line-height:20px}
-.composer .cd{display:block;width:100%;margin-top:var(--s-1);background:none;border:0;outline:0;resize:none;overflow:hidden;font-size:13px;line-height:20px;color:var(--ink-2)}
+.composer .ci{display:block;width:100%;min-height:20px;background:none;border:0;outline:0;resize:none;overflow:hidden;font-size:14px;line-height:20px}
+.composer .cd{display:block;width:100%;min-height:20px;margin-top:var(--s-1);background:none;border:0;outline:0;resize:none;overflow:hidden;font-size:13px;line-height:20px;color:var(--ink-2)}
 .composer .cbar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2);margin-top:var(--s-3)}
 .composer .cfoot{display:flex;align-items:center;gap:var(--s-2);margin-top:var(--s-3);padding-top:var(--s-3);border-top:1px solid var(--line)}
 .parsed{display:flex;flex-wrap:wrap;gap:var(--s-1);margin-top:var(--s-2)}

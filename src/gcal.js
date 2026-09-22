@@ -9,10 +9,16 @@
 import { ymd, pad, parseYmd } from './util.js';
 import { state, save, emit, onSave, getTask, getProject } from './store.js';
 import { toast } from './ui/shell.js';
-import { sync } from './sync.js';
+import { sync, supabaseToken } from './sync.js';
 
 const API = 'https://www.googleapis.com/calendar/v3';
 const GIS = 'https://accounts.google.com/gsi/client';
+/**
+ * The OAuth client belongs to the app, not to each user — client ids are public, like the Supabase
+ * key in sync.js. Fill this in once and every user's setup is a single Connect click. Left empty,
+ * Settings falls back to asking for one, which is only reasonable for a fork running on its own domain.
+ */
+const APP_CLIENT_ID = '';
 // The narrowest pair that covers this: manage only calendars this app created, and see busy/free elsewhere.
 const SCOPES = ['https://www.googleapis.com/auth/calendar.app.created', 'https://www.googleapis.com/auth/calendar.freebusy'];
 const META = 'taskbook.gcal';   // { connected, token, expiresAt, syncToken, known, busy, busyAt } — this browser only
@@ -23,13 +29,14 @@ const BUSY_TTL = 5 * 60000;
 const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 /** status: 'off' | 'idle' | 'syncing' | 'expired' | 'error' */
-export const gcal = { status: 'off', error: null, lastAt: null };
+export const gcal = { status: 'off', error: null, lastAt: null, server: false };   // server: the Worker holds the grant
 
 const listeners = new Set();
 export const onGcalChange = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 function setStatus(s, error = null) {
   gcal.status = s;
   gcal.error = error;
+  gcal.server = !!readMeta().server;
   listeners.forEach((f) => f());
 }
 
@@ -54,8 +61,43 @@ export function preloadGis() {
 }
 
 /** Must run from a click. `consent` forces the permission screen; '' reuses an earlier grant. */
+/** True when this deployment has no app-wide client id and has to ask the user for one. */
+export const needsOwnClientId = () => !APP_CLIENT_ID;
+
+/**
+ * When the user is signed in to Taskbook and this deployment runs the Worker, Google's refresh token
+ * lives server-side: access tokens arrive on demand and nobody reconnects, ever. Both halves are
+ * optional — without either, everything falls back to the browser-only flow below.
+ */
+async function serverCall(path) {
+  const jwt = await supabaseToken();
+  if (!jwt) return { available: false };
+  let res;
+  try { res = await fetch(path, { method: 'POST', headers: { authorization: `Bearer ${jwt}` } }); }
+  catch { return { available: false }; }
+  if (res.status === 501 || !res.headers.get('content-type')?.includes('json')) return { available: false };
+  return { available: true, ok: res.ok, status: res.status, data: await res.json().catch(() => ({})) };
+}
+
+async function serverToken() {
+  const r = await serverCall('/api/gcal/token');
+  if (!r.available || !r.ok) return null;   // 404 means this account has not connected Google yet
+  patchMeta({ connected: true, server: true, token: r.data.access_token, expiresAt: Date.now() + (Number(r.data.expires_in) - 60) * 1000 });
+  return r.data.access_token;
+}
+
+/** A usable access token from wherever it can be had. */
+const ensureToken = async () => currentToken() || await serverToken();
+
 export async function connectGcal({ prompt = '' } = {}) {
-  const clientId = state.settings.gcalClientId?.trim();
+  // Preferred: hand off to Google through the Worker, which keeps the long-lived half.
+  const viaServer = await serverCall('/api/gcal/start');
+  if (viaServer.available && viaServer.ok && viaServer.data.url) {
+    patchMeta({ server: true });
+    location.href = viaServer.data.url;
+    return;
+  }
+  const clientId = APP_CLIENT_ID || state.settings.gcalClientId?.trim();
   if (!clientId) throw new Error('add your OAuth client ID first');
   const oauth = await preloadGis();
   const res = await new Promise((resolve, reject) => {
@@ -74,8 +116,9 @@ export async function connectGcal({ prompt = '' } = {}) {
 }
 
 export function disconnectGcal() {
-  const { token } = readMeta();
-  if (token) preloadGis().then((o) => o.revoke(token, () => {})).catch(() => {});
+  const { token, server } = readMeta();
+  if (server) serverCall('/api/gcal/disconnect').catch(() => {});   // revokes and forgets the stored grant
+  else if (token) preloadGis().then((o) => o.revoke(token, () => {})).catch(() => {});
   clearTimeout(timer); timer = null;
   try { localStorage.removeItem(META); } catch { /* private mode */ }
   busyCache = null;
@@ -90,9 +133,29 @@ let expiredToastShown = false;
 function markExpired() {
   patchMeta({ token: null });
   setStatus('expired');
+  armRenewal();
   if (expiredToastShown) return;
   expiredToastShown = true;
   toast('Google Calendar sign-in expired', { actionLabel: 'Reconnect', action: () => connectGcal().catch((e) => toast(`Could not reconnect: ${e.message}`)), ms: 15000 });
+}
+
+/**
+ * Google needs a real click before it will hand over a new token, so borrow the next one:
+ * an hour-old session renews itself while the user carries on, with the toast as the fallback.
+ */
+let renewArmed = false;
+function armRenewal() {
+  const m = readMeta();
+  if (renewArmed || !m.connected || m.server) return;   // the Worker renews on its own
+  renewArmed = true;
+  const onClick = async (e) => {
+    if (!e.isTrusted) return;
+    document.removeEventListener('click', onClick, true);
+    renewArmed = false;
+    try { await connectGcal({ prompt: '' }); }
+    catch { /* leave it to the Reconnect button */ }
+  };
+  document.addEventListener('click', onClick, true);
 }
 
 /* ---------------- api ---------------- */
@@ -312,7 +375,8 @@ export async function syncGcal() {
   if (running) { again = true; return; }
   // Let the account copy arrive first, so another device's event links are known before anything is created.
   if (!sync.ready || sync.status === 'syncing') { schedule(); return; }
-  if (!currentToken()) { markExpired(); return; }
+  if (!await ensureToken()) { markExpired(); return; }
+  if (readMeta().expiresAt - Date.now() < 5 * 60000) armRenewal();   // renew before anything fails
   running = true; again = false;
   setStatus('syncing');
   try {
@@ -339,7 +403,14 @@ export function startGcal() {
   const poll = () => { if (document.visibilityState === 'visible') schedule(0); };
   document.addEventListener('visibilitychange', poll);
   setInterval(poll, POLL);
+  // Coming back from Google through the Worker.
+  const landed = new URLSearchParams(location.search).get('gcal');
+  if (landed) {
+    history.replaceState(null, '', location.pathname);
+    if (landed === 'connected') { patchMeta({ connected: true, server: true }); toast('Connected to Google Calendar'); }
+    else toast(landed === 'denied' ? 'Google Calendar was not connected' : 'Connecting to Google Calendar failed');
+  }
   if (!readMeta().connected) return;
   gcal.status = currentToken() ? 'idle' : 'expired';
-  schedule(3000);
+  schedule(landed === 'connected' ? 0 : 3000);
 }

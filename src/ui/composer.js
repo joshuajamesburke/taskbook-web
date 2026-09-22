@@ -26,7 +26,12 @@ export function composer(ctx = {}) {
 
   let parsed = { content: '' };
 
-  const autosize = (t) => { t.style.height = 'auto'; t.style.height = Math.min(220, t.scrollHeight) + 'px'; };
+  // scrollHeight is 0 until the box is in the document, which would otherwise collapse the field to nothing
+  const autosize = (t) => {
+    if (!t.isConnected) return;
+    t.style.height = 'auto';
+    t.style.height = Math.min(220, t.scrollHeight) + 'px';
+  };
 
   function refresh() {
     parsed = parseQuickAdd(input.value, { projectId: draft.projectId, sectionId: draft.sectionId });
@@ -169,6 +174,7 @@ export function composer(ctx = {}) {
   ));
   document.body.append(ac);
   refresh();
+  requestAnimationFrame(() => { autosize(input); if (!desc.hidden) autosize(desc); });   // size once the caller has mounted it
   if (ctx.autofocus !== false) setTimeout(() => input.focus(), 20);
   box.destroy = () => ac.remove();
   return box;

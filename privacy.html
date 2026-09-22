@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taskbook — Privacy</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2326231F'/><path d='M10 16.5l4 4 8-9' fill='none' stroke='%23F7F5F0' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+  :root{
+    --canvas:#F7F5F0; --surface:#FCFBF8; --ink-1:#26231F; --ink-2:#57524A; --ink-3:#736D63;
+    --line:rgba(38,35,31,.08); --line-strong:rgba(38,35,31,.14); --accent:#4F6E5A;
+    --font:"Inter","InterVariable",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --canvas:#191816; --surface:#1F1E1B; --ink-1:#ECE8E0; --ink-2:#B0AA9F; --ink-3:#8C877D;
+      --line:rgba(236,232,224,.07); --line-strong:rgba(236,232,224,.13); --accent:#A3C0AB;
+      color-scheme:dark;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:48px 20px 96px;background:var(--canvas);color:var(--ink-1);font-family:var(--font);
+       font-size:15px;line-height:24px;-webkit-font-smoothing:antialiased}
+  main{max-width:680px;margin:0 auto}
+  .mark{display:flex;align-items:center;gap:8px;margin-bottom:32px;font-weight:600;letter-spacing:-.01em}
+  .mark svg{width:24px;height:24px}
+  h1{margin:0 0 4px;font-size:28px;line-height:36px;letter-spacing:-.02em}
+  .updated{margin:0 0 32px;color:var(--ink-3);font-size:13px}
+  h2{margin:40px 0 8px;font-size:17px;line-height:24px;letter-spacing:-.01em}
+  p,ul{margin:0 0 12px;color:var(--ink-2)}
+  ul{padding-left:20px}
+  li{margin-bottom:6px}
+  strong{color:var(--ink-1);font-weight:600}
+  a{color:var(--accent)}
+  .card{margin:24px 0;padding:16px;background:var(--surface);border:1px solid var(--line-strong);border-radius:8px}
+  .card p:last-child{margin-bottom:0}
+  table{width:100%;border-collapse:collapse;margin:0 0 12px}
+  th,td{padding:8px 12px 8px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);font-size:14px;line-height:20px}
+  th{color:var(--ink-1);font-weight:600}
+  td{color:var(--ink-2)}
+  footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+  <div class="mark">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M10 16.5l4 4 8-9" fill="none" stroke="#F7F5F0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Taskbook</span>
+  </div>
+
+  <h1>Privacy</h1>
+  <p class="updated">Last updated 22 September 2026</p>
+
+  <p>Taskbook is a task manager that runs in your browser. It works with no account at all, and every
+    connection to an outside service is optional and switched on by you.</p>
+
+  <div class="card">
+    <p><strong>The short version.</strong> Your tasks live in your browser. If you sign in, a copy is
+      stored in Taskbook's database so your devices agree. Nothing is sold, shared or used for
+      advertising, and there is no tracking or analytics of any kind.</p>
+  </div>
+
+  <h2>What is stored, and where</h2>
+  <table>
+    <tr><th>Data</th><th>Where it lives</th></tr>
+    <tr><td>Tasks, projects, labels, settings</td><td>Your browser's local storage, on your device</td></tr>
+    <tr><td>Your email address, if you sign in</td><td>Supabase (our database host), to identify your account</td></tr>
+    <tr><td>A copy of your tasks, if you signed in</td><td>Supabase, readable only by your account</td></tr>
+    <tr><td>API keys you paste in (Claude, Gemini, Todoist)</td><td>Your browser only — never uploaded, even when you are signed in</td></tr>
+  </table>
+  <p>Signing in uses a one-time link sent to your email address; Taskbook never sees or stores a password.</p>
+
+  <h2>Google Calendar</h2>
+  <p>If you connect Google Calendar, Taskbook asks for the two narrowest permissions Google offers for
+    this purpose:</p>
+  <ul>
+    <li><strong>Manage calendars this app created</strong> — Taskbook makes a calendar named "Taskbook"
+      and writes your scheduled time blocks there as events. It cannot see or change any of your other
+      calendars or their events.</li>
+    <li><strong>See your availability</strong> — Taskbook reads only whether you are busy or free, so it
+      never schedules work on top of a meeting. It does not receive the titles, guests, locations or
+      any other details of those events.</li>
+  </ul>
+  <p>What leaves Taskbook is the title of a task you have scheduled, its project name, and the times of
+    the block. Your Google sign-in is held in your browser and is used only to make these calls.
+    Disconnecting stops all access immediately; the "Taskbook" calendar and its events stay in your
+    Google Calendar until you delete them.</p>
+  <p>Taskbook's use of information received from Google APIs follows the
+    <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services
+    User Data Policy</a>, including its Limited Use requirements. Google Calendar data is never used for
+    advertising, never sold, never used to train any AI model, and is never read by a human except where
+    you ask for support or the law requires it.</p>
+
+  <h2>Todoist</h2>
+  <p>If you connect Todoist with a personal API token, tasks in the projects you tick are sent to your
+    Todoist account, and changes you make there come back. The token stays in your browser.</p>
+
+  <h2>The assistant</h2>
+  <p>Taskbook's planning assistant runs on your own device by default, with no network access at all.
+    If you add an API key, the parts that benefit from judgement are sent to the provider you chose —
+    Anthropic (Claude) or Google (Gemini) — under your own account and their terms. The text sent is the
+    task or project you asked about: its title, description, dates and estimates.</p>
+  <p>Free-tier Gemini usage can be used by Google to improve its products; paid Anthropic and Google API
+    usage is not used to train models. Choose accordingly for sensitive work, or leave the assistant
+    on-device.</p>
+
+  <h2>Deleting your data</h2>
+  <ul>
+    <li><strong>On this device:</strong> Settings → Data → Erase all data.</li>
+    <li><strong>A connection:</strong> Settings → the relevant tab → Disconnect. This revokes Taskbook's
+      access; data already sent to that service is governed by that service and can be deleted there.</li>
+    <li><strong>Your account and its stored copy:</strong> email the address below and it will be deleted.</li>
+  </ul>
+
+  <h2>Other things worth saying plainly</h2>
+  <ul>
+    <li>There are no cookies used for tracking, no advertising, and no third-party analytics.</li>
+    <li>Your data is not sold, rented, or shared with anyone; the services above receive only what is
+      needed for the feature you switched on.</li>
+    <li>Taskbook is not intended for children under 13.</li>
+    <li>If this policy changes, the date at the top changes with it.</li>
+  </ul>
+
+  <h2>Contact</h2>
+  <p>Questions, or a deletion request: <a href="mailto:REPLACE-WITH-YOUR-SUPPORT-EMAIL">REPLACE-WITH-YOUR-SUPPORT-EMAIL</a></p>
+
+  <footer><a href="/">← Back to Taskbook</a></footer>
+</main>
+</body>
+</html>

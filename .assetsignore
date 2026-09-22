@@ -11,3 +11,4 @@ bun.lock
 bun.lockb
 serve.mjs
 README.md
+worker

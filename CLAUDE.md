@@ -103,14 +103,17 @@ that use it.
 deletions made there back into the blocks, and reads free/busy from the primary calendar so
 `schedule.js`'s `pinned()` treats meetings as taken (`busyOn(day)`).
 
-- Browser-only OAuth via Google Identity Services' token client. Scopes are deliberately the narrowest:
-  `calendar.app.created` (only calendars this app made) + `calendar.freebusy` (availability, no titles).
-  The OAuth client ID is public and lives in `state.settings.gcalClientId`; the access token lives in
-  `localStorage['taskbook.gcal']` and is never put in `state`.
-- **Access tokens last an hour and cannot be renewed without a user click** (the Google popup is blocked
-  otherwise). An expired session shows a Reconnect toast; `preloadGis()` runs when the Settings tab opens
-  so the click isn't spent waiting for the script. Silent renewal would need a server holding a refresh
-  token (a Worker route + client secret).
+- Scopes are deliberately the narrowest: `calendar.app.created` (only calendars this app made) +
+  `calendar.freebusy` (availability, no titles). Access tokens live in `localStorage['taskbook.gcal']`
+  and never in `state`.
+- **Two sign-in paths.** Preferred: `worker/index.js` holds the refresh token per user, so a signed-in
+  user connects once and never reconnects. Fallback (signed out, or a deployment without the Worker
+  configured): Google Identity Services in the browser, where tokens last an hour — `armRenewal()`
+  borrows the user's next click to renew silently, with a Reconnect toast behind it, and `preloadGis()`
+  runs when the Settings tab opens so the click isn't spent loading a script.
+- **`APP_CLIENT_ID` in `gcal.js` is the app's own OAuth client id** (public, like the Supabase key).
+  Filled in, nobody ever sees Google Cloud Console — that is the point; `state.settings.gcalClientId`
+  is only a fallback for forks on another domain (`needsOwnClientId()` drives the Settings field).
 - Identity is a set diff, not per-block ids: every writer replaces `timeBlock` wholesale, so `t.gcal`
   holds the last-synced `{id, start, end, s}` per event and each pass pairs wanted blocks with events —
   same times first, then leftovers in order (a move), then create/delete the rest. Pull matches an event
@@ -120,12 +123,31 @@ deletions made there back into the blocks, and reads free/busy from the primary 
 - `gcalCalendarId` is in `state.settings` so a second device reuses the calendar; a pass waits for
   `sync.ready` for the same reason.
 
+## The Worker
+
+`worker/index.js` is the only server-side code, and exists solely so Google sign-in survives past an
+hour for every user. Static assets answer first; only `/api/*` reaches it. Routes:
+`POST /api/gcal/start` (→ Google consent URL, state HMAC-signed), `GET /api/gcal/callback` (code →
+refresh token, stored per user), `POST /api/gcal/token` (→ short-lived access token), and
+`POST /api/gcal/disconnect`. Callers authenticate with their Supabase JWT, which the Worker checks
+against `/auth/v1/user`.
+
+- Secrets (`npx wrangler secret put …`, never in `wrangler.jsonc`): `GOOGLE_CLIENT_SECRET`,
+  `SUPABASE_SERVICE_ROLE_KEY`, `STATE_SECRET`. Vars in `wrangler.jsonc`: `GOOGLE_CLIENT_ID`,
+  `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`.
+- Needs `public.google_tokens` (`user_id` PK → `auth.users`, `refresh_token`, `updated_at`) with RLS on
+  and **no policies**: only the service role touches it, so no user can read another's grant.
+- Missing secrets make every `/api/*` return 501, which the front end reads as "no server" and falls
+  back to the browser flow — so a fork deploys and works without configuring any of this.
+- `worker` is in `.assetsignore`; without that the source would be served as a static file.
+
 ## Deploy
 
-Cloudflare Workers static assets, auto-deployed on push to `main`:
+Cloudflare Workers static assets plus the Worker above, auto-deployed on push to `main`:
 <https://taskbook.vtcjoshua.workers.dev>
 
 - Build command: empty. Deploy command: `npx wrangler deploy`. Manual deploy: the same command locally.
+- `privacy.html` is served at `/privacy.html` and is what Google's OAuth verification points at.
 - `wrangler.jsonc` serves the repo root; `.assetsignore` keeps `node_modules`, `README.md`, `serve.mjs`
   and the config files from being published. **A missing `wrangler.jsonc` makes Wrangler self-configure on
   the build server and upload `node_modules`, which fails on the 25 MiB per-file limit.**

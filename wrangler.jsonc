@@ -1,5 +1,14 @@
 {
   "name": "taskbook-web",
   "compatibility_date": "2026-09-11",
-  "assets": { "directory": "." }
+  // Static assets answer first; only /api/* reaches the Worker (see worker/index.js).
+  "main": "worker/index.js",
+  "assets": { "directory": ".", "binding": "ASSETS" },
+  "vars": {
+    "GOOGLE_CLIENT_ID": "",
+    "SUPABASE_URL": "https://vzgfjwswkotvvykwiqzd.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_r8mBWguvrFsEh6usCwmopw_RXm-8ozU"
+  }
+  // Secrets (never in this file): GOOGLE_CLIENT_SECRET, SUPABASE_SERVICE_ROLE_KEY, STATE_SECRET
+  // npx wrangler secret put GOOGLE_CLIENT_SECRET
 }

@@ -1,0 +1,186 @@
+/* ---------------------------------------------------------------
+   worker/index.js — the only server Taskbook has.
+   It exists for one reason: a browser cannot hold a Google refresh
+   token, so every user would have to click Reconnect each hour.
+   Here the client secret stays server-side, each user's refresh
+   token is kept in Supabase, and the browser is handed short-lived
+   access tokens on demand.
+   Everything else on the domain is static assets.
+   --------------------------------------------------------------- */
+
+const GOOGLE_AUTH = 'https://accounts.google.com/o/oauth2/v2/auth';
+const GOOGLE_TOKEN = 'https://oauth2.googleapis.com/token';
+const GOOGLE_REVOKE = 'https://oauth2.googleapis.com/revoke';
+const SCOPES = 'https://www.googleapis.com/auth/calendar.app.created https://www.googleapis.com/auth/calendar.freebusy';
+const STATE_TTL = 10 * 60 * 1000;
+
+const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+const b64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64url = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+
+/* ---------------- signed state ---------------- */
+async function hmac(secret, data) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return crypto.subtle.sign('HMAC', key, new TextEncoder().encode(data));
+}
+async function signState(env, payload) {
+  const body = b64url(new TextEncoder().encode(JSON.stringify(payload)));
+  return `${body}.${b64url(await hmac(env.STATE_SECRET, body))}`;
+}
+async function readState(env, state) {
+  const [body, sig] = String(state || '').split('.');
+  if (!body || !sig) return null;
+  const expected = b64url(await hmac(env.STATE_SECRET, body));
+  if (sig.length !== expected.length) return null;
+  const ok = crypto.subtle.timingSafeEqual
+    ? crypto.subtle.timingSafeEqual(unb64url(sig), unb64url(expected))
+    : sig === expected;
+  if (!ok) return null;
+  const payload = JSON.parse(new TextDecoder().decode(unb64url(body)));
+  return payload.exp > Date.now() ? payload : null;
+}
+
+/* ---------------- Supabase ---------------- */
+/** Who is calling, according to their Supabase session. */
+async function userFrom(request, env) {
+  const auth = request.headers.get('authorization') || '';
+  if (!auth.startsWith('Bearer ')) return null;
+  const res = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
+    headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, authorization: auth },
+  });
+  if (!res.ok) return null;
+  const user = await res.json();
+  return user?.id ? user : null;
+}
+
+const restHeaders = (env) => ({
+  apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+  authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+  'content-type': 'application/json',
+});
+
+async function saveRefreshToken(env, userId, refreshToken) {
+  const res = await fetch(`${env.SUPABASE_URL}/rest/v1/google_tokens`, {
+    method: 'POST',
+    headers: { ...restHeaders(env), Prefer: 'resolution=merge-duplicates' },
+    body: JSON.stringify({ user_id: userId, refresh_token: refreshToken, updated_at: new Date().toISOString() }),
+  });
+  if (!res.ok) throw new Error(`could not store the Google connection (${res.status})`);
+}
+async function loadRefreshToken(env, userId) {
+  const res = await fetch(`${env.SUPABASE_URL}/rest/v1/google_tokens?user_id=eq.${userId}&select=refresh_token`, { headers: restHeaders(env) });
+  if (!res.ok) return null;
+  const rows = await res.json();
+  return rows?.[0]?.refresh_token || null;
+}
+async function deleteRefreshToken(env, userId) {
+  await fetch(`${env.SUPABASE_URL}/rest/v1/google_tokens?user_id=eq.${userId}`, { method: 'DELETE', headers: restHeaders(env) });
+}
+
+/* ---------------- routes ---------------- */
+const redirectUri = (url) => `${url.origin}/api/gcal/callback`;
+
+/** Step 1: the app asks where to send the user. */
+async function start(request, env, url) {
+  const user = await userFrom(request, env);
+  if (!user) return json({ error: 'sign in to Taskbook first' }, 401);
+  const state = await signState(env, { u: user.id, exp: Date.now() + STATE_TTL });
+  const auth = new URL(GOOGLE_AUTH);
+  auth.search = new URLSearchParams({
+    client_id: env.GOOGLE_CLIENT_ID,
+    redirect_uri: redirectUri(url),
+    response_type: 'code',
+    scope: SCOPES,
+    access_type: 'offline',       // this is what yields a refresh token
+    prompt: 'consent',            // without it Google withholds the refresh token on repeat grants
+    include_granted_scopes: 'true',
+    state,
+  }).toString();
+  return json({ url: auth.toString() });
+}
+
+/** Step 2: Google sends the user back here with a code. */
+async function callback(request, env, url) {
+  const back = (params) => Response.redirect(`${url.origin}/?${new URLSearchParams(params)}`, 302);
+  if (url.searchParams.get('error')) return back({ gcal: 'denied' });
+  const state = await readState(env, url.searchParams.get('state'));
+  const code = url.searchParams.get('code');
+  if (!state || !code) return back({ gcal: 'failed' });
+
+  const res = await fetch(GOOGLE_TOKEN, {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      code,
+      client_id: env.GOOGLE_CLIENT_ID,
+      client_secret: env.GOOGLE_CLIENT_SECRET,
+      redirect_uri: redirectUri(url),
+      grant_type: 'authorization_code',
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.refresh_token) return back({ gcal: 'failed' });
+  try { await saveRefreshToken(env, state.u, data.refresh_token); }
+  catch { return back({ gcal: 'failed' }); }
+  return back({ gcal: 'connected' });
+}
+
+/** Step 3: hand the browser a short-lived access token whenever it needs one. */
+async function token(request, env) {
+  const user = await userFrom(request, env);
+  if (!user) return json({ error: 'sign in to Taskbook first' }, 401);
+  const refresh = await loadRefreshToken(env, user.id);
+  if (!refresh) return json({ error: 'not connected' }, 404);
+
+  const res = await fetch(GOOGLE_TOKEN, {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      refresh_token: refresh,
+      client_id: env.GOOGLE_CLIENT_ID,
+      client_secret: env.GOOGLE_CLIENT_SECRET,
+      grant_type: 'refresh_token',
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    // The user revoked access in their Google account, or the grant expired.
+    if (data.error === 'invalid_grant') { await deleteRefreshToken(env, user.id); return json({ error: 'not connected' }, 404); }
+    return json({ error: data.error_description || 'Google refused the refresh' }, 502);
+  }
+  return json({ access_token: data.access_token, expires_in: data.expires_in });
+}
+
+async function disconnect(request, env) {
+  const user = await userFrom(request, env);
+  if (!user) return json({ error: 'sign in to Taskbook first' }, 401);
+  const refresh = await loadRefreshToken(env, user.id);
+  if (refresh) {
+    await fetch(GOOGLE_REVOKE, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ token: refresh }),
+    }).catch(() => {});
+    await deleteRefreshToken(env, user.id);
+  }
+  return json({ ok: true });
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    if (!env.GOOGLE_CLIENT_SECRET || !env.SUPABASE_SERVICE_ROLE_KEY || !env.STATE_SECRET) {
+      return json({ error: 'server-side Google sign-in is not configured on this deployment' }, 501);
+    }
+    try {
+      if (url.pathname === '/api/gcal/start' && request.method === 'POST') return await start(request, env, url);
+      if (url.pathname === '/api/gcal/callback' && request.method === 'GET') return await callback(request, env, url);
+      if (url.pathname === '/api/gcal/token' && request.method === 'POST') return await token(request, env);
+      if (url.pathname === '/api/gcal/disconnect' && request.method === 'POST') return await disconnect(request, env);
+    } catch (e) {
+      return json({ error: e.message || 'server error' }, 500);
+    }
+    return json({ error: 'not found' }, 404);
+  },
+};

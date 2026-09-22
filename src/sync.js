@@ -161,6 +161,16 @@ export async function signIn(email) {
   if (error) throw error;
 }
 
+/** The current Supabase session token, for calls to our own Worker. Null when signed out. */
+export async function supabaseToken() {
+  if (!sync.user) return null;
+  try {
+    const sb = await connect();
+    const { data } = await sb.auth.getSession();
+    return data.session?.access_token || null;
+  } catch { return null; }
+}
+
 export async function signOut() {
   if (pushTimer) await push();
   const sb = await connect();

@@ -7,7 +7,7 @@ import { modal, toast, confirmDialog, segmented } from './shell.js';
 import { sync, signIn, signOut, onSyncChange } from '../sync.js';
 import { todoist, connectTodoist, disconnectTodoist, setTodoistProject, flushTodoist, onTodoistChange } from '../todoist.js';
 import { CLAUDE_MODELS, GEMINI_MODELS, testProvider, llmStatus } from '../ai/llm.js';
-import { gcal, connectGcal, disconnectGcal, syncGcal, preloadGis, onGcalChange } from '../gcal.js';
+import { gcal, connectGcal, disconnectGcal, syncGcal, preloadGis, onGcalChange, needsOwnClientId } from '../gcal.js';
 
 export function openSettings(tab = 'general') {
   const s = state.settings;
@@ -228,7 +228,7 @@ export function openSettings(tab = 'general') {
     preloadGis().catch(() => {});   // so the Google window can open straight from the click
     const signIn = (label, prompt, cls = 'btn primary') => {
       const btn = el('button', {
-        class: cls, disabled: !s.gcalClientId, onClick: async () => {
+        class: cls, disabled: needsOwnClientId() && !s.gcalClientId, onClick: async () => {
           btn.disabled = true;
           try { await connectGcal({ prompt }); toast('Connected to Google Calendar'); }
           catch (err) { toast(`Could not connect: ${err.message}`, { ms: 10000 }); }
@@ -246,8 +246,9 @@ export function openSettings(tab = 'general') {
       return el('div', {},
         el('div', { class: 'card2' }, el('div', { class: 'c2b' },
           'Time blocks appear on a “Taskbook” calendar in Google Calendar, and moving or deleting one there moves or clears it here. The scheduler also reads when your main calendar is busy, so it never plans work on top of a meeting. Taskbook only writes to its own calendar, and sees your other events as busy or free — never their titles.')),
-        field('OAuth client ID', clientId,
-          `One-time setup in Google Cloud Console: enable the Google Calendar API, create an OAuth client ID of type “Web application”, and add ${location.origin} as an authorised JavaScript origin.`),
+        // A deployment with its own client id asks nobody for one: Connect is the whole setup.
+        needsOwnClientId() ? field('OAuth client ID', clientId,
+          `This copy of Taskbook has no client ID of its own. In Google Cloud Console: enable the Google Calendar API, create an OAuth client ID of type “Web application”, and add ${location.origin} as an authorised JavaScript origin.`) : null,
         signIn('Connect Google Calendar', 'consent'),
       );
     }
@@ -255,7 +256,9 @@ export function openSettings(tab = 'general') {
     const status = {
       idle: gcal.lastAt ? `Up to date · last synced ${relTime(gcal.lastAt)}` : 'Connected',
       syncing: 'Syncing…',
-      expired: 'Google sign-ins last an hour in a browser app. Reconnect to keep syncing.',
+      expired: gcal.server
+        ? 'Reconnecting to Google…'
+        : 'Google sign-ins last an hour in a browser app. Taskbook renews on your next click — or reconnect here.',
       error: `Stopped: ${gcal.error}`,
     }[gcal.status];
 
@@ -308,6 +311,7 @@ export function openSettings(tab = 'general') {
         },
       }, icon('trash'), 'Erase all data')),
       el('div', { class: 'hint' }, `${state.tasks.length} tasks · ${state.projects.length} projects · ${state.labels.length} labels · ${state.filters.length} filters`),
+      el('div', { class: 'hint' }, el('a', { href: '/privacy.html', target: '_blank', rel: 'noopener' }, 'What Taskbook stores, and where')),
     );
   }
 
