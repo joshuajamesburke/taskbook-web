@@ -49,6 +49,11 @@ function connect() {
     sb.auth.onAuthStateChange((event, session) => {
       const user = session?.user ?? null;
       if (!user) sync.ready = true;
+      // Only present in the session right after consent, so it has to be handed on immediately.
+      if (session?.provider_refresh_token) {
+        const grant = session.provider_refresh_token;
+        setTimeout(() => grantListeners.forEach((f) => f(grant)), 0);
+      }
       if (user?.id === sync.user?.id) { if (user) sync.user = user; return; }
       sync.user = user;
       if (!user) { clearTimeout(pushTimer); pushTimer = null; sync.lastSyncedAt = null; setStatus('off'); return; }
@@ -155,6 +160,27 @@ async function reconcile(user) {
 }
 
 /* ---------------- public ---------------- */
+/**
+ * Google hands back a long-lived calendar grant exactly once, in the session that follows consent.
+ * gcal.js listens here and passes it to the Worker, so signing in can connect the calendar too.
+ */
+const grantListeners = new Set();
+export const onGoogleGrant = (fn) => { grantListeners.add(fn); return () => grantListeners.delete(fn); };
+
+/** `scopes` empty signs in only; with calendar scopes, one Google screen covers both. */
+export async function signInWithGoogle({ scopes = '' } = {}) {
+  const sb = await connect();
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: location.origin + location.pathname,
+      // access_type/prompt are what make Google return the long-lived half at all
+      ...(scopes ? { scopes, queryParams: { access_type: 'offline', prompt: 'consent' } } : {}),
+    },
+  });
+  if (error) throw error;
+}
+
 export async function signIn(email) {
   const sb = await connect();
   const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });

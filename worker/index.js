@@ -151,6 +151,36 @@ async function token(request, env) {
   return json({ access_token: data.access_token, expires_in: data.expires_in });
 }
 
+/**
+ * Alternative to the whole dance above: the app signed in with Google, the user ticked the calendar
+ * permissions there, and Supabase handed the long-lived half to the browser. Take it, but only after
+ * checking with Google that it works and carries the scopes we need.
+ */
+async function adopt(request, env) {
+  const user = await userFrom(request, env);
+  if (!user) return json({ error: 'sign in to Taskbook first' }, 401);
+  const { refresh_token: refresh } = await request.json().catch(() => ({}));
+  if (!refresh) return json({ error: 'no token supplied' }, 400);
+
+  const res = await fetch(GOOGLE_TOKEN, {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      refresh_token: refresh,
+      client_id: env.GOOGLE_CLIENT_ID,
+      client_secret: env.GOOGLE_CLIENT_SECRET,
+      grant_type: 'refresh_token',
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) return json({ error: data.error_description || 'Google refused that token' }, 400);
+  const granted = String(data.scope || '');
+  if (!SCOPES.split(' ').every((s) => granted.includes(s))) return json({ error: 'the calendar permissions were not granted' }, 400);
+
+  await saveRefreshToken(env, user.id, refresh);
+  return json({ ok: true });
+}
+
 async function disconnect(request, env) {
   const user = await userFrom(request, env);
   if (!user) return json({ error: 'sign in to Taskbook first' }, 401);
@@ -177,6 +207,7 @@ export default {
       if (url.pathname === '/api/gcal/start' && request.method === 'POST') return await start(request, env, url);
       if (url.pathname === '/api/gcal/callback' && request.method === 'GET') return await callback(request, env, url);
       if (url.pathname === '/api/gcal/token' && request.method === 'POST') return await token(request, env);
+      if (url.pathname === '/api/gcal/adopt' && request.method === 'POST') return await adopt(request, env);
       if (url.pathname === '/api/gcal/disconnect' && request.method === 'POST') return await disconnect(request, env);
     } catch (e) {
       return json({ error: e.message || 'server error' }, 500);

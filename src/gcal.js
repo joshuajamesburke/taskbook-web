@@ -9,7 +9,7 @@
 import { ymd, pad, parseYmd, hhmmToMin, minToHhmm } from './util.js';
 import { state, save, emit, onSave, getTask, getProject } from './store.js';
 import { toast } from './ui/shell.js';
-import { sync, supabaseToken } from './sync.js';
+import { sync, supabaseToken, onGoogleGrant } from './sync.js';
 
 const API = 'https://www.googleapis.com/calendar/v3';
 const GIS = 'https://accounts.google.com/gsi/client';
@@ -68,6 +68,9 @@ export function preloadGis() {
   return gisLoading;
 }
 
+/** The permissions to ask for when signing in with Google covers the calendar too. */
+export const CALENDAR_SCOPES = SCOPES.join(' ');
+
 /** True when this deployment has no app-wide client id and has to ask the user for one. */
 export const needsOwnClientId = () => !APP_CLIENT_ID;
 
@@ -76,11 +79,17 @@ export const needsOwnClientId = () => !APP_CLIENT_ID;
  * lives server-side: access tokens arrive on demand and nobody reconnects, ever. Both halves are
  * optional — without either, everything falls back to the browser-only flow below.
  */
-async function serverCall(path) {
+async function serverCall(path, body = null) {
   const jwt = await supabaseToken();
   if (!jwt) return { available: false };
   let res;
-  try { res = await fetch(path, { method: 'POST', headers: { authorization: `Bearer ${jwt}` } }); }
+  try {
+    res = await fetch(path, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${jwt}`, ...(body ? { 'content-type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  }
   catch { return { available: false }; }
   if (res.status === 501 || !res.headers.get('content-type')?.includes('json')) return { available: false };
   return { available: true, ok: res.ok, status: res.status, data: await res.json().catch(() => ({})) };
@@ -482,7 +491,23 @@ export async function syncGcal() {
   }
 }
 
+/**
+ * Signing in with Google, with the calendar boxes ticked, yields a grant the Worker can keep —
+ * so the calendar is connected without a second trip to Google.
+ */
+async function adoptGoogleGrant(refreshToken) {
+  const r = await serverCall('/api/gcal/adopt', { refresh_token: refreshToken });
+  if (!r.available || !r.ok) return;   // no Worker, or the calendar permissions were not granted
+  patchMeta({ connected: true, server: true });
+  expiredToastShown = false;
+  setStatus('idle');
+  toast('Google Calendar connected');
+  pollFast();
+  schedule(0);
+}
+
 export function startGcal() {
+  onGoogleGrant(adoptGoogleGrant);
   onSave(() => { pollFast(); schedule(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { pollFast(); schedule(0); } });
   // Coming back from Google through the Worker.

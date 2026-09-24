@@ -62,6 +62,12 @@ Other pieces worth knowing: `nlp.js` parses quick-add text ("tomorrow at 2pm for
 `public.taskbooks` (`user_id` primary key, `data` jsonb, RLS on), magic-link email auth, project
 `vzgfjwswkotvvykwiqzd`. The publishable key in that file is meant to be public; RLS is what protects rows.
 
+- Two ways in: `signInWithGoogle()` (Supabase's Google provider) and the magic link. Keep both — Google
+  is the default path, the link is the fallback when Google sign-in is unavailable.
+- Signing in with Google can carry the calendar grant: with `CALENDAR_SCOPES` plus `access_type=offline`
+  and `prompt=consent`, Supabase returns `provider_refresh_token` **only in the session right after
+  consent**, so `onGoogleGrant()` fires immediately and gcal.js posts it to `/api/gcal/adopt`. Google
+  withholds it on a repeat grant, and the Calendar tab's own Connect flow is the fallback.
 - The browser is always the working copy. Sync is additive — signed out and offline must keep working.
 - Uploads are debounced 1.5s behind `onSave`; a `taskbook.sync` meta entry tracks `{userId, dirty, cloudAt}`
   so edits made offline push on the next load.
@@ -100,12 +106,20 @@ that use it.
 ## Google Calendar (optional)
 
 `src/gcal.js` writes time blocks to a calendar Taskbook creates for itself ("Taskbook"), pulls moves and
-deletions made there back into the blocks, and reads free/busy from the primary calendar so
-`schedule.js`'s `pinned()` treats meetings as taken (`busyOn(day)`).
+deletions made there back into the blocks, and reads busy times across the user's calendars so
+`schedule.js`'s `pinned()` treats them as taken (`busyOn(day)`) and the calendar view can draw them.
 
 - Scopes are deliberately the narrowest: `calendar.app.created` (only calendars this app made) +
-  `calendar.freebusy` (availability, no titles). Access tokens live in `localStorage['taskbook.gcal']`
-  and never in `state`.
+  `calendar.freebusy` (availability) + `calendar.calendarlist.readonly` (calendar names, so shared and
+  work calendars can be included — reading only the primary one was why nothing showed up). **Event
+  contents are never requested**: the UI says "Busy" and the cache holds times only. Don't "improve" this
+  by reading events; the user asked for busy-only twice. Access tokens live in
+  `localStorage['taskbook.gcal']` and never in `state`.
+- A task with a due time but no sessions syncs as its own event (`gcalTimedTasks`); its `t.gcal` entry is
+  marked `due: true`, so a move in Google updates `t.due`/`t.duration` rather than a block.
+- Polling backs off while nothing changes (`POLL_STEPS`: 1m → 3m → 10m → 30m). A local save, tab focus,
+  or any change found on either side calls `noteChange()`/`pollFast()` and resets it. A hidden tab makes
+  no calls. Idle costs ~4 requests an hour; don't reintroduce a fixed interval.
 - **Two sign-in paths.** Preferred: `worker/index.js` holds the refresh token per user, so a signed-in
   user connects once and never reconnects. Fallback (signed out, or a deployment without the Worker
   configured): Google Identity Services in the browser, where tokens last an hour — `armRenewal()`
@@ -129,7 +143,9 @@ deletions made there back into the blocks, and reads free/busy from the primary 
 hour for every user. Static assets answer first; only `/api/*` reaches it. Routes:
 `POST /api/gcal/start` (→ Google consent URL, state HMAC-signed), `GET /api/gcal/callback` (code →
 refresh token, stored per user), `POST /api/gcal/token` (→ short-lived access token), and
-`POST /api/gcal/disconnect`. Callers authenticate with their Supabase JWT, which the Worker checks
+`POST /api/gcal/adopt` (takes a grant captured during Google sign-in, after checking with Google that
+it works and carries all three scopes), and `POST /api/gcal/disconnect`. Callers authenticate with their
+Supabase JWT, which the Worker checks
 against `/auth/v1/user`.
 
 - Secrets (`npx wrangler secret put …`, never in `wrangler.jsonc`): `GOOGLE_CLIENT_SECRET`,
