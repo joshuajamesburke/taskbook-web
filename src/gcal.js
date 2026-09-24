@@ -81,7 +81,7 @@ export const needsOwnClientId = () => !APP_CLIENT_ID;
  */
 async function serverCall(path, body = null) {
   const jwt = await supabaseToken();
-  if (!jwt) return { available: false };
+  if (!jwt) return { available: false, reason: 'signed-out' };
   let res;
   try {
     res = await fetch(path, {
@@ -90,8 +90,10 @@ async function serverCall(path, body = null) {
       body: body ? JSON.stringify(body) : undefined,
     });
   }
-  catch { return { available: false }; }
-  if (res.status === 501 || !res.headers.get('content-type')?.includes('json')) return { available: false };
+  catch { return { available: false, reason: 'offline' }; }
+  // 501 = deployed without the secrets; anything not JSON = no Worker here at all (e.g. the local server)
+  if (res.status === 501) return { available: false, reason: 'unconfigured' };
+  if (!res.headers.get('content-type')?.includes('json')) return { available: false, reason: 'no-server' };
   return { available: true, ok: res.ok, status: res.status, data: await res.json().catch(() => ({})) };
 }
 
@@ -498,7 +500,15 @@ export async function syncGcal() {
 async function adoptGoogleGrant(refreshToken) {
   calendarWasRequested();   // handled, whatever the outcome
   const r = await serverCall('/api/gcal/adopt', { refresh_token: refreshToken });
-  if (!r.available) { toast('Signed in, but the calendar server is unreachable — try Connect in Settings → Calendar.', { ms: 12000 }); return; }
+  if (!r.available) {
+    toast({
+      'signed-out': 'Signed in with Google, but Taskbook had no session yet — press Connect in Settings → Calendar.',
+      'offline': 'Signed in, but Taskbook could not reach its server — press Connect in Settings → Calendar when you are back online.',
+      'unconfigured': 'Signed in, but this deployment has no Google sign-in configured on the server — press Connect in Settings → Calendar.',
+      'no-server': `Signed in. This copy of Taskbook (${location.host}) has no calendar server, so the calendar was not connected — it works on the deployed site, or press Connect here.`,
+    }[r.reason] || 'Signed in, but the calendar was not connected.', { ms: 14000 });
+    return;
+  }
   if (!r.ok) { toast(`Calendar not connected: ${r.data.error || 'Google refused the grant'}`, { ms: 12000 }); return; }
   patchMeta({ connected: true, server: true });
   expiredToastShown = false;
