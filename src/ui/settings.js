@@ -7,7 +7,7 @@ import { modal, toast, confirmDialog, segmented } from './shell.js';
 import { sync, signIn, signOut, onSyncChange } from '../sync.js';
 import { todoist, connectTodoist, disconnectTodoist, setTodoistProject, flushTodoist, onTodoistChange } from '../todoist.js';
 import { CLAUDE_MODELS, GEMINI_MODELS, testProvider, llmStatus } from '../ai/llm.js';
-import { gcal, connectGcal, disconnectGcal, syncGcal, preloadGis, onGcalChange, needsOwnClientId, busyStatus } from '../gcal.js';
+import { gcal, connectGcal, disconnectGcal, syncGcal, preloadGis, onGcalChange, needsOwnClientId, busyStatus, recheckEvents } from '../gcal.js';
 
 export function openSettings(tab = 'general') {
   const s = state.settings;
@@ -266,14 +266,31 @@ export function openSettings(tab = 'general') {
       field('Google Calendar', el('div', {}, 'Writing to the “Taskbook” calendar'), status),
       gcal.status === 'expired' ? el('div', { class: 'field' }, signIn('Reconnect', '')) : null,
       field('Meetings', el('label', { class: 'flex clickable' },
-        el('input', { type: 'checkbox', checked: s.gcalBusy, onChange: (e) => { s.gcalBusy = e.target.checked; commit(); emit(); } }),
-        el('span', { class: 'small' }, 'Plan around my meetings, and show them in the calendar')),
+        el('input', { type: 'checkbox', checked: s.gcalBusy, onChange: (e) => { s.gcalBusy = e.target.checked; commit(); emit(); recheckEvents(); draw(); } }),
+        el('span', { class: 'small' }, 'Show my busy time, and plan around it')),
         (() => {
           const b = busyStatus();
-          if (!s.gcalBusy) return 'Taskbook sees only that you are busy — never what the meeting is.';
-          if (!b.checkedAt) return 'No reading yet — press Sync now.';
-          return `${b.count} busy period${b.count === 1 ? '' : 's'} found in your main calendar over the next ${b.days} days, checked ${relTime(b.checkedAt)}. They show as grey blocks in the calendar. Meetings on your other calendars are not visible to Taskbook.`;
+          if (!s.gcalBusy) return 'Taskbook ignores your calendars entirely.';
+          if (!b.checkedAt) return 'Nothing read yet — press Sync now.';
+          return `${b.count} busy period${b.count === 1 ? '' : 's'} found over the next ${b.days} days, checked ${relTime(b.checkedAt)}. They show as grey “Busy” blocks in the calendar. Taskbook is told only that the time is taken — never the event, who is in it, or where.`;
         })()),
+
+      s.gcalBusy && busyStatus().calendars.length ? field('Calendars to read',
+        el('div', { class: 'check-list' }, ...busyStatus().calendars.map((c) => {
+          const picked = s.gcalCalendars || [];
+          const on = picked.length ? picked.includes(c.id) : (c.primary || c.shown);
+          return el('label', { class: 'flex clickable' },
+            el('input', {
+              type: 'checkbox', checked: on, onChange: (e) => {
+                const current = new Set(picked.length ? picked : busyStatus().calendars.filter((x) => x.primary || x.shown).map((x) => x.id));
+                if (e.target.checked) current.add(c.id); else current.delete(c.id);
+                s.gcalCalendars = [...current];
+                commit(); recheckEvents(); draw();
+              },
+            }),
+            el('span', { class: 'small' }, c.name + (c.primary ? ' · main' : '')));
+        })),
+        'Shared and school calendars appear here too. Taskbook reads only their busy times.') : null,
       field('Timed tasks', el('label', { class: 'flex clickable' },
         el('input', { type: 'checkbox', checked: s.gcalTimedTasks, onChange: (e) => { s.gcalTimedTasks = e.target.checked; commit(); } }),
         el('span', { class: 'small' }, 'Also add tasks that have a due time, not just time blocks')),

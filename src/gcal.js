@@ -1,8 +1,8 @@
 /* ---------------------------------------------------------------
    gcal.js — Google Calendar. Time blocks go out to a calendar
    Taskbook creates for itself; moving or deleting one there comes
-   back; and free/busy from the primary calendar lets the scheduler
-   plan around meetings.
+   back; and busy times across the user's calendars are read so the
+   scheduler plans around them and they show in the calendar.
    Browser-only OAuth: an access token lasts an hour and can't be
    renewed without a click, so an expired session asks for one.
    --------------------------------------------------------------- */
@@ -19,13 +19,21 @@ const GIS = 'https://accounts.google.com/gsi/client';
  * Settings falls back to asking for one, which is only reasonable for a fork running on its own domain.
  */
 const APP_CLIENT_ID = '843481769133-bf61b3mum709ndrtek5l28qrba3g7vqv.apps.googleusercontent.com';
-// The narrowest pair that covers this: manage only calendars this app created, and see busy/free elsewhere.
-const SCOPES = ['https://www.googleapis.com/auth/calendar.app.created', 'https://www.googleapis.com/auth/calendar.freebusy'];
-const META = 'taskbook.gcal';   // { connected, token, expiresAt, syncToken, known, busy, busyAt } — this browser only
+// The narrowest set that works: write only to calendars this app made, see when the user is busy,
+// and list which calendars exist so every one of them can be included. No event contents, ever.
+const SCOPES = [
+  'https://www.googleapis.com/auth/calendar.app.created',
+  'https://www.googleapis.com/auth/calendar.freebusy',
+  'https://www.googleapis.com/auth/calendar.calendarlist.readonly',
+];
+const META = 'taskbook.gcal';   // { connected, token, expiresAt, syncToken, known, busy, busyAt, calendars } — this browser only
 const DELAY = 3000;
-const POLL = 60000;
+// How long to wait before looking again, backing off while nothing changes: a minute after activity,
+// half an hour once the day has gone quiet. Any local edit or tab focus drops back to the first step.
+const POLL_STEPS = [60000, 3 * 60000, 10 * 60000, 30 * 60000];
 const BUSY_DAYS = 21;
-const BUSY_TTL = 5 * 60000;
+const BUSY_TTL = 15 * 60000;
+const CALENDARS_TTL = 60 * 60000;
 const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 /** status: 'off' | 'idle' | 'syncing' | 'expired' | 'error' */
@@ -60,7 +68,6 @@ export function preloadGis() {
   return gisLoading;
 }
 
-/** Must run from a click. `consent` forces the permission screen; '' reuses an earlier grant. */
 /** True when this deployment has no app-wide client id and has to ask the user for one. */
 export const needsOwnClientId = () => !APP_CLIENT_ID;
 
@@ -89,6 +96,7 @@ async function serverToken() {
 /** A usable access token from wherever it can be had. */
 const ensureToken = async () => currentToken() || await serverToken();
 
+/** Must run from a click. `consent` forces the permission screen; '' reuses an earlier grant. */
 export async function connectGcal({ prompt = '' } = {}) {
   // Preferred: hand off to Google through the Worker, which keeps the long-lived half.
   const viaServer = await serverCall('/api/gcal/start');
@@ -116,6 +124,7 @@ export async function connectGcal({ prompt = '' } = {}) {
 }
 
 export function disconnectGcal() {
+  clearTimeout(pollTimer); pollTimer = null;
   const { token, server } = readMeta();
   if (server) serverCall('/api/gcal/disconnect').catch(() => {});   // revokes and forgets the stored grant
   else if (token) preloadGis().then((o) => o.revoke(token, () => {})).catch(() => {});
@@ -283,7 +292,7 @@ async function pushChanges(cal) {
   }
   patchMeta({ known: Object.fromEntries(state.tasks.filter((t) => t.gcal?.length).map((t) => [t.id, t.gcal.map((h) => h.id)])) });
 
-  if (changed) persist();
+  if (changed) { noteChange(); persist(); }
   if (failures.length) throw new Error(`${failures.length} calendar change${failures.length > 1 ? 's' : ''} failed: ${failures[0]}`);
 }
 
@@ -338,33 +347,63 @@ async function pullChanges(cal) {
     link.start = start; link.end = end;
     changed = true;
   }
-  if (changed) { persist(); toast('Updated from Google Calendar'); }
+  if (changed) { noteChange(); persist(); toast('Updated from Google Calendar'); }
 }
 
-/* ---------------- busy time for the scheduler ---------------- */
+/* ---------------- busy time ---------------- */
 let busyCache = null;
+
+/** The calendars Taskbook may look at, refreshed occasionally so new ones appear. */
+async function refreshCalendars() {
+  if (Date.now() - (readMeta().calendarsAt || 0) < CALENDARS_TTL) return readMeta().calendars || [];
+  const r = await api('/users/me/calendarList', { query: { minAccessRole: 'reader', maxResults: '250' } });
+  const calendars = (r.items || [])
+    .filter((c) => !c.deleted && c.id !== state.settings.gcalCalendarId)   // never count our own calendar
+    .map((c) => ({ id: c.id, name: c.summaryOverride || c.summary, primary: !!c.primary, shown: c.selected !== false }));
+  patchMeta({ calendars, calendarsAt: Date.now() });
+  return calendars;
+}
+
+/** Which calendars count: the user's pick, or whatever they have ticked in Google. */
+function chosenCalendars(calendars) {
+  const picked = state.settings.gcalCalendars;
+  if (picked?.length) return calendars.filter((c) => picked.includes(c.id));
+  return calendars.filter((c) => c.primary || c.shown);
+}
+
 async function refreshBusy() {
   if (!state.settings.gcalBusy || Date.now() - (readMeta().busyAt || 0) < BUSY_TTL) return;
+  const calendars = await refreshCalendars();
+  const items = chosenCalendars(calendars).slice(0, 50).map((c) => ({ id: c.id }));   // 50 is the API's ceiling
+  if (!items.length) { patchMeta({ busy: [], busyAt: Date.now() }); busyCache = []; return; }
   const from = new Date(); from.setHours(0, 0, 0, 0);
   const to = new Date(from); to.setDate(to.getDate() + BUSY_DAYS);
   const r = await api('/freeBusy', {
     method: 'POST',
-    body: { timeMin: from.toISOString(), timeMax: to.toISOString(), timeZone: TZ, items: [{ id: 'primary' }] },
+    body: { timeMin: from.toISOString(), timeMax: to.toISOString(), timeZone: TZ, items },
   });
-  const primary = r.calendars?.primary;
-  if (primary?.errors?.length) throw new Error(`could not read free/busy (${primary.errors[0].reason})`);
-  busyCache = (primary?.busy || []).map((b) => [b.start, b.end]);
-  patchMeta({ busy: busyCache, busyAt: Date.now() });
+  // Only the times come back — Google sends no titles, guests or locations for a free/busy query.
+  const spans = [];
+  for (const cal of Object.values(r.calendars || {})) for (const b of cal.busy || []) spans.push([b.start, b.end]);
+  busyCache = spans.sort((a, b) => a[0].localeCompare(b[0]));
+  patchMeta({ busy: busyCache, busyAt: Date.now(), events: undefined });
   emit();
 }
 
-/** What the last free/busy read produced, for the Settings line that says whether meetings arrived. */
-export function busyStatus() {
-  const m = readMeta();
-  return { count: (m.busy || []).length, checkedAt: m.busyAt || 0, days: BUSY_DAYS };
+/** Forget the cached read and fetch again — for when the choice of calendars changes. */
+export function recheckEvents() {
+  patchMeta({ busyAt: 0, calendarsAt: 0 });
+  busyCache = null;
+  syncGcal();
 }
 
-/** Meetings on `day` as [startMin, endMin] in local time. The scheduler treats them as taken. */
+/** What the last read produced, for the line in Settings that says whether it worked. */
+export function busyStatus() {
+  const m = readMeta();
+  return { count: (m.busy || []).length, checkedAt: m.busyAt || 0, days: BUSY_DAYS, calendars: m.calendars || [] };
+}
+
+/** Busy periods on `day` as [startMin, endMin] in local time — for the scheduler and the calendar view. */
 export function busyOn(day) {
   if (!state.settings.gcalBusy || !readMeta().connected) return [];
   busyCache ||= readMeta().busy || [];
@@ -373,11 +412,30 @@ export function busyOn(day) {
     const a = Math.round((Date.parse(s) - midnight) / 60000), b = Math.round((Date.parse(e) - midnight) / 60000);
     if (b > 0 && a < 1440) out.push([Math.max(0, a), Math.min(1440, b)]);
   }
-  return out;
+  return out.sort((x, y) => x[0] - y[0]);
 }
 
 /* ---------------- scheduling ---------------- */
 let timer = null, running = false, again = false, writing = false;
+let pollStep = 0, pollTimer = null, sawChange = false;
+
+function schedulePoll() {
+  clearTimeout(pollTimer);
+  if (!readMeta().connected) return;
+  pollTimer = setTimeout(() => {
+    if (document.visibilityState === 'visible') syncGcal();
+    else schedulePoll();                      // a hidden tab costs nothing; check again when it returns
+  }, POLL_STEPS[pollStep]);
+}
+
+/** Back to checking often — something happened, or the user came back to the tab. */
+function pollFast() {
+  pollStep = 0;
+  schedulePoll();
+}
+
+/** Anything that changed on either side resets the backoff. */
+export const noteChange = () => { sawChange = true; };
 
 function persist() {
   writing = true;
@@ -416,15 +474,17 @@ export async function syncGcal() {
     }
   } finally {
     running = false;
+    // Quiet pass: wait longer before the next one. Busy pass: stay attentive.
+    pollStep = sawChange ? 0 : Math.min(pollStep + 1, POLL_STEPS.length - 1);
+    sawChange = false;
+    schedulePoll();
     if (again) schedule();
   }
 }
 
 export function startGcal() {
-  onSave(() => schedule());
-  const poll = () => { if (document.visibilityState === 'visible') schedule(0); };
-  document.addEventListener('visibilitychange', poll);
-  setInterval(poll, POLL);
+  onSave(() => { pollFast(); schedule(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { pollFast(); schedule(0); } });
   // Coming back from Google through the Worker.
   const landed = new URLSearchParams(location.search).get('gcal');
   if (landed) {
@@ -435,4 +495,5 @@ export function startGcal() {
   if (!readMeta().connected) return;
   gcal.status = currentToken() ? 'idle' : 'expired';
   schedule(landed === 'connected' ? 0 : 3000);
+  schedulePoll();
 }

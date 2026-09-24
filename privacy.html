@@ -72,18 +72,20 @@
   <p>Signing in uses a one-time link sent to your email address; Taskbook never sees or stores a password.</p>
 
   <h2>Google Calendar</h2>
-  <p>If you connect Google Calendar, Taskbook asks for the two narrowest permissions Google offers for
-    this purpose:</p>
+  <p>If you connect Google Calendar, Taskbook asks for the narrowest permissions that do the job:</p>
   <ul>
     <li><strong>Manage calendars this app created</strong> — Taskbook makes a calendar named "Taskbook"
       and writes your scheduled time blocks there as events. It cannot see or change any of your other
       calendars or their events.</li>
     <li><strong>See your availability</strong> — Taskbook reads only whether you are busy or free, so it
-      never schedules work on top of a meeting. It does not receive the titles, guests, locations or
-      any other details of those events.</li>
+      never schedules work on top of a meeting and can show that time as "Busy" in its calendar. It does
+      not receive the titles, guests, locations or any other details of those events.</li>
+    <li><strong>See the list of calendars you subscribe to</strong> — so that shared, work and school
+      calendars can be included too, and so you can choose which ones count. This gives Taskbook their
+      names only, never their contents.</li>
   </ul>
   <p>What leaves Taskbook is the title of a task you have scheduled, its project name, and the times of
-    the block. Your Google sign-in is held in your browser and is used only to make these calls.
+    the block. Nothing else is sent to Google. Your Google sign-in is held in your browser and is used only to make these calls.
     Disconnecting stops all access immediately; the "Taskbook" calendar and its events stay in your
     Google Calendar until you delete them.</p>
   <p>Taskbook's use of information received from Google APIs follows the

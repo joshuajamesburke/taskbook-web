@@ -33,6 +33,7 @@ const DEFAULT_SETTINGS = {
   gcalCalendarId: null,     // the "Taskbook" calendar, shared so a second device doesn't make another
   gcalBusy: true,           // plan time blocks around busy time in the primary calendar
   gcalTimedTasks: true,     // a task with a due time gets an event of its own
+  gcalCalendars: [],        // which Google calendars to read; empty means the ones shown in Google
 };
 
 export const state = {

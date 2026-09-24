@@ -120,14 +120,16 @@ function renderTimeGrid(host, opts, days) {
       const r0 = first.getBoundingClientRect();
       const layer = el('div', { style: { position: 'absolute', left: (r0.left - gridRect.left) + 'px', top: (r0.top - gridRect.top) + 'px', width: r0.width + 'px', height: (h1 - h0) * (ROW + 1) + 'px', pointerEvents: 'none' } });
       layers.push({ day: d, node: layer });
-      // Meetings from Google Calendar, behind everything else: the scheduler already avoids them,
-      // and seeing them explains why. Busy time only — Taskbook never receives their titles.
+      // Time already taken in Google Calendar, behind everything else: it explains the scheduler's
+      // gaps. Taskbook is told only that the time is busy — never what the event is.
       for (const [bs, be] of busyOn(d)) {
         if (be <= h0 * 60 || bs >= h1 * 60) continue;
         const top = Math.max(0, ((bs - h0 * 60) / 60) * (ROW + 1));
         const bottom = ((Math.min(be, h1 * 60) - h0 * 60) / 60) * (ROW + 1);
+        const height = Math.max(8, bottom - top - 2);
         layer.append(el('div', {
-          class: 'blk busy', style: { top: top + 'px', height: Math.max(8, bottom - top - 2) + 'px' },
+          class: 'blk busy' + (height < 28 ? ' short' : ''),
+          style: { top: top + 'px', height: height + 'px' },
           title: `Busy in Google Calendar · ${fmtTime(minToHhmm(bs))}–${fmtTime(minToHhmm(be))}`,
         }, el('div', { class: 'bt' }, 'Busy')));
       }
