@@ -9,7 +9,7 @@
 import { ymd, pad, parseYmd, hhmmToMin, minToHhmm } from './util.js';
 import { state, save, emit, onSave, getTask, getProject } from './store.js';
 import { toast } from './ui/shell.js';
-import { sync, supabaseToken, onGoogleGrant } from './sync.js';
+import { sync, supabaseToken, onGoogleGrant, calendarWasRequested } from './sync.js';
 
 const API = 'https://www.googleapis.com/calendar/v3';
 const GIS = 'https://accounts.google.com/gsi/client';
@@ -496,8 +496,10 @@ export async function syncGcal() {
  * so the calendar is connected without a second trip to Google.
  */
 async function adoptGoogleGrant(refreshToken) {
+  calendarWasRequested();   // handled, whatever the outcome
   const r = await serverCall('/api/gcal/adopt', { refresh_token: refreshToken });
-  if (!r.available || !r.ok) return;   // no Worker, or the calendar permissions were not granted
+  if (!r.available) { toast('Signed in, but the calendar server is unreachable — try Connect in Settings → Calendar.', { ms: 12000 }); return; }
+  if (!r.ok) { toast(`Calendar not connected: ${r.data.error || 'Google refused the grant'}`, { ms: 12000 }); return; }
   patchMeta({ connected: true, server: true });
   expiredToastShown = false;
   setStatus('idle');
@@ -508,6 +510,15 @@ async function adoptGoogleGrant(refreshToken) {
 
 export function startGcal() {
   onGoogleGrant(adoptGoogleGrant);
+  // A Google sign-in that asked for the calendar but produced nothing should say so, not sit silent.
+  if (calendarWasRequested({ keep: true })) {
+    setTimeout(() => {
+      if (!calendarWasRequested() || readMeta().connected) return;
+      toast(sync.googleGrantMissing
+        ? 'Signed in, but Google did not hand over calendar access — it only does that on a fresh approval. Remove Taskbook at myaccount.google.com/permissions, or press Connect in Settings → Calendar.'
+        : 'Signed in, but the calendar was not connected. Press Connect in Settings → Calendar.', { ms: 15000 });
+    }, 6000);
+  }
   onSave(() => { pollFast(); schedule(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { pollFast(); schedule(0); } });
   // Coming back from Google through the Worker.

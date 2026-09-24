@@ -31,7 +31,7 @@ hard deadlines, drag-and-drop reordering, completion history.
 ```
 Draft the launch retro doc #Atlas-Launch @deep p1 next tuesday at 2pm for 90m {sep 19} // include the rollback timeline
 ```
-/Users/josburk29/Downloads/josburk29@nuevaschool.org.ical.zip
+
 | Syntax | Sets |
 |---|---|
 | `#Project` `#"Two Words"` | project (created if new) |

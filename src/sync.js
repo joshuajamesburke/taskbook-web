@@ -15,7 +15,7 @@ const META = 'taskbook.sync';          // { userId, dirty, cloudAt } — which a
 const PUSH_DELAY = 1500;
 
 /** status: 'off' | 'syncing' | 'synced' | 'error' */
-export const sync = { user: null, status: 'off', lastSyncedAt: null, error: null, ready: false };   // ready: sign-in state is known and any first download has landed
+export const sync = { user: null, status: 'off', lastSyncedAt: null, error: null, ready: false, googleGrantMissing: false };   // ready: sign-in state is known and any first download has landed
 
 const listeners = new Set();
 export const onSyncChange = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
@@ -53,6 +53,10 @@ function connect() {
       if (session?.provider_refresh_token) {
         const grant = session.provider_refresh_token;
         setTimeout(() => grantListeners.forEach((f) => f(grant)), 0);
+      } else if (session?.provider_token) {
+        // Signed in through Google, but without the long-lived half: Google only sends that on a
+        // genuinely fresh approval. Recorded so the calendar can say so instead of failing quietly.
+        sync.googleGrantMissing = true;
       }
       if (user?.id === sync.user?.id) { if (user) sync.user = user; return; }
       sync.user = user;
@@ -169,16 +173,27 @@ export const onGoogleGrant = (fn) => { grantListeners.add(fn); return () => gran
 
 /** `scopes` empty signs in only; with calendar scopes, one Google screen covers both. */
 export async function signInWithGoogle({ scopes = '' } = {}) {
+  try { sessionStorage.setItem('taskbook.gcalwant', scopes ? '1' : '0'); } catch { /* private mode */ }
   const sb = await connect();
   const { error } = await sb.auth.signInWithOAuth({
     provider: 'google',
     options: {
       redirectTo: location.origin + location.pathname,
+      // remembered across the redirect so the calendar can report back either way
       // access_type/prompt are what make Google return the long-lived half at all
       ...(scopes ? { scopes, queryParams: { access_type: 'offline', prompt: 'consent' } } : {}),
     },
   });
   if (error) throw error;
+}
+
+/** Whether the sign-in now returning asked for the calendar as well. Reading it clears it. */
+export function calendarWasRequested({ keep = false } = {}) {
+  try {
+    const want = sessionStorage.getItem('taskbook.gcalwant') === '1';
+    if (want && !keep) sessionStorage.removeItem('taskbook.gcalwant');
+    return want;
+  } catch { return false; }
 }
 
 export async function signIn(email) {
