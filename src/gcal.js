@@ -497,8 +497,18 @@ export async function syncGcal() {
  * Signing in with Google, with the calendar boxes ticked, yields a grant the Worker can keep —
  * so the calendar is connected without a second trip to Google.
  */
-async function adoptGoogleGrant(refreshToken) {
-  calendarWasRequested();   // handled, whatever the outcome
+const fingerprint = (v) => {
+  let h = 2166136261;
+  for (let i = 0; i < v.length; i++) { h ^= v.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(36);
+};
+
+export async function adoptGoogleGrant(refreshToken) {
+  const wanted = calendarWasRequested();   // true only just after a sign-in that asked for the calendar
+  const meta = readMeta();
+  // Supabase replays the session on every tab wake-up; the same grant must not be adopted twice.
+  if (meta.adopted === fingerprint(refreshToken)) return;
+  if (!wanted && meta.connected) return;
   const r = await serverCall('/api/gcal/adopt', { refresh_token: refreshToken });
   if (!r.available) {
     toast({
@@ -510,10 +520,10 @@ async function adoptGoogleGrant(refreshToken) {
     return;
   }
   if (!r.ok) { toast(`Calendar not connected: ${r.data.error || 'Google refused the grant'}`, { ms: 12000 }); return; }
-  patchMeta({ connected: true, server: true });
+  patchMeta({ connected: true, server: true, adopted: fingerprint(refreshToken) });
   expiredToastShown = false;
   setStatus('idle');
-  toast('Google Calendar connected');
+  if (!meta.connected) toast('Google Calendar connected');
   pollFast();
   schedule(0);
 }

@@ -49,11 +49,11 @@ function connect() {
     sb.auth.onAuthStateChange((event, session) => {
       const user = session?.user ?? null;
       if (!user) sync.ready = true;
-      // Only present in the session right after consent, so it has to be handed on immediately.
-      if (session?.provider_refresh_token) {
+      // Only meaningful on a real sign-in: the stored session keeps replaying these on every wake-up.
+      if (event === 'SIGNED_IN' && session?.provider_refresh_token) {
         const grant = session.provider_refresh_token;
         setTimeout(() => grantListeners.forEach((f) => f(grant)), 0);
-      } else if (session?.provider_token) {
+      } else if (event === 'SIGNED_IN' && session?.provider_token) {
         // Signed in through Google, but without the long-lived half: Google only sends that on a
         // genuinely fresh approval. Recorded so the calendar can say so instead of failing quietly.
         sync.googleGrantMissing = true;
