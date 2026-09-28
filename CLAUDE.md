@@ -46,7 +46,10 @@ sidebar width) are saved, the rest is per-session.
 **The assistant** (`src/ai/`) is local, deterministic and offline by default: `decompose.js` (archetype
 templates), `critique.js` (a structural arithmetic/graph pass plus a rhetorical-tell pass), `schedule.js`
 (time blocking against working hours, dependencies and a deep-work cap), `coach.js` (briefs, reviews,
-note extraction). `llm.js` swaps in a model when the user supplies a key in Settings — Claude
+note extraction). `llm.js` picks the engine: **`shared` is the default** — Taskbook's own key, proxied through
+`POST /api/ai` on the Worker (Gemini Flash-Lite, 25 calls per account per day, counted in Supabase by
+`bump_ai_usage`). Over the allowance or signed out, it falls back to the on-device engine, which is why
+that engine must keep working. A user can also supply their own key — Claude
 (`api.anthropic.com/v1/messages`) or Gemini (`generativelanguage.googleapis.com`, key in the
 `x-goog-api-key` header, never `?key=`) — and falls back to the local result whenever a call fails.
 `provider()` is the single source of truth for which is active; label results with it rather than
@@ -149,8 +152,11 @@ Supabase JWT, which the Worker checks
 against `/auth/v1/user`.
 
 - Secrets (`npx wrangler secret put …`, never in `wrangler.jsonc`): `GOOGLE_CLIENT_SECRET`,
-  `SUPABASE_SERVICE_ROLE_KEY`, `STATE_SECRET`. Vars in `wrangler.jsonc`: `GOOGLE_CLIENT_ID`,
+  `SUPABASE_SERVICE_ROLE_KEY`, `STATE_SECRET`, `GEMINI_API_KEY` (the shared assistant; without it
+  `/api/ai` returns 501 and everyone falls back to on-device). Vars in `wrangler.jsonc`: `GOOGLE_CLIENT_ID`,
   `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`.
+- `/api/ai` pins the model and caps output tokens server-side: the browser cannot ask for an expensive
+  one. The allowance is bumped atomically before the call, so two tabs can't both slip past it.
 - Needs `public.google_tokens` (`user_id` PK → `auth.users`, `refresh_token`, `updated_at`) with RLS on
   and **no policies**: only the service role touches it, so no user can read another's grant.
 - Missing secrets make every `/api/*` return 501, which the front end reads as "no server" and falls

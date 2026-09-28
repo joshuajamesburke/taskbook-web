@@ -6,7 +6,7 @@ import { state, save, emit, resetAll, inbox, projectTree } from '../store.js';
 import { modal, toast, confirmDialog, segmented } from './shell.js';
 import { sync, signIn, renderGoogleButton, signOut, onSyncChange } from '../sync.js';
 import { todoist, connectTodoist, disconnectTodoist, setTodoistProject, flushTodoist, onTodoistChange } from '../todoist.js';
-import { CLAUDE_MODELS, GEMINI_MODELS, testProvider, llmStatus } from '../ai/llm.js';
+import { CLAUDE_MODELS, GEMINI_MODELS, testProvider, llmStatus, sharedLimit } from '../ai/llm.js';
 import { gcal, connectGcal, disconnectGcal, syncGcal, preloadGis, onGcalChange, needsOwnClientId, busyStatus, recheckEvents } from '../gcal.js';
 
 export function openSettings(tab = 'general') {
@@ -103,8 +103,20 @@ export function openSettings(tab = 'general') {
 
     return el('div', {},
       el('div', { class: 'card2' }, el('div', { class: 'c2b' },
-        'Every assistant feature runs on-device by default — decomposition, the plan review, the fallacy detector and the scheduler are all local, deterministic and work offline. Adding an API key swaps in a model for the parts where judgement helps: breakdowns of unusual work, extra findings a rule cannot express, and note extraction. The local engine stays as the fallback if a call fails, and the scheduler stays local either way.')),
-      field('Engine', segmented([{ label: 'On-device', value: 'local' }, { label: 'Claude', value: 'claude' }, { label: 'Gemini', value: 'gemini' }], s.aiMode, (v) => { s.aiMode = v; commit(); draw(); })),
+        'Signed in, the assistant uses Taskbook\'s own model for the parts where judgement helps: breakdowns of unusual work, extra findings a rule cannot express, and note extraction. Everything else — the plan review\'s arithmetic, the fallacy detector and the whole scheduler — is local, deterministic and works offline, and it takes over whenever a model call fails or the daily allowance runs out. Choose On-device to keep every word in this browser, or add your own key for no limit.')),
+      field('Engine', segmented([
+        { label: 'Taskbook', value: 'shared' },
+        { label: 'On-device', value: 'local' },
+        { label: 'Claude', value: 'claude' },
+        { label: 'Gemini', value: 'gemini' },
+      ], s.aiMode, (v) => { s.aiMode = v; s.aiModeChosen = true; commit(); draw(); }),
+        s.aiMode === 'shared'
+          ? (sync.user
+            ? (sharedLimit.reached
+              ? 'You have used today\'s assistant calls — it is back on the on-device engine until tomorrow. Adding your own key below removes the limit.'
+              : 'Included, nothing to set up: 25 assistant calls a day on Taskbook\'s own model. Past that it falls back to the on-device engine until the next day.')
+            : 'Sign in (Settings → Sync) to use Taskbook\'s assistant. Signed out, the on-device engine runs instead.')
+          : null),
 
       s.aiMode === 'claude' ? field('Claude API key', keyField('apiKey', 'sk-ant-…'), 'Stored in this browser only, and sent directly to api.anthropic.com. A key in a browser is visible to anything running on this page — use a scoped key you can revoke.') : null,
       s.aiMode === 'claude' ? field('Model', modelField('model', CLAUDE_MODELS)) : null,

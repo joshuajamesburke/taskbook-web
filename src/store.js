@@ -19,7 +19,8 @@ const DEFAULT_SETTINGS = {
   lunch: { start: '12:30', len: 45 },
   dailyGoal: 5,
   weeklyGoal: 30,
-  aiMode: 'local',          // 'local' | 'claude' | 'gemini'
+  aiMode: 'shared',         // 'shared' (Taskbook's key) | 'local' | 'claude' | 'gemini'
+  aiModeChosen: false,      // true once the user picks one, so the default can move without overriding them
   apiKey: '',
   model: 'claude-opus-5',
   geminiKey: '',
@@ -91,6 +92,8 @@ export function applyPersisted(d) {
     settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) },
   });
   if (state.settings.aiMode === 'api') state.settings.aiMode = 'claude';   // the setting predates the Gemini option
+  // Nobody who never touched the setting should be stuck on the old default.
+  if (!state.settings.aiModeChosen && state.settings.aiMode === 'local') state.settings.aiMode = 'shared';
   if (/^gemini-2\.5/.test(state.settings.geminiModel || '')) state.settings.geminiModel = DEFAULT_SETTINGS.geminiModel;
   Object.assign(state.ui, d.ui || {});
   state.ui.multiSelect = new Set();

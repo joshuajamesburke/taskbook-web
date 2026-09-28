@@ -11,6 +11,11 @@
 const GOOGLE_AUTH = 'https://accounts.google.com/o/oauth2/v2/auth';
 const GOOGLE_TOKEN = 'https://oauth2.googleapis.com/token';
 const GOOGLE_REVOKE = 'https://oauth2.googleapis.com/revoke';
+const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models';
+const SHARED_MODEL = 'gemini-3.5-flash-lite';   // pinned here so nobody can ask for an expensive one
+const DAILY_CALLS = 25;
+const MAX_OUTPUT = 2048;
+
 const SCOPES = 'https://www.googleapis.com/auth/calendar.app.created https://www.googleapis.com/auth/calendar.freebusy https://www.googleapis.com/auth/calendar.calendarlist.readonly';
 const STATE_TTL = 10 * 60 * 1000;
 
@@ -181,6 +186,56 @@ async function adopt(request, env) {
   return json({ ok: true });
 }
 
+/* ---------------- the shared assistant ---------------- */
+/**
+ * Taskbook's own key lives here, never in the browser. Signed-in users get a daily allowance;
+ * past it they fall back to the on-device engine, which is why that engine still exists.
+ */
+async function assistant(request, env) {
+  if (!env.GEMINI_API_KEY) return json({ error: 'the shared assistant is not configured' }, 501);
+  const user = await userFrom(request, env);
+  if (!user) return json({ error: 'sign in to use the shared assistant' }, 401);
+
+  const used = await bumpUsage(env, user.id);
+  if (used > DAILY_CALLS) return json({ error: `daily limit of ${DAILY_CALLS} assistant calls reached`, limit: true }, 429);
+
+  const body = await request.json().catch(() => ({}));
+  const prompt = String(body.prompt || '').slice(0, 24000);
+  const system = String(body.system || '').slice(0, 8000);
+  if (!prompt) return json({ error: 'nothing to ask' }, 400);
+
+  const res = await fetch(`${GEMINI}/${SHARED_MODEL}:generateContent`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: system }] },
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: Math.min(1, Math.max(0, Number(body.temperature) || 0.4)),
+        maxOutputTokens: Math.min(MAX_OUTPUT, Number(body.maxTokens) || 1600) + 2048,   // headroom for thinking
+        responseMimeType: 'application/json',
+        thinkingConfig: { thinkingLevel: 'LOW' },
+      },
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) return json({ error: data.error?.message || `the model refused (HTTP ${res.status})` }, 502);
+  const text = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text).filter(Boolean).join('');
+  if (!text) return json({ error: `no answer (${data.candidates?.[0]?.finishReason || 'empty'})` }, 502);
+  return json({ text, used, limit: DAILY_CALLS });
+}
+
+/** One atomic bump, so two tabs can't both slip past the allowance. */
+async function bumpUsage(env, userId) {
+  const res = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/bump_ai_usage`, {
+    method: 'POST',
+    headers: restHeaders(env),
+    body: JSON.stringify({ p_user: userId }),
+  });
+  if (!res.ok) return 0;            // usage tracking down: let the call through rather than block
+  return Number(await res.json().catch(() => 0)) || 0;
+}
+
 async function disconnect(request, env) {
   const user = await userFrom(request, env);
   if (!user) return json({ error: 'sign in to Taskbook first' }, 401);
@@ -207,7 +262,8 @@ export default {
       return Response.redirect(url.toString(), 302);   // 302, not 301: browsers cache a permanent one forever
     }
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
-    if (!env.GOOGLE_CLIENT_SECRET || !env.SUPABASE_SERVICE_ROLE_KEY || !env.STATE_SECRET) {
+    const forCalendar = url.pathname.startsWith('/api/gcal/');
+    if (forCalendar && (!env.GOOGLE_CLIENT_SECRET || !env.SUPABASE_SERVICE_ROLE_KEY || !env.STATE_SECRET)) {
       return json({ error: 'server-side Google sign-in is not configured on this deployment' }, 501);
     }
     try {
@@ -215,6 +271,7 @@ export default {
       if (url.pathname === '/api/gcal/callback' && request.method === 'GET') return await callback(request, env, url);
       if (url.pathname === '/api/gcal/token' && request.method === 'POST') return await token(request, env);
       if (url.pathname === '/api/gcal/adopt' && request.method === 'POST') return await adopt(request, env);
+      if (url.pathname === '/api/ai' && request.method === 'POST') return await assistant(request, env);
       if (url.pathname === '/api/gcal/disconnect' && request.method === 'POST') return await disconnect(request, env);
     } catch (e) {
       return json({ error: e.message || 'server error' }, 500);

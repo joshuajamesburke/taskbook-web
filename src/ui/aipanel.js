@@ -42,7 +42,7 @@ export function renderAI() {
     el('span', {
       class: 'ai-source',
       title: llmStatus.lastError ? `Last ${llmStatus.provider} call fell back to the on-device engine: ${llmStatus.lastError}` : '',
-    }, llmStatus.lastError ? `on-device · ${llmStatus.provider} failed` : provider() || 'on-device'),
+    }, llmStatus.lastError ? `on-device · ${llmStatus.provider} failed` : ({ shared: 'taskbook' }[provider()] || provider() || 'on-device')),
     el('span', { class: 'spacer' }),
     el('button', { class: 'iconbtn', title: 'Settings', onClick: () => import('./settings.js').then((m) => m.openSettings('ai')) }, icon('settings')),
     el('button', { class: 'iconbtn', title: 'Close', onClick: closeAI }, icon('x'))));

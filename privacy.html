@@ -103,10 +103,16 @@
     Todoist account, and changes you make there come back. The token stays in your browser.</p>
 
   <h2>The assistant</h2>
-  <p>Taskbook's planning assistant runs on your own device by default, with no network access at all.
-    If you add an API key, the parts that benefit from judgement are sent to the provider you chose —
-    Anthropic (Claude) or Google (Gemini) — under your own account and their terms. The text sent is the
-    task or project you asked about: its title, description, dates and estimates.</p>
+  <p>Much of the assistant never leaves your device: the plan review's arithmetic, the fallacy detector
+    and the whole scheduler are local code. The parts that benefit from judgement — breaking work down,
+    extra findings, turning notes into tasks — send the task or project you asked about (its title,
+    description, dates and estimates) to a language model.</p>
+  <p>Signed in, that goes through Taskbook's own server to Google's Gemini API on Taskbook's account,
+    with a daily allowance per account. Taskbook's server keeps a count of how many calls you have made
+    that day, and nothing else: your prompts are not stored or logged. You can instead choose
+    <strong>On-device</strong> in Settings, so nothing is sent anywhere, or add your own Anthropic or
+    Google key, in which case the text goes directly from your browser to that provider under your
+    account and their terms.</p>
   <p>Free-tier Gemini usage can be used by Google to improve its products; paid Anthropic and Google API
     usage is not used to train models. Choose accordingly for sensitive work, or leave the assistant
     on-device.</p>

@@ -5,6 +5,7 @@
    heuristic output becomes the fallback if the request fails.
    --------------------------------------------------------------- */
 import { state } from '../store.js';
+import { sync, supabaseToken } from '../sync.js';
 
 const CLAUDE_ENDPOINT = 'https://api.anthropic.com/v1/messages';
 const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -15,10 +16,15 @@ export const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemi
 /** Which provider is configured right now, or null for the on-device engine. */
 export function provider() {
   const s = state.settings;
+  // The shared assistant runs on Taskbook's own key, so it needs an account to bill the allowance to.
+  if (s.aiMode === 'shared') return sync.user ? 'shared' : null;
   if (s.aiMode === 'claude' || s.aiMode === 'api') return s.apiKey?.trim() ? 'claude' : null;   // 'api' predates Gemini
   if (s.aiMode === 'gemini') return s.geminiKey?.trim() ? 'gemini' : null;
   return null;
 }
+
+/** Set when the shared allowance runs out, so Settings can say so rather than just going quiet. */
+export const sharedLimit = { reached: false, at: 0 };
 export const llmReady = () => !!provider();
 
 /** Why the last call fell back to the on-device engine — callers swallow the error, so it is kept here. */
@@ -32,7 +38,8 @@ export async function askJSON(opts) {
   const p = provider();
   if (!p) throw new Error('LLM not configured');
   try {
-    const out = extractJSON(p === 'gemini' ? await askGemini(opts) : await askClaude(opts));
+    const ask = { shared: askShared, gemini: askGemini, claude: askClaude }[p];
+    const out = extractJSON(await ask(opts));
     llmStatus.lastError = null; llmStatus.at = Date.now(); llmStatus.provider = p;
     return out;
   } catch (e) {
@@ -56,6 +63,25 @@ export async function testProvider() {
 
 const jsonInstruction = (system, schemaHint) =>
   `${system || ''}\n\nRespond with a single JSON object and nothing else. Shape:\n${schemaHint}`;
+
+/** Taskbook's own assistant: the key stays in the Worker, and each account has a daily allowance. */
+async function askShared({ system, prompt, schemaHint, maxTokens = 1600, temperature = 0.4 }) {
+  const jwt = await supabaseToken();
+  if (!jwt) throw new Error('sign in to use Taskbook\'s assistant');
+  const res = await fetch('/api/ai', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${jwt}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ system: jsonInstruction(system, schemaHint), prompt, maxTokens, temperature }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 429) {
+    sharedLimit.reached = true; sharedLimit.at = Date.now();
+    throw new Error(data.error || 'daily assistant limit reached');
+  }
+  if (!res.ok) throw new Error(data.error || `assistant unavailable (HTTP ${res.status})`);
+  sharedLimit.reached = false;
+  return data.text;
+}
 
 async function askClaude({ system, prompt, schemaHint, maxTokens = 2000, temperature = 0.4 }) {
   const res = await fetch(CLAUDE_ENDPOINT, {
