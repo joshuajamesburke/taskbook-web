@@ -4,10 +4,10 @@
 import { el, icon, DOW, fmtDur, hhmmToMin, relTime, colorOf } from '../util.js';
 import { state, save, emit, resetAll, inbox, projectTree } from '../store.js';
 import { modal, toast, confirmDialog, segmented } from './shell.js';
-import { sync, signIn, signInWithGoogle, signOut, onSyncChange } from '../sync.js';
+import { sync, signIn, renderGoogleButton, signOut, onSyncChange } from '../sync.js';
 import { todoist, connectTodoist, disconnectTodoist, setTodoistProject, flushTodoist, onTodoistChange } from '../todoist.js';
 import { CLAUDE_MODELS, GEMINI_MODELS, testProvider, llmStatus } from '../ai/llm.js';
-import { gcal, connectGcal, disconnectGcal, syncGcal, preloadGis, onGcalChange, needsOwnClientId, busyStatus, recheckEvents, CALENDAR_SCOPES } from '../gcal.js';
+import { gcal, connectGcal, disconnectGcal, syncGcal, preloadGis, onGcalChange, needsOwnClientId, busyStatus, recheckEvents } from '../gcal.js';
 
 export function openSettings(tab = 'general') {
   const s = state.settings;
@@ -137,14 +137,11 @@ export function openSettings(tab = 'general') {
       email.addEventListener('keydown', (e) => { if (e.key === 'Enter') send.click(); });
 
       const withCalendar = el('input', { type: 'checkbox', checked: true });
-      const google = el('button', {
-        class: 'btn primary', onClick: async () => {
-          google.disabled = true;
-          // Asking for the calendar here means one Google screen covers signing in and syncing.
-          try { await signInWithGoogle({ scopes: withCalendar.checked ? CALENDAR_SCOPES : '' }); }
-          catch (err) { toast('Could not start Google sign-in: ' + err.message); google.disabled = false; }
-        },
-      }, 'Continue with Google');
+      // Google renders its own button; both this and the calendar consent stay on our domain.
+      const google = el('div', { class: 'gbtn' });
+      renderGoogleButton(google, {
+        onSignedIn: () => { if (withCalendar.checked) connectGcal().catch((e) => toast(`Calendar not connected: ${e.message}`)); },
+      }).catch((err) => google.replaceChildren(el('div', { class: 'hint' }, `Google sign-in unavailable (${err.message}) — use the email link below.`)));
 
       return el('div', {},
         el('div', { class: 'card2' }, el('div', { class: 'c2b' },
@@ -152,7 +149,7 @@ export function openSettings(tab = 'general') {
         field('Google', el('div', {}, google,
           el('label', { class: 'flex clickable mt-8' }, withCalendar,
             el('span', { class: 'small' }, 'Also sync my Google Calendar'))),
-          'One screen covers both. Untick the box to sign in only — the calendar can be connected later from the Calendar tab.'),
+          'Signing in asks Google once; with the box ticked, connecting the calendar asks a second time. Both screens name taskbook.me. Untick it to sign in only — the calendar can be connected later from the Calendar tab.'),
         el('div', { class: 'hr' }),
         field('Email instead', email, 'A sign-in link is emailed to you — no password. Open it in this browser to finish.'),
         send,

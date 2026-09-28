@@ -6,6 +6,7 @@
 import { el } from './util.js';
 import { state, emit, save, onSave, persisted, applyPersisted, getTask, getProject } from './store.js';
 import { modal, toast } from './ui/shell.js';
+import { GOOGLE_CLIENT_ID, loadGoogle, nonce } from './google.js';
 
 const SUPABASE_URL = 'https://vzgfjwswkotvvykwiqzd.supabase.co';
 // Publishable key: meant for browsers. Row Level Security keeps each user to their own row.
@@ -171,7 +172,33 @@ async function reconcile(user) {
 const grantListeners = new Set();
 export const onGoogleGrant = (fn) => { grantListeners.add(fn); return () => grantListeners.delete(fn); };
 
-/** `scopes` empty signs in only; with calendar scopes, one Google screen covers both. */
+/**
+ * Google's own button, rendered here on our domain: the account chooser then says "taskbook.me"
+ * rather than the Supabase project host, and Supabase never appears in the flow. Supabase turns
+ * the identity token into a session; the nonce pairing is what proves the two halves belong together.
+ */
+export async function renderGoogleButton(container, { onSignedIn } = {}) {
+  const accounts = await loadGoogle();
+  const sb = await connect();
+  const { raw, hashed } = await nonce();
+  accounts.id.initialize({
+    client_id: GOOGLE_CLIENT_ID,
+    nonce: hashed,
+    use_fedcm_for_prompt: true,
+    callback: async (res) => {
+      try {
+        const { error } = await sb.auth.signInWithIdToken({ provider: 'google', token: res.credential, nonce: raw });
+        if (error) throw error;
+        onSignedIn?.();
+      } catch (e) {
+        toast(`Google sign-in failed: ${e.message || e}`, { ms: 12000 });
+      }
+    },
+  });
+  accounts.id.renderButton(container, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', width: 260 });
+}
+
+/** The older redirect flow, kept for browsers where the button cannot run. */
 export async function signInWithGoogle({ scopes = '' } = {}) {
   try { sessionStorage.setItem('taskbook.gcalwant', scopes ? '1' : '0'); } catch { /* private mode */ }
   const sb = await connect();

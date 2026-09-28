@@ -10,15 +10,9 @@ import { ymd, pad, parseYmd, hhmmToMin, minToHhmm } from './util.js';
 import { state, save, emit, onSave, getTask, getProject } from './store.js';
 import { toast } from './ui/shell.js';
 import { sync, supabaseToken, onGoogleGrant, calendarWasRequested } from './sync.js';
+import { GOOGLE_CLIENT_ID, loadGoogle } from './google.js';
 
 const API = 'https://www.googleapis.com/calendar/v3';
-const GIS = 'https://accounts.google.com/gsi/client';
-/**
- * The OAuth client belongs to the app, not to each user — client ids are public, like the Supabase
- * key in sync.js. Fill this in once and every user's setup is a single Connect click. Left empty,
- * Settings falls back to asking for one, which is only reasonable for a fork running on its own domain.
- */
-const APP_CLIENT_ID = '843481769133-bf61b3mum709ndrtek5l28qrba3g7vqv.apps.googleusercontent.com';
 // The narrowest set that works: write only to calendars this app made, see when the user is busy,
 // and list which calendars exist so every one of them can be included. No event contents, ever.
 const SCOPES = [
@@ -55,24 +49,13 @@ const patchMeta = (p) => writeMeta({ ...readMeta(), ...p });
 const localIso = (d) => `${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
 /* ---------------- sign-in ---------------- */
-let gisLoading = null;
-/** Load Google's sign-in library ahead of the click: the popup is blocked if the click has gone stale. */
-export function preloadGis() {
-  gisLoading ||= new Promise((resolve, reject) => {
-    const s = document.createElement('script');
-    s.src = GIS; s.async = true;
-    s.onload = () => resolve(window.google.accounts.oauth2);
-    s.onerror = () => { gisLoading = null; reject(new Error('could not load Google sign-in')); };
-    document.head.append(s);
-  });
-  return gisLoading;
-}
+export const preloadGis = () => loadGoogle().then((accounts) => accounts.oauth2);
 
 /** The permissions to ask for when signing in with Google covers the calendar too. */
 export const CALENDAR_SCOPES = SCOPES.join(' ');
 
 /** True when this deployment has no app-wide client id and has to ask the user for one. */
-export const needsOwnClientId = () => !APP_CLIENT_ID;
+export const needsOwnClientId = () => !GOOGLE_CLIENT_ID;
 
 /**
  * When the user is signed in to Taskbook and this deployment runs the Worker, Google's refresh token
@@ -116,7 +99,7 @@ export async function connectGcal({ prompt = '' } = {}) {
     location.href = viaServer.data.url;
     return;
   }
-  const clientId = APP_CLIENT_ID || state.settings.gcalClientId?.trim();
+  const clientId = GOOGLE_CLIENT_ID || state.settings.gcalClientId?.trim();
   if (!clientId) throw new Error('add your OAuth client ID first');
   const oauth = await preloadGis();
   const res = await new Promise((resolve, reject) => {
