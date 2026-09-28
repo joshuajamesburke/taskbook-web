@@ -140,6 +140,7 @@ export function openSettings(tab = 'general') {
       // Google renders its own button; both this and the calendar consent stay on our domain.
       const google = el('div', { class: 'gbtn' });
       renderGoogleButton(google, {
+        dark: (document.documentElement.dataset.theme || s.theme) === 'dark',
         onSignedIn: () => { if (withCalendar.checked) connectGcal().catch((e) => toast(`Calendar not connected: ${e.message}`)); },
       }).catch((err) => google.replaceChildren(el('div', { class: 'hint' }, `Google sign-in unavailable (${err.message}) — use the email link below.`)));
 

@@ -177,7 +177,7 @@ export const onGoogleGrant = (fn) => { grantListeners.add(fn); return () => gran
  * rather than the Supabase project host, and Supabase never appears in the flow. Supabase turns
  * the identity token into a session; the nonce pairing is what proves the two halves belong together.
  */
-export async function renderGoogleButton(container, { onSignedIn } = {}) {
+export async function renderGoogleButton(container, { onSignedIn, dark = false } = {}) {
   const accounts = await loadGoogle();
   const sb = await connect();
   const { raw, hashed } = await nonce();
@@ -195,7 +195,16 @@ export async function renderGoogleButton(container, { onSignedIn } = {}) {
       }
     },
   });
-  accounts.id.renderButton(container, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', width: 260 });
+  // Google renders this itself and only accepts its own themes; match the app's rather than
+  // leaving a white slab on a dark page.
+  accounts.id.renderButton(container, {
+    theme: dark ? 'filled_black' : 'outline',
+    size: 'large',
+    text: 'continue_with',
+    shape: 'rectangular',
+    logo_alignment: 'left',
+    width: 320,
+  });
 }
 
 /** The older redirect flow, kept for browsers where the button cannot run. */
