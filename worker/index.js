@@ -196,9 +196,16 @@ async function disconnect(request, env) {
   return json({ ok: true });
 }
 
+// One home, so sign-ins, browser storage and Google grants never split across two addresses.
+const CANONICAL_HOST = 'taskbook.me';
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.hostname.endsWith('.workers.dev')) {
+      url.hostname = CANONICAL_HOST;
+      return Response.redirect(url.toString(), 302);   // 302, not 301: browsers cache a permanent one forever
+    }
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     if (!env.GOOGLE_CLIENT_SECRET || !env.SUPABASE_SERVICE_ROLE_KEY || !env.STATE_SECRET) {
       return json({ error: 'server-side Google sign-in is not configured on this deployment' }, 501);

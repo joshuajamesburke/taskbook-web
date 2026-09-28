@@ -12,3 +12,5 @@ bun.lockb
 serve.mjs
 README.md
 worker
+CLAUDE.md
+.github

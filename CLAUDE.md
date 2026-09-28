@@ -159,11 +159,15 @@ against `/auth/v1/user`.
 
 ## Deploy
 
-Cloudflare Workers static assets plus the Worker above, auto-deployed on push to `main`:
-<https://taskbook.vtcjoshua.workers.dev>
+Cloudflare Workers static assets plus the Worker above. Live at <https://taskbook.me>; the Worker
+302-redirects its `*.workers.dev` hostname there so sign-ins and browser storage never split across two
+addresses. The Worker is named **`taskbook`** in account `vtcjoshua@gmail.com` — `wrangler.jsonc` must
+match, or a deploy creates a second, unconfigured Worker.
 
 - Build command: empty. Deploy command: `npx wrangler deploy`. Manual deploy: the same command locally.
-- `privacy.html` is served at `/privacy.html` and is what Google's OAuth verification points at.
+- `privacy.html` is served at `/privacy` (Cloudflare strips `.html`) and is what Google's OAuth
+  verification points at. Google, Supabase and the OAuth client all need `taskbook.me` registered:
+  JS origin, redirect URI `/api/gcal/callback`, Supabase Site URL and redirect list.
 - `wrangler.jsonc` serves the repo root; `.assetsignore` keeps `node_modules`, `README.md`, `serve.mjs`
   and the config files from being published. **A missing `wrangler.jsonc` makes Wrangler self-configure on
   the build server and upload `node_modules`, which fails on the 25 MiB per-file limit.**

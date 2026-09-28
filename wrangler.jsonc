@@ -1,9 +1,12 @@
 {
-  "name": "taskbook-web",
+  // Must match the Worker that actually serves the site (account vtcjoshua@gmail.com), or a deploy
+  // silently creates a second, unconfigured one.
+  "name": "taskbook",
   "compatibility_date": "2026-09-11",
-  // Static assets answer first; only /api/* reaches the Worker (see worker/index.js).
   "main": "worker/index.js",
-  "assets": { "directory": ".", "binding": "ASSETS" },
+  // run_worker_first: without it, static files answer before the Worker and the canonical-host
+  // redirect never runs. The Worker hands everything that is not /api/* straight to ASSETS.
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": true },
   "vars": {
     "GOOGLE_CLIENT_ID": "843481769133-bf61b3mum709ndrtek5l28qrba3g7vqv.apps.googleusercontent.com",
     "SUPABASE_URL": "https://vzgfjwswkotvvykwiqzd.supabase.co",
