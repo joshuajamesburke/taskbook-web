@@ -89,7 +89,7 @@ export function openSettings(tab = 'general') {
           btn.replaceChildren('Testing…');
           try {
             const r = await testProvider();
-            toast(`${r.provider} answered — ${r.model} is working`);
+            toast(r.limit ? `${r.provider} answered with ${r.model} · ${r.used} of ${r.limit} calls used today` : `${r.provider} answered — ${r.model} is working`);
           } catch (err) {
             toast(`Test failed: ${err.message}`, { ms: 12000 });
           } finally {

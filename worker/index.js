@@ -222,7 +222,7 @@ async function assistant(request, env) {
   if (!res.ok) return json({ error: data.error?.message || `the model refused (HTTP ${res.status})` }, 502);
   const text = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text).filter(Boolean).join('');
   if (!text) return json({ error: `no answer (${data.candidates?.[0]?.finishReason || 'empty'})` }, 502);
-  return json({ text, used, limit: DAILY_CALLS });
+  return json({ text, model: SHARED_MODEL, used, limit: DAILY_CALLS });
 }
 
 /** One atomic bump, so two tabs can't both slip past the allowance. */

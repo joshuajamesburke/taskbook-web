@@ -23,8 +23,8 @@ export function provider() {
   return null;
 }
 
-/** Set when the shared allowance runs out, so Settings can say so rather than just going quiet. */
-export const sharedLimit = { reached: false, at: 0 };
+/** What the shared assistant last reported: which model answered, and how much of the day is spent. */
+export const sharedLimit = { reached: false, at: 0, model: null, used: 0, limit: 0 };
 export const llmReady = () => !!provider();
 
 /** Why the last call fell back to the on-device engine — callers swallow the error, so it is kept here. */
@@ -58,7 +58,12 @@ export async function testProvider() {
     schemaHint: '{"ok":boolean}',
     maxTokens: 256,
   });
-  return { provider: p, model: p === 'gemini' ? (state.settings.geminiModel || GEMINI_MODELS[0]) : (state.settings.model || CLAUDE_MODELS[0]), reply: res };
+  const model = {
+    shared: sharedLimit.model || 'Taskbook\'s model',
+    gemini: state.settings.geminiModel || GEMINI_MODELS[0],
+    claude: state.settings.model || CLAUDE_MODELS[0],
+  }[p];
+  return { provider: p === 'shared' ? 'Taskbook' : p, model, reply: res, used: p === 'shared' ? sharedLimit.used : 0, limit: p === 'shared' ? sharedLimit.limit : 0 };
 }
 
 const jsonInstruction = (system, schemaHint) =>
@@ -79,7 +84,7 @@ async function askShared({ system, prompt, schemaHint, maxTokens = 1600, tempera
     throw new Error(data.error || 'daily assistant limit reached');
   }
   if (!res.ok) throw new Error(data.error || `assistant unavailable (HTTP ${res.status})`);
-  sharedLimit.reached = false;
+  Object.assign(sharedLimit, { reached: false, model: data.model || null, used: data.used || 0, limit: data.limit || 0 });
   return data.text;
 }
 
