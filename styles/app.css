@@ -676,3 +676,24 @@ body.cal-drag-resize,body.cal-drag-resize *{cursor:ns-resize!important}
 body.cal-drag .cal-cell:hover{box-shadow:none}
 .gbtn{min-height:44px;overflow:hidden;border-radius:var(--r);width:fit-content}
 .check-list{display:flex;flex-direction:column;gap:var(--s-2)}
+
+/* ---- Ask: the conversational assistant ---- */
+.chat-thread{display:flex;flex-direction:column;gap:var(--s-5);padding-bottom:var(--s-4)}
+.msg .who{display:flex;align-items:center;gap:var(--s-1);margin-bottom:var(--s-1);font-size:11px;line-height:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.msg.bot .who{color:var(--accent)}
+.msg .who svg{width:12px;height:12px}
+.msg .txt{font-size:14px;line-height:21px;color:var(--ink-1);overflow-wrap:anywhere}
+.msg.you .txt{color:var(--ink-2);white-space:pre-wrap}
+.chat-actions{margin-top:var(--s-3);padding:var(--s-3);border:1px solid var(--line-strong);border-radius:var(--r-lg)}
+.chat-act{display:flex;align-items:flex-start;gap:var(--s-2);padding:var(--s-1) 0;font-size:13px;line-height:20px;color:var(--ink-1)}
+.chat-act .verb{font-weight:600}
+.chat-act.danger .verb{color:var(--critical)}
+.chat-act.skipped{color:var(--ink-3);text-decoration:line-through}
+.chat-act.skipped .verb{color:inherit}
+.chat-act .pm{font-size:12px;line-height:16px;color:var(--ink-3)}
+.chat-compose{position:sticky;bottom:calc(-1 * var(--s-5));display:flex;flex-direction:column;gap:var(--s-2);margin:0 calc(-1 * var(--s-5)) calc(-1 * var(--s-5));padding:var(--s-3) var(--s-5) var(--s-5);background:var(--surface);border-top:1px solid var(--line)}
+.chat-input{resize:none;min-height:44px}
+.chat-files{display:flex;flex-wrap:wrap;gap:var(--s-1)}
+.chat-files:empty{display:none}
+.chip-x{display:inline-flex;margin-left:2px;padding:0;border:0;background:none;color:var(--ink-3);cursor:pointer}
+.chip-x:hover{color:var(--ink-1)}

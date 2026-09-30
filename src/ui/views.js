@@ -125,7 +125,7 @@ function renderTopbar(host, ctx) {
 
   host.append(
     el('button', { class: 'iconbtn', title: 'Sort & group', onClick: (e) => sortMenu(e.currentTarget, ctx) }, icon('filter')),
-    el('button', { class: 'btn sm assist', title: 'Assist (A)', onClick: () => openAI(ctx.project ? 'critique' : 'brief', ctx.project ? { projectId: ctx.project.id } : {}) }, icon('assist'), 'Assist'),
+    el('button', { class: 'btn sm assist', title: 'Assist (A)', onClick: () => openAI(ctx.project ? 'critique' : 'ask', ctx.project ? { projectId: ctx.project.id } : {}) }, icon('assist'), 'Assist'),
     el('button', { class: 'iconbtn', title: 'View options', onClick: (e) => viewMenu(e.currentTarget, ctx) }, icon('more')),
   );
 }

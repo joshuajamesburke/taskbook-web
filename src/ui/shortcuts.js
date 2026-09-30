@@ -75,7 +75,7 @@ export function installShortcuts() {
     switch (k) {
       case 'q': case 'Q': e.preventDefault(); openQuickAdd(currentContext()); return;
       case '/': e.preventDefault(); openCmdK(); return;
-      case 'a': case 'A': e.preventDefault(); openAI(state.ui.view.type === 'project' ? 'critique' : 'brief', state.ui.view.type === 'project' ? { projectId: state.ui.view.id } : {}); return;
+      case 'a': case 'A': e.preventDefault(); openAI(state.ui.view.type === 'project' ? 'critique' : 'ask', state.ui.view.type === 'project' ? { projectId: state.ui.view.id } : {}); return;
       case 'm': case 'M': e.preventDefault(); toggleSidebar(); return;
       case '?': e.preventDefault(); showShortcuts(); return;
       case 'g': case 'G': setChord('g'); return;

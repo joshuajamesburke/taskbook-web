@@ -12,7 +12,8 @@ export { decomposeTask, decomposeProject, decomposeLocal, estimateMinutes, detec
 export { critique, structuralPass, reasoningPass, healthScore, criticalPath, FALLACIES } from './critique.js';
 export { planSchedule, applyPlan, explainPlan, clearBlocks, loadProfile, freeSlots, urgency } from './schedule.js';
 export { nextUp, dailyPlan, weeklyReview, projectHealth, extractTasks, rewriteVague, boundScope, inferDuration } from './coach.js';
-export { llmReady, provider, llmStatus, testProvider, CLAUDE_MODELS, GEMINI_MODELS } from './llm.js';
+export { llmReady, provider, llmStatus, testProvider, CLAUDE_MODELS, GEMINI_MODELS, ATTACHMENT_TYPES } from './llm.js';
+export { askAssistant, applyActions, needsApproval, describe, summarize, chatReady } from './chat.js';
 
 /**
  * Execute a fix descriptor.

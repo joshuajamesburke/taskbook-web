@@ -56,6 +56,16 @@ that engine must keep working. A user can also supply their own key — Claude
 hardcoding a provider name, and strip any new key from `cloudData()` in `sync.js`. `engine.js` is the only module the UI imports from —
 it re-exports everything and resolves `fix` descriptors into real mutations. Keep that boundary.
 
+**Ask** (`ai/chat.js` + `ui/chat.js`) is the conversational assistant — the first Assist tab, and what
+Assist opens outside a project. Each turn sends a compact task list (`buildContext`, trimmed to 400 by
+relevance) plus earlier turns, and gets back `{reply, actions}`. **The model only proposes**: `sanitize`
+keeps a closed set of actions (`add`, `update`, `complete`, `delete`) that refer to real task ids, and
+`applyActions` applies them as one `snapshot`. Anything from an attached file, any deletion, or more
+than 10 changes waits for approval (`needsApproval`) — that is the defence against instructions hidden
+in a PDF, so don't loosen it. PDFs and images go to the model natively as attachments; text files are
+inlined as quoted material. Off-topic requests are declined by the system prompt and, for the shared key,
+by a `GUARD` the Worker prepends server-side, so the browser can't remove it.
+
 Other pieces worth knowing: `nlp.js` parses quick-add text ("tomorrow at 2pm for 90m every other friday"),
 `filters.js` implements the Todoist-style filter query language, `recur.js` handles recurrence.
 

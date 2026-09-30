@@ -9,12 +9,14 @@ import {
 } from '../store.js';
 import { toastUndo, modal, spinner, md, ring, bar, segmented, emptyState } from './shell.js';
 import { openDetail } from './detail.js';
+import { renderChat } from './chat.js';
 import {
   decomposeTask, decomposeProject, critique, applyFix, planSchedule, applyPlan,
   explainPlan, dailyPlan, weeklyReview, extractTasks, nextUp, llmReady, provider, llmStatus,
 } from '../ai/engine.js';
 
 const TABS = [
+  { id: 'ask', label: 'Ask', icon: 'message' },
   { id: 'brief', label: 'Brief', icon: 'sun' },
   { id: 'decompose', label: 'Break down', icon: 'split' },
   { id: 'critique', label: 'Review plan', icon: 'shield' },
@@ -23,7 +25,7 @@ const TABS = [
   { id: 'review', label: 'Week', icon: 'award' },
 ];
 
-export function openAI(tab = 'brief', ctx = {}) {
+export function openAI(tab = 'ask', ctx = {}) {
   state.ui.aiPanel = { tab, ctx, key: uid('ai') };
   emit();
 }
@@ -58,7 +60,7 @@ export function renderAI() {
   node.append(body);
   document.body.append(node);
 
-  const render = { brief: viewBrief, decompose: viewDecompose, critique: viewCritique, schedule: viewSchedule, extract: viewExtract, review: viewReview }[p.tab];
+  const render = { ask: renderChat, brief: viewBrief, decompose: viewDecompose, critique: viewCritique, schedule: viewSchedule, extract: viewExtract, review: viewReview }[p.tab];
   render?.(body, p.ctx);
 }
 

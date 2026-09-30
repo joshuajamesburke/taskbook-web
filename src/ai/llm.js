@@ -66,17 +66,27 @@ export async function testProvider() {
   return { provider: p === 'shared' ? 'Taskbook' : p, model, reply: res, used: p === 'shared' ? sharedLimit.used : 0, limit: p === 'shared' ? sharedLimit.limit : 0 };
 }
 
+/** Files the models read natively. Plain text never gets this far — it is inlined into the prompt. */
+export const ATTACHMENT_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+
+const claudeBlock = ({ mimeType, data }) => (mimeType === 'application/pdf'
+  ? { type: 'document', source: { type: 'base64', media_type: mimeType, data } }
+  : { type: 'image', source: { type: 'base64', media_type: mimeType, data } });
+
 const jsonInstruction = (system, schemaHint) =>
   `${system || ''}\n\nRespond with a single JSON object and nothing else. Shape:\n${schemaHint}`;
 
 /** Taskbook's own assistant: the key stays in the Worker, and each account has a daily allowance. */
-async function askShared({ system, prompt, schemaHint, maxTokens = 1600, temperature = 0.4 }) {
+async function askShared({ system, prompt, schemaHint, maxTokens = 1600, temperature = 0.4, attachments = [] }) {
   const jwt = await supabaseToken();
   if (!jwt) throw new Error('sign in to use Taskbook\'s assistant');
   const res = await fetch('/api/ai', {
     method: 'POST',
     headers: { authorization: `Bearer ${jwt}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ system: jsonInstruction(system, schemaHint), prompt, maxTokens, temperature }),
+    body: JSON.stringify({
+      system: jsonInstruction(system, schemaHint), prompt, maxTokens, temperature,
+      attachments: attachments.map(({ mimeType, data }) => ({ mimeType, data })),
+    }),
   });
   const data = await res.json().catch(() => ({}));
   if (res.status === 429) {
@@ -88,7 +98,7 @@ async function askShared({ system, prompt, schemaHint, maxTokens = 1600, tempera
   return data.text;
 }
 
-async function askClaude({ system, prompt, schemaHint, maxTokens = 2000, temperature = 0.4 }) {
+async function askClaude({ system, prompt, schemaHint, maxTokens = 2000, temperature = 0.4, attachments = [] }) {
   const res = await fetch(CLAUDE_ENDPOINT, {
     method: 'POST',
     headers: {
@@ -102,7 +112,12 @@ async function askClaude({ system, prompt, schemaHint, maxTokens = 2000, tempera
       max_tokens: maxTokens,
       temperature,
       system: jsonInstruction(system, schemaHint),
-      messages: [{ role: 'user', content: prompt }],
+      messages: [{
+        role: 'user',
+        content: attachments.length
+          ? [...attachments.map(claudeBlock), { type: 'text', text: prompt }]
+          : prompt,
+      }],
     }),
   });
   if (!res.ok) throw new Error(`Claude API ${res.status}: ${(await res.text()).slice(0, 200)}`);
@@ -110,7 +125,7 @@ async function askClaude({ system, prompt, schemaHint, maxTokens = 2000, tempera
   return (data.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
 }
 
-async function askGemini({ system, prompt, schemaHint, maxTokens = 2000, temperature = 0.4 }) {
+async function askGemini({ system, prompt, schemaHint, maxTokens = 2000, temperature = 0.4, attachments = [] }) {
   const s = state.settings;
   const model = s.geminiModel || GEMINI_MODELS[0];
   const res = await fetch(`${GEMINI_ENDPOINT}/${encodeURIComponent(model)}:generateContent`, {
@@ -119,7 +134,10 @@ async function askGemini({ system, prompt, schemaHint, maxTokens = 2000, tempera
     headers: { 'content-type': 'application/json', 'x-goog-api-key': s.geminiKey.trim() },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: jsonInstruction(system, schemaHint) }] },
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      contents: [{
+        role: 'user',
+        parts: [...attachments.map(({ mimeType, data }) => ({ inlineData: { mimeType, data } })), { text: prompt }],
+      }],
       generationConfig: {
         temperature,
         // Thinking tokens come out of this budget, so leave headroom or the answer is truncated away.
