@@ -3,7 +3,7 @@
    --------------------------------------------------------------- */
 import {
   el, $, clear, icon, colorOf, fmtDate, fmtDur, today, addDays, dayDiff, sortBy, groupBy,
-  sum, DOW_FULL, MON,
+  sum, DOW_FULL, MON, parseYmd,
 } from '../util.js';
 import {
   state, getProject, getLabel, getFilter, inbox, projectTasks, subprojects, addSection,
@@ -38,7 +38,8 @@ export function renderMain(topbar, view) {
 
   if (v.type === 'stats') return renderStats(view);
   if (v.type === 'planner') return renderPlanner(view);
-  if (v.type === 'upcoming') return renderCalendar(view, { mode: state.ui.calRange });
+  if (v.type === 'upcoming' && ctx.layout === 'calendar') return renderCalendar(view, { mode: state.ui.calRange });
+  if (v.type === 'upcoming' && ctx.layout === 'board') return renderUpcomingBoard(view, ctx);
   if (ctx.layout === 'calendar') return renderCalendar(view, { mode: state.ui.calRange, tasks: ctx.tasks, ctx });
   if (ctx.layout === 'board') return renderBoard(view, ctx);
   return renderList(view, ctx);
@@ -83,8 +84,12 @@ export function viewContext(v) {
       return { title: 'Planner', icon: 'compass', tasks: state.tasks.filter((t) => !t.completed), layout: 'planner' };
     case 'stats':
       return { title: 'Insights', icon: 'trending', tasks: state.tasks, layout: 'stats' };
-    case 'upcoming':
-      return { title: 'Upcoming', icon: 'calendarDays', tasks: state.tasks.filter((t) => !t.completed), layout: 'calendar' };
+    case 'upcoming': {
+      const layout = state.ui.layout.upcoming || 'calendar';
+      // The calendar also places undated work; list and board are about dates, so they show only dated tasks.
+      const tasks = state.tasks.filter((t) => !t.completed && (layout === 'calendar' || t.due?.date));
+      return { title: 'Upcoming', icon: 'calendarDays', tasks, layout, isUpcoming: true, showProject: true };
+    }
     case 'search': {
       const q = (v.q || '').toLowerCase();
       return { title: `Search “${v.q}”`, icon: 'search', tasks: state.tasks.filter((t) => (t.content + ' ' + (t.description || '')).toLowerCase().includes(q)), layout: 'list', showDone: true };
@@ -112,15 +117,16 @@ function renderTopbar(host, ctx) {
     }, el('span', { class: 'bar-inline' }, bar(h.pct, h.pct > 66 ? 'ok' : h.pct > 33 ? '' : 'warn')), `${h.pct}%`));
   }
 
-  if (v.type === 'upcoming' || ctx.layout === 'calendar') {
+  if (ctx.layout === 'calendar') {
     host.append(segmented([{ label: 'Day', value: 'day' }, { label: 'Week', value: 'week' }, { label: 'Month', value: 'month' }],
       state.ui.calRange, (r) => { state.ui.calRange = r; emit(); }));
   }
 
-  if (ctx.projectId) {
+  if (ctx.projectId || ctx.isUpcoming) {
+    const key = ctx.isUpcoming ? 'upcoming' : ctx.projectId;
     host.append(segmented(
       [{ label: 'List', value: 'list' }, { label: 'Board', value: 'board' }, { label: 'Calendar', value: 'calendar' }],
-      ctx.layout, (l) => { state.ui.layout[ctx.projectId] = l; save(); emit(); }));
+      ctx.layout, (l) => { state.ui.layout[key] = l; save(); emit(); }));
   }
 
   host.append(
@@ -200,6 +206,7 @@ export function renderList(host, ctx) {
     for (const t of g.tasks) bodyEl.append(taskRow(t, { showProject: ctx.showProject ?? !ctx.projectId }));
     if (ctx.projectId && !ctx.showDone) bodyEl.append(addRow({ projectId: ctx.projectId, sectionId: g.section?.id || null, due: ctx.isToday ? { date: today() } : undefined }));
     else if (ctx.isToday && g.key === 'today') bodyEl.append(addRow({ due: { date: today() } }));
+    else if (ctx.isUpcoming && g.date) bodyEl.append(addRow({ due: { date: g.date } }));
     sec.append(bodyEl);
     // section as a drop target
     if (g.section) wireSectionDrop(sec, ctx.projectId, g.section.id);
@@ -297,6 +304,19 @@ function buildGroups(ctx) {
   } else tasks = sortBy(tasks, cmp);
 
   const g = state.ui.groupBy;
+  if (ctx.isUpcoming) {
+    const t0 = today();
+    const byDate = sortBy(tasks, (t) => `${t.due.date} ${t.due.time || '99:99'} ${t.priority}`);
+    const od = byDate.filter((t) => t.due.date < t0);
+    const days = [...new Set(byDate.filter((t) => t.due.date >= t0).map((t) => t.due.date))];
+    return [
+      od.length ? { key: 'overdue', label: 'Overdue', tasks: od, meta: fmtDur(sum(od.map((t) => t.duration || 30))) } : null,
+      ...days.map((d) => {
+        const ts = byDate.filter((t) => t.due.date === d);
+        return { key: d, date: d, label: dayLabel(d), tasks: ts, meta: fmtDur(sum(ts.map((t) => t.duration || 30))) };
+      }),
+    ].filter(Boolean);
+  }
   if (ctx.isToday) {
     const od = tasks.filter(isOverdue);
     const rest = tasks.filter((t) => !isOverdue(t));
@@ -365,7 +385,59 @@ function wireSectionDrop(node, projectId, sectionId) {
   });
 }
 
+/** "Today · Sep 30", "Tomorrow · Oct 1", "Friday · Oct 2". */
+function dayLabel(d) {
+  const diff = dayDiff(d, today());
+  const name = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : DOW_FULL[parseYmd(d).getDay()];
+  return `${name} · ${MON[parseYmd(d).getMonth()]} ${parseYmd(d).getDate()}`;
+}
+
 /* ============================ board view ============================ */
+/** Upcoming as columns of days. Dropping a card on a day moves its date there, keeping any time. */
+function renderUpcomingBoard(host, ctx) {
+  const board = el('div', { class: 'board' });
+  host.append(board);
+  const t0 = today();
+  const days = Array.from({ length: 7 }, (_, i) => addDays(t0, i));
+  const ids = new Set(ctx.tasks.map((t) => t.id));
+  const roots = ctx.tasks.filter((t) => !t.parentId || !ids.has(t.parentId));
+  const order = (ts) => sortBy(ts, (t) => `${t.due.date} ${t.due.time || '99:99'} ${t.priority}`);
+  const cols = [
+    { key: 'overdue', label: 'Overdue', tasks: roots.filter((t) => t.due.date < t0) },
+    ...days.map((d) => ({ key: d, date: d, label: dayLabel(d), tasks: roots.filter((t) => t.due.date === d) })),
+    { key: 'later', label: 'Later', tasks: roots.filter((t) => t.due.date > days[6]) },
+  ];
+
+  for (const c of cols) {
+    if (c.key === 'overdue' && !c.tasks.length) continue;
+    const tasks = order(c.tasks);
+    const bodyEl = el('div', { class: 'col-body' });
+    const col = el('div', { class: 'col' + (c.key === 'overdue' ? ' overdue' : '') },
+      el('div', { class: 'col-head' }, el('span', {}, c.label), el('span', { class: 'ct' }, String(tasks.length)),
+        el('span', { class: 'spacer' }),
+        el('span', { class: 'ct' }, fmtDur(sum(tasks.map((t) => t.duration || 0))) || '')),
+      bodyEl);
+    for (const t of tasks) bodyEl.append(taskCard(t));
+    if (c.date) bodyEl.append(addRow({ due: { date: c.date } }));
+
+    // Only real days take a drop: "Overdue" and "Later" have no single date to move a task to.
+    if (c.date) {
+      col.addEventListener('dragover', (e) => { if (getDragId()) { e.preventDefault(); col.classList.add('drop-target'); } });
+      col.addEventListener('dragleave', () => col.classList.remove('drop-target'));
+      col.addEventListener('drop', (e) => {
+        e.preventDefault(); col.classList.remove('drop-target');
+        const id = getDragId();
+        const t = id && state.tasks.find((x) => x.id === id);
+        if (!t || t.due?.date === c.date) return;
+        snapshot('reschedule');
+        updateTask(id, { due: { ...(t.due || {}), date: c.date } });
+        toastUndo(`Moved to ${c.label.split(' · ')[0]}`);
+      });
+    }
+    board.append(col);
+  }
+}
+
 export function renderBoard(host, ctx) {
   const board = el('div', { class: 'board' });
   host.append(board);

@@ -697,3 +697,4 @@ body.cal-drag .cal-cell:hover{box-shadow:none}
 .chat-files:empty{display:none}
 .chip-x{display:inline-flex;margin-left:2px;padding:0;border:0;background:none;color:var(--ink-3);cursor:pointer}
 .chip-x:hover{color:var(--ink-1)}
+.col.overdue .col-head{color:var(--critical)}
