@@ -23,6 +23,7 @@ import {
 } from '../ai/engine.js';
 
 const MAX_FILE = 10 * 1024 * 1024;
+const ASK_PH = 'Ask about your tasks, or tell me what to change…';
 const TEXT_TYPES = ['text/plain', 'text/markdown', 'text/csv'];
 
 /* Reports are regenerated, never persisted: a thread stays small enough to sync. */
@@ -133,10 +134,11 @@ function message(m) {
   else {
     if (m.text) body.append(withHighlight(m.text));
     if (m.change) body.append(changeCard(m));
+    if (m.note) body.append(el('div', { class: 'txt note' }, m.note));
     if (m.actions?.length) body.append(actionCard(m));
     const report = live.get(m.id);
     if (report) body.append(renderReport(report));
-    if (m.pick) body.append(taskPicker((id) => runCommand('/breakdown', { taskId: id })));
+    if (m.pick) body.append(taskPicker((id) => runCommand('/breakdown', { taskId: id }), typeof m.pick === 'string' ? m.pick : ''));
   }
   return el('div', { class: 'msg bot' }, el('span', { class: 'mark', 'aria-hidden': 'true' }), body);
 }
@@ -276,7 +278,7 @@ async function runCommand(cmdName, ctx = {}) {
   draw();
   try {
     const res = await command.run({ ...ctx, projectId: ctx.projectId ?? currentProjectId() });
-    Object.assign(msg, { thinking: null, text: res.text, change: res.change || null, pick: res.pick || false });
+    Object.assign(msg, { thinking: null, text: res.text, note: res.note || null, change: res.change || null, pick: res.pick || false });
     if (res.report) live.set(msg.id, res.report);
   } catch (e) {
     Object.assign(msg, { thinking: null, error: e.message || String(e) });
@@ -319,19 +321,27 @@ async function ask(text, sent) {
   save(); draw();
 }
 
-/* ============================ composer ============================ */
+/* ============================ composer ============================
+
+   A `/` command is picked, not just typed: the menu narrows as you
+   type, Tab or Enter locks the top match in as a chip, and whatever
+   you type after it is read as context by the command itself. The
+   chip is what makes that legible — until it is there, the words you
+   are typing are still a question.
+   =================================================================== */
 function composer() {
   const wrap = el('div', { class: 'ai-compose' });
   const chips = el('div', { class: 'ai-chips', role: 'group', 'aria-label': 'Suggested actions' });
   const fileChips = el('div', { class: 'chat-files' });
   const box = el('div', { class: 'ai-box' });
-  input = el('textarea', {
-    rows: 2, 'aria-label': 'Message Assist',
-    placeholder: 'Ask about your tasks, or tell me what to change…',
-  });
+  const cmdRow = el('div', { class: 'cmd-row', hidden: true });
+  input = el('textarea', { rows: 2, 'aria-label': 'Message Assist', placeholder: ASK_PH });
   const picker = el('input', { type: 'file', accept: [...ATTACHMENT_TYPES, ...TEXT_TYPES, '.md', '.txt'].join(','), multiple: true, hidden: true });
-  const slashBtn = el('button', { class: 'slash-btn', type: 'button', 'aria-label': 'Actions', title: 'Actions', onClick: () => toggleMenu() }, '/');
-  let menuNode = null, menuIndex = 0;
+  const hint = el('span', { class: 'ai-hint' }, 'Type / for actions');
+  const slashBtn = el('button', { class: 'slash-btn', type: 'button', 'aria-label': 'Actions', title: 'Actions', onClick: onSlashBtn }, '/');
+
+  let menuNode = null, menuIndex = 0, matches = [], active = null;
+  const autosize = () => { input.style.height = 'auto'; input.style.height = Math.min(180, input.scrollHeight) + 'px'; };
 
   const drawFiles = () => fileChips.replaceChildren(...files.map((f, i) => el('span', { class: 'chip' }, icon('file'), f.name,
     el('button', { class: 'chip-x', 'aria-label': `Remove ${f.name}`, onClick: () => { files.splice(i, 1); drawFiles(); } }, icon('x')))));
@@ -347,62 +357,137 @@ function composer() {
     drawFiles();
   });
 
-  /* ---- the / menu ---- */
-  function toggleMenu(open = !menuNode) {
-    if (!open) { menuNode?.remove(); menuNode = null; box.classList.remove('slash'); slashBtn.classList.remove('on'); return; }
-    menuIndex = 0;
-    menuNode = el('div', { class: 'slash-menu', role: 'menu', 'aria-label': 'Assist actions' }, el('div', { class: 'hd' }, 'Actions'));
-    COMMANDS.forEach((c, i) => menuNode.append(el('button', {
-      class: 'slash-item' + (i === menuIndex ? ' on' : ''), type: 'button', role: 'menuitem',
-      onMouseEnter: () => { menuIndex = i; paintMenu(); },
-      onClick: () => pickCommand(c),
-    }, el('span', { class: 'cmd' }, c.cmd),
-      el('span', { class: 'st' }, el('b', {}, c.title), el('span', {}, c.desc)))));
-    wrap.append(menuNode);
-    box.classList.add('slash'); slashBtn.classList.add('on');
+  /* ---- the picked command, shown as a chip you keep typing after ---- */
+  function setCommand(c, { focus = true } = {}) {
+    active = c;
+    cmdRow.hidden = !c;
+    box.classList.toggle('has-cmd', !!c);
+    input.placeholder = c ? `${c.arg} — or press Enter to run` : ASK_PH;
+    hint.textContent = c ? 'Enter runs it · Esc clears' : 'Type / for actions';
+    cmdRow.replaceChildren(...(c ? [
+      el('span', { class: 'cmd-chip' },
+        el('span', { class: 'c' }, c.cmd),
+        el('span', { class: 'l' }, c.title),
+        el('button', { class: 'chip-x', type: 'button', 'aria-label': `Clear ${c.cmd}`, onClick: () => setCommand(null) }, icon('x'))),
+      el('span', { class: 'cmd-arg' }, c.arg),
+    ] : []));
+    if (focus) input.focus();
   }
-  const paintMenu = () => [...(menuNode?.querySelectorAll('.slash-item') || [])].forEach((n, i) => n.classList.toggle('on', i === menuIndex));
+
+  /* ---- the / menu, narrowing as you type ---- */
+  const queryOf = () => (input.value.startsWith('/') ? input.value.slice(1).split(/\s/)[0].toLowerCase() : '');
+
+  function filterCommands(q) {
+    if (!q) return COMMANDS.slice();
+    const scored = COMMANDS.map((c) => {
+      const name = c.cmd.slice(1);
+      // a letter or two should only match the command itself; prose matches need a real word
+      const s = name.startsWith(q) ? 4 : q.length > 1 && name.includes(q) ? 3
+        : q.length > 2 && c.title.toLowerCase().includes(q) ? 2
+        : q.length > 2 && c.desc.toLowerCase().includes(q) ? 1 : 0;
+      return { c, s };
+    }).filter((x) => x.s > 0);
+    return sortBy(scored, (x) => -x.s).map((x) => x.c);
+  }
+
+  function closeMenu() {
+    menuNode?.remove(); menuNode = null;
+    box.classList.remove('slash'); slashBtn.classList.remove('on');
+  }
+
+  function openMenu(q = queryOf()) {
+    matches = filterCommands(q);
+    if (!matches.length) return closeMenu();          // nothing matches: get out of the way
+    menuIndex = 0;
+    if (!menuNode) {
+      menuNode = el('div', { class: 'slash-menu', role: 'menu', 'aria-label': 'Assist actions' });
+      wrap.append(menuNode);
+      box.classList.add('slash'); slashBtn.classList.add('on');
+    }
+    menuNode.replaceChildren(
+      el('div', { class: 'hd' },
+        el('span', {}, q ? `Actions matching /${q}` : 'Actions'),
+        el('span', { class: 'tab-hint' }, el('span', { class: 'kbd' }, 'Tab'), 'to pick')),
+      ...matches.map((c, i) => el('button', {
+        class: 'slash-item' + (i === menuIndex ? ' on' : ''), type: 'button', role: 'menuitem',
+        onMouseEnter: () => { menuIndex = i; paintMenu(); },
+        onClick: () => pickCommand(c),
+      }, el('span', { class: 'cmd' }, c.cmd),
+        el('span', { class: 'st' }, el('b', {}, c.title), el('span', {}, c.desc)))));
+  }
+
+  const paintMenu = () => [...(menuNode?.querySelectorAll('.slash-item') || [])]
+    .forEach((n, i) => n.classList.toggle('on', i === menuIndex));
+
   function pickCommand(c) {
-    toggleMenu(false);
-    const rest = input.value.replace(/^\/\S*\s?/, '').trim();
-    input.value = '';
-    runCommand(c.cmd, rest ? { text: rest } : {});
+    closeMenu();
+    input.value = input.value.replace(/^\/\S*\s*/, '');   // the typed command becomes the chip
+    autosize();
+    setCommand(c);
+  }
+
+  function onSlashBtn() {
+    if (active) return setCommand(null);
+    if (menuNode) { closeMenu(); input.focus(); return; }
+    if (!input.value) input.value = '/';
+    openMenu(input.value.startsWith('/') ? queryOf() : '');
+    input.focus();
   }
 
   input.addEventListener('keydown', (e) => {
     e.stopPropagation();                       // the global shortcuts would eat letters typed here
     if (menuNode) {
-      if (e.key === 'ArrowDown') { e.preventDefault(); menuIndex = (menuIndex + 1) % COMMANDS.length; paintMenu(); return; }
-      if (e.key === 'ArrowUp') { e.preventDefault(); menuIndex = (menuIndex - 1 + COMMANDS.length) % COMMANDS.length; paintMenu(); return; }
-      if (e.key === 'Enter') { e.preventDefault(); pickCommand(COMMANDS[menuIndex]); return; }
-      if (e.key === 'Escape') { e.preventDefault(); toggleMenu(false); return; }
+      if (e.key === 'ArrowDown') { e.preventDefault(); menuIndex = (menuIndex + 1) % matches.length; paintMenu(); return; }
+      if (e.key === 'ArrowUp') { e.preventDefault(); menuIndex = (menuIndex - 1 + matches.length) % matches.length; paintMenu(); return; }
+      if (e.key === 'Tab' || (e.key === 'Enter' && !e.shiftKey)) { e.preventDefault(); pickCommand(matches[menuIndex]); return; }
+      if (e.key === 'Escape') { e.preventDefault(); closeMenu(); return; }
+    }
+    if (active && e.key === 'Escape') { e.preventDefault(); setCommand(null); return; }
+    // backspace against the chip takes the command off, the way any chip field behaves
+    if (active && e.key === 'Backspace' && input.selectionStart === 0 && input.selectionEnd === 0) {
+      e.preventDefault(); setCommand(null); return;
     }
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
   });
+
   input.addEventListener('input', () => {
-    input.style.height = 'auto';
-    input.style.height = Math.min(180, input.scrollHeight) + 'px';
-    if (input.value === '/' && !menuNode) toggleMenu(true);
-    else if (menuNode && !input.value.startsWith('/')) toggleMenu(false);
+    autosize();
+    if (active) return;                        // locked in: everything typed now is context
+    const typed = input.value.match(/^(\/\w+)\s([\s\S]*)$/);
+    const c = typed && findCommand(typed[1]);
+    if (c) { input.value = typed[2]; autosize(); closeMenu(); setCommand(c); return; }   // typed in full, then a space
+    if (input.value.startsWith('/')) openMenu();
+    else closeMenu();
   });
+
+  function reset() {
+    input.value = ''; files = []; drawFiles(); autosize(); closeMenu(); setCommand(null, { focus: false });
+  }
 
   async function send() {
     const text = input.value.trim();
-    if (busy || (!text && !files.length)) return;
+    if (busy || (!active && !text && !files.length)) return;
     const sent = files;
     if (!activeThread()) newThread();
 
-    const slash = text.match(/^(\/\w+)\s*([\s\S]*)$/);
-    if (slash && findCommand(slash[1])) {
-      input.value = ''; files = []; drawFiles(); input.style.height = 'auto';
+    let command = active, rest = text;
+    if (!command) {                            // typed and sent in one go, without picking
+      const slash = text.match(/^(\/\w+)\s*([\s\S]*)$/);
+      const c = slash && findCommand(slash[1]);
+      if (c) { command = c; rest = slash[2]; }
+    }
+    if (command) {
+      reset();
       busy = true;
-      await runCommand(slash[1], { text: slash[2], files: sent });
+      await runCommand(command.cmd, { text: rest, files: sent });
       busy = false;
+      input.focus();
       return;
     }
+
     busy = true;
     addMessage({ id: uid('m'), role: 'user', text: text || 'Turn this into tasks.', files: sent.map((f) => f.name) });
-    input.value = ''; files = []; drawFiles(); input.style.height = 'auto';
+    reset();
     draw();
     await ask(text || 'Turn this into tasks.', sent);
     busy = false;
@@ -412,19 +497,19 @@ function composer() {
   const drawChips = () => chips.replaceChildren(...suggestionsFor(state.ui.view).map((label) => el('button', {
     class: 'chip-sugg', type: 'button',
     onClick: () => {
-      const cmd = CHIP_COMMANDS[label];
-      if (cmd) runCommand(cmd, {});
-      else { input.value = label; input.focus(); }
+      const c = CHIP_COMMANDS[label];
+      if (c) runCommand(c.cmd, c.text ? { text: c.text } : {});
+      else { input.value = label; autosize(); input.focus(); }
     },
   }, label)));
   drawChips();
   refreshChips = drawChips;
 
-  box.append(input, el('div', { class: 'row' },
+  box.append(cmdRow, input, el('div', { class: 'row' },
     el('button', { class: 'iconbtn lg', type: 'button', 'aria-label': 'Attach a file', title: 'Attach a PDF, image or text file', onClick: () => picker.click() }, icon('paperclip')),
     picker,
     slashBtn,
-    el('span', { class: 'ai-hint' }, 'Type / for actions'),
+    hint,
     el('button', { class: 'btn accent-fill', type: 'button', onClick: send }, 'Send')));
   wrap.append(chips, fileChips, box);
   setTimeout(() => input?.focus(), 30);
@@ -443,7 +528,7 @@ function renderReport(report) {
   const host = el('div', { class: 'report' });
   const { kind, data } = report;
   if (kind === 'brief') briefReport(host, data);
-  if (kind === 'review') reviewReport(host, data.res, data.project);
+  if (kind === 'review') reviewReport(host, data.res, data.project, data.label);
   if (kind === 'week') weekReport(host, data);
   if (kind === 'unplaced') unplacedReport(host, data);
   return host;
@@ -476,11 +561,11 @@ function briefReport(host, plan) {
         el('button', { class: 'btn sm assist', onClick: () => { snapshot('complete'); toggleTask(pick.task.id); save(); emit(); toastUndo('Completed'); } }, icon('check'), 'Done')))));
 }
 
-function reviewReport(host, res, project) {
+function reviewReport(host, res, project, label) {
   host.append(el('div', { class: 'score' },
     ring(res.score, 62),
     el('div', { class: 'grow' },
-      el('div', { class: 'score-title' }, project ? project.name : 'All open work'),
+      el('div', { class: 'score-title' }, label ? label[0].toUpperCase() + label.slice(1) : project ? project.name : 'All open work'),
       el('div', { class: 'score-body' }, md(res.summary)))));
   if (!res.findings.length) {
     host.append(emptyState('shield', 'Nothing to flag', 'Capacity, dependencies, dates and wording all check out.'));
@@ -572,14 +657,19 @@ function taskLine(t) {
 }
 
 /* ---- picking a task when a command needs one ---- */
-function taskPicker(onPick) {
+function taskPicker(onPick, query = '') {
   const wrap = el('div', { class: 'mt-8' });
-  const search = el('input', { class: 'inp', placeholder: 'Search tasks', 'aria-label': 'Search tasks' });
+  const search = el('input', { class: 'inp', placeholder: 'Search tasks', 'aria-label': 'Search tasks', value: query });
   search.addEventListener('keydown', (e) => e.stopPropagation());
   const list = el('div', { class: 'mt-8' });
   const drawList = () => {
-    const q = search.value.toLowerCase();
-    const pool = state.tasks.filter((t) => !t.completed && (!q || t.content.toLowerCase().includes(q)));
+    const q = search.value.trim().toLowerCase();
+    const open = state.tasks.filter((t) => !t.completed);
+    let pool = open.filter((t) => !q || t.content.toLowerCase().includes(q));
+    // a whole phrase rarely matches outright, so fall back to the words in it
+    const ws = q.split(/\s+/).filter((w) => w.length > 2);
+    if (!pool.length && ws.length) pool = open.filter((t) => ws.some((w) => t.content.toLowerCase().includes(w)));
+    if (!pool.length) pool = open;
     list.replaceChildren(...sortBy(pool, (t) => -(t.duration || 0)).slice(0, 8).map((t) => el('div', {
       class: 'prop clickable', onClick: () => onPick(t.id),
     }, el('div', { class: 'pb' }, el('div', { class: 'pt' }, t.content),

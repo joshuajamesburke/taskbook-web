@@ -223,12 +223,27 @@ one signature. An earlier version was rejected as "vibecoded", so hold this line
 ### Assist panel
 
 No tabs: it is one conversation. A question goes to `ai/chat.js`; a `/` command (`/brief`, `/breakdown`,
-`/review`, `/timeblock`, `/extract`, `/week`, defined in `ui/commands.js`) **runs immediately** and
-answers with a change card — `from → to`, three examples, `+ N more`, **Show all** and **Undo**. Show all
-swaps the preview for per-item editing. Every bulk change must be undoable, and a card carries its own
-inverse (`{created, before}`) rather than relying on the global snapshot stack, which can only unwind the
-most recent change. `openAI(name, ctx)` still accepts the old tab names — `ALIASES` maps them onto
-commands, so existing call sites keep working.
+`/review`, `/timeblock`, `/extract`, `/week`, defined in `ui/commands.js`) **runs on Enter** and answers
+with a change card — `from → to`, three examples, `+ N more`, **Show all** and **Undo**. Show all swaps
+the preview for per-item editing. Every bulk change must be undoable, and a card carries its own inverse
+(`{created, before}`) rather than relying on the global snapshot stack, which can only unwind the most
+recent change. `openAI(name, ctx)` still accepts the old tab names — `ALIASES` maps them onto commands,
+so existing call sites keep working.
+
+**Picking a command is a two-step.** The menu narrows as you type (a letter or two matches only the
+command itself; three or more also reach its title and description). Tab, Enter or a click locks the top
+match in as a **lime-outlined chip** — typing `/brief` in full and pressing space does the same — and the
+menu closes. What you type next is **context**, and Enter then runs the command with it. Esc or
+backspace against the chip takes it off.
+
+**Context is not decoration: every command reads it**, and `COMMANDS[].arg` says what it reads.
+`/brief tomorrow` moves the day (which is why `dailyPlan` takes a day and words its own headings from
+it), `/breakdown <task name> into 5 steps` finds the task and sizes the split, `/review`, `/timeblock`
+and `/extract` take a project (bare name or `#Project`), an `@label`, `overdue`, `inbox`, `p1`, a task
+name or a window ("next 3 days", "this week"), and `/week` takes "last week". The helpers that read all
+this live together at the top of `commands.js`. Whatever a command cannot place comes back as `note` and
+is shown under the reply — a context that quietly does nothing is worse than no context at all, so a new
+command must either use the words after it or say that it didn't.
 
 Code style: 2-space indent, semicolons, single quotes, no semicolon-free lines; each module opens with a
 banner comment saying what it is. Comments explain *why* (see the rAF/timer note in `store.js`), not what.

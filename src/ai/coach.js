@@ -65,6 +65,11 @@ export function nextUp({ limit = 5, minutes = null, energy = null } = {}) {
    Daily plan
    ================================================================ */
 export async function dailyPlan(day = today()) {
+  // `/brief` can be pointed at any day, so the wording follows the day asked for.
+  const fd = fmtDate(day);
+  const subj = day === today() ? 'Today' : fd;
+  const when = day === today() ? 'today'
+    : /^(Tomorrow|Yesterday|[A-Z][a-z]+day)$/.test(fd) ? fd.toLowerCase() : `on ${fd}`;
   const all = state.tasks.filter((t) => !t.completed);
   const due = all.filter((t) => t.due?.date && t.due.date <= day);
   const overdue = due.filter((t) => t.due.date < day);
@@ -79,7 +84,7 @@ export async function dailyPlan(day = today()) {
   const sections = [];
 
   if (!due.length) {
-    sections.push({ kind: 'note', title: 'Nothing is due today', body: 'Either the day is genuinely clear, or work is sitting undated. The unscheduled list below is worth two minutes.' });
+    sections.push({ kind: 'note', title: `Nothing is due ${when}`, body: 'Either the day is genuinely clear, or work is sitting undated. The unscheduled list below is worth two minutes.' });
     const undated = sortBy(all.filter((t) => !t.due?.date && !isBlocked(t)), (t) => -urgency(t)).slice(0, 5);
     if (undated.length) sections.push({ kind: 'tasks', title: 'Undated, but ready to go', tasks: undated });
     return { day, sections, load: 0, cap, picks: [], summary: 'A clear day. Use it on the thing that has been waiting longest rather than on whatever arrives.' };
@@ -88,7 +93,7 @@ export async function dailyPlan(day = today()) {
   if (load > cap * 1.1) {
     const over = load - cap;
     sections.push({
-      kind: 'warn', title: `Today is over capacity by ${fmtDur(over)}`,
+      kind: 'warn', title: `${subj} is over capacity by ${fmtDur(over)}`,
       body: `${due.length} tasks totalling ${fmtDur(load)} against a ${fmtDur(cap)} day. Something will move — better to choose which now than to discover it at 6pm. The ${Math.max(0, due.length - picks.length)} lowest-ranked items are the natural candidates.`,
       tasks: ready.slice(picks.length, picks.length + 4),
     });
@@ -104,14 +109,14 @@ export async function dailyPlan(day = today()) {
   }
   if (blocked.length) {
     sections.push({
-      kind: 'warn', title: `${blocked.length} due today but blocked`,
+      kind: 'warn', title: `${blocked.length} due ${when} but blocked`,
       body: 'These cannot start until their blockers finish. If the blocker is someone else, chase it this morning — it is the only action available.',
       tasks: blocked.slice(0, 4),
     });
   }
 
   sections.push({
-    kind: 'picks', title: `Today's ${picks.length}`,
+    kind: 'picks', title: day === today() ? `Today's ${picks.length}` : `${picks.length} for ${subj}`,
     body: `${fmtDur(acc)} of committed work, leaving ${fmtDur(Math.max(0, cap - acc))} for the interruptions that always arrive.`,
     tasks: picks,
   });
