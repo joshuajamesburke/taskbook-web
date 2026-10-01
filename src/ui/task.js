@@ -21,7 +21,7 @@ export function taskRow(t, opts = {}) {
 
   const check = el('button', {
     class: `check p${t.priority}` + (t.completed ? ' on' : ''),
-    title: t.completed ? 'Reopen' : 'Complete (or press E)',
+    title: (t.completed ? 'Reopen' : 'Complete (or press E)') + (t.priority < 4 ? ` — priority ${t.priority}` : ''),
     onClick: (e) => {
       e.stopPropagation();
       snapshot(t.completed ? 'reopen task' : 'complete task');
@@ -34,19 +34,17 @@ export function taskRow(t, opts = {}) {
   const title = el('div', { class: 't-title', onClick: () => openDetail(t.id) }, t.content);
 
   const meta = el('div', { class: 't-meta' });
-  // colour no longer carries priority, so name it
-  if (t.priority < 4) meta.append(el('span', { class: `mi prio p${t.priority}`, title: `Priority ${t.priority}` }, 'P' + t.priority));
   if (t.due?.date) {
     const diff = dayDiff(t.due.date, today());
     const cls = diff < 0 ? 'overdue' : diff === 0 ? 'today' : diff <= 2 ? 'soon' : '';
     meta.append(el('button', {
       class: 'mi due ' + cls, title: 'Change date',
       onClick: (e) => { e.stopPropagation(); datePickerMenu(e.currentTarget, t.due, (d) => { snapshot('change date'); updateTask(t.id, { due: d }); }); },
-    }, icon(t.due.recurring ? 'repeat' : 'calendar'),
+    }, t.due.recurring ? icon('repeat') : null,
       el('span', {}, fmtDate(t.due.date) + (t.due.time ? ', ' + fmtTime(t.due.time) : ''))));
   }
-  if (t.deadline) meta.append(el('span', { class: 'mi strong', title: 'Hard deadline' }, icon('target'), el('span', {}, fmtDate(t.deadline))));
-  if (t.duration) meta.append(el('span', { class: 'mi', title: 'Estimate' }, icon('clock'), el('span', {}, fmtDur(t.duration))));
+  if (t.duration) meta.append(el('span', { class: 'mi', title: 'Estimate' }, fmtDur(t.duration)));
+  if (t.deadline) meta.append(el('span', { class: 'mi deadline', title: 'Hard deadline' }, 'Due ' + fmtDate(t.deadline)));
   if ((t.timeBlock || []).length) {
     const b = t.timeBlock[0];
     meta.append(el('span', { class: 'mi accent', title: `Time-blocked${t.timeBlock.length > 1 ? ` — ${t.timeBlock.length} sessions` : ''}` },
@@ -55,7 +53,7 @@ export function taskRow(t, opts = {}) {
   if (kids.length) meta.append(el('button', {
     class: 'subcount', title: 'Show sub-tasks',
     onClick: (e) => { e.stopPropagation(); state.ui.expanded[t.id] = !expanded; save(); emit(); },
-  }, icon(expanded ? 'chevronDown' : 'chevronRight'), el('span', {}, `${kids.length - openKids}/${kids.length}`)));
+  }, icon(expanded ? 'chevronDown' : 'chevronRight'), el('span', {}, `${kids.length - openKids}/${kids.length} subtasks`)));
   if (blocked) meta.append(el('span', { class: 'dep-warn', title: blockers(t).map((b) => b.content).join('\n') },
     icon('link'), el('span', {}, `waiting on ${blockers(t).length}`)));
   else if (dependents(t.id).length) meta.append(el('span', { class: 'mi', title: dependents(t.id).map((d) => d.content).join('\n') },
@@ -79,7 +77,10 @@ export function taskRow(t, opts = {}) {
   }
 
   const actions = el('div', { class: 't-actions' },
-    iconBtn('assist', 'Break this down', (e) => { e.stopPropagation(); openAI('decompose', { taskId: t.id }); }),
+    opts.breakdown === false ? null : el('button', {
+      class: 'btn sm assist', title: 'Break this task into steps',
+      onClick: (e) => { e.stopPropagation(); openAI('breakdown', { taskId: t.id }); },
+    }, icon('breakdown'), 'Break down'),
     iconBtn('calendar', 'Schedule', (e) => { e.stopPropagation(); datePickerMenu(e.currentTarget, t.due, (d) => { snapshot('change date'); updateTask(t.id, { due: d }); }); }),
     iconBtn('more', 'More', (e) => { e.stopPropagation(); taskMenu(e.currentTarget, t); }),
   );
@@ -100,12 +101,12 @@ export function taskRow(t, opts = {}) {
 
   if (!kids.length || !expanded) return row;
   const sub = el('div', { class: 'subwrap' });
-  for (const k of kids) if (!k.completed || state.settings.showCompleted) sub.append(taskRow(k, { ...opts, showProject: false }));
+  for (const k of kids) if (!k.completed || state.settings.showCompleted) sub.append(taskRow(k, { ...opts, showProject: false, breakdown: false }));
   sub.append(addRow({ projectId: t.projectId, parentId: t.id, sectionId: t.sectionId }, 'Add sub-task'));
   return el('div', {}, row, sub);
 }
 
-const iconBtn = (name, title, onClick) => el('button', { class: 'iconbtn', title, onClick }, icon(name));
+const iconBtn = (name, title, onClick) => el('button', { class: 'iconbtn sm', title, onClick }, icon(name));
 const trunc = (s, n = 34) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 
 /* ------------------------------ menu ------------------------------ */

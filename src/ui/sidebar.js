@@ -1,7 +1,7 @@
 /* ---------------------------------------------------------------
    sidebar.js — navigation: views, favourites, projects, labels, filters.
    --------------------------------------------------------------- */
-import { el, $, clear, icon, colorOf, today } from '../util.js';
+import { el, $, clear, icon, colorOf, logoMark, today } from '../util.js';
 import {
   state, counts, projectTree, subprojects, inbox, addProject, updateProject, deleteProject,
   addFilter, deleteFilter, deleteLabel, save, emit, snapshot, projectFamilyTasks, moveTask,
@@ -23,26 +23,25 @@ export function renderSidebar(host) {
   };
 
   host.append(el('div', { class: 'sb-head' },
-    el('div', { class: 'logo' }, el('span', { class: 'mark' }, icon('check')), el('span', {}, 'Taskbook')),
-    el('span', { class: 'spacer' }),
+    el('div', { class: 'logo' }, logoMark(26), el('span', {}, 'Taskbook')),
     el('button', { class: 'iconbtn', title: 'Search  (⌘K)', onClick: () => import('./cmdk.js').then((m) => m.openCmdK()) }, icon('search')),
     el('button', { class: 'iconbtn', title: 'Settings', onClick: () => import('./settings.js').then((m) => m.openSettings()) }, icon('settings')),
   ));
 
   host.append(el('div', { class: 'sb-add' },
-    el('button', { class: 'btn primary block', onClick: () => import('./cmdk.js').then((m) => m.openQuickAdd()) },
-      icon('plus'), 'Add task', el('span', { class: 'spacer' }), el('span', { class: 'kbd' }, 'Q'))));
+    el('button', { class: 'btn primary lg block', onClick: () => import('./cmdk.js').then((m) => m.openQuickAdd()) },
+      icon('plus'), el('span', { class: 'spacer' }, 'Add task'), el('span', { class: 'kbd' }, 'Q'))));
 
   /* ---------------- core views ---------------- */
   const nav = el('div', { class: 'sb-section' });
   nav.append(
     item({ ico: 'inbox', name: 'Inbox', count: c.inbox, active: is('inbox'), onClick: () => go({ type: 'inbox' }), dropProject: inbox()?.id }),
     item({ ico: 'calendar', name: 'Today', count: c.today, hot: c.overdue > 0, active: is('today'), onClick: () => go({ type: 'today' }) }),
-    item({ ico: 'calendarDays', name: 'Upcoming', count: c.upcoming, active: is('upcoming'), onClick: () => go({ type: 'upcoming' }) }),
+    item({ ico: 'upcoming', name: 'Upcoming', count: c.upcoming, active: is('upcoming'), onClick: () => go({ type: 'upcoming' }) }),
     item({ ico: 'compass', name: 'Planner', active: is('planner'), onClick: () => go({ type: 'planner' }) }),
     item({ ico: 'trending', name: 'Insights', active: is('stats'), onClick: () => go({ type: 'stats' }) }),
     item({ ico: 'check', name: 'Completed', active: is('completed'), onClick: () => go({ type: 'completed' }) }),
-    item({ ico: 'assist', name: 'Daily brief', assist: true, onClick: () => openAI('brief') }),
+    item({ ico: 'dailyBrief', name: 'Daily brief', onClick: () => openAI('brief') }),
   );
   host.append(nav);
 
@@ -51,9 +50,9 @@ export function renderSidebar(host) {
   if (favs.length) {
     const sec = el('div', { class: 'sb-section' }, el('div', { class: 'sb-label' }, 'Favourites'));
     for (const f of favs) {
-      if (f.query !== undefined) sec.append(item({ ico: 'filter', dot: f.color, name: f.name, count: runFilter(f.query).length, active: is('filter', f.id), onClick: () => go({ type: 'filter', id: f.id }) }));
-      else if (f.name !== undefined && state.labels.includes(f)) sec.append(item({ ico: 'tag', dot: f.color, name: f.name, active: is('label', f.name), onClick: () => go({ type: 'label', id: f.name }) }));
-      else sec.append(item({ dot: f.color, name: f.name, count: projectFamilyTasks(f.id).length, active: is('project', f.id), onClick: () => go({ type: 'project', id: f.id }), dropProject: f.id }));
+      if (f.query !== undefined) sec.append(item({ glyph: '◆', color: f.color, name: f.name, count: runFilter(f.query).length, active: is('filter', f.id), onClick: () => go({ type: 'filter', id: f.id }) }));
+      else if (f.name !== undefined && state.labels.includes(f)) sec.append(item({ glyph: '◆', color: f.color, name: f.name, active: is('label', f.name), onClick: () => go({ type: 'label', id: f.name }) }));
+      else sec.append(item({ glyph: '◆', color: f.color, name: f.name, count: projectFamilyTasks(f.id).length, active: is('project', f.id), onClick: () => go({ type: 'project', id: f.id }), dropProject: f.id }));
     }
     host.append(sec);
   }
@@ -67,7 +66,7 @@ export function renderSidebar(host) {
       const kids = subprojects(p.id);
       const open = state.ui.collapsed[p.id] !== true;
       projSec.append(item({
-        dot: p.color, name: p.name, depth, count: projectFamilyTasks(p.id).length,
+        glyph: '#', color: p.color, sub: true, name: p.name, depth, count: projectFamilyTasks(p.id).length,
         active: is('project', p.id), onClick: () => go({ type: 'project', id: p.id }),
         twisty: kids.length ? { open, onClick: () => { state.ui.collapsed[p.id] = open; save(); emit(); } } : null,
         onMenu: (e) => projectMenuFor(e, p), dropProject: p.id,
@@ -85,9 +84,19 @@ export function renderSidebar(host) {
     const sec = el('div', { class: 'sb-section' },
       el('div', { class: 'sb-label clickable', onClick: () => { state.ui.collapsed.__labels = open; save(); emit(); } },
         el('span', { class: 'twisty' + (open ? ' open' : '') }, icon('chevronRight')), el('span', {}, 'Labels')));
-    if (open) for (const l of state.labels) {
-      const n = state.tasks.filter((t) => !t.completed && (t.labels || []).includes(l.name)).length;
-      sec.append(item({ ico: 'tag', dot: l.color, name: l.name, count: n, active: is('label', l.name), onClick: () => go({ type: 'label', id: l.name }), onMenu: (e) => labelMenuFor(e, l) }));
+    if (open) {
+      const pills = el('div', { class: 'sb-pills' });
+      for (const l of state.labels) {
+        const n = state.tasks.filter((t) => !t.completed && (t.labels || []).includes(l.name)).length;
+        const pill = el('button', {
+          class: 'pill-lab' + (is('label', l.name) ? ' active' : ''),
+          onClick: () => go({ type: 'label', id: l.name }),
+        }, el('span', { class: 'dot sm', style: { background: colorOf(l.color) } }), l.name,
+          n ? el('span', { class: 'ct' }, String(n)) : null);
+        pill.addEventListener('contextmenu', (e) => { e.preventDefault(); labelMenuFor(e, l); });
+        pills.append(pill);
+      }
+      sec.append(pills);
     }
     host.append(sec);
   }
@@ -101,23 +110,28 @@ export function renderSidebar(host) {
       el('span', { class: 'spacer' }),
       el('button', { class: 'iconbtn xs', title: 'New filter', onClick: () => filterModal() }, icon('plus'))));
   if (open) for (const f of state.filters) {
-    fsec.append(item({ ico: 'filter', dot: f.color, name: f.name, count: runFilter(f.query).length, active: is('filter', f.id), onClick: () => go({ type: 'filter', id: f.id }), onMenu: (e) => filterMenuFor(e, f) }));
+    fsec.append(item({ glyph: '◆', color: f.color, sub: true, name: f.name, count: runFilter(f.query).length, active: is('filter', f.id), onClick: () => go({ type: 'filter', id: f.id }), onMenu: (e) => filterMenuFor(e, f) }));
   }
   host.append(fsec);
 
 }
 
 /* ------------------------------ row ------------------------------ */
-function item({ ico, dot, name, count, hot, active, assist, onClick, depth = 0, twisty, onMenu, dropProject }) {
-  const node = el('div', {
-    class: 'sb-item' + (active ? ' active' : '') + (assist ? ' assist' : ''), style: depth ? { paddingLeft: 8 + depth * 16 + 'px' } : null, onClick,
+function item({ ico, glyph, color, name, count, hot, active, assist, sub, onClick, depth = 0, twisty, onMenu, dropProject }) {
+  const node = el('button', {
+    type: 'button',
+    class: 'sb-item' + (active ? ' active' : '') + (assist ? ' assist' : '') + (sub ? ' sub' : ''),
+    style: depth ? { paddingLeft: 10 + depth * 16 + 'px' } : null,
+    'aria-current': active ? 'page' : null,
+    onClick,
   });
   if (twisty) node.append(el('span', {
     class: 'twisty' + (twisty.open ? ' open' : ''),
     onClick: (e) => { e.stopPropagation(); twisty.onClick(); },
   }, icon('chevronRight')));
   else if (depth) node.append(el('span', { class: 'twisty-gap' }));
-  node.append(dot ? el('span', { class: 'ico' }, el('span', { class: 'dot', style: { background: colorOf(dot) } }))
+  node.append(glyph
+    ? el('span', { class: 'glyph', style: { color: colorOf(color) } }, glyph)
     : el('span', { class: 'ico' }, icon(ico || 'hash')));
   node.append(el('span', { class: 'nm' }, name));
   if (count) node.append(el('span', { class: 'ct' + (hot ? ' hot' : '') }, String(count)));

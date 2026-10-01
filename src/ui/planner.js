@@ -23,6 +23,7 @@ export function renderPlanner(host) {
   /* ---------------- workload ---------------- */
   const profile = loadProfile(14);
   const over = profile.filter((p) => p.capacity > 0 && p.total > p.capacity);
+  const offDays = profile.filter((p) => p.capacity === 0 && p.total > 0);
   const maxV = Math.max(...profile.map((p) => Math.max(p.total, p.capacity)), 60);
 
   const chart = el('div', { class: 'wl' });
@@ -51,7 +52,9 @@ export function renderPlanner(host) {
     over.length
       ? el('div', { class: 'c2b critical mt-16' },
         `${over.length} day${over.length > 1 ? 's are' : ' is'} over capacity — ${over.slice(0, 3).map((p) => `${fmtDate(p.day, { weekday: false })} by ${fmtDur(p.total - p.capacity)}`).join(', ')}. Days like this do not compress; they push their overflow into the following day.`)
-      : el('div', { class: 'c2b mt-16' }, 'Nothing is over capacity in this window.')));
+      : el('div', { class: 'c2b mt-16' }, offDays.length
+        ? `Nothing is over capacity, though ${offDays.length} day${offDays.length > 1 ? 's' : ''} you don't work ${offDays.length > 1 ? 'have' : 'has'} work on ${offDays.length > 1 ? 'them' : 'it'} — ${offDays.slice(0, 3).map((p) => fmtDate(p.day, { weekday: false })).join(', ')}.`
+        : 'Nothing is over capacity in this window.')));
 
   /* ---------------- what next ---------------- */
   const filters = state.ui.plannerFilter || {};

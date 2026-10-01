@@ -39,8 +39,8 @@ export function openSettings(tab = 'general') {
 
   function general() {
     return el('div', {},
-      field('Theme', segmented([{ label: 'Dark', value: 'dark' }, { label: 'Light', value: 'light' }], s.theme, (v) => {
-        s.theme = v; document.documentElement.dataset.theme = v; commit(); draw();
+      field('Theme', segmented([{ label: 'Light', value: 'light' }, { label: 'Dark', value: 'dark' }, { label: 'System', value: 'system' }], s.theme, async (v) => {
+        s.theme = v; (await import('../main.js')).applyTheme(v); commit(); draw();
       })),
       field('Week starts on', segmented([{ label: 'Sunday', value: 0 }, { label: 'Monday', value: 1 }], s.weekStart, (v) => { s.weekStart = v; commit(); draw(); })),
       field('Daily goal (tasks)', num('dailyGoal', 1, 50)),
@@ -152,7 +152,7 @@ export function openSettings(tab = 'general') {
       // Google renders its own button; both this and the calendar consent stay on our domain.
       const google = el('div', { class: 'gbtn' });
       renderGoogleButton(google, {
-        dark: (document.documentElement.dataset.theme || s.theme) === 'dark',
+        dark: (document.documentElement.dataset.theme || (s.theme === 'system' ? (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light') : s.theme)) === 'dark',
         onSignedIn: () => { if (withCalendar.checked) connectGcal().catch((e) => toast(`Calendar not connected: ${e.message}`)); },
       }).catch((err) => google.replaceChildren(el('div', { class: 'hint' }, `Google sign-in unavailable (${err.message}) — use the email link below.`)));
 

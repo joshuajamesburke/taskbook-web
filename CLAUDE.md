@@ -19,6 +19,9 @@ excluded from the deploy. There are no tests, no linter and no typechecker; veri
 ```
 index.html → src/main.js ──→ src/store.js      state + persistence + mutations
                          ├─→ src/ui/*.js       render functions (no framework)
+                         │     aipanel.js      Assist: one conversation + the / menu
+                         │     commands.js     what each / command does
+                         │     fixmodals.js    the plan-review fixes that need a per-task decision
                          ├─→ src/ai/*.js       the assistant
                          ├─→ src/sync.js       optional Supabase copy
                          ├─→ src/todoist.js    optional two-way Todoist mirror
@@ -35,7 +38,11 @@ is preserved manually around the redraw.
 **Never mutate `state` without `save(); emit()`** — the UI will silently go stale.
 
 `state.ui` holds view/selection state; the small persistent parts of it (collapsed sections, layout,
-sidebar width) are saved, the rest is per-session.
+sidebar width) are saved, the rest is per-session. `state.chat` holds the Assist threads — they are in
+the saved blob, so a conversation survives a reload and follows the user to their other devices. Threads
+are capped (20 threads × 80 messages) because they share the sync payload with the tasks, and the rich
+output of a command (the brief, the plan review) is **rebuilt live, never stored** — only the sentence
+and the change card are.
 
 **Undo** is a JSON snapshot stack. Call `snapshot(label)` *before* a destructive mutation, then
 `toastUndo(msg)` to offer the revert.
@@ -190,18 +197,38 @@ match, or a deploy creates a second, unconfigured Worker.
 
 ## UI conventions
 
-The look is warm minimalist — the user rejected an earlier version as "vibecoded", so hold this line:
+The look follows the v4 design handoff: warm "paper" in light, warm "night paper" in dark, lime as the
+one signature. An earlier version was rejected as "vibecoded", so hold this line:
 
-- Warm neutral base, no pure black or white. Exactly **one** accent (sage `--accent`) for primary actions
-  and AI state; `--critical` only for overdue, over-capacity and destructive.
-- Hairline 1px borders instead of shadows. 4px/8px spacing grid. One sans-serif, strict hierarchy.
-- Hover and focus are gentle colour shifts, never layout pops.
-- AI surfaces are marked with the `assist` icon and small caps, or the 2px accent `.lead` rule —
-  **never sparkle emoji, glows or gradients.**
+- **Tokens live in `styles/tokens.css`** (`--tb-*`), with a bridge block mapping them onto the semantic
+  names the components use (`--ink-1`, `--line`, `--surface`, `--accent`…). Retune there, not in
+  component rules, and never hard-code a colour.
+- **Lime (`--tb-accent` / `--accent-fill`) is a FILL only** — logo, Send, the AI badge, a highlighted
+  phrase, Add task in light. Accent as text, icon or border is `--tb-accent-text` (`--accent`): dark
+  olive on paper, soft lime at night. Never lime text on a light background. In dark, lime is reserved
+  for AI moments: Add task goes off-white and counts go neutral.
+- `--tb-red` is for overdue and destructive, `--tb-amber` for deadlines. Priority tints the checkbox
+  border (red/amber/blue) and nothing else.
+- Fonts are **self-hosted** in `/fonts` (no third-party request, works offline): Bricolage Grotesque
+  800/700 for page titles and the wordmark, Schibsted Grotesk for UI, JetBrains Mono for `/commands`,
+  keyboard hints and the before→after labels on change cards.
+- Hairline 1px borders instead of shadows; shadows only under things that float (menus, dialogs).
+  4px/8px spacing grid. Hover and focus are gentle colour shifts, never layout pops.
+- Avoid: gradients, glows, glassmorphism, emoji, sparkles, colored left-border cards.
 - Style with classes in `styles/app.css`. Inline `style:` objects are reserved for data-driven values
   (chart heights, colour swatches, grid spans).
 - Reuse the primitives in `ui/shell.js` (`modal`, `menu`, `toast`, `confirmDialog`, `segmented`, `ring`)
   and the pickers in `ui/pickers.js` rather than building new ones.
+
+### Assist panel
+
+No tabs: it is one conversation. A question goes to `ai/chat.js`; a `/` command (`/brief`, `/breakdown`,
+`/review`, `/timeblock`, `/extract`, `/week`, defined in `ui/commands.js`) **runs immediately** and
+answers with a change card — `from → to`, three examples, `+ N more`, **Show all** and **Undo**. Show all
+swaps the preview for per-item editing. Every bulk change must be undoable, and a card carries its own
+inverse (`{created, before}`) rather than relying on the global snapshot stack, which can only unwind the
+most recent change. `openAI(name, ctx)` still accepts the old tab names — `ALIASES` maps them onto
+commands, so existing call sites keep working.
 
 Code style: 2-space indent, semicolons, single quotes, no semicolon-free lines; each module opens with a
 banner comment saying what it is. Comments explain *why* (see the rAF/timer note in `store.js`), not what.

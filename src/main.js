@@ -15,9 +15,15 @@ import { startSync, sync } from './sync.js';
 import { startTodoist, todoist } from './todoist.js';
 import { startGcal, gcal } from './gcal.js';
 
+/* 'system' leaves the attribute off so the tokens' prefers-color-scheme block decides. */
+export function applyTheme(theme) {
+  if (theme === 'system' || !theme) delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = theme;
+}
+
 /* ------------------------------ boot ------------------------------ */
 if (!load()) seed();
-document.documentElement.dataset.theme = state.settings.theme || 'dark';
+applyTheme(state.settings.theme);
 
 const sidebar = $('#sidebar'), topbar = $('#topbar'), view = $('#view'), detail = $('#detail'), app = $('#app');
 
@@ -37,6 +43,7 @@ function render() {
   scrollTop = view.scrollTop;
   app.classList.toggle('sb-collapsed', !!state.ui.sidebarCollapsed);
   app.classList.toggle('drawer', !!state.ui.drawer);
+  app.classList.toggle('assist-open', !!state.ui.aiPanel);
   paintScrim();
   renderSidebar(sidebar);
   renderMain(topbar, view);

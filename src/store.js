@@ -40,6 +40,7 @@ const DEFAULT_SETTINGS = {
 export const state = {
   tasks: [], projects: [], sections: [], labels: [], filters: [],
   activity: [], settings: { ...DEFAULT_SETTINGS },
+  chat: { threads: [], activeId: null },   // Assist conversations; they ride along to the cloud
   ui: {
     view: { type: 'today' },      // {type:'today'|'inbox'|'upcoming'|'project'|'label'|'filter'|'search'|'stats'|'completed'|'graph', id?, q?}
     selectedTask: null,
@@ -78,8 +79,43 @@ const saveHooks = new Set();
 /** Runs on every save, ahead of the debounced write — sync.js queues its cloud upload here. */
 export const onSave = (fn) => { saveHooks.add(fn); return () => saveHooks.delete(fn); };
 
+/* ---------------- assistant conversations ----------------
+   Threads live in the saved blob so a conversation survives a reload and
+   follows the user to another device. They are capped because they share
+   the sync payload with the tasks, and only what is needed to re-read a
+   thread is kept: the rich output of a command is rebuilt live, never stored. */
+const MAX_THREADS = 20, MAX_MESSAGES = 80;
+
+export function activeThread() {
+  const c = state.chat || (state.chat = { threads: [], activeId: null });
+  return c.threads.find((t) => t.id === c.activeId) || null;
+}
+export function newThread() {
+  const t = { id: uid('th'), title: '', at: Date.now(), messages: [] };
+  state.chat.threads.unshift(t);
+  state.chat.activeId = t.id;
+  state.chat.threads.length = Math.min(state.chat.threads.length, MAX_THREADS);
+  return t;
+}
+export function addMessage(m) {
+  const t = activeThread() || newThread();
+  t.messages.push(m);
+  if (t.messages.length > MAX_MESSAGES) t.messages.splice(0, t.messages.length - MAX_MESSAGES);
+  if (!t.title && m.role === 'user') t.title = String(m.text || '').slice(0, 60);
+  t.at = Date.now();
+  // keep the most recent conversation first in the history list
+  state.chat.threads = [t, ...state.chat.threads.filter((x) => x !== t)];
+  return m;
+}
+export function deleteThread(id) {
+  state.chat.threads = state.chat.threads.filter((t) => t.id !== id);
+  if (state.chat.activeId === id) state.chat.activeId = state.chat.threads[0]?.id || null;
+  save(); emit();
+}
+
 /** Everything that survives a reload. */
 export const persisted = () => ({
+  chat: state.chat,
   tasks: state.tasks, projects: state.projects, sections: state.sections,
   labels: state.labels, filters: state.filters, activity: state.activity.slice(-400),
   settings: state.settings,
@@ -90,6 +126,7 @@ export function applyPersisted(d) {
     tasks: d.tasks || [], projects: d.projects || [], sections: d.sections || [],
     labels: d.labels || [], filters: d.filters || [], activity: d.activity || [],
     settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) },
+    chat: d.chat && Array.isArray(d.chat.threads) ? d.chat : { threads: [], activeId: null },
   });
   if (state.settings.aiMode === 'api') state.settings.aiMode = 'claude';   // the setting predates the Gemini option
   // Nobody who never touched the setting should be stuck on the old default.

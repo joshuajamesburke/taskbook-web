@@ -1,111 +1,564 @@
 /* ---------------------------------------------------------------
-   aipanel.js — the assistant surface.
-   Tabs: Brief · Break down · Review plan · Time-block · Extract · Week
+   aipanel.js — Assist: one conversation, no tabs.
+
+   Everything the assistant can do is either a question typed into the
+   composer or a `/` command. A command runs immediately and reports
+   back as a change card: what changed, three examples, and a way to
+   see every item or undo the lot. Rich read-only output (the brief,
+   the plan review) is rebuilt live and never stored in the thread.
    --------------------------------------------------------------- */
-import { el, $, clear, icon, fmtDate, fmtDur, fmtTime, today, addDays, sortBy, sum, uid } from '../util.js';
+import { el, icon, clear, fmtDate, fmtDur, fmtTime, relTime, today, sortBy, sum, uid } from '../util.js';
 import {
-  state, getTask, getProject, addTask, updateTask, deleteTask, childrenOf, snapshot, save,
-  emit, projectFamilyTasks, logActivity, inbox,
+  state, getTask, getProject, updateTask, deleteTask, toggleTask, snapshot, save, emit,
+  activeThread, newThread, addMessage, deleteThread,
 } from '../store.js';
-import { toastUndo, modal, spinner, md, ring, bar, segmented, emptyState } from './shell.js';
+import { menu, toast, toastUndo, md, ring, bar, emptyState, confirmDialog } from './shell.js';
 import { openDetail } from './detail.js';
-import { renderChat } from './chat.js';
+import { durationMenu, datePickerMenu } from './pickers.js';
+import { COMMANDS, ALIASES, findCommand, undoChange, before, suggestionsFor, CHIP_COMMANDS } from './commands.js';
+import { rewriteModal, triageModal, staleModal } from './fixmodals.js';
 import {
-  decomposeTask, decomposeProject, critique, applyFix, planSchedule, applyPlan,
-  explainPlan, dailyPlan, weeklyReview, extractTasks, nextUp, llmReady, provider, llmStatus,
+  applyFix, nextUp, provider, llmStatus, askAssistant, applyActions, needsApproval,
+  describe, summarize, chatReady, ATTACHMENT_TYPES,
 } from '../ai/engine.js';
 
-const TABS = [
-  { id: 'ask', label: 'Ask', icon: 'message' },
-  { id: 'brief', label: 'Brief', icon: 'sun' },
-  { id: 'decompose', label: 'Break down', icon: 'split' },
-  { id: 'critique', label: 'Review plan', icon: 'shield' },
-  { id: 'schedule', label: 'Time-block', icon: 'zap' },
-  { id: 'extract', label: 'Extract', icon: 'file' },
-  { id: 'review', label: 'Week', icon: 'award' },
-];
+const MAX_FILE = 10 * 1024 * 1024;
+const TEXT_TYPES = ['text/plain', 'text/markdown', 'text/csv'];
 
-export function openAI(tab = 'ask', ctx = {}) {
-  state.ui.aiPanel = { tab, ctx, key: uid('ai') };
+/* Reports are regenerated, never persisted: a thread stays small enough to sync. */
+const live = new Map();
+
+let node = null, threadEl = null, input = null, files = [], busy = false, refreshChips = null;
+
+export function openAI(cmd = 'ask', ctx = {}) {
+  const p = state.ui.aiPanel || {};
+  const command = ALIASES[cmd] || (cmd?.startsWith('/') ? cmd : null);
+  state.ui.aiPanel = { key: p.key || uid('ai'), run: command ? { cmd: command, ctx } : null };
   emit();
 }
 export function closeAI() { state.ui.aiPanel = null; emit(); }
 
-let node = null;
 export function renderAI() {
   const p = state.ui.aiPanel;
   if (!p) { node?.remove(); node = null; return; }
-  if (node && node.dataset.key === p.key && node.dataset.tab === p.tab) return;   // don't rebuild on every store tick
-  node?.remove();
-
-  node = el('div', { class: 'ai-panel', dataset: { key: p.key, tab: p.tab } });
-  node.append(el('div', { class: 'ai-head' },
-    el('span', { class: 'ttl' }, icon('assist'), 'Assist'),
-    el('span', {
-      class: 'ai-source',
-      title: llmStatus.lastError ? `Last ${llmStatus.provider} call fell back to the on-device engine: ${llmStatus.lastError}` : '',
-    }, llmStatus.lastError ? `on-device · ${llmStatus.provider} failed` : ({ shared: 'taskbook' }[provider()] || provider() || 'on-device')),
-    el('span', { class: 'spacer' }),
-    el('button', { class: 'iconbtn', title: 'Settings', onClick: () => import('./settings.js').then((m) => m.openSettings('ai')) }, icon('settings')),
-    el('button', { class: 'iconbtn', title: 'Close', onClick: closeAI }, icon('x'))));
-
-  const tabs = el('div', { class: 'ai-tabs' });
-  for (const t of TABS) tabs.append(el('button', {
-    class: 'ai-tab' + (t.id === p.tab ? ' on' : ''),
-    onClick: () => { state.ui.aiPanel = { ...p, tab: t.id, key: uid('ai') }; emit(); },
-  }, t.label));
-  node.append(tabs);
-
-  const body = el('div', { class: 'ai-body' });
-  node.append(body);
-  document.body.append(node);
-
-  const render = { ask: renderChat, brief: viewBrief, decompose: viewDecompose, critique: viewCritique, schedule: viewSchedule, extract: viewExtract, review: viewReview }[p.tab];
-  render?.(body, p.ctx);
+  if (!node) build();
+  else refreshChips?.();                 // the suggestions follow whichever view you are in
+  if (p.run) { const r = p.run; p.run = null; runCommand(r.cmd, r.ctx); }
 }
 
-const rerender = () => { state.ui.aiPanel = { ...state.ui.aiPanel, key: uid('ai') }; emit(); };
+/* ============================ the panel ============================ */
+function build() {
+  node = el('aside', { class: 'ai-panel', 'aria-label': 'Assist' });
+  node.append(
+    el('div', { class: 'ai-head' },
+      el('span', { class: 'ttl' }, 'Assist'),
+      el('span', { class: 'ai-badge' }, 'AI'),
+      el('span', { class: 'ai-source', title: llmStatus.lastError ? `Last ${llmStatus.provider} call fell back to the on-device engine: ${llmStatus.lastError}` : 'Which engine answers' },
+        llmStatus.lastError ? 'on-device' : ({ shared: 'taskbook' }[provider()] || provider() || 'on-device')),
+      el('span', { class: 'spacer' }),
+      el('button', { class: 'iconbtn lg', 'aria-label': 'Chat history', title: 'Chat history', onClick: (e) => historyMenu(e.currentTarget) }, icon('history')),
+      el('button', { class: 'iconbtn lg', 'aria-label': 'New chat', title: 'New chat', onClick: startNewThread }, icon('pen')),
+      el('button', { class: 'iconbtn lg', 'aria-label': 'Close Assist', title: 'Close', onClick: closeAI }, icon('x'))),
+  );
+  threadEl = el('div', { class: 'ai-thread' });
+  node.append(threadEl, composer());
+  document.body.append(node);
+  draw();
+}
 
-/* ================================================================
-   Brief
-   ================================================================ */
-async function viewBrief(body, ctx) {
-  body.append(spinner('Reading your day'));
-  const plan = await dailyPlan();
-  clear(body);
+function startNewThread() {
+  if (activeThread()?.messages.length) newThread();
+  else if (!activeThread()) newThread();
+  save(); draw();
+}
 
-  body.append(el('div', { class: 'lead' },
-    el('div', { class: 'c2h' }, icon('assist'), el('span', {}, new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }))),
-    el('div', { class: 'c2b' }, md(plan.summary))));
+function historyMenu(anchor) {
+  const threads = state.chat.threads;
+  return menu(anchor, [
+    { label: 'New chat', icon: 'pen', onClick: startNewThread },
+    threads.length ? { sep: true } : null,
+    threads.length ? { header: 'Recent' } : null,
+    ...threads.slice(0, 12).map((t) => ({
+      label: t.title || 'Untitled',
+      right: relTime(t.at),
+      onClick: () => { state.chat.activeId = t.id; save(); draw(); },
+    })),
+    threads.length ? { sep: true } : null,
+    threads.length ? {
+      label: 'Delete this conversation', icon: 'trash', danger: true,
+      onClick: async () => {
+        const t = activeThread();
+        if (t && await confirmDialog({ title: 'Delete conversation?', message: 'This removes the thread from every device you sync with.', confirmLabel: 'Delete', danger: true })) {
+          deleteThread(t.id); draw();
+        }
+      },
+    } : null,
+  ]);
+}
 
+/* ============================ the thread ============================ */
+function draw() {
+  const t = activeThread();
+  const msgs = t?.messages || [];
+  threadEl.replaceChildren(...(msgs.length ? msgs.map(message) : [emptyThread()]));
+  threadEl.scrollTop = threadEl.scrollHeight;
+}
+
+function emptyThread() {
+  return el('div', { class: 'ai-empty' },
+    el('div', {}, 'Ask about your tasks and schedule, or tell Assist what to change. Type ',
+      el('span', { class: 'kbd' }, '/'), ' for the things it can do on its own.'),
+    chatReady() ? null : el('div', {},
+      'Right now only the on-device engine is available, so questions in your own words need a model: sign in, or add a key in Settings → Assistant.'));
+}
+
+/** `{{hl}}…{{/hl}}` marks the one phrase worth highlighting in a reply. */
+function withHighlight(text) {
+  const out = el('div', { class: 'txt' });
+  String(text || '').split(/\{\{hl\}\}|\{\{\/hl\}\}/).forEach((part, i) => {
+    if (!part) return;
+    out.append(i % 2 ? el('span', { class: 'hl' }, part) : md(part));
+  });
+  return out;
+}
+
+function message(m) {
+  if (m.role === 'user') {
+    return el('div', { class: 'msg you' }, m.text,
+      m.files?.length ? el('div', { class: 'msg-files' }, ...m.files.map((n) => el('span', { class: 'chip' }, icon('file'), n))) : null);
+  }
+  const body = el('div', { class: 'body' });
+  if (m.thinking) body.append(el('div', { class: 'thinking' }, el('span', { class: 'dots' }, el('i'), el('i'), el('i')), m.thinking));
+  else if (m.error) body.append(el('div', { class: 'txt muted' }, `Couldn’t finish that: ${m.error}`));
+  else {
+    if (m.text) body.append(withHighlight(m.text));
+    if (m.change) body.append(changeCard(m));
+    if (m.actions?.length) body.append(actionCard(m));
+    const report = live.get(m.id);
+    if (report) body.append(renderReport(report));
+    if (m.pick) body.append(taskPicker((id) => runCommand('/breakdown', { taskId: id })));
+  }
+  return el('div', { class: 'msg bot' }, el('span', { class: 'mark', 'aria-hidden': 'true' }), body);
+}
+
+/* ---- the change summary card ---- */
+function changeCard(m) {
+  const c = m.change;
+  const card = el('div', { class: 'change' + (c.undone ? ' done' : '') });
+  const arrow = icon('arrowRight');
+  arrow.setAttribute('class', 'arr');
+  card.append(el('div', { class: 'change-h' },
+    el('span', { class: 'from' }, c.from),
+    arrow,
+    el('span', { class: 'to' }, c.to),
+    el('span', { class: 'n' }, c.undone ? 'undone' : c.count || `${c.items.length} items`)));
+
+  const list = el('ul', { class: 'change-list' });
+  const drawList = (all) => {
+    const shown = all ? c.items : c.items.slice(0, 3);
+    list.replaceChildren(...shown.map((text) => el('li', {}, text)),
+      ...(!all && c.items.length > 3 ? [el('li', { class: 'more' }, `+ ${c.items.length - 3} more`)] : []));
+  };
+  drawList(false);
+  card.append(list);
+
+  const foot = el('div', { class: 'change-f' });
+  if (!c.undone) {
+    foot.append(el('button', {
+      class: 'btn sm ghost',
+      onClick: () => { drawList(true); foot.replaceChildren(...editFoot(m, card, list)); },
+    }, 'Show all'));
+    foot.append(el('button', { class: 'btn sm ghost', onClick: () => undoCard(m) }, 'Undo'));
+  }
+  card.append(foot);
+  return card;
+}
+
+/** "Show all" swaps the preview for the editable list of what actually changed. */
+function editFoot(m, card, list) {
+  const c = m.change;
+  const editor = el('div', { class: 'change-edit' });
+  list.replaceWith(editor);
+  const drawEditor = () => {
+    const rows = c.ids.map((id) => getTask(id)).filter(Boolean);
+    if (!rows.length) { editor.replaceChildren(el('div', { class: 'muted small pad-y-8' }, 'Nothing left to edit.')); return; }
+    editor.replaceChildren(...rows.map((t) => c.edit === 'blocks' ? blockRow(t, drawEditor) : taskEditRow(t, drawEditor)));
+  };
+  drawEditor();
+  return [
+    el('span', { class: 'muted small grow' }, c.edit === 'blocks' ? 'Change a time or send one back to the backlog.' : 'Edit, re-time or remove any of these.'),
+    c.undone ? null : el('button', { class: 'btn sm ghost', onClick: () => undoCard(m) }, 'Undo all'),
+  ].filter(Boolean);
+}
+
+function taskEditRow(t, redraw) {
+  const title = el('input', { class: 'pt', value: t.content, 'aria-label': 'Task name' });
+  title.addEventListener('keydown', (e) => e.stopPropagation());
+  title.addEventListener('change', () => { updateTask(t.id, { content: title.value.trim() || t.content }); });
+  return el('div', { class: 'prop' },
+    el('div', { class: 'pb' }, title,
+      el('div', { class: 'pm' },
+        el('button', { class: 'chip', onClick: (e) => durationMenu(e.currentTarget, t.duration, (d) => { updateTask(t.id, { duration: d }); redraw(); }) }, t.duration ? fmtDur(t.duration) : 'No estimate'),
+        el('button', { class: 'chip', onClick: (e) => datePickerMenu(e.currentTarget, t.due, (d) => { updateTask(t.id, { due: d }); redraw(); }) }, t.due?.date ? fmtDate(t.due.date) : 'No date'),
+        el('button', { class: 'chip', onClick: () => openDetail(t.id) }, 'Open'))),
+    el('button', { class: 'iconbtn sm', title: 'Remove this one', 'aria-label': 'Remove', onClick: () => { snapshot('remove task'); deleteTask(t.id); redraw(); } }, icon('x')));
+}
+
+function blockRow(t, redraw) {
+  const b = (t.timeBlock || [])[0];
+  return el('div', { class: 'prop' },
+    el('div', { class: 'pb' },
+      el('div', { class: 'pt' }, t.content),
+      el('div', { class: 'pm' },
+        b ? el('span', { class: 'chip' }, `${fmtDate(b.start.slice(0, 10), { weekday: false })} ${fmtTime(b.start.slice(11))}–${fmtTime(b.end.slice(11))}`) : el('span', { class: 'chip' }, 'Not scheduled'),
+        (t.timeBlock || []).length > 1 ? el('span', {}, `${t.timeBlock.length} sessions`) : null,
+        el('button', { class: 'chip', onClick: () => openDetail(t.id) }, 'Open'))),
+    b ? el('button', {
+      class: 'iconbtn sm', title: 'Send back to the backlog', 'aria-label': 'Unschedule',
+      onClick: () => { snapshot('unschedule'); updateTask(t.id, { timeBlock: [] }); redraw(); },
+    }, icon('x')) : null);
+}
+
+function undoCard(m) {
+  undoChange(m.change);
+  save(); draw();
+  toast('Reverted');
+}
+
+/* ---- free-text actions that need a yes before they happen ---- */
+function actionCard(m) {
+  const card = el('div', { class: 'change' });
+  card.append(el('div', { class: 'change-h' },
+    el('span', { class: 'from' }, m.status === 'pending' ? 'Proposed' : 'Applied'),
+    el('span', { class: 'n' }, `${m.actions.length} change${m.actions.length > 1 ? 's' : ''}`)));
+  const list = el('ul', { class: 'change-list' });
+  list.replaceChildren(...m.actions.map((a, i) => {
+    const d = describe(a);
+    const row = el('li', {}, el('strong', {}, d.verb), ' ', d.text, d.meta ? el('span', { class: 'muted' }, ' · ' + d.meta) : null);
+    if (m.status === 'pending') row.prepend(el('input', {
+      class: 'cbx', type: 'checkbox', checked: m.keep[i], 'aria-label': `Include: ${d.text}`,
+      onChange: (e) => { m.keep[i] = e.target.checked; },
+    }), ' ');
+    if (m.status === 'cancelled' || (m.keep && !m.keep[i] && m.status === 'applied')) row.classList.add('more');
+    return row;
+  }));
+  card.append(list);
+  const foot = el('div', { class: 'change-f' });
+  if (m.status === 'pending') {
+    foot.append(
+      el('button', { class: 'btn sm ghost', onClick: () => { m.status = 'cancelled'; save(); draw(); } }, 'Cancel'),
+      el('button', {
+        class: 'btn sm accent-fill', onClick: () => {
+          const picked = m.actions.filter((_, i) => m.keep[i]);
+          m.undo = { created: [], before: before(picked.filter((a) => a.id).map((a) => a.id)) };
+          const res = applyActions(picked);
+          const created = state.tasks.filter((t) => t.aiMeta?.at && Date.now() - t.aiMeta.at < 3000).map((t) => t.id);
+          m.undo.created = created;
+          m.status = 'applied'; m.result = res;
+          save(); draw(); toastUndo(`Assistant ${summarize(res)}`);
+        },
+      }, 'Apply'));
+  } else {
+    foot.append(el('span', { class: 'muted small grow' }, m.status === 'cancelled' ? 'Not applied.' : `Done — ${summarize(m.result)}.`));
+    if (m.status === 'applied' && m.undo) foot.append(el('button', { class: 'btn sm ghost', onClick: () => { undoChange({ undo: m.undo }); m.status = 'cancelled'; save(); draw(); } }, 'Undo'));
+  }
+  card.append(foot);
+  return card;
+}
+
+/* ============================ running things ============================ */
+async function runCommand(cmdName, ctx = {}) {
+  const command = findCommand(cmdName);
+  if (!command) return;
+  if (!activeThread()) newThread();
+  addMessage({ id: uid('m'), role: 'user', text: cmdName + (ctx.text ? ' ' + ctx.text : '') });
+  const msg = addMessage({ id: uid('m'), role: 'assistant', thinking: labelFor(cmdName) });
+  draw();
+  try {
+    const res = await command.run({ ...ctx, projectId: ctx.projectId ?? currentProjectId() });
+    Object.assign(msg, { thinking: null, text: res.text, change: res.change || null, pick: res.pick || false });
+    if (res.report) live.set(msg.id, res.report);
+  } catch (e) {
+    Object.assign(msg, { thinking: null, error: e.message || String(e) });
+  }
+  save(); draw();
+}
+
+const labelFor = (cmd) => ({
+  '/brief': 'Reading your day', '/breakdown': 'Working out the steps', '/review': 'Reviewing the plan',
+  '/timeblock': 'Fitting the work in', '/extract': 'Reading your notes', '/week': 'Looking back at the week',
+}[cmd] || 'Thinking');
+
+const currentProjectId = () => (state.ui.view?.type === 'project' ? state.ui.view.id : undefined);
+
+async function ask(text, sent) {
+  if (!chatReady()) {
+    addMessage({ id: uid('m'), role: 'assistant', text: 'Questions in your own words need a model. Sign in, or add your own key in Settings → Assistant. The `/` commands work without one.' });
+    save(); draw(); return;
+  }
+  const t = activeThread();
+  const history = t.messages.filter((m) => !m.thinking && !m.error).map((m) => ({ role: m.role, text: m.text || '' }));
+  const msg = addMessage({ id: uid('m'), role: 'assistant', thinking: 'Thinking' });
+  draw();
+  try {
+    const { reply, actions } = await askAssistant(history, text, sent);
+    Object.assign(msg, { thinking: null, text: reply || 'I couldn’t find anything to do there.', actions, keep: actions.map(() => true) });
+    if (actions.length) {
+      if (needsApproval(actions, sent.length > 0)) msg.status = 'pending';
+      else {
+        msg.undo = { created: [], before: before(actions.filter((a) => a.id).map((a) => a.id)) };
+        msg.result = applyActions(actions);
+        msg.undo.created = state.tasks.filter((x) => x.aiMeta?.at && Date.now() - x.aiMeta.at < 3000).map((x) => x.id);
+        msg.status = 'applied';
+        toastUndo(`Assistant ${summarize(msg.result)}`);
+      }
+    }
+  } catch (e) {
+    Object.assign(msg, { thinking: null, error: e.message || String(e) });
+  }
+  save(); draw();
+}
+
+/* ============================ composer ============================ */
+function composer() {
+  const wrap = el('div', { class: 'ai-compose' });
+  const chips = el('div', { class: 'ai-chips', role: 'group', 'aria-label': 'Suggested actions' });
+  const fileChips = el('div', { class: 'chat-files' });
+  const box = el('div', { class: 'ai-box' });
+  input = el('textarea', {
+    rows: 2, 'aria-label': 'Message Assist',
+    placeholder: 'Ask about your tasks, or tell me what to change…',
+  });
+  const picker = el('input', { type: 'file', accept: [...ATTACHMENT_TYPES, ...TEXT_TYPES, '.md', '.txt'].join(','), multiple: true, hidden: true });
+  const slashBtn = el('button', { class: 'slash-btn', type: 'button', 'aria-label': 'Actions', title: 'Actions', onClick: () => toggleMenu() }, '/');
+  let menuNode = null, menuIndex = 0;
+
+  const drawFiles = () => fileChips.replaceChildren(...files.map((f, i) => el('span', { class: 'chip' }, icon('file'), f.name,
+    el('button', { class: 'chip-x', 'aria-label': `Remove ${f.name}`, onClick: () => { files.splice(i, 1); drawFiles(); } }, icon('x')))));
+
+  picker.addEventListener('change', async () => {
+    for (const file of [...picker.files]) {
+      if (file.size > MAX_FILE) { toast(`${file.name} is over 10 MB`); continue; }
+      const isText = TEXT_TYPES.includes(file.type) || /\.(md|txt|csv)$/i.test(file.name);
+      if (!isText && !ATTACHMENT_TYPES.includes(file.type)) { toast(`${file.name}: PDFs, images and text files only`); continue; }
+      files.push(isText ? { name: file.name, text: await file.text() } : { name: file.name, mimeType: file.type, data: await base64(file) });
+    }
+    picker.value = '';
+    drawFiles();
+  });
+
+  /* ---- the / menu ---- */
+  function toggleMenu(open = !menuNode) {
+    if (!open) { menuNode?.remove(); menuNode = null; box.classList.remove('slash'); slashBtn.classList.remove('on'); return; }
+    menuIndex = 0;
+    menuNode = el('div', { class: 'slash-menu', role: 'menu', 'aria-label': 'Assist actions' }, el('div', { class: 'hd' }, 'Actions'));
+    COMMANDS.forEach((c, i) => menuNode.append(el('button', {
+      class: 'slash-item' + (i === menuIndex ? ' on' : ''), type: 'button', role: 'menuitem',
+      onMouseEnter: () => { menuIndex = i; paintMenu(); },
+      onClick: () => pickCommand(c),
+    }, el('span', { class: 'cmd' }, c.cmd),
+      el('span', { class: 'st' }, el('b', {}, c.title), el('span', {}, c.desc)))));
+    wrap.append(menuNode);
+    box.classList.add('slash'); slashBtn.classList.add('on');
+  }
+  const paintMenu = () => [...(menuNode?.querySelectorAll('.slash-item') || [])].forEach((n, i) => n.classList.toggle('on', i === menuIndex));
+  function pickCommand(c) {
+    toggleMenu(false);
+    const rest = input.value.replace(/^\/\S*\s?/, '').trim();
+    input.value = '';
+    runCommand(c.cmd, rest ? { text: rest } : {});
+  }
+
+  input.addEventListener('keydown', (e) => {
+    e.stopPropagation();                       // the global shortcuts would eat letters typed here
+    if (menuNode) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); menuIndex = (menuIndex + 1) % COMMANDS.length; paintMenu(); return; }
+      if (e.key === 'ArrowUp') { e.preventDefault(); menuIndex = (menuIndex - 1 + COMMANDS.length) % COMMANDS.length; paintMenu(); return; }
+      if (e.key === 'Enter') { e.preventDefault(); pickCommand(COMMANDS[menuIndex]); return; }
+      if (e.key === 'Escape') { e.preventDefault(); toggleMenu(false); return; }
+    }
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+  });
+  input.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(180, input.scrollHeight) + 'px';
+    if (input.value === '/' && !menuNode) toggleMenu(true);
+    else if (menuNode && !input.value.startsWith('/')) toggleMenu(false);
+  });
+
+  async function send() {
+    const text = input.value.trim();
+    if (busy || (!text && !files.length)) return;
+    const sent = files;
+    if (!activeThread()) newThread();
+
+    const slash = text.match(/^(\/\w+)\s*([\s\S]*)$/);
+    if (slash && findCommand(slash[1])) {
+      input.value = ''; files = []; drawFiles(); input.style.height = 'auto';
+      busy = true;
+      await runCommand(slash[1], { text: slash[2], files: sent });
+      busy = false;
+      return;
+    }
+    busy = true;
+    addMessage({ id: uid('m'), role: 'user', text: text || 'Turn this into tasks.', files: sent.map((f) => f.name) });
+    input.value = ''; files = []; drawFiles(); input.style.height = 'auto';
+    draw();
+    await ask(text || 'Turn this into tasks.', sent);
+    busy = false;
+    input.focus();
+  }
+
+  const drawChips = () => chips.replaceChildren(...suggestionsFor(state.ui.view).map((label) => el('button', {
+    class: 'chip-sugg', type: 'button',
+    onClick: () => {
+      const cmd = CHIP_COMMANDS[label];
+      if (cmd) runCommand(cmd, {});
+      else { input.value = label; input.focus(); }
+    },
+  }, label)));
+  drawChips();
+  refreshChips = drawChips;
+
+  box.append(input, el('div', { class: 'row' },
+    el('button', { class: 'iconbtn lg', type: 'button', 'aria-label': 'Attach a file', title: 'Attach a PDF, image or text file', onClick: () => picker.click() }, icon('paperclip')),
+    picker,
+    slashBtn,
+    el('span', { class: 'ai-hint' }, 'Type / for actions'),
+    el('button', { class: 'btn accent-fill', type: 'button', onClick: send }, 'Send')));
+  wrap.append(chips, fileChips, box);
+  setTimeout(() => input?.focus(), 30);
+  return wrap;
+}
+
+const base64 = (file) => new Promise((resolve, reject) => {
+  const r = new FileReader();
+  r.onload = () => resolve(String(r.result).split(',')[1] || '');
+  r.onerror = () => reject(r.error);
+  r.readAsDataURL(file);
+});
+
+/* ============================ reports ============================ */
+function renderReport(report) {
+  const host = el('div', { class: 'report' });
+  const { kind, data } = report;
+  if (kind === 'brief') briefReport(host, data);
+  if (kind === 'review') reviewReport(host, data.res, data.project);
+  if (kind === 'week') weekReport(host, data);
+  if (kind === 'unplaced') unplacedReport(host, data);
+  return host;
+}
+
+function briefReport(host, plan) {
   const capPct = Math.round((plan.load / Math.max(1, plan.cap)) * 100);
-  body.append(el('div', { class: 'load-row' },
+  host.append(el('div', { class: 'load-row' },
     el('span', { class: 'load-k' }, 'Load'),
     el('div', { class: 'grow' }, bar(capPct, capPct > 100 ? 'danger' : capPct > 80 ? 'warn' : 'ok')),
     el('span', { class: 'load-v' }, `${fmtDur(plan.load) || '0m'} / ${fmtDur(plan.cap)}`)));
-
   for (const s of plan.sections) {
     const card = el('div', { class: 'card2' },
       el('div', { class: 'c2h' },
-        s.kind === 'warn' ? el('span', { class: 'sev high' }) : s.kind === 'picks' ? icon('target') : icon('compass'),
+        s.kind === 'warn' ? el('span', { class: 'sev high' }) : icon(s.kind === 'picks' ? 'target' : 'compass'),
         el('span', {}, s.title)),
       s.body ? el('div', { class: 'c2b' }, md(s.body)) : null);
     for (const t of s.tasks || []) card.append(taskLine(t));
-    if (s.kind === 'picks' && s.tasks?.length) {
-      card.append(el('div', { class: 'c2f' },
-        el('button', { class: 'btn sm assist', onClick: () => openAI('schedule', { taskIds: s.tasks.map((t) => t.id) }) }, icon('assist'), 'Time-block these')));
-    }
-    body.append(card);
+    if (s.kind === 'picks' && s.tasks?.length) card.append(el('div', { class: 'c2f' },
+      el('button', { class: 'btn sm assist', onClick: () => runCommand('/timeblock', { taskIds: s.tasks.map((t) => t.id) }) }, icon('zap'), 'Time-block these')));
+    host.append(card);
   }
-
-  const picks = nextUp({ limit: 1 })[0];
-  if (picks) body.append(el('div', { class: 'card2' },
+  const pick = nextUp({ limit: 1 })[0];
+  if (pick) host.append(el('div', { class: 'card2' },
     el('div', { class: 'c2h' }, icon('play'), el('span', {}, 'Start with')),
-    el('div', { class: 'c2b' }, el('strong', {}, picks.task.content),
-      el('div', { class: 'muted small mt-4' }, picks.reasons.join(' · ') || 'Highest-ranked open task'),
+    el('div', { class: 'c2b' }, el('strong', {}, pick.task.content),
+      el('div', { class: 'muted small mt-4' }, pick.reasons.join(' · ') || 'Highest-ranked open task'),
       el('div', { class: 'c2f' },
-        el('button', { class: 'btn sm ghost', onClick: () => openDetail(picks.task.id) }, 'Open'),
-        el('button', { class: 'btn sm primary', onClick: () => { snapshot('complete'); import('../store.js').then((m) => { m.toggleTask(picks.task.id); rerender(); }); } }, icon('check'), 'Done')))));
+        el('button', { class: 'btn sm ghost', onClick: () => openDetail(pick.task.id) }, 'Open'),
+        el('button', { class: 'btn sm assist', onClick: () => { snapshot('complete'); toggleTask(pick.task.id); save(); emit(); toastUndo('Completed'); } }, icon('check'), 'Done')))));
+}
+
+function reviewReport(host, res, project) {
+  host.append(el('div', { class: 'score' },
+    ring(res.score, 62),
+    el('div', { class: 'grow' },
+      el('div', { class: 'score-title' }, project ? project.name : 'All open work'),
+      el('div', { class: 'score-body' }, md(res.summary)))));
+  if (!res.findings.length) {
+    host.append(emptyState('shield', 'Nothing to flag', 'Capacity, dependencies, dates and wording all check out.'));
+    return;
+  }
+  for (const [sev, label] of [['high', 'Will bite'], ['med', 'Worth fixing'], ['low', 'Minor']]) {
+    const items = res.findings.filter((f) => f.severity === sev);
+    if (!items.length) continue;
+    host.append(el('div', { class: 'group-label' }, `${label} · ${items.length}`));
+    for (const f of items) host.append(findingCard(f, project));
+  }
+}
+
+function findingCard(f, project) {
+  const card = el('div', { class: 'card2' },
+    el('div', { class: 'c2h' },
+      el('span', { class: 'sev ' + f.severity }),
+      el('span', { class: 'grow' }, f.title),
+      f.category === 'reasoning' ? el('span', { class: 'badge' }, 'reasoning') : null,
+      f.fromLLM ? el('span', { class: 'badge assist' }, provider() || 'assist') : null),
+    el('div', { class: 'c2b' }, md(f.why)));
+  if (f.detail) card.append(el('div', { class: 'c2b detail-mono' }, f.detail));
+  if (f.evidence?.length) {
+    const ev = el('div', { class: 'mt-8' });
+    for (const e of f.evidence) ev.append(el('div', {
+      class: 'act-item' + (e.taskId ? ' clickable' : ''),
+      onClick: () => e.taskId && openDetail(e.taskId),
+    }, el('span', { class: 'ad' }, icon('chevronRight')), el('span', {}, e.text)));
+    card.append(ev);
+  }
+  const foot = el('div', { class: 'c2f' });
+  if (f.fix) foot.append(el('button', {
+    class: 'btn sm assist', onClick: () => {
+      const r = applyFix(f.fix);
+      if (r.ui === 'decompose') return runCommand('/breakdown', { taskId: r.payload.taskId });
+      if (r.ui === 'schedule') return runCommand('/timeblock', { projectId: project?.id });
+      if (r.ui === 'openTask') return openDetail(r.payload.taskId);
+      if (r.ui === 'rewrite') return rewriteModal(r.payload.items);
+      if (r.ui === 'triage') return triageModal(r.payload);
+      if (r.ui === 'review') return staleModal(r.payload.taskIds);
+      if (r.message) toastUndo(r.message);
+    },
+  }, icon('zap'), f.fix.label));
+  foot.append(el('button', { class: 'btn sm ghost', onClick: () => { card.style.opacity = '.4'; card.querySelectorAll('button').forEach((b) => { b.disabled = true; }); } }, 'Dismiss'));
+  card.append(foot);
+  return card;
+}
+
+function weekReport(host, r) {
+  for (const o of r.observations) {
+    host.append(el('div', { class: 'card2' },
+      el('div', { class: 'c2h' }, el('span', { class: 'sev ' + (o.tone === 'warn' ? 'med' : 'low') }),
+        el('span', { class: 'grow' }, o.tone === 'warn' ? 'Worth noticing' : 'Pattern')),
+      el('div', { class: 'c2b' }, md(o.text))));
+  }
+  if (r.slipped.length) {
+    host.append(el('div', { class: 'card2' },
+      el('div', { class: 'c2h' }, icon('history'), el('span', {}, 'Slipped this week')),
+      ...r.slipped.slice(0, 8).map(taskLine),
+      el('div', { class: 'c2f' },
+        el('button', {
+          class: 'btn sm ghost', onClick: () => {
+            snapshot('reschedule slipped');
+            r.slipped.forEach((t) => updateTask(t.id, { due: { ...(t.due || {}), date: today() } }, { silent: true }));
+            save(); emit(); toastUndo(`Moved ${r.slipped.length} to today`);
+          },
+        }, 'Move all to today'),
+        el('button', { class: 'btn sm assist', onClick: () => runCommand('/timeblock', { taskIds: r.slipped.map((t) => t.id) }) }, icon('zap'), 'Re-plan them'))));
+  }
+}
+
+function unplacedReport(host, plan) {
+  host.append(el('div', { class: 'card2' },
+    el('div', { class: 'c2h' }, el('span', { class: 'sev med' }), el('span', {}, `${plan.unplaced.length} could not be placed`)),
+    el('div', { class: 'c2b' }, 'The calendar ran out before these did. Cutting scope, widening the window or raising your daily capacity are the three levers.'),
+    ...plan.unplaced.slice(0, 6).map((u) => el('div', { class: 'act-item' },
+      el('span', { class: 'ad' }, icon('alert')),
+      el('span', {}, el('strong', {}, u.task.content), ' — ', u.reason)))));
 }
 
 function taskLine(t) {
@@ -118,505 +571,22 @@ function taskLine(t) {
         el('span', {}, getProject(t.projectId)?.name || ''))));
 }
 
-/* ================================================================
-   Break down
-   ================================================================ */
-async function viewDecompose(body, ctx) {
-  const taskId = ctx.taskId;
-  const projectId = ctx.projectId;
-
-  if (!taskId && !projectId) {
-    body.append(pickerPrompt('Which task should I break down?', (id) => openAI('decompose', { taskId: id })));
-    return;
-  }
-  if (projectId && !taskId) return viewDecomposeProject(body, getProject(projectId));
-
-  const task = getTask(taskId);
-  if (!task) { body.append(el('div', { class: 'muted' }, 'That task no longer exists.')); return; }
-
-  const gran = ctx.granularity || 'normal';
-  body.append(spinner('Working out the steps'));
-  const res = await decomposeTask(task, { granularity: gran });
-  clear(body);
-
-  body.append(el('div', { class: 'card2' },
-    el('div', { class: 'c2h' }, icon('split'), el('span', {}, task.content), el('span', { class: 'badge' }, res.archetypeLabel)),
-    el('div', { class: 'c2b' }, md(res.rationale))));
-
-  body.append(el('div', { class: 'flex mb-12' },
-    el('span', { class: 'muted small' }, 'Granularity'),
-    segmented([{ label: 'Coarse', value: 'coarse' }, { label: 'Normal', value: 'normal' }, { label: 'Fine', value: 'fine' }], gran,
-      (g) => openAI('decompose', { ...ctx, granularity: g })),
-    el('span', { class: 'grow' }),
-    el('span', { class: 'muted small' }, fmtDur(res.totalMin))));
-
-  const rows = res.subtasks.map((s) => ({ ...s, on: true }));
-  const list = el('div');
-  const chain = { on: false };
-
-  const draw = () => {
-    list.replaceChildren(...rows.map((s, i) => {
-      const inp = el('input', { class: 'pt', value: s.content, onInput: (e) => { s.content = e.target.value; } });
-      inp.addEventListener('keydown', (e) => e.stopPropagation());
-      return el('div', { class: 'prop' },
-        el('input', { class: 'cbx', type: 'checkbox', checked: s.on, onChange: (e) => { s.on = e.target.checked; updateFoot(); } }),
-        el('div', { class: 'pb' }, inp,
-          el('div', { class: 'pm' },
-            el('button', { class: 'chip', onClick: (e) => import('./pickers.js').then((m) => m.durationMenu(e.currentTarget, s.duration, (d) => { s.duration = d || 30; draw(); })) }, fmtDur(s.duration)),
-            el('span', { class: 'chip' }, s.energy),
-            s.note ? el('span', { class: 'note' }, s.note) : null)),
-        el('button', { class: 'iconbtn', title: 'Remove', onClick: () => { rows.splice(i, 1); draw(); } }, icon('x')));
-    }));
-    updateFoot();
-  };
-  const foot = el('div', { class: 'c2f' });
-  const updateFoot = () => {
-    const n = rows.filter((r) => r.on).length;
-    const mins = sum(rows.filter((r) => r.on).map((r) => r.duration));
-    foot.replaceChildren(
-      el('label', { class: 'flex small muted clickable' },
-        el('input', { type: 'checkbox', checked: chain.on, onChange: (e) => { chain.on = e.target.checked; } }),
-        'Chain them in order'),
-      el('span', { class: 'grow' }),
-      el('span', { class: 'muted small' }, `${n} steps · ${fmtDur(mins)}`),
-      el('button', { class: 'btn sm ghost', onClick: () => openAI('decompose', { ...ctx, _r: Math.random() }) }, icon('refresh'), 'Redo'),
-      el('button', { class: 'btn sm primary', disabled: !n, onClick: () => commit() }, icon('plus'), `Add ${n}`));
-  };
-  draw();
-  body.append(list, foot);
-
-  function commit() {
-    const picked = rows.filter((r) => r.on);
-    if (!picked.length) return;
-    snapshot('add sub-tasks');
-    let prev = null;
-    const made = [];
-    for (const [i, s] of picked.entries()) {
-      const t = addTask({
-        content: s.content, projectId: task.projectId, sectionId: task.sectionId, parentId: task.id,
-        duration: s.duration, energy: s.energy, priority: task.priority === 1 ? 2 : task.priority,
-        description: s.note || '', order: i,
-        dependsOn: chain.on && prev ? [prev] : [],
-        aiMeta: { generated: true, at: Date.now(), from: task.id },
-      }, { silent: true });
-      made.push(t); prev = t.id;
-    }
-    if (!task.duration) updateTask(task.id, { duration: sum(picked.map((p) => p.duration)) }, { silent: true });
-    state.ui.expanded[task.id] = true;
-    logActivity('ai', `Broke “${task.content}” into ${made.length} steps`);
-    save(); emit();
-    toastUndo(`Added ${made.length} sub-tasks`);
-    openAI('schedule', { taskIds: made.map((m) => m.id) });
-  }
-}
-
-async function viewDecomposeProject(body, project) {
-  if (!project) { body.append(el('div', { class: 'muted' }, 'Project not found.')); return; }
-  body.append(spinner('Structuring the project'));
-  const res = await decomposeProject(project);
-  clear(body);
-  body.append(el('div', { class: 'card2' },
-    el('div', { class: 'c2h' }, icon('layers'), el('span', {}, project.name)),
-    el('div', { class: 'c2b' }, md(res.rationale))));
-
-  const secs = res.sections.map((s) => ({ ...s, tasks: s.tasks.map((t) => ({ ...t, on: true })) }));
-  const list = el('div');
-  const draw = () => list.replaceChildren(...secs.map((s) => el('div', { class: 'mb-16' },
-    el('div', { class: 'sec-head static mb-8' }, el('span', {}, s.name), el('span', { class: 'ct' }, String(s.tasks.length))),
-    ...s.tasks.map((t, i) => el('div', { class: 'prop' },
-      el('input', { class: 'cbx', type: 'checkbox', checked: t.on, onChange: (e) => { t.on = e.target.checked; draw(); } }),
-      el('div', { class: 'pb' }, el('div', { class: 'pt' }, t.content),
-        el('div', { class: 'pm' }, el('span', { class: 'chip' }, fmtDur(t.duration)), el('span', { class: 'chip' }, t.energy),
-          t.note ? el('span', { class: 'note' }, t.note) : null)))))));
-  draw();
-  body.append(list);
-
-  body.append(el('div', { class: 'c2f' }, el('span', { class: 'grow' }),
-    el('button', { class: 'btn sm primary', onClick: async () => {
-      const { addSection } = await import('../store.js');
-      snapshot('build project plan');
-      let n = 0;
-      for (const s of secs) {
-        const picked = s.tasks.filter((t) => t.on);
-        if (!picked.length) continue;
-        const existing = state.sections.find((x) => x.projectId === project.id && x.name.toLowerCase() === s.name.toLowerCase());
-        const sec = existing || addSection(project.id, s.name);
-        picked.forEach((t, i) => { addTask({ content: t.content, projectId: project.id, sectionId: sec.id, duration: t.duration, energy: t.energy, description: t.note || '', order: i, aiMeta: { generated: true, at: Date.now() } }, { silent: true }); n++; });
-      }
-      save(); emit(); toastUndo(`Added ${n} tasks across ${secs.length} phases`);
-      openAI('critique', { projectId: project.id });
-    } }, icon('plus'), 'Build this plan')));
-}
-
-/* ================================================================
-   Review plan  (the flaw finder)
-   ================================================================ */
-async function viewCritique(body, ctx) {
-  const project = ctx.projectId ? getProject(ctx.projectId) : null;
-  body.append(spinner(project ? `Reviewing ${project.name}` : 'Reviewing everything open'));
-  const res = await critique({ project });
-  clear(body);
-
-  body.append(el('div', { class: 'score' },
-    ring(res.score, 62),
-    el('div', { class: 'grow' },
-      el('div', { class: 'score-title' }, project ? project.name : 'All open work'),
-      el('div', { class: 'score-body' }, md(res.summary)))));
-
-  if (!res.findings.length) {
-    body.append(emptyState('shield', 'Nothing to flag', 'Capacity, dependencies, dates and wording all check out. Re-run after the next batch of changes.'));
-    return;
-  }
-
-  const groups = [
-    ['high', 'Will bite'], ['med', 'Worth fixing'], ['low', 'Minor'],
-  ];
-  const filterState = state.ui.critiqueFilter || 'all';
-  body.append(el('div', { class: 'flex wrap' },
-    ...[['all', 'All'], ['structure', 'Structure'], ['estimate', 'Estimates'], ['dependency', 'Dependencies'], ['scope', 'Scope'], ['reasoning', 'Reasoning'], ['risk', 'Risk']]
-      .map(([v, label]) => {
-        const n = v === 'all' ? res.findings.length : res.findings.filter((f) => f.category === v).length;
-        if (!n) return null;
-        return el('button', { class: 'btn sm' + (filterState === v ? ' ghost set' : ''), onClick: () => { state.ui.critiqueFilter = v; rerender(); } }, `${label} ${n}`);
-      }).filter(Boolean)));
-
-  const shown = res.findings.filter((f) => filterState === 'all' || f.category === filterState);
-  for (const [sev, label] of groups) {
-    const items = shown.filter((f) => f.severity === sev);
-    if (!items.length) continue;
-    body.append(el('div', { class: 'group-label' }, `${label} · ${items.length}`));
-    for (const f of items) body.append(findingCard(f, project));
-  }
-}
-
-function findingCard(f, project) {
-  const card = el('div', { class: 'card2' },
-    el('div', { class: 'c2h' },
-      el('span', { class: 'sev ' + f.severity }),
-      el('span', { class: 'grow' }, f.title),
-      f.category === 'reasoning' ? el('span', { class: 'badge' }, 'reasoning') : null,
-      f.fromLLM ? el('span', { class: 'badge assist' }, provider() || 'assist') : null),
-    el('div', { class: 'c2b' }, md(f.why)));
-
-  if (f.detail) card.append(el('div', { class: 'c2b detail-mono' }, f.detail));
-
-  if (f.evidence?.length) {
-    const ev = el('div', { class: 'mt-8' });
-    for (const e of f.evidence) {
-      ev.append(el('div', {
-        class: 'act-item' + (e.taskId ? ' clickable' : ''),
-        onClick: () => e.taskId && openDetail(e.taskId),
-      }, el('span', { class: 'ad' }, icon('chevronRight')), el('span', {}, e.text)));
-    }
-    card.append(ev);
-  }
-
-  const foot = el('div', { class: 'c2f' });
-  if (f.fix) foot.append(el('button', {
-    class: 'btn sm assist', onClick: async () => {
-      const r = applyFix(f.fix);
-      if (r.ui) return handleUI(r, project);
-      if (r.message) toastUndo(r.message);
-      rerender();
-    },
-  }, icon('zap'), f.fix.label));
-  foot.append(el('button', { class: 'btn sm ghost', onClick: () => { card.style.opacity = '.35'; card.querySelectorAll('button').forEach((b) => b.disabled = true); } }, 'Dismiss'));
-  card.append(foot);
-  return card;
-}
-
-function handleUI(r, project) {
-  const { ui, payload } = r;
-  if (ui === 'decompose') return openAI('decompose', { taskId: payload.taskId });
-  if (ui === 'openTask') return openDetail(payload.taskId);
-  if (ui === 'schedule') return openAI('schedule', { projectId: project?.id, plan: payload.plan });
-  if (ui === 'refresh') return rerender();
-  if (ui === 'rewrite') return rewriteModal(payload.items);
-  if (ui === 'triage') return triageModal(payload);
-  if (ui === 'review') return reviewModal(payload.taskIds);
-}
-
-/* ---- rewrite suggestions modal ---- */
-function rewriteModal(items) {
-  if (!items?.length) return;
-  const rows = items.map((i) => ({ ...i, on: true }));
-  const list = el('div');
-  const draw = () => list.replaceChildren(...rows.map((r, i) => el('div', { class: 'prop' },
-    el('input', { class: 'cbx', type: 'checkbox', checked: r.on, onChange: (e) => { r.on = e.target.checked; } }),
-    el('div', { class: 'pb' },
-      el('div', { class: 'muted small strike' }, r.original),
-      el('input', { class: 'pt mt-4', value: r.suggestion, onInput: (e) => { r.suggestion = e.target.value; } }),
-      el('div', { class: 'pm' }, r.why)))));
-  draw();
-  const m = modal({
-    title: 'Suggested rewrites', icon: 'edit', wide: true, body: list,
-    footer: [
-      el('button', { class: 'btn ghost', onClick: () => m.close() }, 'Cancel'),
-      el('button', { class: 'btn primary', onClick: () => {
-        snapshot('rewrite tasks');
-        let n = 0;
-        rows.filter((r) => r.on).forEach((r) => { updateTask(r.taskId, { content: r.suggestion }, { silent: true }); n++; });
-        save(); emit(); m.close(); toastUndo(`Rewrote ${n} tasks`); rerender();
-      } }, 'Apply'),
-    ],
-  });
-}
-
-/* ---- triage modal: what to cut when over capacity ---- */
-function triageModal(payload) {
-  const tasks = sortBy((payload.taskIds || []).map(getTask).filter(Boolean), (t) => t.priority * 1000 - (t.duration || 0));
-  let need = payload.overBy || 0;
-  const rows = tasks.map((t) => ({ t, action: 'keep' }));
-  // pre-select the cheapest way to close the gap: lowest priority, biggest tasks first
-  let acc = 0;
-  for (const r of rows) { if (acc >= need) break; if (r.t.priority >= 3) { r.action = 'defer'; acc += r.t.duration || 30; } }
-
-  const list = el('div');
-  const summary = el('div', { class: 'c2b' });
-  const draw = () => {
-    const freed = sum(rows.filter((r) => r.action !== 'keep').map((r) => r.t.duration || 30));
-    summary.replaceChildren(md(`Need to free **${fmtDur(need)}**. Currently freeing **${fmtDur(freed)}**${freed >= need ? ' — that closes the gap.' : ` — still ${fmtDur(need - freed)} short.`}`));
-    list.replaceChildren(...rows.map((r) => el('div', { class: 'prop' },
-      el('div', { class: 'pb' },
-        el('div', { class: 'pt' }, r.t.content),
-        el('div', { class: 'pm' }, el('span', { class: 'chip' }, 'P' + r.t.priority), el('span', { class: 'chip' }, fmtDur(r.t.duration || 30)),
-          el('span', {}, getProject(r.t.projectId)?.name || ''))),
-      el('div', { class: 'seg-inline' },
-        ...[['keep', 'Keep'], ['defer', 'Defer'], ['drop', 'Drop']].map(([v, label]) => el('button', {
-          class: 'btn sm' + (r.action === v ? ' primary' : ' ghost'),
-          onClick: () => { r.action = v; draw(); },
-        }, label))))));
-  };
-  draw();
-  const m = modal({
-    title: 'Cut the plan to fit', icon: 'scale', wide: true,
-    body: el('div', {}, el('div', { class: 'card2' }, summary), list),
-    footer: [
-      el('button', { class: 'btn ghost', onClick: () => m.close() }, 'Cancel'),
-      el('button', { class: 'btn primary', onClick: async () => {
-        snapshot('triage plan');
-        let deferred = 0, dropped = 0;
-        for (const r of rows) {
-          if (r.action === 'defer') { updateTask(r.t.id, { due: { ...(r.t.due || {}), date: addDays(r.t.due?.date || today(), 14) } }, { silent: true }); deferred++; }
-          if (r.action === 'drop') { deleteTask(r.t.id); dropped++; }
-        }
-        save(); emit(); m.close();
-        toastUndo(`${deferred} deferred, ${dropped} dropped`); rerender();
-      } }, 'Apply'),
-    ],
-  });
-}
-
-function reviewModal(taskIds) {
-  const tasks = (taskIds || []).map(getTask).filter(Boolean);
-  const rows = tasks.map((t) => ({ t, action: 'keep' }));
-  const list = el('div');
-  const draw = () => list.replaceChildren(...rows.map((r) => el('div', { class: 'prop' },
-    el('div', { class: 'pb' }, el('div', { class: 'pt' }, r.t.content),
-      el('div', { class: 'pm' }, el('span', {}, `open ${Math.floor((Date.now() - r.t.createdAt) / 864e5)} days`), el('span', {}, getProject(r.t.projectId)?.name || ''))),
-    el('div', { class: 'seg-inline' },
-      ...[['keep', 'Keep'], ['schedule', 'Do this week'], ['drop', 'Delete']].map(([v, label]) => el('button', {
-        class: 'btn sm' + (r.action === v ? ' primary' : ' ghost'), onClick: () => { r.action = v; draw(); },
-      }, label))))));
-  draw();
-  const m = modal({
-    title: 'Stale task review', icon: 'history', wide: true,
-    body: el('div', {}, el('div', { class: 'card2' }, el('div', { class: 'c2b' }, 'Each of these has been open for over three weeks with no date. Deciding now costs less than re-reading them at every review.')), list),
-    footer: [el('button', { class: 'btn ghost', onClick: () => m.close() }, 'Later'),
-      el('button', { class: 'btn primary', onClick: () => {
-        snapshot('stale review');
-        let i = 0;
-        for (const r of rows) {
-          if (r.action === 'schedule') { updateTask(r.t.id, { due: { date: addDays(today(), (i++ % 5) + 1) } }, { silent: true }); }
-          if (r.action === 'drop') deleteTask(r.t.id);
-        }
-        save(); emit(); m.close(); toastUndo('Reviewed'); rerender();
-      } }, 'Apply')],
-  });
-}
-
-/* ================================================================
-   Time-block
-   ================================================================ */
-async function viewSchedule(body, ctx) {
-  let tasks;
-  if (ctx.taskIds) tasks = ctx.taskIds.map(getTask).filter(Boolean);
-  else if (ctx.projectId) tasks = projectFamilyTasks(ctx.projectId);
-  else tasks = state.tasks.filter((t) => !t.completed && !childrenOf(t.id).some((c) => !c.completed) && (!t.timeBlock || !t.timeBlock.length));
-
-  tasks = tasks.filter((t) => !t.completed);
-  if (!tasks.length) { body.append(emptyState('zap', 'Nothing to place', 'Everything in scope already has time blocked against it.')); return; }
-
-  body.append(spinner(`Fitting ${tasks.length} tasks into your calendar`));
-  const days = ctx.days || 14;
-  const plan = ctx.plan || planSchedule(tasks, { days });
-  clear(body);
-
-  body.append(el('div', { class: 'card2' },
-    el('div', { class: 'c2h' }, icon('zap'), el('span', {}, 'Proposed schedule')),
-    el('div', { class: 'c2b' }, md(explainPlan(plan)))));
-
-  const byDay = plan.byDay;
-  const dayKeys = Object.keys(byDay).sort();
-  const drop = new Set();
-
-  const list = el('div');
-  const draw = () => {
-    list.replaceChildren(...dayKeys.map((d) => {
-      const blocks = byDay[d].filter((b) => !drop.has(b.taskId));
-      if (!blocks.length) return el('span');
-      return el('div', { class: 'mb-16' },
-        el('div', { class: 'sec-head static mb-8' },
-          el('span', {}, fmtDate(d)), el('span', { class: 'ct' }, fmtDur(sum(blocks.map((b) => b.minutes)))),
-          el('span', { class: 'spacer' }),
-          el('span', { class: 'ct' }, `${blocks.length} block${blocks.length > 1 ? 's' : ''}`)),
-        ...blocks.map((b) => el('div', { class: 'prop' },
-          el('span', { class: 'dot lead-dot', style: { background: `var(--p${b.task.priority})` } }),
-          el('div', { class: 'pb' },
-            el('div', { class: 'pt' }, b.task.content, b.sessions > 1 ? el('span', { class: 'muted small' }, `  (session ${b.session}/${b.sessions})`) : null),
-            el('div', { class: 'pm' },
-              el('span', { class: 'chip' }, `${fmtTime(b.start.slice(11))}–${fmtTime(b.end.slice(11))}`),
-              el('span', { class: 'chip' }, b.energy),
-              el('span', {}, getProject(b.task.projectId)?.name || ''))),
-          el('button', { class: 'iconbtn', title: 'Skip this task', onClick: () => { drop.add(b.taskId); draw(); } }, icon('x')))));
-    }));
-  };
-  draw();
-  body.append(list);
-
-  if (plan.unplaced.length) {
-    body.append(el('div', { class: 'card2' },
-      el('div', { class: 'c2h' }, el('span', { class: 'sev med' }), el('span', {}, `${plan.unplaced.length} could not be placed`)),
-      el('div', { class: 'c2b' }, 'The calendar ran out before these did. Cutting scope, extending the window or raising your daily capacity are the three levers.'),
-      ...plan.unplaced.slice(0, 6).map((u) => el('div', { class: 'act-item' },
-        el('span', { class: 'ad' }, icon('alert')),
-        el('span', {}, el('strong', {}, u.task.content), ' — ', u.reason)))));
-  }
-
-  body.append(el('div', { class: 'c2f' },
-    el('span', { class: 'grow' }),
-    el('button', { class: 'btn sm ghost', onClick: () => openAI('schedule', { ...ctx, plan: null, _r: Math.random() }) }, icon('refresh'), 'Replan'),
-    el('button', { class: 'btn sm primary', onClick: () => {
-      snapshot('apply schedule');
-      const filtered = { ...plan, blocks: plan.blocks.filter((b) => !drop.has(b.taskId)) };
-      const n = applyPlan(filtered);
-      save(); emit();
-      toastUndo(`Time-blocked ${n} tasks`);
-      state.ui.view = { type: 'upcoming' }; state.ui.calRange = 'week'; closeAI(); emit();
-    } }, icon('check'), 'Apply to calendar')));
-}
-
-/* ================================================================
-   Extract from notes
-   ================================================================ */
-function viewExtract(body, ctx) {
-  const ta = el('textarea', {
-    class: 'inp', rows: 8, spellcheck: 'false',
-    placeholder: 'Paste meeting notes, an email, a brain-dump…\n\nExample:\n- Dana needs the Q3 numbers by Friday\n- We should call the vendor about pricing\n- Ship the onboarding fix next week, urgent',
-  });
-  ta.addEventListener('keydown', (e) => e.stopPropagation());
-  const out = el('div');
-  let projectId = ctx.projectId || inbox()?.id;
-
-  body.append(
-    el('div', { class: 'card2' }, el('div', { class: 'c2b' }, 'Paste anything. Only actual commitments come back as tasks — context, decisions and discussion are left behind. Dates and urgency are read from the wording.')),
-    ta,
-    el('div', { class: 'c2f' },
-      el('button', { class: 'btn sm ghost', onClick: (e) => import('./pickers.js').then((m) => m.projectMenu(e.currentTarget, projectId, (pid) => { projectId = pid; e.target.closest('button').lastChild.textContent = getProject(pid)?.name || 'Inbox'; })) },
-        icon('hash'), el('span', {}, getProject(projectId)?.name || 'Inbox')),
-      el('span', { class: 'grow' }),
-      el('button', { class: 'btn sm primary', onClick: run }, icon('assist'), 'Extract tasks')),
-    out);
-
-  async function run() {
-    if (!ta.value.trim()) return;
-    clear(out); out.append(spinner('Reading'));
-    const res = await extractTasks(ta.value, { projectId });
-    clear(out);
-    if (!res.tasks.length) { out.append(el('div', { class: 'muted small pad-y-12' }, 'Nothing in there reads as a commitment. Bullet points and phrases like “need to”, “send”, “by Friday” give it the most to work with.')); return; }
-    const rows = res.tasks.map((t) => ({ ...t, on: t.confidence !== 'low' }));
-    const list = el('div');
-    const draw = () => list.replaceChildren(...rows.map((r, i) => {
-      const inp = el('input', { class: 'pt', value: r.content, onInput: (e) => { r.content = e.target.value; } });
-      inp.addEventListener('keydown', (e) => e.stopPropagation());
-      return el('div', { class: 'prop' },
-        el('input', { class: 'cbx', type: 'checkbox', checked: r.on, onChange: (e) => { r.on = e.target.checked; } }),
-        el('div', { class: 'pb' }, inp,
-          el('div', { class: 'pm' },
-            r.due?.date ? el('span', { class: 'chip' }, fmtDate(r.due.date)) : null,
-            r.priority < 4 ? el('span', { class: 'chip' }, 'P' + r.priority) : null,
-            r.duration ? el('span', { class: 'chip' }, fmtDur(r.duration)) : null,
-            ...(r.labels || []).map((l) => el('span', { class: 'chip lab' }, '@' + l)),
-            r.confidence === 'low' ? el('span', { class: 'strong' }, 'unsure') : null)),
-        el('button', { class: 'iconbtn', onClick: () => { rows.splice(i, 1); draw(); } }, icon('x')));
-    }));
-    draw();
-    out.append(el('div', { class: 'muted small mt-16 mb-8' }, `Found ${rows.length}`), list,
-      el('div', { class: 'c2f' }, el('span', { class: 'grow' }),
-        el('button', { class: 'btn sm primary', onClick: () => {
-          snapshot('extract tasks');
-          const picked = rows.filter((r) => r.on);
-          picked.forEach((r) => addTask({
-            content: r.content, projectId, due: r.due, priority: r.priority, duration: r.duration,
-            labels: r.labels || [], energy: r.energy || null, aiMeta: { generated: true, at: Date.now() },
-          }, { silent: true }));
-          save(); emit(); toastUndo(`Added ${picked.length} tasks`);
-          ta.value = ''; clear(out);
-        } }, icon('plus'), 'Add selected')));
-  }
-}
-
-/* ================================================================
-   Weekly review
-   ================================================================ */
-function viewReview(body) {
-  const r = weeklyReview();
-  body.append(el('div', { class: 'card2' },
-    el('div', { class: 'c2h' }, icon('award'), el('span', {}, `${fmtDate(r.start, { weekday: false })} – ${fmtDate(r.end, { weekday: false })}`)),
-    el('div', { class: 'c2b' }, `${r.done.length} completed · ${r.created.length} added · ${r.slipped.length} slipped · ${fmtDur(r.doneMin)} of estimated work · ${r.karma.streak}-day streak`)));
-
-  for (const o of r.observations) {
-    body.append(el('div', { class: 'card2' },
-      el('div', { class: 'c2h' }, el('span', { class: 'sev ' + (o.tone === 'warn' ? 'med' : 'low') }), el('span', { class: 'grow' }, o.tone === 'warn' ? 'Worth noticing' : 'Pattern')),
-      el('div', { class: 'c2b' }, md(o.text))));
-  }
-
-  if (r.slipped.length) {
-    body.append(el('div', { class: 'card2' },
-      el('div', { class: 'c2h' }, icon('history'), el('span', {}, 'Slipped this week')),
-      ...r.slipped.slice(0, 8).map(taskLine),
-      el('div', { class: 'c2f' },
-        el('button', { class: 'btn sm ghost', onClick: () => {
-          snapshot('reschedule slipped');
-          r.slipped.forEach((t) => updateTask(t.id, { due: { ...(t.due || {}), date: today() } }, { silent: true }));
-          save(); emit(); toastUndo(`Moved ${r.slipped.length} to today`); rerender();
-        } }, 'Move all to today'),
-        el('button', { class: 'btn sm assist', onClick: () => openAI('schedule', { taskIds: r.slipped.map((t) => t.id) }) }, icon('assist'), 'Re-plan them'))));
-  }
-
-  if (r.stale.length) {
-    body.append(el('div', { class: 'card2' },
-      el('div', { class: 'c2h' }, el('span', { class: 'sev low' }), el('span', {}, `${r.stale.length} stale tasks`)),
-      el('div', { class: 'c2b' }, 'Open more than three weeks with no date.'),
-      el('div', { class: 'c2f' }, el('button', { class: 'btn sm primary', onClick: () => reviewModal(r.stale.map((t) => t.id)) }, 'Review them'))));
-  }
-}
-
-/* ---------------- helpers ---------------- */
-function pickerPrompt(title, onPick) {
-  const wrap = el('div', {}, el('div', { class: 'muted small mb-8' }, title));
-  const search = el('input', { class: 'inp', placeholder: 'Search tasks' });
+/* ---- picking a task when a command needs one ---- */
+function taskPicker(onPick) {
+  const wrap = el('div', { class: 'mt-8' });
+  const search = el('input', { class: 'inp', placeholder: 'Search tasks', 'aria-label': 'Search tasks' });
   search.addEventListener('keydown', (e) => e.stopPropagation());
   const list = el('div', { class: 'mt-8' });
-  const draw = () => {
+  const drawList = () => {
     const q = search.value.toLowerCase();
     const pool = state.tasks.filter((t) => !t.completed && (!q || t.content.toLowerCase().includes(q)));
-    list.replaceChildren(...sortBy(pool, (t) => -(t.duration || 0)).slice(0, 12).map((t) => el('div', {
+    list.replaceChildren(...sortBy(pool, (t) => -(t.duration || 0)).slice(0, 8).map((t) => el('div', {
       class: 'prop clickable', onClick: () => onPick(t.id),
     }, el('div', { class: 'pb' }, el('div', { class: 'pt' }, t.content),
-      el('div', { class: 'pm' }, t.duration ? el('span', { class: 'chip' }, fmtDur(t.duration)) : null, el('span', {}, getProject(t.projectId)?.name || ''))))));
+      el('div', { class: 'pm' }, t.duration ? el('span', { class: 'chip' }, fmtDur(t.duration)) : null,
+        el('span', {}, getProject(t.projectId)?.name || ''))))));
   };
-  search.addEventListener('input', draw); draw();
+  search.addEventListener('input', drawList); drawList();
   wrap.append(search, list);
   return wrap;
 }

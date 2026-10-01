@@ -13,7 +13,7 @@ import { runFilter } from '../filters.js';
 import { taskRow, taskCard, getDragId } from './task.js';
 import { addRow } from './composer.js';
 import { menu, toastUndo, emptyState, segmented, promptDialog, confirmDialog, ring, bar } from './shell.js';
-import { openAI } from './aipanel.js';
+import { openAI, closeAI } from './aipanel.js';
 import { projectModal, filterModal } from './sidebar.js';
 import { renderCalendar } from './calendar.js';
 import { renderStats } from './stats.js';
@@ -104,9 +104,12 @@ function renderTopbar(host, ctx) {
   const v = state.ui.view;
   host.append(
     el('button', { class: 'iconbtn', title: 'Toggle sidebar (M)', onClick: toggleSidebar }, icon('menu')),
-    el('div', { class: 'crumb' },
-      ctx.color ? el('span', { class: 'dot', style: { background: colorOf(ctx.color) } }) : ctx.icon ? icon(ctx.icon) : null,
-      el('strong', {}, ctx.title)),
+    // board and calendar have no page header, so the topbar names them there
+    ['board', 'calendar'].includes(ctx.layout)
+      ? el('div', { class: 'crumb' },
+        ctx.color ? el('span', { class: 'dot', style: { background: colorOf(ctx.color) } }) : ctx.icon ? icon(ctx.icon) : null,
+        el('strong', {}, ctx.title))
+      : el('span'),
     el('span', { class: 'spacer' }),
   );
 
@@ -131,7 +134,10 @@ function renderTopbar(host, ctx) {
 
   host.append(
     el('button', { class: 'iconbtn', title: 'Sort & group', onClick: (e) => sortMenu(e.currentTarget, ctx) }, icon('filter')),
-    el('button', { class: 'btn sm assist', title: 'Assist (A)', onClick: () => openAI(ctx.project ? 'critique' : 'ask', ctx.project ? { projectId: ctx.project.id } : {}) }, icon('assist'), 'Assist'),
+    el('button', {
+      class: 'btn sm assist' + (state.ui.aiPanel ? ' set' : ''), title: 'Assist (A)',
+      onClick: () => (state.ui.aiPanel ? closeAI() : openAI('ask')),
+    }, icon('assist'), 'Assist'),
     el('button', { class: 'iconbtn', title: 'View options', onClick: (e) => viewMenu(e.currentTarget, ctx) }, icon('more')),
   );
 }
