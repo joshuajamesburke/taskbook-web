@@ -7,11 +7,12 @@ import {
 } from '../util.js';
 import {
   state, getProject, getLabel, getFilter, inbox, projectTasks, subprojects, addSection,
-  deleteSection, save, emit, snapshot, moveTask, isBlocked, isOverdue, updateTask,
+  deleteSection, save, emit, flush, snapshot, moveTask, isBlocked, isOverdue, updateTask,
 } from '../store.js';
+import { flip } from './motion.js';
 import { runFilter } from '../filters.js';
 import { taskRow, taskCard, getDragId } from './task.js';
-import { addRow } from './composer.js';
+import { addRow, dropInlineComposer } from './composer.js';
 import { menu, toastUndo, emptyState, segmented, promptDialog, confirmDialog, ring, bar } from './shell.js';
 import { openAI, closeAI } from './aipanel.js';
 import { projectModal, filterModal } from './sidebar.js';
@@ -30,10 +31,13 @@ export function toggleSidebar() {
 }
 
 /* ============================ router ============================ */
+let lastView = null;
 export function renderMain(topbar, view) {
   const v = state.ui.view;
-  clear(topbar); clear(view);
   const ctx = viewContext(v);
+  const vk = JSON.stringify(v) + '|' + ctx.layout;
+  if (vk !== lastView) { lastView = vk; dropInlineComposer(); }
+  clear(topbar); clear(view);
   renderTopbar(topbar, ctx);
 
   if (v.type === 'stats') return renderStats(view);
@@ -191,11 +195,20 @@ export function renderList(host, ctx) {
 
   for (const g of groups) {
     if (!g.tasks.length && !g.section) continue;
-    const collapsed = state.ui.collapsed['g:' + (ctx.projectId || ctx.title) + ':' + g.key] === true;
+    const gk = 'g:' + (ctx.projectId || ctx.title) + ':' + g.key;
+    const collapsed = state.ui.collapsed[gk] === true;
     const sec = el('div', { class: 'sec' + (collapsed ? ' collapsed' : '') });
     if (g.label) {
       sec.append(el('div', {
-        class: 'sec-head', onClick: () => { state.ui.collapsed['g:' + (ctx.projectId || ctx.title) + ':' + g.key] = !collapsed; save(); emit(); },
+        class: 'sec-head', dataset: { flip: 'h:' + gk }, role: 'button', tabIndex: 0, 'aria-expanded': String(!collapsed),
+        // what's below glides into the space rather than jumping, and the twisty turns rather than flips
+        onClick: () => {
+          flip(() => { state.ui.collapsed[gk] = !collapsed; save(); flush(); });
+          document.querySelector(`[data-flip="h:${CSS.escape(gk)}"] .twisty`)?.animate(
+            [{ transform: `rotate(${collapsed ? 0 : 90}deg)` }, { transform: `rotate(${collapsed ? 90 : 0}deg)` }],
+            { duration: 200, easing: 'cubic-bezier(.2,0,0,1)' });
+        },
+        onKeydown: (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); e.currentTarget.click(); } },
       },
         el('span', { class: 'twisty' + (collapsed ? '' : ' open') }, icon('chevronRight')),
         g.dot ? el('span', { class: 'dot', style: { background: colorOf(g.dot) } }) : null,
@@ -222,10 +235,10 @@ export function renderList(host, ctx) {
   if (ctx.project) {
     const subs = subprojects(ctx.project.id);
     if (subs.length) {
-      page.append(el('div', { class: 'sec' }, el('div', { class: 'sec-head' }, icon('layers'), el('span', {}, 'Sub-projects')),
+      page.append(el('div', { class: 'sec' }, el('div', { class: 'sec-head', dataset: { flip: 'h:subprojects' } }, icon('layers'), el('span', {}, 'Sub-projects')),
         ...subs.map((p) => {
           const h = projectHealth(p);
-          return el('div', { class: 'task clickable', onClick: () => { state.ui.view = { type: 'project', id: p.id }; emit(); } },
+          return el('div', { class: 'task clickable', dataset: { flip: 'p:' + p.id }, onClick: () => { state.ui.view = { type: 'project', id: p.id }; emit(); } },
             el('span', { class: 'dot lead-dot', style: { background: colorOf(p.color) } }),
             el('div', { class: 't-body' }, el('div', { class: 't-title' }, p.name),
               el('div', { class: 't-meta' }, el('span', {}, `${h.done}/${h.total} done`), p.deadline ? el('span', {}, `· deadline ${fmtDate(p.deadline)}`) : null)),
@@ -387,7 +400,8 @@ function wireSectionDrop(node, projectId, sectionId) {
   node.addEventListener('dragover', (e) => { if (getDragId()) e.preventDefault(); });
   node.addEventListener('drop', (e) => {
     const id = getDragId(); if (!id) return;
-    e.preventDefault(); snapshot('move task'); moveTask(id, { projectId, sectionId });
+    e.preventDefault(); snapshot('move task');
+    flip(() => { moveTask(id, { projectId, sectionId }); flush(); });
   });
 }
 
@@ -401,7 +415,7 @@ function dayLabel(d) {
 /* ============================ board view ============================ */
 /** Upcoming as columns of days. Dropping a card on a day moves its date there, keeping any time. */
 function renderUpcomingBoard(host, ctx) {
-  const board = el('div', { class: 'board' });
+  const board = el('div', { class: 'board', dataset: { scroll: 'board:upcoming' } });
   host.append(board);
   const t0 = today();
   const days = Array.from({ length: 7 }, (_, i) => addDays(t0, i));
@@ -436,7 +450,7 @@ function renderUpcomingBoard(host, ctx) {
         const t = id && state.tasks.find((x) => x.id === id);
         if (!t || t.due?.date === c.date) return;
         snapshot('reschedule');
-        updateTask(id, { due: { ...(t.due || {}), date: c.date } });
+        flip(() => { updateTask(id, { due: { ...(t.due || {}), date: c.date } }); flush(); });
         toastUndo(`Moved to ${c.label.split(' · ')[0]}`);
       });
     }
@@ -445,7 +459,7 @@ function renderUpcomingBoard(host, ctx) {
 }
 
 export function renderBoard(host, ctx) {
-  const board = el('div', { class: 'board' });
+  const board = el('div', { class: 'board', dataset: { scroll: 'board:' + (ctx.projectId || ctx.title) } });
   host.append(board);
   const sections = [{ id: null, name: 'No section' }, ...(ctx.sections || [])];
 
@@ -467,7 +481,8 @@ export function renderBoard(host, ctx) {
     col.addEventListener('drop', (e) => {
       e.preventDefault(); col.classList.remove('drop-target');
       const id = getDragId(); if (!id) return;
-      snapshot('move task'); moveTask(id, { projectId: ctx.projectId, sectionId: s.id });
+      snapshot('move task');
+      flip(() => { moveTask(id, { projectId: ctx.projectId, sectionId: s.id }); flush(); });
     });
     board.append(col);
   }

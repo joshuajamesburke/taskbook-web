@@ -17,6 +17,7 @@ import { openDetail } from './detail.js';
 import { durationMenu, datePickerMenu } from './pickers.js';
 import { COMMANDS, ALIASES, findCommand, undoChange, before, suggestionsFor, CHIP_COMMANDS } from './commands.js';
 import { rewriteModal, triageModal, staleModal } from './fixmodals.js';
+import { enter, leave } from './motion.js';
 import {
   applyFix, nextUp, provider, llmStatus, askAssistant, applyActions, needsApproval,
   describe, summarize, chatReady, ATTACHMENT_TYPES,
@@ -29,7 +30,7 @@ const TEXT_TYPES = ['text/plain', 'text/markdown', 'text/csv'];
 /* Reports are regenerated, never persisted: a thread stays small enough to sync. */
 const live = new Map();
 
-let node = null, threadEl = null, input = null, files = [], busy = false, refreshChips = null;
+let node = null, threadEl = null, input = null, files = [], busy = false, refreshChips = null, leaving = null;
 
 export function openAI(cmd = 'ask', ctx = {}) {
   const p = state.ui.aiPanel || {};
@@ -39,9 +40,18 @@ export function openAI(cmd = 'ask', ctx = {}) {
 }
 export function closeAI() { state.ui.aiPanel = null; emit(); }
 
+/* The panel leaves along the edge it came in from. Its exit is a transition, so
+   reopening it mid-exit turns it round from wherever it has got to. */
 export function renderAI() {
   const p = state.ui.aiPanel;
-  if (!p) { node?.remove(); node = null; return; }
+  if (!p) {
+    if (node && !leaving) {
+      const n = node;
+      leaving = leave(n, { ms: 200, then: () => { leaving = null; if (node === n) node = null; } });
+    }
+    return;
+  }
+  if (leaving) { leaving.cancel(); leaving = null; input?.focus({ preventScroll: true }); }
   if (!node) build();
   else refreshChips?.();                 // the suggestions follow whichever view you are in
   if (p.run) { const r = p.run; p.run = null; runCommand(r.cmd, r.ctx); }
@@ -65,6 +75,7 @@ function build() {
   node.append(threadEl, composer());
   document.body.append(node);
   draw();
+  enter(node);
 }
 
 function startNewThread() {

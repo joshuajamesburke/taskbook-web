@@ -14,6 +14,7 @@ import { busyOn } from '../gcal.js';
 /* removed: unused import from './composer.js' */
 import { menu, toastUndo, bar } from './shell.js';
 import { openAI } from './aipanel.js';
+import { SPRING, rubber, reduced } from './motion.js';
 /* removed: unused import from '../ai/engine.js' */
 
 export function renderCalendar(host, opts = {}) {
@@ -140,6 +141,7 @@ function renderTimeGrid(host, opts, days) {
         const t = b.task;
         const node = el('div', {
           class: `blk p${t.priority}` + (t.completed ? ' done' : '') + (b.ghost ? ' ghost' : '') + (height < 28 ? ' short' : ''),
+          dataset: { blk: t.id + '|' + b.start },
           style: { top: top + 'px', height: height + 'px', pointerEvents: 'auto' },
           title: `${t.content}\n${fmtTime(b.start.slice(11))}–${fmtTime(b.end.slice(11))}`,
           onContextmenu: (ev) => { ev.preventDefault(); blockMenu(ev, t, b); },
@@ -156,6 +158,7 @@ function renderTimeGrid(host, opts, days) {
       grid.style.position = 'relative';
       grid.append(layer);
     });
+    land(grid);
   };
   requestAnimationFrame(placeBlocks);
   setTimeout(placeBlocks, 50);
@@ -173,6 +176,23 @@ function renderTimeGrid(host, opts, days) {
 
 let dragging = null;
 
+/* After a drop the grid is rebuilt from the store, so the block that lands is a
+   new node. It starts where the pointer let go of the old one and settles into
+   its slot with a little give — it was thrown there, so it may overshoot. */
+let landing = null;   // { key, rect, at }
+function land(grid) {
+  const l = landing;
+  landing = null;
+  if (!l || performance.now() - l.at > 1500 || reduced()) return;
+  const n = grid.querySelector(`[data-blk="${CSS.escape(l.key)}"]`);
+  if (!n) return;
+  const r = n.getBoundingClientRect(), f = l.rect;
+  n.animate([
+    { transform: `translate(${f.left - r.left}px, ${f.top - r.top}px)`, height: f.height + 'px' },
+    { transform: 'translate(0, 0)', height: r.height + 'px' },
+  ], SPRING.land);
+}
+
 /* ------------------------- drag to move / resize ------------------------- */
 const SNAP = 15;          // minutes
 const MIN_LEN = 15;       // shortest block a resize can produce
@@ -183,8 +203,10 @@ const blockLabel = (s, e, b) => `${fmtTime(minToHhmm(s))}–${fmtTime(minToHhmm(
 
 /**
  * Pointer-driven editing for one calendar block. Press and drag the body to
- * move it (across days too); drag the top or bottom edge to resize. Snaps to
- * 15 minutes, suppresses text selection for the whole gesture, Escape cancels.
+ * move it (across days too); drag the top or bottom edge to resize. The block
+ * follows the pointer 1:1 and gives way softly past the edges of the day; the
+ * label shows the 15-minute slot it will land in, and it settles there on
+ * release. Escape glides it home. Text selection is off for the whole gesture.
  * A press that never travels past THRESHOLD is still a click and opens the task.
  */
 function wireBlock(node, { b, t, day, h0, h1, pxPerMin, layers }) {
@@ -196,13 +218,15 @@ function wireBlock(node, { b, t, day, h0, h1, pxPerMin, layers }) {
 
   let drag = null, justDragged = false;
 
-  const paint = (s, e, shiftX = 0) => {
+  // where the block is drawn (wherever the pointer is) and the slot it will land in
+  // (what the label says) are kept apart, so tracking is smooth and the outcome is exact
+  const paint = (s, e, shiftX = 0, ls = s, le = e) => {
     node.style.transform = shiftX ? `translateX(${shiftX}px)` : '';
     node.style.top = (s - lo) * pxPerMin + 'px';
     node.style.height = Math.max(15, (e - s) * pxPerMin - 2) + 'px';
     let label = node.querySelector('.bm');
     if (!label) { label = el('div', { class: 'bm' }); node.append(label); }
-    label.textContent = blockLabel(s, e, b);
+    label.textContent = blockLabel(ls, le, b);
   };
 
   const finish = (commit) => {
@@ -215,10 +239,16 @@ function wireBlock(node, { b, t, day, h0, h1, pxPerMin, layers }) {
     if (!d.started) return;
     justDragged = true;
     const changed = d.day !== day || d.s !== s0 || d.e !== e0;
-    if (commit && changed) { commitBlock(t, b, d); return; }       // store emit re-renders the grid
-    // cancelled or no-op: put the block back where it came from
+    if (commit && changed) {                                         // store emit re-renders the grid
+      landing = { key: `${t.id}|${d.day}T${minToHhmm(d.s)}`, rect: node.getBoundingClientRect(), at: performance.now() };
+      commitBlock(t, b, d);
+      return;
+    }
+    // cancelled or no-op: glide back to where it came from
+    const from = { top: node.style.top, height: node.style.height, transform: node.style.transform || 'none' };
     paint(s0, e0);
     if (!node.classList.contains('short') && e0 - s0 < 30) node.querySelector('.bm')?.remove();
+    if (!reduced()) node.animate([from, { top: node.style.top, height: node.style.height, transform: 'none' }], SPRING.land);
   };
   const onKey = (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); finish(false); } };
 
@@ -242,21 +272,27 @@ function wireBlock(node, { b, t, day, h0, h1, pxPerMin, layers }) {
     }
     const dMin = dy / pxPerMin;
     if (drag.mode === 'move') {
-      const len = e0 - s0;
-      drag.s = clamp(snap(s0 + dMin), lo, Math.max(lo, hi - len));
+      const len = e0 - s0, raw = s0 + dMin, top = Math.max(lo, hi - len);
+      drag.s = clamp(snap(raw), lo, top);
       drag.e = drag.s + len;
-      // follow the pointer into another day column. The node stays in its own
-      // layer and is shifted visually: moving it in the DOM would drop the capture.
+      // follow the pointer into another day column; the column under it decides the day. The
+      // node stays in its own layer and is shifted visually: moving it in the DOM would drop the capture.
       const target = layers.find((l) => { const r = l.node.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX < r.right; });
       if (target) drag.day = target.day;
-      const home = layers.find((l) => l.day === day)?.node, over = layers.find((l) => l.day === drag.day)?.node;
-      drag.shiftX = home && over ? over.getBoundingClientRect().left - home.getBoundingClientRect().left : 0;
+      const home = layers.find((l) => l.day === day)?.node.getBoundingClientRect();
+      const first = layers[0]?.node.getBoundingClientRect(), last = layers[layers.length - 1]?.node.getBoundingClientRect();
+      const dx = home && first && last ? rubber(ev.clientX - drag.x, first.left - home.left, last.left - home.left, home.width) : 0;
+      const shown = rubber(raw, lo, top, (hi - lo) * 0.4);
+      paint(shown, shown + len, dx, drag.s, drag.e);
     } else if (drag.mode === 'top') {
-      drag.s = clamp(snap(s0 + dMin), lo, e0 - MIN_LEN);
+      const raw = s0 + dMin;
+      drag.s = clamp(snap(raw), lo, e0 - MIN_LEN);
+      paint(rubber(raw, lo, e0 - MIN_LEN, 60), e0, 0, drag.s, e0);
     } else {
-      drag.e = clamp(snap(e0 + dMin), s0 + MIN_LEN, hi);
+      const raw = e0 + dMin;
+      drag.e = clamp(snap(raw), s0 + MIN_LEN, hi);
+      paint(s0, rubber(raw, s0 + MIN_LEN, hi, 60), 0, s0, drag.e);
     }
-    paint(drag.s, drag.e, drag.shiftX || 0);
   });
 
   node.addEventListener('pointerup', (ev) => { if (drag && ev.pointerId === drag.id) finish(true); });

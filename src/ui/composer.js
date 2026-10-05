@@ -2,14 +2,17 @@
    composer.js — quick-add box with live NLP parsing and inline
    autocomplete for #projects, @labels and /sections.
    --------------------------------------------------------------- */
-import { el, $, icon, clamp, colorOf, fuzzy, sortBy, fmtDate, fmtDur } from '../util.js';
-import { state, addTask, addProject, addSection, addLabel, getProject, getLabel, inbox, snapshot } from '../store.js';
+import { el, $, icon, clamp, colorOf, fuzzy, sortBy, fmtDate, fmtDur, keep } from '../util.js';
+import { state, addTask, addProject, addSection, addLabel, getProject, getLabel, inbox, snapshot, flush } from '../store.js';
+import { flip } from './motion.js';
 import { parseQuickAdd, describeParse } from '../nlp.js';
 /* removed: unused import from './shell.js' */
 import { datePickerMenu, priorityMenu, labelMenu, projectMenu, durationMenu } from './pickers.js';
 
 /**
- * @param {{projectId?,sectionId?,parentId?,due?,onDone?,onCancel?,autofocus?}} ctx
+ * @param {{projectId?,sectionId?,parentId?,due?,onDone?,onCancel?,autofocus?,stayOpen?,keepKey?}} ctx
+ * stayOpen: Enter adds and keeps the box open for the next task (inline rows); in the
+ * quick-add dialog Enter adds and closes, and ⌘Enter keeps it open.
  */
 export function composer(ctx = {}) {
   const draft = {
@@ -18,7 +21,7 @@ export function composer(ctx = {}) {
     duration: null, deadline: null, energy: null,
   };
 
-  const input = el('textarea', { class: 'ci', rows: 1, placeholder: 'Task name — try “Draft brief tomorrow at 2pm p1 #Work @deep for 90m”', spellcheck: 'false' });
+  const input = keep(el('textarea', { class: 'ci', rows: 1, placeholder: 'Task name — try “Draft brief tomorrow at 2pm p1 #Work @deep for 90m”', spellcheck: 'false', 'aria-label': 'Task name' }), 'composer:' + (ctx.keepKey || 'quick'));
   const desc = el('textarea', { class: 'cd', rows: 1, placeholder: 'Description', hidden: true });
   const pills = el('div', { class: 'parsed' });
   const bar = el('div', { class: 'cbar' });
@@ -135,7 +138,7 @@ export function composer(ctx = {}) {
       if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); pickAC(acIndex); return; }
       if (e.key === 'Escape') { ac.hidden = true; e.stopPropagation(); return; }
     }
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(e.metaKey || e.ctrlKey); }
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(!!ctx.stayOpen || e.metaKey || e.ctrlKey); }
     if (e.key === 'Escape') { e.stopPropagation(); cancel(); }
   });
   desc.addEventListener('input', () => autosize(desc));
@@ -151,11 +154,16 @@ export function composer(ctx = {}) {
     if (eff._newSection && pid) sid = addSection(pid, eff._newSection).id;
     eff.labels.forEach((l) => { if (!getLabel(l)) addLabel(l); });
 
-    const t = addTask({
-      content: eff.content, description: desc.value.trim() || eff.description || '',
-      projectId: pid, sectionId: sid, parentId: draft.parentId,
-      priority: eff.priority, labels: eff.labels, due: eff.due, duration: eff.duration,
-      deadline: eff.deadline, energy: eff.energy,
+    // the new row fades in where it lands and everything below it — this box included — glides down
+    const t = flip(() => {
+      const made = addTask({
+        content: eff.content, description: desc.value.trim() || eff.description || '',
+        projectId: pid, sectionId: sid, parentId: draft.parentId,
+        priority: eff.priority, labels: eff.labels, due: eff.due, duration: eff.duration,
+        deadline: eff.deadline, energy: eff.energy,
+      });
+      flush();
+      return made;
     });
     ctx.onDone?.(t, keepOpen);
     input.value = ''; desc.value = ''; desc.hidden = true;
@@ -180,13 +188,36 @@ export function composer(ctx = {}) {
   return box;
 }
 
+/* The open inline composer outlives redraws. A list is rebuilt from scratch on
+   every change — and adding a task is one — so the next render asks for this
+   row again and gets the live composer back, draft, caret and pickers intact.
+   That is what lets Enter add a task and leave you ready for the next one. */
+let live = null;   // { key, node, close }
+
+/** Closes the inline composer when the view changes, so it doesn't reappear stale. */
+export function dropInlineComposer() { live?.node.destroy?.(); live = null; }
+
 /** Inline "+ Add task" row that swaps itself for a composer. */
 export function addRow(ctx = {}, label = 'Add task') {
-  const row = el('div', { class: 'addrow' }, el('span', { class: 'plus' }, icon('plus')), el('span', {}, label));
+  const key = [ctx.where || 'list', ctx.projectId || '', ctx.sectionId || '', ctx.parentId || '', ctx.due?.date || '', label].join('|');
+  if (live?.key === key) return live.node;
+  const row = el('button', { class: 'addrow', type: 'button', dataset: { flip: 'add:' + key } },
+    el('span', { class: 'plus' }, icon('plus')), el('span', {}, label));
   row.addEventListener('click', () => {
-    const c = composer({ ...ctx, onDone: (t, keep) => { ctx.onDone?.(t); if (!keep) restore(); }, onCancel: restore });
+    live?.close();                              // one inline composer at a time
+    const c = composer({ ...ctx, stayOpen: true, keepKey: key, onDone: (t) => ctx.onDone?.(t), onCancel: () => close() });
+    c.dataset.flip = 'add:' + key;
+    const me = { key, node: c, close };
+    live = me;
     row.replaceWith(c);
-    function restore() { c.destroy?.(); c.replaceWith(row); }
+    function close() {
+      if (live === me) live = null;
+      c.destroy?.();
+      if (!c.isConnected) return;
+      const fresh = addRow(ctx, label);
+      c.replaceWith(fresh);
+      fresh.focus({ preventScroll: true });      // Escape leaves you where you were, not at the top of the page
+    }
   });
   return row;
 }

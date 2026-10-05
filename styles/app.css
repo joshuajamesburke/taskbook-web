@@ -39,7 +39,6 @@ svg{stroke-linecap:round;stroke-linejoin:round}
 @keyframes fade{from{opacity:0}}
 @keyframes rise{from{opacity:0;transform:translate(-50%,6px)}}
 @keyframes lift{from{opacity:0;transform:translateY(6px)}}
-@keyframes sheet{from{opacity:0;transform:translateX(12px)}}
 @keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
 
 /* ============================== shell layout ============================== */
@@ -51,7 +50,9 @@ svg{stroke-linecap:round;stroke-linejoin:round}
 
 .resizer{position:relative;z-index:6;cursor:col-resize}
 .resizer::after{content:"";position:absolute;top:0;bottom:0;left:-2px;width:4px;background:transparent;transition:var(--tr)}
-.resizer:hover::after,.resizer.dragging::after{background:var(--line-strong)}
+.resizer:hover::after,.resizer.dragging::after,.resizer:focus-visible::after{background:var(--line-strong)}
+.resizer:focus-visible{outline:none}
+body.sb-resizing,body.sb-resizing *{cursor:col-resize!important;user-select:none!important;-webkit-user-select:none!important}
 
 .main{display:flex;flex-direction:column;min-width:0;overflow:hidden;background:var(--canvas);transition:padding-right var(--dur) var(--ease)}
 .app.assist-open .main{padding-right:var(--assist-w)}
@@ -71,6 +72,7 @@ svg{stroke-linecap:round;stroke-linejoin:round}
   border:0;border-radius:8px;background:none;color:var(--ink-1);font:inherit;font-size:15px;line-height:20px;
   text-align:left;cursor:pointer;user-select:none;transition:var(--tr)}
 .sb-item:hover{background:var(--hover)}
+.sb-item:active{background:var(--press)}
 .sb-item.active{background:var(--tb-nav-selected);font-weight:500}
 .sb-item.sub{height:34px;font-size:14px}
 .sb-item .ico{display:grid;place-items:center;width:17px;height:17px;flex:none;color:var(--ink-2)}
@@ -161,6 +163,7 @@ svg{stroke-linecap:round;stroke-linejoin:round}
 .seg{display:inline-flex;align-items:center;gap:2px;height:32px;padding:2px;border-radius:8px;background:var(--hover);flex:none}
 .seg button{height:28px;padding:0 10px;border-radius:6px;font-size:13px;line-height:20px;font-weight:500;color:var(--ink-3);transition:var(--tr)}
 .seg button:hover{color:var(--ink-1)}
+.seg button:active:not(.on){background:var(--press)}
 .seg button.on{background:var(--surface);color:var(--ink-1);box-shadow:0 1px 2px var(--tb-shadow)}
 
 .kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:var(--r-sm);
@@ -208,11 +211,22 @@ svg{stroke-linecap:round;stroke-linejoin:round}
 .task .grip svg{width:14px;height:14px}
 .task:hover .grip{opacity:1}
 .task.done .t-title{color:var(--ink-3);text-decoration:line-through;text-decoration-color:var(--ink-4)}
+/* the beat between pressing the box and the row leaving: it reads as done straight away */
+.t-title,.card-title{transition:color var(--dur) var(--ease)}
+.task.completing .t-title,.card.completing .card-title{color:var(--ink-3);text-decoration:line-through;text-decoration-color:var(--ink-4)}
+/* the copy the browser drags around: a lifted row rather than a see-through snapshot of its text */
+.drag-image{margin:0!important;background:var(--surface)!important;border:1px solid var(--line-strong)!important;
+  border-radius:var(--r-lg)!important;box-shadow:var(--elev)!important;opacity:1!important}
+.drag-image .t-actions,.drag-image .grip{display:none!important}
+.flip-ghost,.flip-ghost *{transition:none!important}
 .task.blocked .t-title{color:var(--ink-2)}
 
 /* 20px rounded square; priority tints the border and nothing else */
 .check{display:grid;place-items:center;width:20px;height:20px;flex:none;margin-top:2px;border-radius:var(--r-sm);
-  border:2px solid var(--ink-4);color:var(--ink-2);background:transparent;transition:var(--tr)}
+  border:2px solid var(--ink-4);color:var(--ink-2);background:transparent;
+  transition:var(--tr),transform var(--spring-quick-dur,240ms) var(--spring-quick,var(--ease))}
+/* feedback lands on the press, not the release; letting go springs it back */
+.check:active{transform:scale(.88);transition-duration:var(--dur),var(--dur),var(--dur),var(--dur),var(--dur),70ms}
 .check svg{width:11px;height:11px;stroke-width:3;opacity:0;transition:opacity var(--dur) var(--ease)}
 .check:hover{border-color:var(--ink-2)}
 .check:hover svg{opacity:.5}
@@ -260,6 +274,7 @@ button.chip:hover{background:var(--hover);color:var(--ink-1)}
 .addrow .plus{display:grid;place-items:center;width:15px;height:15px;color:var(--accent)}
 .addrow .plus svg{width:15px;height:15px;stroke-width:2.4}
 .addrow:hover{color:var(--ink-1)}
+.addrow:active{color:var(--ink-2)}
 
 .empty{padding:var(--s-8) var(--s-5);text-align:center;color:var(--ink-3)}
 .empty .big{display:grid;place-items:center;color:var(--ink-4)}
@@ -298,6 +313,7 @@ button.chip:hover{background:var(--hover);color:var(--ink-1)}
 .add-col:hover{color:var(--ink-1);border-bottom-color:var(--ink-4)}
 .card{padding:var(--s-3);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);cursor:pointer;transition:var(--tr)}
 .card:hover{border-color:var(--line-strong)}
+.card:active{background:var(--hover)}
 .card.dragging{opacity:.4}
 .card .ct-row{display:flex;align-items:flex-start;gap:var(--s-3)}
 .card-title{font-size:13px;line-height:20px;color:var(--ink-1)}
@@ -351,7 +367,11 @@ button.chip:hover{background:var(--hover);color:var(--ink-1)}
 .mcell-more{padding:0 6px;font-size:12px;line-height:16px;color:var(--ink-3)}
 
 /* ============================== detail panel ============================== */
-.detail{overflow:hidden auto;background:var(--surface);border-left:1px solid var(--line)}
+.detail{overflow:hidden auto;background:var(--surface);border-left:1px solid var(--line);
+  transition:transform var(--spring-dur,380ms) var(--spring,var(--ease)),opacity 200ms var(--ease)}
+.detail.entering{transform:translateX(16px);opacity:0;transition:none}
+.detail.leaving{transform:translateX(16px);opacity:0;pointer-events:none;
+  transition:transform 200ms cubic-bezier(.4,0,1,1),opacity 170ms var(--ease)}
 .dt-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:var(--s-2);height:var(--topbar);padding:0 var(--s-3) 0 var(--s-5);background:var(--surface);border-bottom:1px solid var(--line)}
 .dt-head .btn{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .dt-body{padding:var(--s-5) var(--s-5) var(--s-8)}
@@ -387,7 +407,11 @@ button.chip:hover{background:var(--hover);color:var(--ink-1)}
 
 /* ============================== assist panel ============================== */
 .ai-panel{position:fixed;top:0;right:0;bottom:0;z-index:70;display:flex;flex-direction:column;width:min(var(--assist-w),100vw);
-  background:var(--assist-bg);border-left:1px solid var(--line);animation:sheet 200ms var(--ease)}
+  background:var(--assist-bg);border-left:1px solid var(--line);
+  transition:transform var(--spring-dur,380ms) var(--spring,var(--ease)),opacity 200ms var(--ease)}
+.ai-panel.entering{transform:translateX(24px);opacity:0;transition:none}
+.ai-panel.leaving{transform:translateX(24px);opacity:0;pointer-events:none;
+  transition:transform 200ms cubic-bezier(.4,0,1,1),opacity 170ms var(--ease)}
 .ai-head{display:flex;align-items:center;gap:10px;height:60px;flex:none;padding:0 12px 0 22px;border-bottom:1px solid var(--line)}
 .ai-head .ttl{font-family:var(--font-display);font-size:19px;font-weight:700;letter-spacing:-.4px}
 .ai-badge{padding:2px 5px;border-radius:4px;background:var(--accent-fill);color:var(--on-accent);
@@ -435,6 +459,7 @@ button.chip:hover{background:var(--hover);color:var(--ink-1)}
 .chip-sugg{height:30px;padding:0 11px;border:1px solid var(--line-strong);border-radius:15px;background:transparent;
   color:var(--ink-1);font-size:13px;white-space:nowrap;transition:var(--tr)}
 .chip-sugg:hover{background:var(--hover);border-color:var(--ink-4)}
+.chip-sugg:active{background:var(--press)}
 .ai-box{display:flex;flex-direction:column;border:1.5px solid var(--line-strong);border-radius:var(--r-lg);
   background:var(--surface);transition:border-color var(--dur) var(--ease)}
 .ai-box:focus-within{border-color:var(--ink-4)}
@@ -472,6 +497,7 @@ button.chip:hover{background:var(--hover);color:var(--ink-1)}
 .slash-item{display:flex;align-items:center;gap:12px;width:100%;height:52px;padding:0 10px;border-radius:9px;
   text-align:left;color:var(--ink-1);transition:background-color var(--dur) var(--ease)}
 .slash-item:hover,.slash-item.on{background:var(--tb-nav-selected)}
+.slash-item:active{background:var(--press)}
 .slash-item.on{box-shadow:inset 0 0 0 1.5px var(--accent-line)}
 .slash-item .cmd{width:92px;flex:none;font-family:var(--mono);font-size:13px;color:var(--accent)}
 .slash-item .st{display:flex;flex-direction:column;gap:1px;min-width:0}
@@ -588,6 +614,9 @@ button.chip:hover{background:var(--hover);color:var(--ink-1)}
 
 /* ============================== overlays ============================== */
 .overlay{position:fixed;inset:0;z-index:60;background:var(--scrim);animation:fade var(--dur) var(--ease)}
+.overlay.leaving{opacity:0;animation:none;pointer-events:none;transition:opacity 160ms var(--ease)}
+.modal.leaving,.cmdk.leaving{opacity:0;transform:translate(-50%,6px) scale(.985);animation:none;pointer-events:none;
+  transition:opacity 140ms var(--ease),transform 160ms cubic-bezier(.4,0,1,1)}
 .modal{position:fixed;left:50%;top:12vh;z-index:65;display:flex;flex-direction:column;width:min(560px,calc(100vw - 32px));max-height:76vh;overflow:hidden;
   transform:translateX(-50%);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r-lg);box-shadow:var(--elev);animation:rise 180ms var(--ease)}
 .modal.lg{width:min(760px,calc(100vw - 32px))}
@@ -633,9 +662,13 @@ input[type=file].inp{height:auto;padding:var(--s-2)}
 .cmdk.quickadd .composer{margin:0;border:0;background:transparent}
 
 .menu{position:fixed;z-index:90;min-width:224px;max-height:70vh;overflow:auto;padding:var(--s-1);
-  background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r-lg);box-shadow:var(--elev);animation:fade 120ms var(--ease)}
+  background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r-lg);box-shadow:var(--elev);
+  transition:opacity 130ms var(--ease),transform var(--spring-quick-dur,240ms) var(--spring-quick,var(--ease))}
+.menu.entering{opacity:0;transform:scale(.96);transition:none}
+.menu.leaving{opacity:0;transform:scale(.98);pointer-events:none;transition:opacity 110ms var(--ease),transform 110ms var(--ease)}
 .menu .mi{display:flex;align-items:center;gap:var(--s-2);height:32px;padding:0 var(--s-2);border-radius:var(--r-sm);font-size:13px;line-height:20px;color:var(--ink-1);cursor:pointer;transition:background-color var(--dur) var(--ease)}
-.menu .mi:hover{background:var(--hover)}
+.menu .mi:hover,.menu .mi.on{background:var(--hover)}
+.menu .mi:active{background:var(--press)}
 .menu .mi > svg{width:14px;height:14px;color:var(--ink-3)}
 .menu .mi.sub{color:var(--ink-2)}
 .menu .mi.danger,.menu .mi.danger > svg{color:var(--critical)}
@@ -664,7 +697,9 @@ input[type=file].inp{height:auto;padding:var(--s-2)}
 .toasts{position:fixed;left:50%;bottom:var(--s-5);z-index:100;display:flex;flex-direction:column;align-items:center;gap:var(--s-2);transform:translateX(-50%)}
 .toast{display:flex;align-items:center;gap:var(--s-3);min-height:40px;padding:var(--s-1) var(--s-1) var(--s-1) var(--s-4);
   background:var(--ink-1);color:var(--canvas);border-radius:var(--r-lg);box-shadow:var(--elev);font-size:13px;line-height:20px;
-  animation:lift 180ms var(--ease);transition:opacity 200ms var(--ease)}
+  animation:lift 180ms var(--ease)}
+.toast.leaving{opacity:0;transform:translateY(6px);animation:none;pointer-events:none;
+  transition:opacity 150ms var(--ease),transform 170ms cubic-bezier(.4,0,1,1)}
 .toast button{height:32px;padding:0 var(--s-2);border-radius:var(--r);font-weight:500;transition:var(--tr)}
 .toast .toast-action{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px}
 .toast .toast-dismiss{display:grid;place-items:center;width:32px;padding:0;color:var(--canvas);opacity:.6}
@@ -706,6 +741,8 @@ input[type=file].inp{height:auto;padding:var(--s-2)}
   .drawer-scrim{position:fixed;inset:0;z-index:57;background:var(--scrim);animation:fade var(--dur) var(--ease)}
   .detail{position:fixed;top:0;right:0;bottom:0;z-index:55;width:min(416px,100vw);box-shadow:var(--elev)}
   .ai-panel{width:100vw;border-left:0}
+  /* full-width sheets come in from the edge they leave by, the whole way */
+  .detail.entering,.detail.leaving,.ai-panel.entering,.ai-panel.leaving{transform:translateX(100%);opacity:1}
   .app.assist-open .main{padding-right:0}
   .page{width:auto;padding:var(--s-5) var(--s-4) 160px}
   .page-title{font-size:34px;letter-spacing:-1px}
@@ -721,6 +758,13 @@ input[type=file].inp{height:auto;padding:var(--s-2)}
   .score{flex-wrap:wrap}
 }
 @media (min-width:901px){.drawer-scrim{display:none}}
+/* No hover on touch screens, so nothing may hide behind it: the row's menu stays
+   visible (everything else in the hover strip is in that menu too). */
+@media (hover:none){
+  .t-actions{opacity:1}
+  .t-actions > :not(:last-child){display:none}
+  .task .grip{display:none}
+}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:1ms!important;transition-duration:1ms!important}
 }

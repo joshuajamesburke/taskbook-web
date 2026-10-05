@@ -1,16 +1,17 @@
 /* ---------------------------------------------------------------
    detail.js — right-hand task detail panel.
    --------------------------------------------------------------- */
-import { el, $, clear, icon, colorOf, fmtDate, fmtDur, fmtTime, relTime, sortBy, uid } from '../util.js';
+import { el, $, clear, icon, colorOf, fmtDate, fmtDur, fmtTime, relTime, sortBy, uid, keep } from '../util.js';
 import {
-  state, getTask, getProject, getSection, getLabel, childrenOf, toggleTask, updateTask,
+  state, getTask, getProject, getSection, getLabel, childrenOf, updateTask,
   deleteTask, dependents, snapshot, save, emit, projectPath,
 } from '../store.js';
 import { menu, toast, toastUndo, md } from './shell.js';
 import { datePickerMenu, priorityMenu, labelMenu, durationMenu, energyMenu, dependencyMenu } from './pickers.js';
 import { addRow } from './composer.js';
 import { openAI } from './aipanel.js';
-import { taskMenu } from './task.js';
+import { taskMenu, completeTask, isPending } from './task.js';
+import { enter, leave } from './motion.js';
 
 export function openDetail(id, opts = {}) {
   state.ui.selectedTask = id;
@@ -19,11 +20,32 @@ export function openDetail(id, opts = {}) {
 }
 export function closeDetail() { state.ui.selectedTask = null; emit(); }
 
+/* The panel slides in from the edge it lives on and leaves the same way. The
+   exit is a transition, so opening a task while it is still going reverses it
+   from wherever it got to rather than finishing the close first. */
+let leaving = null;
+
 export function renderDetail(host) {
   const t = getTask(state.ui.selectedTask);
   const app = $('#app');
-  if (!t) { host.hidden = true; app.classList.remove('detail-open'); return; }
+  if (!t) {
+    if (!host.hidden && !leaving) {
+      const lastId = host.dataset.task;
+      const hadFocus = host.contains(document.activeElement);
+      leaving = leave(host, {
+        ms: 200, remove: false,
+        then: () => { leaving = null; host.hidden = true; host.classList.remove('leaving'); app.classList.remove('detail-open'); clear(host); },
+      });
+      // closing with the keyboard puts you back on the row you opened
+      if (hadFocus) document.querySelector(`.task[data-id="${lastId}"]`)?.focus({ preventScroll: true });
+    }
+    return;
+  }
+  if (leaving) { leaving.cancel(); leaving = null; }
+  const opening = host.hidden;
   host.hidden = false; app.classList.add('detail-open');
+  host.dataset.task = t.id;
+  host.dataset.scroll = 'detail:' + t.id;     // keeps its place across redraws of the same task
   clear(host);
 
   const proj = getProject(t.projectId), sec = getSection(t.sectionId);
@@ -33,8 +55,9 @@ export function renderDetail(host) {
   /* ---------------- header ---------------- */
   host.append(el('div', { class: 'dt-head' },
     el('button', {
-      class: `check p${t.priority}` + (t.completed ? ' on' : ''),
-      onClick: () => { snapshot('complete task'); toggleTask(t.id); toastUndo(t.completed ? 'Reopened' : 'Completed'); },
+      class: `check p${t.priority}` + (t.completed || isPending(t.id) ? ' on' : ''), dataset: { check: t.id },
+      title: t.completed ? 'Reopen' : 'Complete', 'aria-label': t.completed ? 'Reopen task' : 'Complete task',
+      onClick: () => completeTask(t.id),
     }, icon('check')),
     el('button', {
       class: 'btn sm', onClick: () => { state.ui.view = { type: 'project', id: t.projectId }; emit(); },
@@ -50,13 +73,13 @@ export function renderDetail(host) {
   host.append(body);
 
   /* ---------------- title + description ---------------- */
-  const title = el('textarea', { class: 'dt-title', rows: 1, value: t.content, spellcheck: 'false' });
+  const title = keep(el('textarea', { class: 'dt-title', rows: 1, value: t.content, spellcheck: 'false', 'aria-label': 'Task name' }), 'title:' + t.id);
   const autosize = (n) => { n.style.height = 'auto'; n.style.height = n.scrollHeight + 'px'; };
   title.addEventListener('input', () => autosize(title));
   title.addEventListener('blur', () => { const v = title.value.trim(); if (v && v !== t.content) { snapshot('rename task'); updateTask(t.id, { content: v }); } });
   title.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); title.blur(); } e.stopPropagation(); });
 
-  const desc = el('textarea', { class: 'dt-desc', value: t.description || '', placeholder: 'Add a description, acceptance criteria, links…' });
+  const desc = keep(el('textarea', { class: 'dt-desc', value: t.description || '', placeholder: 'Add a description, acceptance criteria, links…', 'aria-label': 'Description' }), 'desc:' + t.id);
   desc.addEventListener('blur', () => { if (desc.value !== t.description) { snapshot('edit description'); updateTask(t.id, { description: desc.value }); } });
   desc.addEventListener('keydown', (e) => e.stopPropagation());
   body.append(title, desc);
@@ -116,14 +139,15 @@ export function renderDetail(host) {
       el('button', { class: 'btn sm assist', onClick: () => openAI('decompose', { taskId: t.id }) }, icon('assist'), 'Break down')));
   for (const k of kids) {
     subs.append(el('div', { class: 'subtask-row' },
-      el('button', { class: `check sm p${k.priority}` + (k.completed ? ' on' : ''),
-        onClick: () => { snapshot('complete sub-task'); toggleTask(k.id); } }, icon('check')),
+      el('button', { class: `check sm p${k.priority}` + (k.completed || isPending(k.id) ? ' on' : ''), dataset: { check: k.id },
+        'aria-label': k.completed ? 'Reopen sub-task' : 'Complete sub-task',
+        onClick: () => completeTask(k.id) }, icon('check')),
       el('span', { class: 'grow subtask-title' + (k.completed ? ' strike' : ''),
         onClick: () => openDetail(k.id) }, k.content),
       k.duration ? el('span', { class: 'muted small' }, fmtDur(k.duration)) : null,
       el('button', { class: 'iconbtn sm', onClick: () => { snapshot('delete sub-task'); deleteTask(k.id); } }, icon('x'))));
   }
-  subs.append(addRow({ projectId: t.projectId, parentId: t.id, sectionId: t.sectionId }, 'Add sub-task'));
+  subs.append(addRow({ projectId: t.projectId, parentId: t.id, sectionId: t.sectionId, where: 'detail' }, 'Add sub-task'));
   body.append(subs);
 
   /* ---------------- comments ---------------- */
@@ -136,7 +160,7 @@ export function renderDetail(host) {
         el('div', { class: 'cx' }, md(c.text))),
       el('button', { class: 'iconbtn sm', onClick: () => { snapshot('delete comment'); updateTask(t.id, { comments: t.comments.filter((x) => x.id !== c.id) }); } }, icon('x'))));
   }
-  const cIn = el('textarea', { class: 'inp mt-8', rows: 2, placeholder: 'Add a comment… (⌘↵ to save)' });
+  const cIn = keep(el('textarea', { class: 'inp mt-8', rows: 2, placeholder: 'Add a comment… (⌘↵ to save)', 'aria-label': 'Add a comment' }), 'comment:' + t.id);
   cIn.addEventListener('keydown', (e) => {
     e.stopPropagation();
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && cIn.value.trim()) {
@@ -150,6 +174,7 @@ export function renderDetail(host) {
   /* ---------------- footer meta ---------------- */
   body.append(el('div', { class: 'hr' }),
     el('div', { class: 'muted small' }, `Created ${relTime(t.createdAt)}${t.completedAt ? ` · completed ${relTime(t.completedAt)}` : ''}`));
+  if (opening) enter(host);     // after the build, so the first frame painted is already the start of the slide
 }
 
 function aiMenu(anchor, t) {

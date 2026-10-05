@@ -5,8 +5,9 @@
 import { el, icon, colorOf, fmtDate, fmtDur, fmtTime, today, dayDiff, sortBy, addDays } from '../util.js';
 import {
   state, getTask, getProject, getSection, getLabel, childrenOf, toggleTask, updateTask,
-  deleteTask, addTask, blockers, isBlocked, dependents, snapshot, save, emit, moveTask,
+  deleteTask, addTask, blockers, isBlocked, dependents, snapshot, save, emit, flush, moveTask,
 } from '../store.js';
+import { flip, reduced } from './motion.js';
 import { menu, toast, toastUndo, confirmDialog } from './shell.js';
 import { datePickerMenu, priorityMenu, labelMenu, projectMenu, durationMenu, energyMenu, dependencyMenu } from './pickers.js';
 import { addRow } from './composer.js';
@@ -19,19 +20,15 @@ export function taskRow(t, opts = {}) {
   const expanded = state.ui.expanded[t.id] ?? (opts.expandDefault || false);
   const blocked = isBlocked(t);
 
+  const pendingDone = pending.has(t.id);
   const check = el('button', {
-    class: `check p${t.priority}` + (t.completed ? ' on' : ''),
+    class: `check p${t.priority}` + (t.completed || pendingDone ? ' on' : ''), dataset: { check: t.id },
     title: (t.completed ? 'Reopen' : 'Complete (or press E)') + (t.priority < 4 ? ` — priority ${t.priority}` : ''),
-    onClick: (e) => {
-      e.stopPropagation();
-      snapshot(t.completed ? 'reopen task' : 'complete task');
-      const wasDone = t.completed;
-      toggleTask(t.id);
-      if (!wasDone) toastUndo(t.due?.recurring ? `Completed — next up ${fmtDate(getTask(t.id)?.due?.date)}` : `Completed “${trunc(t.content)}”`);
-    },
+    'aria-label': t.completed ? 'Reopen task' : 'Complete task',
+    onClick: (e) => { e.stopPropagation(); completeTask(t.id); },
   }, icon('check'));
 
-  const title = el('div', { class: 't-title', onClick: () => openDetail(t.id) }, t.content);
+  const title = el('div', { class: 't-title' }, t.content);
 
   const meta = el('div', { class: 't-meta' });
   if (t.due?.date) {
@@ -51,8 +48,8 @@ export function taskRow(t, opts = {}) {
       icon('zap'), el('span', {}, `${fmtDate(b.start.slice(0, 10), { weekday: false })} ${fmtTime(b.start.slice(11))}${t.timeBlock.length > 1 ? ` +${t.timeBlock.length - 1}` : ''}`)));
   }
   if (kids.length) meta.append(el('button', {
-    class: 'subcount', title: 'Show sub-tasks',
-    onClick: (e) => { e.stopPropagation(); state.ui.expanded[t.id] = !expanded; save(); emit(); },
+    class: 'subcount', title: expanded ? 'Hide sub-tasks' : 'Show sub-tasks', 'aria-expanded': String(expanded),
+    onClick: (e) => { e.stopPropagation(); flip(() => { state.ui.expanded[t.id] = !expanded; save(); flush(); }); },
   }, icon(expanded ? 'chevronDown' : 'chevronRight'), el('span', {}, `${kids.length - openKids}/${kids.length} subtasks`)));
   if (blocked) meta.append(el('span', { class: 'dep-warn', title: blockers(t).map((b) => b.content).join('\n') },
     icon('link'), el('span', {}, `waiting on ${blockers(t).length}`)));
@@ -86,8 +83,8 @@ export function taskRow(t, opts = {}) {
   );
 
   const row = el('div', {
-    class: 'task' + (t.completed ? ' done' : '') + (blocked ? ' blocked' : '') + (state.ui.selectedTask === t.id ? ' sel' : ''),
-    dataset: { id: t.id }, draggable: 'true', tabIndex: 0,
+    class: 'task' + (t.completed ? ' done' : '') + (pendingDone ? ' completing' : '') + (blocked ? ' blocked' : '') + (state.ui.selectedTask === t.id ? ' sel' : ''),
+    dataset: { id: t.id, flip: 't:' + t.id }, draggable: 'true', tabIndex: 0,
   },
     el('span', { class: 'grip' }, icon('grip')),
     check,
@@ -97,6 +94,17 @@ export function taskRow(t, opts = {}) {
     actions);
 
   row.addEventListener('contextmenu', (e) => { e.preventDefault(); taskMenu(e, t); });
+  // The whole row opens the task, not just the words — a bigger target, and the
+  // padding around a title is where people actually click. Controls keep their own job,
+  // and a drag across the text to copy it is not a click.
+  row.addEventListener('click', (e) => {
+    if (e.target.closest('button,a,input,textarea,select,.grip')) return;
+    if (!window.getSelection()?.isCollapsed) return;
+    openDetail(t.id);
+  });
+  row.addEventListener('keydown', (e) => {
+    if (e.target === row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); openDetail(t.id); }
+  });
   wireDrag(row, t);
 
   if (!kids.length || !expanded) return row;
@@ -106,8 +114,71 @@ export function taskRow(t, opts = {}) {
   return el('div', {}, row, sub);
 }
 
-const iconBtn = (name, title, onClick) => el('button', { class: 'iconbtn sm', title, onClick }, icon(name));
+const iconBtn = (name, title, onClick) => el('button', { class: 'iconbtn sm', title, 'aria-label': title, onClick }, icon(name));
 const trunc = (s, n = 34) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
+
+/* ------------------------------ completing ------------------------------
+   Completing a task gets a moment. The box fills on the press, the row holds
+   for a beat so you see it land, then the list closes up around it. Pressing
+   again inside the beat takes it back. Every way of completing — the box, a
+   board card, the panel, the E key — comes through here, so they all agree. */
+const BEAT = 420;
+const pending = new Map();   // task id → timer
+export const isPending = (id) => pending.has(id);
+
+function paintPending(id, on) {
+  for (const n of document.querySelectorAll(`.task[data-id="${id}"],.card[data-id="${id}"]`)) n.classList.toggle('completing', on);
+  for (const c of document.querySelectorAll(`.check[data-check="${id}"]`)) c.classList.toggle('on', on);
+}
+
+/** @param {{advance?: boolean}} opts advance: a keyboard flow, so selection moves on to the next row */
+export function completeTask(id, { advance = false } = {}) {
+  const t = getTask(id);
+  if (!t) return;
+  if (pending.has(id)) {                        // pressed again inside the beat: changed their mind
+    clearTimeout(pending.get(id)); pending.delete(id); paintPending(id, false);
+    return;
+  }
+  if (t.completed) {                            // reopening needs no ceremony
+    snapshot('reopen task');
+    flip(() => { toggleTask(id); flush(); });
+    toastUndo('Reopened');
+    return;
+  }
+  paintPending(id, true);
+  pending.set(id, setTimeout(() => {
+    pending.delete(id);
+    const cur = getTask(id);
+    if (!cur || cur.completed) return;
+    const recurring = !!cur.due?.recurring;
+    const next = advance && !recurring && state.ui.selectedTask === id ? neighbour(id) : undefined;
+    snapshot('complete task');
+    flip(() => {
+      toggleTask(id);
+      if (next !== undefined) state.ui.selectedTask = next;
+      flush();
+    });
+    toastUndo(recurring ? `Completed — next up ${fmtDate(getTask(id)?.due?.date)}` : `Completed “${trunc(cur.content)}”`);
+  }, reduced() ? 160 : BEAT));
+}
+
+/** The row after this one (or before it, at the end of a list) — where a keyboard
+    flow lands when the selected row goes away. Its own sub-tasks don't count. */
+export function neighbour(id) {
+  const rows = [...document.querySelectorAll('.task[data-id]')];
+  const i = rows.findIndex((r) => r.dataset.id === id);
+  if (i < 0) return null;
+  const sub = rows[i].nextElementSibling?.classList.contains('subwrap') ? rows[i].nextElementSibling : null;
+  const n = rows.slice(i + 1).find((r) => !sub?.contains(r)) || rows[i - 1];
+  return n?.dataset.id ?? null;
+}
+
+/** Remove a task, letting the list close up around it. */
+export function removeTask(id, { advance = false } = {}) {
+  const next = advance && state.ui.selectedTask === id ? neighbour(id) : undefined;
+  snapshot('delete task');
+  flip(() => { deleteTask(id); if (next !== undefined) state.ui.selectedTask = next; flush(); });
+}
 
 /* ------------------------------ menu ------------------------------ */
 export function taskMenu(anchor, t) {
@@ -130,22 +201,39 @@ export function taskMenu(anchor, t) {
     { label: 'Add sub-task', icon: 'layers', onClick: () => { state.ui.expanded[t.id] = true; const n = addTask({ projectId: t.projectId, parentId: t.id, content: 'New sub-task' }); openDetail(n.id, { editTitle: true }); } },
     { label: 'Duplicate', icon: 'copy', onClick: () => { snapshot('duplicate'); const c = { ...t, id: undefined, completed: false, completedAt: null, createdAt: Date.now(), timeBlock: [], comments: [] }; delete c.id; delete c.todoist; delete c.gcal; addTask(c); toast('Duplicated'); } },
     { sep: true },
-    { label: 'Postpone to tomorrow', icon: 'chevronRight', onClick: () => { snapshot('postpone'); updateTask(t.id, { due: { ...(t.due || {}), date: addDays(t.due?.date || today(), 1) } }); toastUndo('Moved to tomorrow'); } },
+    { label: 'Postpone to tomorrow', icon: 'chevronRight', onClick: () => { snapshot('postpone'); flip(() => { updateTask(t.id, { due: { ...(t.due || {}), date: addDays(t.due?.date || today(), 1) } }); flush(); }); toastUndo('Moved to tomorrow'); } },
     { label: 'Delete', icon: 'trash', danger: true, right: '⌫', onClick: async () => {
       const kids = childrenOf(t.id).length;
       if (kids && !(await confirmDialog({ title: 'Delete task?', message: `“${t.content}” has ${kids} sub-task${kids > 1 ? 's' : ''}, which will be deleted too.`, confirmLabel: 'Delete', danger: true }))) return;
-      snapshot('delete task'); deleteTask(t.id); toastUndo('Task deleted');
+      removeTask(t.id); toastUndo('Task deleted');
     } },
   ]);
 }
 
 /* ------------------------------ drag & drop ------------------------------ */
 let dragId = null;
+
+/* The browser's own drag image is a see-through snapshot of the row's text.
+   Hand it a lifted copy instead, held at the point it was grabbed, so the
+   thing under the pointer looks like the thing that was picked up. */
+function dragImage(node, e) {
+  const r = node.getBoundingClientRect();
+  const g = node.cloneNode(true);
+  for (const x of [g, ...g.querySelectorAll('[data-flip],[data-keep]')]) { x.removeAttribute('data-flip'); x.removeAttribute('data-keep'); }
+  g.classList.remove('sel', 'dragging');
+  g.classList.add('drag-image');
+  Object.assign(g.style, { position: 'fixed', top: '-2000px', left: '0', width: r.width + 'px' });
+  document.body.append(g);
+  e.dataTransfer.setDragImage(g, e.clientX - r.left, e.clientY - r.top);
+  setTimeout(() => g.remove(), 0);
+}
+
 export function wireDrag(node, t) {
   node.addEventListener('dragstart', (e) => {
     dragId = t.id; node.classList.add('dragging');
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', t.id);
+    dragImage(node, e);
   });
   node.addEventListener('dragend', () => { dragId = null; node.classList.remove('dragging'); document.querySelectorAll('.drop-above,.drop-below,.drop-target').forEach((n) => n.classList.remove('drop-above', 'drop-below', 'drop-target')); });
   node.addEventListener('dragover', (e) => {
@@ -161,8 +249,10 @@ export function wireDrag(node, t) {
     const above = node.classList.contains('drop-above');
     node.classList.remove('drop-above', 'drop-below');
     if (!dragId || dragId === t.id) return;
+    const id = dragId;
     snapshot('reorder');
-    moveTask(dragId, { projectId: t.projectId, sectionId: t.sectionId, parentId: t.parentId, ...(above ? { beforeId: t.id } : { afterId: t.id }) });
+    // the rows slide into their new order rather than jumping to it
+    flip(() => { moveTask(id, { projectId: t.projectId, sectionId: t.sectionId, parentId: t.parentId, ...(above ? { beforeId: t.id } : { afterId: t.id }) }); flush(); });
   });
 }
 export const getDragId = () => dragId;
@@ -170,11 +260,16 @@ export const getDragId = () => dragId;
 /* ------------------------------ board card ------------------------------ */
 export function taskCard(t) {
   const kids = childrenOf(t.id);
-  const card = el('div', { class: 'card', dataset: { id: t.id }, draggable: 'true', onClick: () => openDetail(t.id) },
+  const card = el('div', {
+    class: 'card' + (pending.has(t.id) ? ' completing' : ''), dataset: { id: t.id, flip: 't:' + t.id }, draggable: 'true', tabIndex: 0,
+    onClick: () => openDetail(t.id),
+    onKeydown: (e) => { if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDetail(t.id); } },
+  },
     el('div', { class: 'ct-row' },
       el('button', {
-        class: `check p${t.priority}` + (t.completed ? ' on' : ''),
-        onClick: (e) => { e.stopPropagation(); snapshot('complete task'); toggleTask(t.id); toastUndo('Completed'); },
+        class: `check p${t.priority}` + (t.completed || pending.has(t.id) ? ' on' : ''), dataset: { check: t.id },
+        'aria-label': t.completed ? 'Reopen task' : 'Complete task',
+        onClick: (e) => { e.stopPropagation(); completeTask(t.id); },
       }, icon('check')),
       el('div', { class: 'grow' },
         el('div', { class: 'card-title' }, t.content),
@@ -191,7 +286,7 @@ export function taskCard(t) {
   (t.labels || []).forEach((n) => meta.append(el('span', { class: 'chip lab' }, '@' + n)));
   if (meta.childElementCount) card.append(meta);
   card.addEventListener('contextmenu', (e) => { e.preventDefault(); taskMenu(e, t); });
-  card.addEventListener('dragstart', (e) => { dragId = t.id; card.classList.add('dragging'); e.dataTransfer.setData('text/plain', t.id); });
+  card.addEventListener('dragstart', (e) => { dragId = t.id; card.classList.add('dragging'); e.dataTransfer.setData('text/plain', t.id); dragImage(card, e); });
   card.addEventListener('dragend', () => { dragId = null; card.classList.remove('dragging'); });
   return card;
 }

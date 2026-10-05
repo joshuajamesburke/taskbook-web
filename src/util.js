@@ -32,6 +32,8 @@ export function el(tag, props = {}, ...kids) {
   }
   return n;
 }
+/** Marks a field whose focus, caret and unsaved text survive a redraw (main.js carries them across). */
+export function keep(node, key) { node.dataset.keep = key; node._initial = node.value; return node; }
 export const frag = (...kids) => { const f = document.createDocumentFragment(); f.append(...kids.flat(9).filter(Boolean)); return f; };
 export const clear = (n) => { while (n.firstChild) n.removeChild(n.firstChild); return n; };
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

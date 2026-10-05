@@ -6,14 +6,23 @@ import { state, getProject, inbox, save, emit } from '../store.js';
 import { composer } from './composer.js';
 /* removed: unused import from './shell.js' */
 import { openDetail } from './detail.js';
+import { leave } from './motion.js';
 import { openAI } from './aipanel.js';
 import { projectModal, filterModal } from './sidebar.js';
 
 /* ---------------------------- quick add ---------------------------- */
 export function openQuickAdd(ctx = {}) {
+  const opener = document.activeElement;
   const ov = el('div', { class: 'overlay' });
-  const box = el('div', { class: 'cmdk quickadd' });
-  const close = () => { c.destroy?.(); ov.remove(); box.remove(); document.removeEventListener('keydown', esc, true); };
+  const box = el('div', { class: 'cmdk quickadd', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Quick add task' });
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    c.destroy?.(); leave(ov, { ms: 160 }); leave(box, { ms: 160 });
+    document.removeEventListener('keydown', esc, true);
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+  };
   const esc = (e) => { if (e.key === 'Escape') { close(); e.stopPropagation(); } };
   const c = composer({ ...ctx, onDone: (t, keep) => { if (!keep) close(); }, onCancel: close });
   box.append(c);
@@ -24,8 +33,9 @@ export function openQuickAdd(ctx = {}) {
 
 /* -------------------------- command palette -------------------------- */
 export function openCmdK(initial = '') {
+  const opener = document.activeElement;
   const ov = el('div', { class: 'overlay' });
-  const box = el('div', { class: 'cmdk' });
+  const box = el('div', { class: 'cmdk', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Command palette' });
   const input = el('input', { placeholder: 'Search tasks, projects, or type a command…', value: initial, spellcheck: 'false' });
   const res = el('div', { class: 'res' });
   box.append(input, res);
@@ -33,7 +43,14 @@ export function openCmdK(initial = '') {
   document.body.append(ov, box);
 
   let items = [], index = 0;
-  function close() { ov.remove(); box.remove(); document.removeEventListener('keydown', key, true); }
+  let closed = false;
+  function close() {
+    if (closed) return;
+    closed = true;
+    leave(ov, { ms: 160 }); leave(box, { ms: 160 });
+    document.removeEventListener('keydown', key, true);
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+  }
   function key(e) {
     if (e.key === 'Escape') { close(); e.stopPropagation(); return; }
     if (e.key === 'ArrowDown') { e.preventDefault(); index = Math.min(items.length - 1, index + 1); draw(); scrollTo(); }

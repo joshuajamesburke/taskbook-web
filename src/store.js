@@ -62,17 +62,20 @@ export const subscribe = (fn) => { subs.add(fn); return () => subs.delete(fn); }
    requestAnimationFrame, so a timer runs alongside it — otherwise the
    pending-frame flag would never clear and updates would stop for good. */
 let frame = null, timer = null;
+function run() {
+  if (frame !== null) cancelAnimationFrame(frame);
+  clearTimeout(timer);
+  frame = timer = null;
+  subs.forEach((f) => { try { f(); } catch (e) { console.error('render failed', e); } });
+}
 export function emit() {
   if (frame !== null || timer !== null) return;
-  const run = () => {
-    if (frame !== null) cancelAnimationFrame(frame);
-    clearTimeout(timer);
-    frame = timer = null;
-    subs.forEach((f) => { try { f(); } catch (e) { console.error('render failed', e); } });
-  };
   frame = requestAnimationFrame(run);
   timer = setTimeout(run, 60);
 }
+/** Render now instead of next frame. An animated change (motion.js flip) has
+    to measure the new layout in the same task as the old one. */
+export const flush = () => run();
 
 /* ---------------- persistence ---------------- */
 const saveHooks = new Set();
@@ -119,7 +122,7 @@ export const persisted = () => ({
   tasks: state.tasks, projects: state.projects, sections: state.sections,
   labels: state.labels, filters: state.filters, activity: state.activity.slice(-400),
   settings: state.settings,
-  ui: { collapsed: state.ui.collapsed, expanded: state.ui.expanded, layout: state.ui.layout, sidebarCollapsed: state.ui.sidebarCollapsed },
+  ui: { collapsed: state.ui.collapsed, expanded: state.ui.expanded, layout: state.ui.layout, sidebarCollapsed: state.ui.sidebarCollapsed, sidebarWidth: state.ui.sidebarWidth },
 });
 export function applyPersisted(d) {
   Object.assign(state, {

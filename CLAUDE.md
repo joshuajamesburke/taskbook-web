@@ -22,6 +22,7 @@ index.html → src/main.js ──→ src/store.js      state + persistence + mut
                          │     aipanel.js      Assist: one conversation + the / menu
                          │     commands.js     what each / command does
                          │     fixmodals.js    the plan-review fixes that need a per-task decision
+                         │     motion.js       springs, FLIP, entrances and exits
                          ├─→ src/ai/*.js       the assistant
                          ├─→ src/sync.js       optional Supabase copy
                          ├─→ src/todoist.js    optional two-way Todoist mirror
@@ -219,6 +220,27 @@ one signature. An earlier version was rejected as "vibecoded", so hold this line
   (chart heights, colour swatches, grid spans).
 - Reuse the primitives in `ui/shell.js` (`modal`, `menu`, `toast`, `confirmDialog`, `segmented`, `ring`)
   and the pickers in `ui/pickers.js` rather than building new ones.
+
+### Motion and redraws
+
+Every render rebuilds the DOM, so two things have to be carried across it on purpose:
+
+- **Fields and scroll.** A field built with `keep(node, key)` (util.js) keeps focus, caret and unsaved
+  text through a redraw; an element with `data-scroll="<key>"` keeps its scroll. Blur never fires on a
+  removed node, so an unkept field silently loses what was typed when a background sync lands. Any new
+  text field inside a re-rendered view needs `keep`. The inline composer goes further: `addRow` hands the
+  live node back to the next render, which is why Enter can add a task and leave you ready for the next.
+- **Motion** lives in `ui/motion.js`, with no library. Wrap a mutation that moves things in a list in
+  `flip(() => { mutate(); flush(); })` — elements opt in with a stable `data-flip` key — and things
+  glide, appear and fade out instead of teleporting. Panels and menus enter with `enter()` and leave
+  with `leave()`; their exits are CSS transitions (`.entering` / `.leaving`), never keyframes, so
+  reopening mid-exit reverses from where it is. Easing is a real spring (`SPRING`, also `--spring` in
+  CSS): critically damped for chrome, a touch of overshoot only for something dropped.
+- Completing goes through `completeTask()` in task.js (fill on press, a 420ms beat, then the list
+  closes up; a second press inside the beat cancels). Deleting goes through `removeTask()`.
+- Drags track the pointer 1:1 and settle on release; past a limit they rubber-band (`rubber()`).
+- Menus close on an outside **pointer-down**. Listening for the outside click closed any menu whose
+  button didn't stop propagation, on the click that opened it.
 
 ### Assist panel
 

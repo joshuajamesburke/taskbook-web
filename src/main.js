@@ -2,6 +2,7 @@
    main.js — bootstrap and the render loop.
    --------------------------------------------------------------- */
 import { $, el, clamp } from './util.js';
+import { rubber, reduced } from './ui/motion.js';
 import { state, load, save, emit, subscribe } from './store.js';
 import { seed } from './seed.js';
 import { renderSidebar } from './ui/sidebar.js';
@@ -38,9 +39,42 @@ function paintScrim() {
 }
 window.addEventListener('resize', () => { if (!window.matchMedia('(max-width:900px)').matches && state.ui.drawer) { state.ui.drawer = false; } emit(); });
 
+/* A redraw replaces every node — including the field someone is typing in
+   and the panes they have scrolled. Blur never fires on a removed node, so
+   without this a background sync landing mid-sentence would discard the
+   sentence. Fields marked data-keep carry focus, caret and unsaved text
+   across; scrollers marked data-scroll keep their place. */
+function capture() {
+  const active = document.activeElement;
+  return {
+    fields: [...document.querySelectorAll('[data-keep]')].map((n) => ({
+      key: n.dataset.keep, value: n.value, edited: n.value !== n._initial, focused: n === active,
+      a: n.selectionStart, b: n.selectionEnd, dir: n.selectionDirection,
+    })),
+    scrolls: [...document.querySelectorAll('[data-scroll]')].map((n) => ({ key: n.dataset.scroll, top: n.scrollTop, left: n.scrollLeft })),
+  };
+}
+function restore({ fields, scrolls }) {
+  const find = (attr, key) => document.querySelector(`[${attr}="${CSS.escape(key)}"]`);
+  for (const s of scrolls) {
+    const n = find('data-scroll', s.key);
+    if (n) { n.scrollTop = s.top; n.scrollLeft = s.left; }
+  }
+  for (const f of fields) {
+    const n = find('data-keep', f.key);
+    if (!n) continue;
+    if (f.edited && n.value !== f.value) { n.value = f.value; n.dispatchEvent(new Event('input')); }
+    if (f.focused && document.activeElement !== n) {
+      n.focus({ preventScroll: true });
+      try { n.setSelectionRange(f.a, f.b, f.dir); } catch { /* not a text field */ }
+    }
+  }
+}
+
 let scrollTop = 0;
 function render() {
   scrollTop = view.scrollTop;
+  const kept = capture();
   app.classList.toggle('sb-collapsed', !!state.ui.sidebarCollapsed);
   app.classList.toggle('drawer', !!state.ui.drawer);
   app.classList.toggle('assist-open', !!state.ui.aiPanel);
@@ -50,6 +84,7 @@ function render() {
   renderDetail(detail);
   renderAI();
   view.scrollTop = scrollTop;
+  restore(kept);
 }
 subscribe(render);
 render();
@@ -61,16 +96,64 @@ startGcal();
 /* ------------------------ scroll shadow ------------------------ */
 view.addEventListener('scroll', () => topbar.classList.toggle('scrolled', view.scrollTop > 4), { passive: true });
 
-/* ------------------------ sidebar resize ------------------------ */
+/* ------------------------ sidebar resize ------------------------
+   The edge tracks the pointer 1:1 and gives way softly past the limits
+   instead of stopping dead, then springs back to the limit on release.
+   Double-click resets it, the arrow keys nudge it, and the width is kept
+   per device. */
 const resizer = $('#resizer');
-let dragging = false;
-resizer.addEventListener('mousedown', (e) => { dragging = true; resizer.classList.add('dragging'); e.preventDefault(); });
-document.addEventListener('mousemove', (e) => {
-  if (!dragging) return;
-  const w = clamp(e.clientX, 180, 420);
-  document.documentElement.style.setProperty('--sb-w', w + 'px');
+const SB_MIN = 180, SB_MAX = 420, SB_DEFAULT = 256;
+const setSb = (w) => document.documentElement.style.setProperty('--sb-w', Math.round(w) + 'px');
+// A critically damped spring run by hand: --sb-w is a plain custom property, so CSS
+// can't interpolate it. Grabbing the edge again stops it where it is.
+const settleSb = (from, to) => {
+  if (reduced() || Math.abs(to - from) < 1) { setSb(to); return; }
+  const w = (2 * Math.PI) / 0.24, t0 = performance.now();
+  const step = (now) => {
+    if (sbDrag) return;
+    const t = (now - t0) / 1000, k = 1 - (1 + w * t) * Math.exp(-w * t);
+    setSb(from + (to - from) * k);
+    if (k < 0.998) requestAnimationFrame(step); else setSb(to);
+  };
+  requestAnimationFrame(step);
+};
+const commitSb = (w, animate) => {
+  const to = clamp(Math.round(w), SB_MIN, SB_MAX);
+  if (animate) settleSb(w, to); else setSb(to);
+  state.ui.sidebarWidth = to;
+  save();
+};
+if (state.ui.sidebarWidth) setSb(clamp(state.ui.sidebarWidth, SB_MIN, SB_MAX));
+
+let sbDrag = null;
+resizer.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  e.preventDefault();
+  try { resizer.setPointerCapture(e.pointerId); } catch { /* pointer already gone; moves still arrive on the resizer */ }
+  const w = sidebar.getBoundingClientRect().width;
+  sbDrag = { id: e.pointerId, offset: e.clientX - w };
+  resizer.classList.add('dragging');
+  document.body.classList.add('sb-resizing');
 });
-document.addEventListener('mouseup', () => { dragging = false; resizer.classList.remove('dragging'); });
+resizer.addEventListener('pointermove', (e) => {
+  if (!sbDrag || e.pointerId !== sbDrag.id) return;
+  setSb(rubber(e.clientX - sbDrag.offset, SB_MIN, SB_MAX, 240));
+});
+const endSb = (e) => {
+  if (!sbDrag || (e && e.pointerId !== sbDrag.id)) return;
+  sbDrag = null;
+  resizer.classList.remove('dragging');
+  document.body.classList.remove('sb-resizing');
+  commitSb(sidebar.getBoundingClientRect().width, true);
+};
+resizer.addEventListener('pointerup', endSb);
+resizer.addEventListener('pointercancel', endSb);
+resizer.addEventListener('dblclick', () => commitSb(SB_DEFAULT, false));
+resizer.addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault(); e.stopPropagation();
+  commitSb(sidebar.getBoundingClientRect().width + (e.key === 'ArrowRight' ? 16 : -16), false);
+});
 
 /* --------------- proactive review of high-severity flaws --------------- */
 /* Runs once a session, a moment after load, and only speaks up when the

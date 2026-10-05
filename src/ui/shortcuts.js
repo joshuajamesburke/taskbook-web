@@ -2,7 +2,9 @@
    shortcuts.js — global keyboard handling.
    --------------------------------------------------------------- */
 import { el, icon, today, addDays } from '../util.js';
-import { state, getTask, toggleTask, updateTask, deleteTask, snapshot, emit, undo } from '../store.js';
+import { state, getTask, updateTask, snapshot, emit, flush, undo } from '../store.js';
+import { completeTask, removeTask } from './task.js';
+import { flip } from './motion.js';
 import { modal, toast, toastUndo, hasModal } from './shell.js';
 import { openQuickAdd, openCmdK } from './cmdk.js';
 import { openDetail, closeDetail } from './detail.js';
@@ -48,7 +50,7 @@ export function installShortcuts() {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmdK(); return; }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !typing) {
       e.preventDefault();
-      const label = undo();
+      const label = flip(() => { const l = undo(); flush(); return l; });
       toast(label ? `Undid: ${label}` : 'Nothing to undo');
       return;
     }
@@ -91,14 +93,14 @@ export function installShortcuts() {
 
     if (!sel) return;
     switch (k) {
-      case 'e': case 'E': e.preventDefault(); snapshot('complete task'); toggleTask(sel.id); toastUndo(sel.completed ? 'Reopened' : 'Completed'); return;
+      case 'e': case 'E': e.preventDefault(); completeTask(sel.id, { advance: true }); return;
       case 't': case 'T': e.preventDefault(); { const n = document.querySelector(`.task[data-id="${sel.id}"] .due`) || document.querySelector(`.task[data-id="${sel.id}"]`); datePickerMenu(n, sel.due, (d) => { snapshot('change date'); updateTask(sel.id, { due: d }); }); } return;
       case 'p': case 'P': setChord('p'); return;
       case 'l': case 'L': e.preventDefault(); labelMenu(document.querySelector(`.task[data-id="${sel.id}"]`) || document.body, sel.labels, (ls) => { snapshot('change labels'); updateTask(sel.id, { labels: ls }); }); return;
       case 'b': case 'B': e.preventDefault(); openAI('decompose', { taskId: sel.id }); return;
       case 'z': case 'Z': e.preventDefault(); openAI('schedule', { taskIds: [sel.id] }); return;
-      case '1': e.preventDefault(); snapshot('postpone'); updateTask(sel.id, { due: { ...(sel.due || {}), date: addDays(sel.due?.date || today(), 1) } }); toastUndo('Moved to tomorrow'); return;
-      case 'Backspace': case 'Delete': e.preventDefault(); snapshot('delete task'); deleteTask(sel.id); toastUndo('Deleted'); return;
+      case '1': e.preventDefault(); snapshot('postpone'); flip(() => { updateTask(sel.id, { due: { ...(sel.due || {}), date: addDays(sel.due?.date || today(), 1) } }); flush(); }); toastUndo('Moved to tomorrow'); return;
+      case 'Backspace': case 'Delete': e.preventDefault(); removeTask(sel.id, { advance: true }); toastUndo('Deleted'); return;
     }
   });
 }
