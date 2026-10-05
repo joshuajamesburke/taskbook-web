@@ -31,6 +31,8 @@
   --tb-accent-text:#3F5A0A;
   --tb-accent-tint:rgba(63,90,10,.10);
   --tb-accent-line:rgba(63,90,10,.38);
+  --tb-logo-tile:#17171B;          /* the mark: ink tile, lime bars on paper… */
+  --tb-logo-ink:#CDEB5A;
   --tb-count:#3F5A0A;
   --tb-primary-bg:#CDEB5A;
   --tb-primary-fg:#17171B;
@@ -84,6 +86,8 @@
   --tb-accent-text:#CFDF8C;
   --tb-accent-tint:rgba(207,223,140,.12);
   --tb-accent-line:rgba(207,223,140,.34);
+  --tb-logo-tile:#CDEB5A;          /* …reversed at night: lime tile, ink bars */
+  --tb-logo-ink:#17171B;
   --tb-count:#A29C90;
   --tb-primary-bg:#ECE7DD;
   --tb-primary-fg:#191816;
@@ -160,6 +164,7 @@
     --tb-text:#ECE7DD; --tb-text-body:#CFC9BD; --tb-text-muted:#A29C90; --tb-text-faint:#8A8478;
     --tb-line:#2F2C27; --tb-border:#3A3630; --tb-shadow:rgba(0,0,0,.45);
     --tb-accent-text:#CFDF8C; --tb-accent-tint:rgba(207,223,140,.12); --tb-accent-line:rgba(207,223,140,.34);
+    --tb-logo-tile:#CDEB5A; --tb-logo-ink:#17171B;
     --tb-count:#A29C90; --tb-primary-bg:#ECE7DD; --tb-primary-fg:#191816; --tb-primary-key:rgba(25,24,22,.12);
     --tb-hover:rgba(236,231,221,.05); --tb-press:rgba(236,231,221,.09);
     --tb-red:#E0826B; --tb-purple:#B3A3D9; --tb-blue:#8FA8D6; --tb-amber:#D9A95B; --tb-green:#8DBF8B; --tb-pink:#D99AB0;

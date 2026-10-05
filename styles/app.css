@@ -62,8 +62,12 @@ body.sb-resizing,body.sb-resizing *{cursor:col-resize!important;user-select:none
 .sidebar{display:flex;flex-direction:column;gap:18px;overflow:hidden auto;padding:20px 14px var(--s-7);
   background:var(--sidebar);border-right:1px solid var(--line)}
 .sb-head{display:flex;align-items:center;gap:10px;flex:none;padding-left:6px}
-.logo{display:flex;align-items:center;gap:10px;flex:1;min-width:0;font-family:var(--font-display);font-size:21px;font-weight:800;letter-spacing:-.6px}
-.logo .mark{display:block;width:26px;height:26px;flex:none}
+.logo{display:flex;align-items:center;gap:10px;flex:1;min-width:0;font-family:var(--font-display);font-size:20px;font-weight:800;letter-spacing:-.6px}
+.logo .mark{display:block;width:24px;height:24px;flex:none}
+.mark svg{display:block}
+.mark .lg-tile{fill:var(--tb-logo-tile)}
+.mark .lg-ink{fill:var(--tb-logo-ink)}
+.mark .lg-check{fill:none;stroke:var(--tb-logo-ink);stroke-linecap:round;stroke-linejoin:round}
 .sb-add{flex:none}
 .sb-section{display:flex;flex-direction:column;gap:1px;flex:none}
 .sb-label{display:flex;align-items:center;gap:var(--s-1);min-height:22px;padding:0 var(--s-1) 6px 10px;

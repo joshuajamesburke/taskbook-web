@@ -203,14 +203,26 @@ export function icon(name, cls = '') {
 }
 /** The Taskbook mark: lime tile, check, and the line-and-dot that the
     assistant's replies reuse. Lime in both themes, as the handoff specifies. */
-export function logoMark(size = 26) {
+/* The Taskbook mark: two ruled lines, like a notebook page, broken by a cut-out
+   where the check lands — a task line being completed. Drawn on a 24-unit grid;
+   below 24px it switches to its own 16-unit "small cut" (heavier bars and check)
+   so nothing blurs. Two colours only, and the cut-out always takes the tile's:
+   colours come from tokens.css, so paper gets ink-on-lime-bars and night paper
+   the reverse. Keep the geometry exactly as specified — it is the logo. */
+export function logoMark(size = 24) {
   const n = el('span', { class: 'mark' });
-  n.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">`
-    + '<rect x="2" y="2" width="60" height="60" rx="16" fill="#CDEB5A"></rect>'
-    + '<path d="M45 12v40" stroke="#17171B" stroke-width="3" stroke-linecap="round"></path>'
-    + '<circle cx="45" cy="25" r="5" fill="#17171B"></circle>'
-    + '<path d="M13 33l7.5 7.5L35 25" fill="none" stroke="#17171B" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"></path>'
-    + '</svg>';
+  const small = size < 24;
+  n.innerHTML = small
+    ? `<svg width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true">`
+      + '<rect class="lg-tile" width="16" height="16" rx="3.5"/>'
+      + '<rect class="lg-ink" y="4" width="16" height="3"/><rect class="lg-ink" y="9" width="16" height="3"/>'
+      + '<circle class="lg-tile" cx="9.5" cy="8" r="5.5"/>'
+      + '<path class="lg-check" d="M7 8.3l1.7 1.7 3.2-3.3" stroke-width="1.6"/></svg>'
+    : `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">`
+      + '<rect class="lg-tile" width="24" height="24" rx="5"/>'
+      + '<rect class="lg-ink" y="7" width="24" height="4"/><rect class="lg-ink" y="13" width="24" height="4"/>'
+      + '<circle class="lg-tile" cx="14" cy="12" r="8"/>'
+      + '<path class="lg-check" d="M9.5 12l3 3L18 9.5" stroke-width="2"/></svg>';
   return n;
 }
 

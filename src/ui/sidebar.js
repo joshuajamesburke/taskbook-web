@@ -23,7 +23,7 @@ export function renderSidebar(host) {
   };
 
   host.append(el('div', { class: 'sb-head' },
-    el('div', { class: 'logo' }, logoMark(26), el('span', {}, 'Taskbook')),
+    el('div', { class: 'logo' }, logoMark(24), el('span', {}, 'Taskbook')),
     el('button', { class: 'iconbtn', title: 'Search  (⌘K)', onClick: () => import('./cmdk.js').then((m) => m.openCmdK()) }, icon('search')),
     el('button', { class: 'iconbtn', title: 'Settings', onClick: () => import('./settings.js').then((m) => m.openSettings()) }, icon('settings')),
   ));

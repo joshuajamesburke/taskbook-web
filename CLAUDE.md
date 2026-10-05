@@ -208,6 +208,11 @@ one signature. An earlier version was rejected as "vibecoded", so hold this line
   phrase, Add task in light. Accent as text, icon or border is `--tb-accent-text` (`--accent`): dark
   olive on paper, soft lime at night. Never lime text on a light background. In dark, lime is reserved
   for AI moments: Add task goes off-white and counts go neutral.
+- **The mark** (`logo/`, `logoMark()` in util.js): two ruled lines broken by a cut-out holding a check,
+  on a 24-unit grid; below 24px it switches to its own 16-unit small cut (the favicon). Two colours
+  only — ink tile and lime bars on paper, reversed at night via `--tb-logo-tile` / `--tb-logo-ink` — and
+  the cut-out always takes the tile colour. Don't redraw, recolour, centre the cut-out or add effects.
+  `logo/app-icon.png` is full-bleed because iOS applies its own corner mask (it ignores SVG touch icons).
 - `--tb-red` is for overdue and destructive, `--tb-amber` for deadlines. Priority tints the checkbox
   border (red/amber/blue) and nothing else.
 - Fonts are **self-hosted** in `/fonts` (no third-party request, works offline): Bricolage Grotesque
