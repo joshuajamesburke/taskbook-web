@@ -13,8 +13,8 @@ It runs entirely in the browser. No build step and no backend of its own; signin
 node serve.mjs
 ```
 
-Then open <http://localhost:4173>. Data lives in `localStorage`; the app seeds a
-demo workspace on first run.
+Then open <http://localhost:4173/app> for the app (<http://localhost:4173> is the landing page). Data lives
+in `localStorage`; the app seeds a demo workspace on first run.
 
 ---
 
@@ -179,7 +179,9 @@ page, so use one you can revoke.
 ## Layout
 
 ```
-index.html
+index.html           the landing page (src/landing/, styles/landing.css, landing/ images)
+app.html             the app, served at /app
+privacy.html         the privacy page, served at /privacy
 serve.mjs            static file server for local preview
 styles/app.css       design system: tokens, dark/light, layout
 src/

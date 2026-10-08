@@ -364,7 +364,7 @@ export function openSettings(tab = 'general') {
         },
       }, icon('trash'), 'Erase all data')),
       el('div', { class: 'hint' }, `${state.tasks.length} tasks · ${state.projects.length} projects · ${state.labels.length} labels · ${state.filters.length} filters`),
-      el('div', { class: 'hint' }, el('a', { href: '/privacy.html', target: '_blank', rel: 'noopener' }, 'What Taskbook stores, and where')),
+      el('div', { class: 'hint' }, el('a', { href: '/privacy', target: '_blank', rel: 'noopener' }, 'What Taskbook stores, and where')),
     );
   }
 

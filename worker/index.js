@@ -114,7 +114,7 @@ async function start(request, env, url) {
 
 /** Step 2: Google sends the user back here with a code. */
 async function callback(request, env, url) {
-  const back = (params) => Response.redirect(`${url.origin}/?${new URLSearchParams(params)}`, 302);
+  const back = (params) => Response.redirect(`${url.origin}/app?${new URLSearchParams(params)}`, 302);
   if (url.searchParams.get('error')) return back({ gcal: 'denied' });
   const state = await readState(env, url.searchParams.get('state'));
   const code = url.searchParams.get('code');

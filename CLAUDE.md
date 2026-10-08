@@ -2,13 +2,13 @@
 
 A task manager with a planning assistant that decomposes work, time-blocks it, and finds the flaws in
 the plan. Vanilla ES modules in the browser — **no build step, no framework, no bundler, no npm
-dependencies.** `index.html` loads `src/main.js` as `<script type="module">` and the browser does the rest.
+dependencies.** `app.html` loads `src/main.js` as `<script type="module">` and the browser does the rest.
 Keep it that way: anything new must run unbundled from source in a browser.
 
 ## Run it
 
 ```bash
-npm start          # node serve.mjs → http://localhost:4173
+npm start          # node serve.mjs → http://localhost:4173 (landing) and /app (the app)
 ```
 
 `serve.mjs` is a ~30-line static file server for local preview only. It is not used in production and is
@@ -17,7 +17,7 @@ excluded from the deploy. There are no tests, no linter and no typechecker; veri
 ## Architecture
 
 ```
-index.html → src/main.js ──→ src/store.js      state + persistence + mutations
+app.html → src/main.js ──→ src/store.js      state + persistence + mutations
                          ├─→ src/ui/*.js       render functions (no framework)
                          │     aipanel.js      Assist: one conversation + the / menu
                          │     commands.js     what each / command does
@@ -94,7 +94,9 @@ Other pieces worth knowing: `nlp.js` parses quick-add text ("tomorrow at 2pm for
   so edits made offline push on the next load.
 - `apiKey` and per-device layout are stripped before upload.
 - Never overwrite either side silently: first sign-in on a browser with existing tasks asks which copy wins.
-- Redirect URLs in Supabase → Authentication must include the scheme. A bare hostname in **Site URL**
+- Redirect URLs in Supabase → Authentication must include the scheme, and `https://taskbook.me/app` (sign-ins
+  return to the page they started on). If it is missing, Supabase falls back to the Site URL and the
+  landing's head script forwards the session on to `/app`. A bare hostname in **Site URL**
   sends magic links to `https://<ref>.supabase.co/<hostname>` → `{"error":"requested path is invalid"}`.
 
 ## Todoist mirror (optional)
@@ -195,6 +197,29 @@ match, or a deploy creates a second, unconfigured Worker.
 - `wrangler.jsonc` serves the repo root; `.assetsignore` keeps `node_modules`, `README.md`, `serve.mjs`
   and the config files from being published. **A missing `wrangler.jsonc` makes Wrangler self-configure on
   the build server and upload `node_modules`, which fails on the 25 MiB per-file limit.**
+
+## The landing page
+
+`/` is a marketing page (`index.html`, `src/landing/`, `styles/landing.css`); the app is `app.html`, served
+at `/app` (Cloudflare drops `.html`; `serve.mjs` does the same locally). An inline script in the landing's
+`<head>` sends returning users (a `taskbook.v1` blob or a Supabase session in `localStorage`) to `/app`,
+and passes on any sign-in or calendar callback that lands on `/`; `/?home` shows the page anyway, so links
+from the app and privacy page to the landing use it. Sign in and Get started go to `/app?signin`.
+
+- **The landing must never import a store-backed module** (`store.js`, `sync.js`, anything in `ui/` but
+  `motion.js`): loading one would run `save()` and could overwrite a visitor's tasks. Its close-ups are
+  the app's real CSS on DOM that `src/landing/kit.js` builds to match the app's markup; when a component's
+  markup or class names change in the app, change `kit.js` with it or the page drifts.
+- Every value shown (counts, durations, schedules, parser pills) was taken from the app run against the
+  seed, and every string is the app's own. Keep it that way: the page promises what the app does.
+- `engine.js` drives everything from scroll: a pinned section's progress is how far through its height you
+  are; below 900px nothing pins and each demo plays once on a clock as it arrives; with reduced motion
+  everything is drawn finished, so no scene may end on a half-faded state. Demos are `aria-hidden` and
+  `inert`.
+- Page copy has no em dashes. `privacy.html` shares `landing.css` (top bar, type, footer), and its claims
+  were checked against the code: change it when the data handling changes, and its date with it.
+- `landing/og.jpg` is the share image (the hero, rendered at 1200×630). `design/` (the designer's
+  handoff) is local only: not committed, and kept out of a manual deploy by `.assetsignore`.
 
 ## UI conventions
 

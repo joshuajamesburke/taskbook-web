@@ -3,28 +3,346 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Taskbook</title>
-<link rel="icon" href="logo/favicon.svg">
-<link rel="apple-touch-icon" sizes="180x180" href="logo/app-icon.png">
-<link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="styles/tokens.css">
-<link rel="stylesheet" href="styles/app.css">
+<title>Taskbook: get on top of your tasks</title>
+<meta name="description" content="Taskbook makes a busy list easy to manage. Add tasks the way you'd say them, see them as a list, board or calendar, and let Assist help plan the big ones.">
+<meta property="og:title" content="Taskbook: get on top of your tasks. Stay there.">
+<meta property="og:description" content="Add tasks the way you'd say them, see them as a list, board or calendar, and let Assist help plan the big ones.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://taskbook.me/">
+<meta property="og:image" content="https://taskbook.me/landing/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Get on top of your tasks. Stay there. Above Taskbook's board view of a project.">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+  // Returning users go straight to the app; /?home shows this page anyway. A sign-in or calendar
+  // callback that lands here (an older link, or Supabase falling back to its Site URL) is passed on.
+  (() => {
+    const q = location.search, h = location.hash;
+    const callback = /[#&?](access_token|code|error_description|gcal)=/.test(q + h);
+    let known = false;
+    try { known = !!localStorage.getItem('taskbook.v1') || Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch { /* storage blocked */ }
+    if (callback || (known && !/[?&]home(=|&|$)/.test(q))) location.replace('/app' + (callback ? q + h : ''));
+  })();
+</script>
+<link rel="icon" href="/logo/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/logo/app-icon.png">
+<link rel="preload" href="/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/schibsted-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/styles/tokens.css">
+<link rel="stylesheet" href="/styles/app.css">
+<link rel="stylesheet" href="/styles/landing.css">
 </head>
-<body>
-  <div id="app" class="app">
-    <aside id="sidebar" class="sidebar" data-scroll="sidebar"></aside>
-    <div id="resizer" class="resizer" title="Drag to resize · double-click to reset" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" tabindex="0"></div>
-    <main id="main" class="main">
-      <header id="topbar" class="topbar"></header>
-      <div id="view" class="view"></div>
-    </main>
-    <aside id="detail" class="detail" hidden></aside>
+<body class="landing">
+<a class="lp-skip" href="#main">Skip to content</a>
+
+<header class="lp-top" id="lp-top">
+  <a class="lp-brand" href="#top" aria-label="Taskbook, back to top">
+    <img src="/logo/mark-ink.svg" width="28" height="28" alt="">
+    <span>Taskbook</span>
+  </a>
+  <nav class="lp-nav" aria-label="Primary">
+    <a href="#views">Views</a>
+    <a href="#assist">Assist</a>
+    <a href="#sync">Sync</a>
+    <a href="#features">Features</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <span class="lp-grow"></span>
+  <a class="lp-signin" href="/app?signin">Sign in</a>
+  <a class="lp-btn lp-btn-lime" href="/app?signin">Get started</a>
+  <div class="lp-progress" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+
+<!-- ============================== hero ============================== -->
+<section class="lp-hero" id="top">
+  <span class="lp-eyebrow"><i aria-hidden="true"></i>Tasks, projects and a planning assistant</span>
+  <h1 class="lp-h1">Get on top of your tasks. <span class="lp-hl">Stay</span> there.</h1>
+  <p class="lp-lede">Taskbook makes a busy list easy to manage. Add tasks the way you’d say them, see them as a list, board or calendar, and let Assist help plan the big ones.</p>
+  <div class="lp-ctas">
+    <div class="lp-ctas-row">
+      <a class="lp-btn lp-btn-ink lp-btn-lg" href="/app?signin">Get started</a>
+      <a class="lp-btn lp-btn-line lp-btn-lg" href="#quick-add">See it in action ↓</a>
+    </div>
+    <span class="lp-note">Sign up with Google or an email link.</span>
   </div>
+  <div class="lp-stage">
+    <div class="lp-bar lp-bar-1" aria-hidden="true"></div>
+    <div class="lp-bar lp-bar-2" aria-hidden="true"></div>
+    <div class="lp-shot">
+      <img src="/landing/hero-board.jpg" srcset="/landing/hero-board.jpg 1440w, /landing/hero-board-2x.jpg 2880w"
+        sizes="(max-width: 1200px) calc(100vw - 40px), 1120px" width="1120" height="700"
+        alt="Taskbook showing the Atlas Launch project as a board, with Backlog, In progress and Review columns">
+    </div>
+  </div>
+</section>
 
-  <div id="overlay" class="overlay" hidden></div>
-  <div id="modal-root"></div>
-  <div id="toasts" class="toasts"></div>
+<!-- ============================== 01 quick add ============================== -->
+<section class="lp-pin" id="quick-add">
+  <div class="lp-stick">
+    <div class="lp-copy">
+      <span class="lp-kicker"><i aria-hidden="true"></i><b>01</b>Quick add</span>
+      <h2 class="lp-h2">Type it the way you’d say it.</h2>
+      <p class="lp-body">Write it like a note to yourself. The date, time, length, project, labels and priority are picked out as you type.</p>
+      <div class="lp-keys">
+        <span><code>{oct 20}</code> deadline</span>
+        <span><code>every weekday</code> repeats</span>
+        <span><code>9-10am</code> time and length</span>
+        <span><code>// …</code> notes</span>
+      </div>
+    </div>
+    <div class="lp-demo" aria-hidden="true" inert></div>
+  </div>
+</section>
 
-  <script type="module" src="src/main.js"></script>
+<!-- ============================== 02 list ============================== -->
+<section class="lp-pin" id="views">
+  <div class="lp-stick">
+    <div class="lp-copy">
+      <span class="lp-kicker"><i aria-hidden="true"></i><b>02</b>List</span>
+      <h2 class="lp-h2">Clear out your day, one tick at a time.</h2>
+      <p class="lp-body">Group tasks by section, see how the project is tracking at the top, and tick things off as you go. Changed your mind? Every completion has Undo.</p>
+      <div class="lp-keys">
+        <span><code>E</code> complete</span>
+        <span><code>⌘Z</code> undo</span>
+      </div>
+    </div>
+    <div class="lp-demo" aria-hidden="true" inert></div>
+  </div>
+</section>
+
+<!-- ============================== 03 board ============================== -->
+<section class="lp-pin" id="board">
+  <div class="lp-stick">
+    <div class="lp-copy">
+      <span class="lp-kicker"><i aria-hidden="true"></i><b>03</b>Board</span>
+      <h2 class="lp-h2">Move work along as it happens.</h2>
+      <p class="lp-body">Each section is a column. Drag a card into In progress when you start it, and the column totals update as you go.</p>
+      <div class="lp-keys">
+        <span><code>drag</code> move between columns</span>
+      </div>
+    </div>
+    <div class="lp-demo" aria-hidden="true" inert></div>
+  </div>
+</section>
+
+<!-- ============================== 04 calendar ============================== -->
+<section class="lp-pin" id="calendar">
+  <div class="lp-stick">
+    <div class="lp-copy">
+      <span class="lp-kicker"><i aria-hidden="true"></i><b>04</b>Calendar</span>
+      <h2 class="lp-h2">Give every task a time.</h2>
+      <p class="lp-body">Drag a task to the slot you want, then pull the bottom edge to make it longer. Each day shows how full it is, and meetings from Google Calendar appear as Busy.</p>
+      <div class="lp-keys">
+        <span><code>drag</code> to move</span>
+        <span><code>bottom edge</code> to resize</span>
+        <span><code>Esc</code> cancels</span>
+      </div>
+    </div>
+    <div class="lp-demo" aria-hidden="true" inert></div>
+  </div>
+</section>
+
+<!-- ============================== 05 auto time-block ============================== -->
+<section class="lp-pin" id="autoblock">
+  <div class="lp-stick">
+    <div class="lp-copy">
+      <span class="lp-kicker"><i aria-hidden="true"></i><b>05</b>Auto time-block</span>
+      <h2 class="lp-h2">Let Taskbook find the time.</h2>
+      <p class="lp-body">Got a pile of tasks with no time set? Press Auto time-block and they’re placed into your week around meetings, lunch and your working hours. Don’t like a spot? Drag it, or undo the whole thing.</p>
+      <div class="lp-keys">
+        <span><code>Z</code> time-block the selected task</span>
+      </div>
+    </div>
+    <div class="lp-demo" aria-hidden="true" inert></div>
+  </div>
+</section>
+
+<!-- ============================== 06 sync ============================== -->
+<section class="lp-pin" id="sync">
+  <div class="lp-stick lp-stack">
+    <div class="lp-synchead">
+      <div class="lp-syncintro">
+        <span class="lp-kicker"><i aria-hidden="true"></i><b>06</b>Sync</span>
+        <h2 class="lp-h2">Works with the tools you already use.</h2>
+      </div>
+      <p class="lp-aside">Both are optional. Connect them in Settings whenever you’re ready.</p>
+    </div>
+    <div class="lp-synccards">
+      <div class="lp-synccard">
+        <h3 class="lp-h3">Google Calendar</h3>
+        <p>Time blocks show up in a calendar called Taskbook. Your meetings come back as Busy, without their details.</p>
+        <div class="lp-syncpair" aria-hidden="true" inert></div>
+      </div>
+      <div class="lp-synccard">
+        <h3 class="lp-h3">Todoist</h3>
+        <p>Pick the projects to keep in step. Add or finish a task on either side and the other catches up in seconds.</p>
+        <div class="lp-syncpair" aria-hidden="true" inert></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 07 assist ============================== -->
+<section class="lp-pin" id="assist">
+  <div class="lp-stick">
+    <div class="lp-copy">
+      <span class="lp-kicker"><i aria-hidden="true"></i><b>07</b>Assist</span>
+      <h2 class="lp-h2">Help with the hard parts, from Gemini.</h2>
+      <p class="lp-body">Assist runs on Google Gemini. Ask in your own words, or type / to pick a command. Here it breaks a big task into steps you can start today.</p>
+      <div class="lp-keys">
+        <span><code>A</code> opens Assist</span>
+        <span><code>/</code> commands</span>
+        <span><code>Tab</code> picks</span>
+      </div>
+    </div>
+    <div class="lp-demo" aria-hidden="true" inert></div>
+  </div>
+</section>
+
+<!-- ============================== 08 undo ============================== -->
+<section class="lp-pin" id="undo">
+  <div class="lp-stick">
+    <div class="lp-copy">
+      <span class="lp-kicker"><i aria-hidden="true"></i><b>08</b>Undo</span>
+      <h2 class="lp-h2">You’re always in control.</h2>
+      <p class="lp-body">Assist shows every change as a card with its own Undo, even after other edits. Deletions and big batches wait for your OK.</p>
+    </div>
+    <div class="lp-demo" aria-hidden="true" inert></div>
+  </div>
+</section>
+
+<!-- ============================== features ============================== -->
+<section class="lp-band" id="features">
+  <h2 class="lp-h2">Everything else you’d expect.</h2>
+  <ul class="lp-grid">
+    <li class="lp-card">
+      <h3 class="lp-h4">Recurring tasks</h3>
+      <p>Type <code>every other monday</code> or <code>every weekday at 9:30am</code> and it repeats.</p>
+    </li>
+    <li class="lp-card">
+      <h3 class="lp-h4">Sub-tasks and dependencies</h3>
+      <p>Nest tasks as deep as you like. A task can wait on another one until it’s done.</p>
+    </li>
+    <li class="lp-card">
+      <h3 class="lp-h4">Saved filters</h3>
+      <p>Save searches like <code>@deep &amp; no date</code> and see how many tasks match as you type.</p>
+    </li>
+    <li class="lp-card">
+      <h3 class="lp-h4">Planner</h3>
+      <p>See the next two weeks against the hours you have, and what to do next.</p>
+    </li>
+    <li class="lp-card">
+      <h3 class="lp-h4">Daily brief</h3>
+      <p>A short morning summary: what’s due, what slipped, and where to start.</p>
+    </li>
+    <li class="lp-card">
+      <h3 class="lp-h4">Insights</h3>
+      <p>Daily and weekly goals, a streak, and a look back at your week.</p>
+    </li>
+    <li class="lp-card">
+      <h3 class="lp-h4">Keyboard first</h3>
+      <p><kbd>Q</kbd> add · <kbd>⌘K</kbd> search · <kbd>A</kbd> Assist · <kbd>E</kbd> complete.</p>
+    </li>
+    <li class="lp-card">
+      <h3 class="lp-h4">Board, list or calendar</h3>
+      <p>Every project works all three ways, and you can switch any time.</p>
+    </li>
+    <li class="lp-card">
+      <h3 class="lp-h4">Light and dark</h3>
+      <p>Pick one, or follow your system setting.</p>
+    </li>
+  </ul>
+</section>
+
+<!-- ============================== privacy ============================== -->
+<section class="lp-band lp-night tb-night" id="privacy">
+  <div class="lp-bandhead">
+    <span class="lp-kicker">Privacy</span>
+    <h2 class="lp-h2">Your tasks are yours.</h2>
+  </div>
+  <ul class="lp-grid">
+    <li class="lp-card">
+      <h3 class="lp-h4">Private to you</h3>
+      <p>Your tasks are tied to your account, and only your account can read them.</p>
+    </li>
+    <li class="lp-card">
+      <h3 class="lp-h4">Busy, not details</h3>
+      <p>If you connect Google Calendar, Taskbook only sees when you’re busy. It never reads titles, guests or locations.</p>
+    </li>
+    <li class="lp-card">
+      <h3 class="lp-h4">No tracking</h3>
+      <p>No analytics and no ad cookies.</p>
+    </li>
+  </ul>
+  <a class="lp-more" href="/privacy">Read the privacy page →</a>
+</section>
+
+<!-- ============================== faq ============================== -->
+<section class="lp-band lp-faq" id="faq">
+  <h2 class="lp-h2">Questions</h2>
+  <dl class="lp-qa">
+    <div>
+      <dt>How do I get started?</dt>
+      <dd>Create an account with Google or an email link. There are no passwords to remember.</dd>
+    </div>
+    <div>
+      <dt>What powers Assist?</dt>
+      <dd>Google Gemini. Ask in your own words, or type / to pick a command like break down, review or time-block. You can use your own Claude or Gemini key instead, or switch to On-device, where the / commands still work and nothing leaves your browser.</dd>
+    </div>
+    <div>
+      <dt>Will Assist change things without asking?</dt>
+      <dd>Small changes apply right away, and each one has its own Undo. Deletions, anything from an attached file, and batches of more than ten changes wait for you to approve them.</dd>
+    </div>
+    <div>
+      <dt>Where is my data?</dt>
+      <dd>In your browser, with a copy in your account so your devices agree. Only you can read your tasks, and there’s no analytics or ad tracking.</dd>
+    </div>
+    <div>
+      <dt>What does Taskbook see of my calendar?</dt>
+      <dd>Only when you’re busy or free. Never event titles, guests or locations.</dd>
+    </div>
+    <div>
+      <dt>Can I take my tasks with me?</dt>
+      <dd>Yes. Settings → Data → Download JSON saves your tasks, projects, labels, filters and settings as a file you can import again.</dd>
+    </div>
+    <div>
+      <dt>Is there a mobile app?</dt>
+      <dd>Not yet. Taskbook works in your phone’s browser: the sidebar becomes a drawer and panels open full screen.</dd>
+    </div>
+  </dl>
+</section>
+
+<!-- ============================== closing band ============================== -->
+<section class="lp-cta" id="start">
+  <div class="lp-motif" aria-hidden="true">
+    <i class="lp-ctabar"></i>
+    <i class="lp-ctabar"></i>
+    <svg class="lp-cutout" viewBox="6 4 16 16"><circle cx="14" cy="12" r="8"/><path d="M9.5 12l3 3L18 9.5" pathLength="1"/></svg>
+  </div>
+  <div class="lp-ctacopy tb-night">
+    <h2 class="lp-h2">Ready when you are.</h2>
+    <a class="lp-btn lp-btn-lime lp-btn-lg" href="/app?signin">Get started</a>
+    <span class="lp-note">Sign up with Google or an email link.</span>
+  </div>
+</section>
+
+</main>
+
+<footer class="lp-foot">
+  <a class="lp-brand" href="#top" aria-label="Taskbook, back to top">
+    <img src="/logo/mark-ink.svg" width="26" height="26" alt="">
+    <span>Taskbook</span>
+  </a>
+  <span class="lp-grow"></span>
+  <a href="/privacy">Privacy</a>
+  <a href="mailto:joshjamesburke@gmail.com">Contact</a>
+  <span class="lp-legal">© 2026 Taskbook</span>
+</footer>
+
+<script type="module" src="/src/landing/main.js"></script>
 </body>
 </html>

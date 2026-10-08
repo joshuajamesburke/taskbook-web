@@ -256,7 +256,7 @@ export async function signOut() {
 }
 
 /* Only fetch the SDK for people who have signed in, or are arriving from a sign-in link. */
-const hasStoredSession = () => { try { return Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch { return false; } };
+export const hasStoredSession = () => { try { return Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch { return false; } };
 
 export function startSync() {
   onSave(queuePush);

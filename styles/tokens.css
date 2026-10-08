@@ -66,8 +66,11 @@
 }
 
 /* Night paper: warm charcoal, never blue-black. Lime is kept for AI moments,
-   so Add task goes off-white and counts go neutral. */
-:root[data-theme="dark"]{
+   so Add task goes off-white and counts go neutral. .tb-night lays the same
+   palette over one element of a light page (the landing's privacy band);
+   inside it use the --tb-* names, since the bridge below resolves at :root. */
+:root[data-theme="dark"],
+.tb-night{
   --tb-bg:#191816;
   --tb-surface:#211F1C;
   --tb-panel:#1E1C19;

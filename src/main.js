@@ -12,7 +12,7 @@ import { renderAI } from './ui/aipanel.js';
 import { installShortcuts } from './ui/shortcuts.js';
 import { toast } from './ui/shell.js';
 import { critique } from './ai/engine.js';
-import { startSync, sync } from './sync.js';
+import { startSync, sync, hasStoredSession } from './sync.js';
 import { startTodoist, todoist } from './todoist.js';
 import { startGcal, gcal } from './gcal.js';
 
@@ -92,6 +92,13 @@ installShortcuts();
 startSync();   // after boot, so loading and seeding never count as edits to upload
 startTodoist();
 startGcal();
+
+/* /app?signin is where the landing page's Sign in and Get started lead: the sign-in screen, unless
+   this browser is already signed in. The flag comes off the address so a reload doesn't repeat it. */
+if (new URLSearchParams(location.search).has('signin')) {
+  history.replaceState(null, '', location.pathname + location.hash);
+  if (!hasStoredSession()) import('./ui/settings.js').then((mod) => mod.openSettings('account'));
+}
 
 /* ------------------------ scroll shadow ------------------------ */
 view.addEventListener('scroll', () => topbar.classList.toggle('scrolled', view.scrollTop > 4), { passive: true });
