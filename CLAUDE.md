@@ -89,7 +89,10 @@ Other pieces worth knowing: `nlp.js` parses quick-add text ("tomorrow at 2pm for
   and `prompt=consent`, Supabase returns `provider_refresh_token` **only in the session right after
   consent**, so `onGoogleGrant()` fires immediately and gcal.js posts it to `/api/gcal/adopt`. Google
   withholds it on a repeat grant, and the Calendar tab's own Connect flow is the fallback.
-- The browser is always the working copy. Sync is additive — signed out and offline must keep working.
+- The browser is always the working copy, and offline must keep working. An account is required: without a
+  Supabase session in `localStorage` the app stays behind the sign-in gate (`ui/gate.js`), and nothing renders,
+  takes keys or talks to Todoist or Google until there is one. The check is local, so a signed-in user opens
+  offline. Signing out puts the gate back and leaves the local copy in place.
 - Uploads are debounced 1.5s behind `onSave`; a `taskbook.sync` meta entry tracks `{userId, dirty, cloudAt}`
   so edits made offline push on the next load.
 - `apiKey` and per-device layout are stripped before upload.

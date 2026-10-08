@@ -12,9 +12,10 @@ import { renderAI } from './ui/aipanel.js';
 import { installShortcuts } from './ui/shortcuts.js';
 import { toast } from './ui/shell.js';
 import { critique } from './ai/engine.js';
-import { startSync, sync, hasStoredSession } from './sync.js';
+import { startSync, sync, hasStoredSession, onSyncChange } from './sync.js';
 import { startTodoist, todoist } from './todoist.js';
 import { startGcal, gcal } from './gcal.js';
+import { showGate, hideGate } from './ui/gate.js';
 
 /* 'system' leaves the attribute off so the tokens' prefers-color-scheme block decides. */
 export function applyTheme(theme) {
@@ -86,19 +87,43 @@ function render() {
   view.scrollTop = scrollTop;
   restore(kept);
 }
-subscribe(render);
-render();
-installShortcuts();
 startSync();   // after boot, so loading and seeding never count as edits to upload
-startTodoist();
-startGcal();
 
-/* /app?signin is where the landing page's Sign in and Get started lead: the sign-in screen, unless
-   this browser is already signed in. The flag comes off the address so a reload doesn't repeat it. */
-if (new URLSearchParams(location.search).has('signin')) {
-  history.replaceState(null, '', location.pathname + location.hash);
-  if (!hasStoredSession()) import('./ui/settings.js').then((mod) => mod.openSettings('account'));
+/* ------------------------ the sign-in gate ------------------------
+   Taskbook needs an account. The app opens once this browser holds a session, and that is checked
+   locally, so someone signed in gets straight in offline too. Until then the gate covers it: the
+   store has loaded (and seeded a first run) so a sign-in can upload it, but nothing renders,
+   listens for keys or talks to Todoist or Google. Signing out puts the gate back. */
+let opened = false;
+function open() {
+  if (opened) return;
+  opened = true;
+  subscribe(render);
+  render();
+  installShortcuts();
+  startTodoist();
+  startGcal();
+  setTimeout(autoReview, 1600);
 }
+
+// The landing page sends Sign in and Get started to /app?signin; the gate is that screen, so the
+// flag only needs to come off the address.
+if (new URLSearchParams(location.search).has('signin')) history.replaceState(null, '', location.pathname + location.hash);
+// A sign-in link coming back, or one that failed (an expired or reused link says so here).
+const back = new URLSearchParams(location.hash.slice(1) + '&' + location.search.slice(1));
+let arriving = back.has('access_token') || back.has('code');
+const failed = back.get('error_description');
+if (failed) history.replaceState(null, '', location.pathname);
+setTimeout(() => { arriving = false; gate(); }, 8000);   // a link that never resolves leaves the form usable
+
+function gate() {
+  const signedIn = hasStoredSession() || !!sync.user;
+  document.body.classList.toggle('gated', !signedIn);
+  if (signedIn) { hideGate(); open(); return; }
+  showGate(failed ? { error: `${failed}. Send yourself a new link below.` } : arriving ? { note: 'Signing you in…' } : {});
+}
+onSyncChange(gate);
+gate();
 
 /* ------------------------ scroll shadow ------------------------ */
 view.addEventListener('scroll', () => topbar.classList.toggle('scrolled', view.scrollTop > 4), { passive: true });
@@ -165,7 +190,7 @@ resizer.addEventListener('keydown', (e) => {
 /* --------------- proactive review of high-severity flaws --------------- */
 /* Runs once a session, a moment after load, and only speaks up when the
    structural pass finds something that will actually cause a miss.      */
-setTimeout(async () => {
+async function autoReview() {
   if (!state.settings.autoCritique) return;
   if (sessionStorage.getItem('tb.autocritique')) return;
   sessionStorage.setItem('tb.autocritique', '1');
@@ -183,7 +208,7 @@ setTimeout(async () => {
       break;
     }
   } catch (e) { console.warn('auto-review failed', e); }
-}, 1600);
+}
 
 /* ------------------------ diagnostics ------------------------ */
 window.taskbook = { state, save, emit, sync, todoist };

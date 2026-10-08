@@ -28,14 +28,14 @@
 
 <main class="lp-doc" id="main">
   <h1 class="lp-h2">Privacy</h1>
-  <span class="lp-updated">Last updated 7 October 2026</span>
+  <span class="lp-updated">Last updated 8 October 2026</span>
 
-  <p class="lp-body">Taskbook is a task manager that runs in your browser. It works with no account at all, and every
-    connection to an outside service is optional and switched on by you.</p>
+  <p class="lp-body">Taskbook is a task manager that runs in your browser. You sign in so your tasks can follow you
+    between devices, and every connection to another service beyond that is optional and switched on by you.</p>
 
   <div class="lp-short">
-    <p><strong>The short version.</strong> Your tasks live in your browser. If you sign in, a copy is stored in
-      Taskbook’s database so your devices agree. Nothing is sold, shared or used for advertising, and there is no
+    <p><strong>The short version.</strong> Your tasks live in your browser, with a copy in Taskbook’s database so
+      your devices agree. Nothing is sold, shared or used for advertising, and there is no
       tracking or analytics of any kind.</p>
   </div>
 
@@ -43,15 +43,15 @@
   <table>
     <tr><th>What</th><th>Where it lives</th></tr>
     <tr><td>Tasks, projects, labels, settings and Assist conversations</td><td>Your browser’s local storage, on your device</td></tr>
-    <tr><td>Your email address, if you sign in</td><td>Supabase (Taskbook’s database host), to identify your account</td></tr>
-    <tr><td>A copy of your tasks, settings and conversations, if you sign in</td><td>Supabase, readable only by your account</td></tr>
-    <tr><td>Google Calendar access, if you connect it while signed in</td><td>Supabase, readable only by Taskbook’s server</td></tr>
+    <tr><td>Your email address</td><td>Supabase (Taskbook’s database host), to identify your account</td></tr>
+    <tr><td>A copy of your tasks, settings and conversations</td><td>Supabase, readable only by your account</td></tr>
+    <tr><td>Google Calendar access, if you connect it</td><td>Supabase, readable only by Taskbook’s server</td></tr>
     <tr><td>API keys you paste in (Claude, Gemini, Todoist)</td><td>Your browser only. They are never uploaded, even when you’re signed in</td></tr>
   </table>
   <p>You can sign in with Google, or with a one-time link sent to your email address. Either way Taskbook never sees
     or stores a password. Signing in with Google gives Taskbook the email address on that account and nothing else
-    about it. Ticking “Also sync my Google Calendar” on that screen also grants the calendar permissions described
-    below, which you can revoke at any time in your Google account or by disconnecting in Settings.</p>
+    about it. Ticking “Also connect my Google Calendar” on the sign-in screen also grants the calendar permissions
+    described below, which you can revoke at any time in your Google account or by disconnecting in Settings.</p>
 
   <h2>Google Calendar</h2>
   <p>If you connect Google Calendar, Taskbook asks for the narrowest permissions that do the job:</p>
@@ -67,10 +67,9 @@
   </ul>
   <p>What goes to Google is the title of each task you schedule, its project name, the times of each block, and an
     internal id so Taskbook can recognise the event when you move it there. Nothing else is sent.</p>
-  <p>If you’re signed in to Taskbook, its server keeps Google’s permission for your account (a refresh token), so
-    the calendar keeps working without asking you again. Only the server can read it. Signed out, the permission is
-    held in your browser and lasts about an hour. Disconnecting in Settings revokes the permission with Google and
-    deletes it. The “Taskbook” calendar and its events stay in your Google Calendar until you delete them.</p>
+  <p>Taskbook’s server keeps Google’s permission for your account (a refresh token), so the calendar keeps working
+    without asking you again. Only the server can read it. Disconnecting in Settings revokes the permission with
+    Google and deletes it. The “Taskbook” calendar and its events stay in your Google Calendar until you delete them.</p>
   <p>Taskbook’s use of information received from Google APIs follows the
     <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services
     User Data Policy</a>, including its Limited Use requirements. Google Calendar data is never used for advertising,
@@ -87,7 +86,7 @@
     review, turning notes into tasks) send the task or project concerned, with its title, description, dates and
     estimates, to a language model. With Automatic review on (Settings → Assistant), Taskbook also checks projects
     that have a deadline once each session, which sends those projects too.</p>
-  <p>Signed in, that goes through Taskbook’s own server to Google’s Gemini API on Taskbook’s account, with a daily
+  <p>That goes through Taskbook’s own server to Google’s Gemini API on Taskbook’s account, with a daily
     allowance per account. Taskbook’s server keeps a count of how many calls you have made that day, and nothing
     else: your prompts are not stored or logged. You can instead choose <strong>On-device</strong> in Settings, so
     nothing is sent anywhere, or add your own Anthropic or Google key, in which case the text goes directly from

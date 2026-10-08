@@ -735,6 +735,31 @@ input[type=file].inp{height:auto;padding:var(--s-2)}
 .pad-y-8{padding:var(--s-2) 0} .pad-y-12{padding:var(--s-3) 0}
 
 /* ============================== responsive ============================== */
+/* ------------------------------ sign-in gate (gate.js) ------------------------------ */
+body.gated .app{display:none}
+.gate{position:fixed;inset:0;z-index:75;display:flex;align-items:center;justify-content:center;padding:var(--s-6) var(--s-4);
+  overflow:auto;background:var(--canvas);transition:opacity 200ms var(--ease)}
+.gate.entering{opacity:0;transition:none}
+.gate.leaving{opacity:0;pointer-events:none}
+.gate-card{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s-3);width:min(380px,100%)}
+.gate-brand{display:flex;align-items:center;gap:10px;margin-bottom:var(--s-5);color:var(--ink-1);font-family:var(--font-display);
+  font-size:22px;font-weight:800;letter-spacing:-.6px;font-variation-settings:"opsz" 12;text-decoration:none}
+.gate-title{margin:0;font-family:var(--font-display);font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1.05;
+  font-variation-settings:"opsz" 12}
+.gate-lede{margin:0 0 var(--s-2);font-size:15px;line-height:1.5;color:var(--ink-2)}
+.gate-google{height:44px;padding:0 var(--s-4)}
+.gate-check{color:var(--ink-2)}
+.gate-or{display:flex;align-items:center;gap:var(--s-3);align-self:stretch;margin:var(--s-1) 0;font-size:12px;color:var(--ink-3)}
+.gate-or::before,.gate-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.gate-row{display:flex;gap:var(--s-2);align-self:stretch}
+.gate-row .inp{flex:1;min-width:0}
+.gate-row .btn{flex:none;height:36px}
+.gate-status{margin:0;font-size:13px;line-height:1.45;color:var(--ink-2)}
+.gate-status:empty{display:none}
+.gate-status.bad{color:var(--tb-red)}
+.gate-foot{margin:var(--s-2) 0 0;font-size:12px;color:var(--ink-3)}
+.gate-foot a{color:var(--accent)}
+
 @media (max-width:900px){
   .app,.app.detail-open,.app.sb-collapsed{grid-template-columns:minmax(0,1fr)}
   .resizer{display:none}
