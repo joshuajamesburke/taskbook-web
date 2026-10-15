@@ -15,14 +15,16 @@
 <meta property="og:image:alt" content="Get on top of your tasks. Stay there. Above Taskbook's board view of a project.">
 <meta name="twitter:card" content="summary_large_image">
 <script>
-  // Returning users go straight to the app; /?home shows this page anyway. A sign-in or calendar
-  // callback that lands here (an older link, or Supabase falling back to its Site URL) is passed on.
+  // Signed-in users go straight to the app; /?home shows this page anyway. Only a session counts: a
+  // browser that once reached the sign-in screen without finishing is still a new visitor. A sign-in
+  // or calendar callback that lands here (an older link, or Supabase falling back to its Site URL) is
+  // passed on.
   (() => {
     const q = location.search, h = location.hash;
     const callback = /[#&?](access_token|code|error_description|gcal)=/.test(q + h);
-    let known = false;
-    try { known = !!localStorage.getItem('taskbook.v1') || Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch { /* storage blocked */ }
-    if (callback || (known && !/[?&]home(=|&|$)/.test(q))) location.replace('/app' + (callback ? q + h : ''));
+    let signedIn = false;
+    try { signedIn = Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch { /* storage blocked */ }
+    if (callback || (signedIn && !/[?&]home(=|&|$)/.test(q))) location.replace('/app' + (callback ? q + h : ''));
   })();
 </script>
 <link rel="icon" href="/logo/favicon.svg">

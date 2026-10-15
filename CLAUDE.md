@@ -204,10 +204,12 @@ match, or a deploy creates a second, unconfigured Worker.
 ## The landing page
 
 `/` is a marketing page (`index.html`, `src/landing/`, `styles/landing.css`); the app is `app.html`, served
-at `/app` (Cloudflare drops `.html`; `serve.mjs` does the same locally). An inline script in the landing's
-`<head>` sends returning users (a `taskbook.v1` blob or a Supabase session in `localStorage`) to `/app`,
-and passes on any sign-in or calendar callback that lands on `/`; `/?home` shows the page anyway, so links
-from the app and privacy page to the landing use it. Sign in and Get started go to `/app?signin`.
+at `/app` (Cloudflare drops `.html`; `serve.mjs` does the same locally). Only a Supabase session in
+`localStorage` counts as signed in. An inline script in the landing's `<head>` sends signed-in users to
+`/app` and passes on any sign-in or calendar callback that lands on `/`; `/?home` shows the page anyway,
+so links from the app and privacy page to the landing use it. A matching script in `app.html` sends anyone
+not signed in back to `/`, unless they asked to sign in (`/app?signin`, where Sign in and Get started go)
+or a sign-in is coming back: new visitors meet the landing page, never the gate cold.
 
 - **The landing must never import a store-backed module** (`store.js`, `sync.js`, anything in `ui/` but
   `motion.js`): loading one would run `save()` and could overwrite a visitor's tasks. Its close-ups are
