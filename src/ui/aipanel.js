@@ -20,7 +20,7 @@ import { rewriteModal, triageModal, staleModal } from './fixmodals.js';
 import { enter, leave } from './motion.js';
 import {
   applyFix, nextUp, provider, llmStatus, askAssistant, applyActions, needsApproval,
-  describe, summarize, chatReady, ATTACHMENT_TYPES,
+  describe, summarize, chatReady, turnText, ATTACHMENT_TYPES,
 } from '../ai/engine.js';
 
 const MAX_FILE = 10 * 1024 * 1024;
@@ -156,6 +156,7 @@ function message(m) {
   else if (m.error) body.append(el('div', { class: 'txt muted' }, `Couldn’t finish that: ${m.error}`));
   else {
     if (m.text) body.append(withHighlight(m.text));
+    if (m.questions?.length) body.append(questionCard(m));
     if (m.change) body.append(changeCard(m));
     if (m.note) body.append(el('div', { class: 'txt note' }, m.note));
     if (m.actions?.length) body.append(actionCard(m));
@@ -250,6 +251,78 @@ function undoCard(m) {
   toast('Reverted');
 }
 
+/* ---- asking for specifics before making anything ----
+   Like a coding assistant checking before it acts: a few questions with options to pick, room to type
+   your own, and Skip, which lets it go ahead on its best guess. Picks are kept on the message, so a
+   redraw (or another device) shows them where they were left. */
+function questionCard(m) {
+  if (m.status !== 'asking') {
+    const lines = m.status === 'answered'
+      ? m.questions.map((q, i) => el('div', { class: 'ask-line' }, q.header ? el('span', { class: 'ask-tag' }, q.header) : null, m.answers?.[i] || 'No preference'))
+      : [el('div', { class: 'ask-line muted' }, m.status === 'skipped' ? 'Skipped. Going with my best guess.' : 'Not answered.')];
+    return el('div', { class: 'ask done' }, ...lines);
+  }
+  const picks = m.picks ||= m.questions.map(() => ({ chosen: [], other: '' }));
+  const card = el('div', { class: 'ask' });
+  const redraw = () => { save(); card.replaceWith(questionCard(m)); };
+  const answered = () => picks.some((p) => p.chosen.length || p.other.trim());
+  const go = el('button', { class: 'btn sm accent-fill', disabled: !answered(), onClick: () => answer(m, true) }, 'Continue');
+  m.questions.forEach((q, i) => {
+    const p = picks[i];
+    const other = el('input', {
+      class: 'inp ask-other', value: p.other, placeholder: q.options.length ? 'Something else…' : 'Your answer', 'aria-label': `${q.question} Your own answer`,
+      onInput: (e) => {
+        p.other = e.target.value;
+        if (!q.multi && p.other.trim() && p.chosen.length) { p.chosen = []; card.querySelectorAll(`[data-q="${i}"]`).forEach((b) => { b.classList.remove('on'); b.setAttribute('aria-checked', 'false'); }); }
+        go.disabled = !answered();
+      },
+      onKeydown: (e) => { if (e.key === 'Enter' && answered()) { e.preventDefault(); answer(m, true); } },
+    });
+    card.append(el('div', { class: 'ask-q' },
+      el('div', { class: 'ask-qh' },
+        q.header ? el('span', { class: 'ask-tag' }, q.header) : null,
+        el('span', { class: 'grow' }, q.question),
+        q.multi ? el('span', { class: 'ask-hint' }, 'Pick any') : null),
+      el('div', { class: 'ask-opts', role: q.multi ? 'group' : 'radiogroup', 'aria-label': q.question },
+        ...q.options.map((o, j) => {
+          const on = p.chosen.includes(j);
+          return el('button', {
+            type: 'button', class: 'ask-opt' + (on ? ' on' : ''), role: q.multi ? 'checkbox' : 'radio', 'aria-checked': String(on), 'data-q': String(i),
+            onClick: () => {
+              if (q.multi) p.chosen = on ? p.chosen.filter((x) => x !== j) : [...p.chosen, j];
+              else { p.chosen = on ? [] : [j]; p.other = ''; }
+              redraw();
+            },
+          }, el('span', { class: 'ask-mark' }, on ? icon('check') : null),
+          el('span', { class: 'ask-ol' }, el('b', {}, o.label), o.description ? el('span', {}, o.description) : null));
+        }),
+        other)));
+  });
+  card.append(el('div', { class: 'ask-f' },
+    el('span', { class: 'muted small grow' }, 'Or skip, and I’ll go with my best guess.'),
+    el('button', { class: 'btn sm ghost', onClick: () => answer(m, false) }, 'Skip'),
+    go));
+  return card;
+}
+
+async function answer(m, gave) {
+  if (busy || m.status !== 'asking') return;
+  m.status = gave ? 'answered' : 'skipped';
+  if (gave) m.answers = m.questions.map((q, i) => [...m.picks[i].chosen.map((j) => q.options[j].label), m.picks[i].other.trim()].filter(Boolean).join(', ') || null);
+  delete m.picks;
+  save(); draw();
+  busy = true;
+  await ask(gave ? 'Those are my answers. Go ahead.' : 'Skip the questions and go ahead.', [], { followUp: true });
+  busy = false;
+}
+
+/** A question card left unanswered when something else is sent stops waiting. Returns how many did. */
+function dropOpenQuestions() {
+  let n = 0;
+  for (const m of activeThread()?.messages || []) if (m.status === 'asking') { m.status = 'dropped'; delete m.picks; n++; }
+  return n;
+}
+
 /* ---- free-text actions that need a yes before they happen ---- */
 function actionCard(m) {
   const card = el('div', { class: 'change' });
@@ -297,6 +370,7 @@ async function runCommand(cmdName, ctx = {}) {
   const command = findCommand(cmdName);
   if (!command) return;
   if (!activeThread()) newThread();
+  dropOpenQuestions();
   addMessage({ id: uid('m'), role: 'user', text: cmdName + (ctx.text ? ' ' + ctx.text : '') });
   const msg = addMessage({ id: uid('m'), role: 'assistant', thinking: labelFor(cmdName) });
   draw('end');
@@ -317,17 +391,21 @@ const labelFor = (cmd) => ({
 
 const currentProjectId = () => (state.ui.view?.type === 'project' ? state.ui.view.id : undefined);
 
-async function ask(text, sent) {
+async function ask(text, sent, { followUp = false } = {}) {
   if (!chatReady()) {
     const m = addMessage({ id: uid('m'), role: 'assistant', text: 'Questions in your own words need a model. Sign in, or add your own key in Settings → Assistant. The `/` commands work without one.' });
     save(); draw(m.id); return;
   }
   const t = activeThread();
-  const history = t.messages.filter((m) => !m.thinking && !m.error).map((m) => ({ role: m.role, text: m.text || '' }));
+  const history = t.messages.filter((m) => !m.thinking && !m.error).map((m) => ({ role: m.role, text: turnText(m) }));
   const msg = addMessage({ id: uid('m'), role: 'assistant', thinking: 'Thinking' });
   draw('end');
   try {
-    const { reply, actions } = await askAssistant(history, text, sent);
+    const { reply, actions, questions } = await askAssistant(history, text, sent, { noQuestions: followUp });
+    if (questions.length) {
+      Object.assign(msg, { thinking: null, text: reply || 'A quick check first, so this comes out right:', questions, status: 'asking' });
+      save(); draw(msg.id); return;
+    }
     Object.assign(msg, { thinking: null, text: reply || 'I couldn’t find anything to do there.', actions, keep: actions.map(() => true) });
     if (actions.length) {
       if (needsApproval(actions, sent.length > 0)) msg.status = 'pending';
@@ -511,10 +589,11 @@ function composer() {
     }
 
     busy = true;
+    const replying = dropOpenQuestions() > 0;           // typing an answer instead of picking still counts as one
     addMessage({ id: uid('m'), role: 'user', text: text || 'Turn this into tasks.', files: sent.map((f) => f.name) });
     reset();
     draw('end');
-    await ask(text || 'Turn this into tasks.', sent);
+    await ask(text || 'Turn this into tasks.', sent, { followUp: replying });
     busy = false;
     input.focus();
   }

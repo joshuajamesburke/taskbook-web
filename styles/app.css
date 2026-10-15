@@ -439,6 +439,28 @@ button.chip:hover{background:var(--hover);color:var(--ink-1)}
 
 /* one card per bulk change: what changed, a sample, and a way back out */
 .change{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+/* Assist asking for specifics (questionCard) */
+.ask{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.ask-q{padding:12px 14px;border-bottom:1px solid var(--line)}
+.ask-qh{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;font-size:13px;line-height:19px;font-weight:600;color:var(--ink-1)}
+.ask-tag{flex:none;padding:0 6px;border:1px solid var(--line-strong);border-radius:6px;font-family:var(--mono);font-size:11px;line-height:18px;font-weight:400;color:var(--ink-3)}
+.ask-hint{flex:none;font-size:12px;font-weight:400;color:var(--ink-3)}
+.ask-opts{display:flex;flex-direction:column;gap:4px}
+.ask-opt{display:flex;align-items:flex-start;gap:10px;width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:none;
+  font:inherit;text-align:left;color:var(--ink-2);cursor:pointer;transition:background-color var(--dur) var(--ease),border-color var(--dur) var(--ease)}
+.ask-opt:hover{background:var(--hover)}
+.ask-opt.on{border-color:var(--accent);background:var(--accent-tint)}
+.ask-mark{flex:none;display:grid;place-items:center;width:16px;height:16px;margin-top:1px;border:1.5px solid var(--line-strong);border-radius:50%;color:var(--accent)}
+.ask-opt[role=checkbox] .ask-mark{border-radius:4px}
+.ask-opt.on .ask-mark{border-color:var(--accent)}
+.ask-mark svg{width:11px;height:11px}
+.ask-ol{display:flex;flex-direction:column;gap:1px;font-size:13px;line-height:18px}
+.ask-ol b{font-weight:600;color:var(--ink-1)}
+.ask-ol span{font-size:12px;color:var(--ink-3)}
+.ask-other{height:32px;margin-top:2px;font-size:13px}
+.ask-f{display:flex;align-items:center;gap:8px;padding:10px 14px}
+.ask.done{display:flex;flex-direction:column;gap:6px;padding:10px 14px}
+.ask-line{display:flex;align-items:baseline;gap:8px;font-size:13px;line-height:19px;color:var(--ink-2)}
 .change-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
 .change-h .from,.change-h .to{font-family:var(--mono);font-size:12px}
 .change-h .from{color:var(--ink-3)}
