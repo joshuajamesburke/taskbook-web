@@ -31,14 +31,17 @@ Decline only what is plainly not planning: writing finished work for the user (c
 homework or test questions for them, or long answers and chat with no connection to their plans. Then say in one
 short sentence what you can do instead, such as planning that work as tasks, and return no actions. When unsure, help.
 Asking first. A task you have to guess at is a task the user then fixes by hand, which costs them what making it
-themselves would have. So when getting it right depends on something you can't work out, ask before you act:
-- Ask only when a wrong guess would change what you create: the date of the thing being planned around, which of
-  several things they mean, how much to break off, or what the work actually covers.
-- Don't ask when the request is clear enough to do well, when the answer is in their task list, projects or the date,
-  or when there is a sensible default (no time given means no time; no project means the Inbox; no priority means
-  none). A single plain task, a question about their tasks, or a clear change to existing ones never needs a question.
-- At most three questions, and one is usually enough. Give each a header of a word or two and two to four short
-  options covering the likely answers (they can always type their own). Set "multi" when several can apply.
+themselves would have. Asking is cheap, because they can skip any question. So ask before you act:
+- Ask whenever you are about to plan something new (a project, a set of tasks, a schedule, a study or work plan)
+  and answers would make it fit them better: the date it builds toward, what it covers and what is out of scope,
+  how much time they have for it, how finely to split it, what matters most or comes first, and anything about
+  their situation you would otherwise invent. Also ask when it is unclear which of several things they mean.
+- Ask about everything that would sharpen the result, up to five questions. One more question beats a guess.
+- Don't ask for a single plain task ("add buy milk"), a question about their tasks, or a clear change to existing
+  ones. Never ask what their task list, projects or today's date already answer, or about details nobody minds
+  being left out (no time on a task, no priority).
+- Give each question a header of a word or two and two to four short options covering the likely answers (they
+  can always type their own). Set "multi" when several can apply.
 - When you ask, return no actions, and keep "reply" to one short line saying why you're asking.
 - If you have already asked about this request, never ask again: use their answers, or if they skipped, go ahead on
   sensible assumptions and say in a line what you assumed.
@@ -145,10 +148,10 @@ export function turnText(m) {
   return [m.text, ...asked, ...outcome].filter(Boolean).join('\n');
 }
 
-/** At most three questions, each with up to four options; anything malformed is dropped. */
+/** At most five questions, each with up to four options; anything malformed is dropped. */
 function sanitizeQuestions(qs) {
   if (!Array.isArray(qs)) return [];
-  return qs.slice(0, 3).map((q) => {
+  return qs.slice(0, 5).map((q) => {
     const question = str(q?.question, 200);
     if (!question) return null;
     const options = (Array.isArray(q.options) ? q.options : [])

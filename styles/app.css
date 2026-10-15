@@ -441,6 +441,13 @@ button.chip:hover{background:var(--hover);color:var(--ink-1)}
 .change{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
 /* Assist asking for specifics (questionCard) */
 .ask{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.ask-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 0}
+.ask-tab{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border:1px solid var(--line);border-radius:6px;background:none;
+  font-family:var(--mono);font-size:11px;color:var(--ink-3);cursor:pointer;transition:border-color var(--dur) var(--ease),color var(--dur) var(--ease)}
+.ask-tab:hover{color:var(--ink-1)}
+.ask-tab.done{color:var(--ink-2)}
+.ask-tab.done svg{width:10px;height:10px;color:var(--accent)}
+.ask-tab.on{border-color:var(--accent);color:var(--ink-1)}
 .ask-q{padding:12px 14px;border-bottom:1px solid var(--line)}
 .ask-qh{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;font-size:13px;line-height:19px;font-weight:600;color:var(--ink-1)}
 .ask-tag{flex:none;padding:0 6px;border:1px solid var(--line-strong);border-radius:6px;font-family:var(--mono);font-size:11px;line-height:18px;font-weight:400;color:var(--ink-3)}

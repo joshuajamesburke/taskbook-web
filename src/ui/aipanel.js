@@ -252,9 +252,11 @@ function undoCard(m) {
 }
 
 /* ---- asking for specifics before making anything ----
-   Like a coding assistant checking before it acts: a few questions with options to pick, room to type
-   your own, and Skip, which lets it go ahead on its best guess. Picks are kept on the message, so a
-   redraw (or another device) shows them where they were left. */
+   Like a coding assistant checking before it acts: one question at a time, with a tab for each so you
+   can see how many there are and jump about. Picking a single answer moves on to the next; Next leaves
+   one unanswered, Skip all lets it go ahead on its best guess, and Continue on the last sends what you
+   gave. Picks and the current question are kept on the message, so a redraw (or another device) shows
+   them where they were left. */
 function questionCard(m) {
   if (m.status !== 'asking') {
     const lines = m.status === 'answered'
@@ -263,44 +265,69 @@ function questionCard(m) {
     return el('div', { class: 'ask done' }, ...lines);
   }
   const picks = m.picks ||= m.questions.map(() => ({ chosen: [], other: '' }));
+  const n = m.questions.length;
+  const step = Math.min(m.step || 0, n - 1);
+  const last = step === n - 1;
+  const q = m.questions[step], p = picks[step];
   const card = el('div', { class: 'ask' });
   const redraw = () => { save(); card.replaceWith(questionCard(m)); };
-  const answered = () => picks.some((p) => p.chosen.length || p.other.trim());
-  const go = el('button', { class: 'btn sm accent-fill', disabled: !answered(), onClick: () => answer(m, true) }, 'Continue');
-  m.questions.forEach((q, i) => {
-    const p = picks[i];
-    const other = el('input', {
-      class: 'inp ask-other', value: p.other, placeholder: q.options.length ? 'Something else…' : 'Your answer', 'aria-label': `${q.question} Your own answer`,
-      onInput: (e) => {
-        p.other = e.target.value;
-        if (!q.multi && p.other.trim() && p.chosen.length) { p.chosen = []; card.querySelectorAll(`[data-q="${i}"]`).forEach((b) => { b.classList.remove('on'); b.setAttribute('aria-checked', 'false'); }); }
-        go.disabled = !answered();
-      },
-      onKeydown: (e) => { if (e.key === 'Enter' && answered()) { e.preventDefault(); answer(m, true); } },
-    });
-    card.append(el('div', { class: 'ask-q' },
-      el('div', { class: 'ask-qh' },
-        q.header ? el('span', { class: 'ask-tag' }, q.header) : null,
-        el('span', { class: 'grow' }, q.question),
-        q.multi ? el('span', { class: 'ask-hint' }, 'Pick any') : null),
-      el('div', { class: 'ask-opts', role: q.multi ? 'group' : 'radiogroup', 'aria-label': q.question },
-        ...q.options.map((o, j) => {
-          const on = p.chosen.includes(j);
-          return el('button', {
-            type: 'button', class: 'ask-opt' + (on ? ' on' : ''), role: q.multi ? 'checkbox' : 'radio', 'aria-checked': String(on), 'data-q': String(i),
-            onClick: () => {
-              if (q.multi) p.chosen = on ? p.chosen.filter((x) => x !== j) : [...p.chosen, j];
-              else { p.chosen = on ? [] : [j]; p.other = ''; }
-              redraw();
-            },
-          }, el('span', { class: 'ask-mark' }, on ? icon('check') : null),
-          el('span', { class: 'ask-ol' }, el('b', {}, o.label), o.description ? el('span', {}, o.description) : null));
-        }),
-        other)));
+  const goTo = (i) => { m.step = i; redraw(); };
+  const has = (x) => x.chosen.length > 0 || !!x.other.trim();
+  const answered = () => picks.some(has);
+
+  if (n > 1) card.append(el('div', { class: 'ask-tabs', role: 'tablist', 'aria-label': 'Questions' },
+    ...m.questions.map((x, i) => el('button', {
+      type: 'button', role: 'tab', class: 'ask-tab' + (i === step ? ' on' : '') + (has(picks[i]) ? ' done' : ''),
+      'aria-selected': String(i === step), onClick: () => goTo(i),
+    }, has(picks[i]) ? icon('check') : null, x.header || `Question ${i + 1}`))));
+
+  const go = el('button', {
+    class: 'btn sm accent-fill', disabled: last && !answered(),
+    onClick: () => (last ? answer(m, true) : goTo(step + 1)),
+  }, last ? 'Continue' : 'Next');
+  const other = el('input', {
+    class: 'inp ask-other', value: p.other, placeholder: q.options.length ? 'Something else…' : 'Your answer', 'aria-label': `${q.question} Your own answer`,
+    onInput: (e) => {
+      p.other = e.target.value;
+      if (!q.multi && p.other.trim() && p.chosen.length) {
+        p.chosen = [];
+        card.querySelectorAll('.ask-opt.on').forEach((b) => { b.classList.remove('on'); b.setAttribute('aria-checked', 'false'); });
+      }
+      go.disabled = last && !answered();
+    },
+    onKeydown: (e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      if (!last) goTo(step + 1);
+      else if (answered()) answer(m, true);
+    },
   });
+  card.append(el('div', { class: 'ask-q' },
+    el('div', { class: 'ask-qh' },
+      n === 1 && q.header ? el('span', { class: 'ask-tag' }, q.header) : null,
+      el('span', { class: 'grow' }, q.question),
+      q.multi ? el('span', { class: 'ask-hint' }, 'Pick any') : null),
+    el('div', { class: 'ask-opts', role: q.multi ? 'group' : 'radiogroup', 'aria-label': q.question },
+      ...q.options.map((o, j) => {
+        const on = p.chosen.includes(j);
+        return el('button', {
+          type: 'button', class: 'ask-opt' + (on ? ' on' : ''), role: q.multi ? 'checkbox' : 'radio', 'aria-checked': String(on),
+          onClick: () => {
+            if (q.multi) p.chosen = on ? p.chosen.filter((x) => x !== j) : [...p.chosen, j];
+            else {
+              p.chosen = on ? [] : [j]; p.other = '';
+              if (!on && !last) m.step = step + 1;             // one answer to give: on to the next
+            }
+            redraw();
+          },
+        }, el('span', { class: 'ask-mark' }, on ? icon('check') : null),
+        el('span', { class: 'ask-ol' }, el('b', {}, o.label), o.description ? el('span', {}, o.description) : null));
+      }),
+      other)));
   card.append(el('div', { class: 'ask-f' },
-    el('span', { class: 'muted small grow' }, 'Or skip, and I’ll go with my best guess.'),
-    el('button', { class: 'btn sm ghost', onClick: () => answer(m, false) }, 'Skip'),
+    el('span', { class: 'muted small grow' }, n > 1 ? `${step + 1} of ${n}` : 'Or skip, and I’ll go with my best guess.'),
+    el('button', { class: 'btn sm ghost', onClick: () => answer(m, false) }, n > 1 ? 'Skip all' : 'Skip'),
+    step > 0 ? el('button', { class: 'btn sm ghost', onClick: () => goTo(step - 1) }, 'Back') : null,
     go));
   return card;
 }
@@ -309,7 +336,7 @@ async function answer(m, gave) {
   if (busy || m.status !== 'asking') return;
   m.status = gave ? 'answered' : 'skipped';
   if (gave) m.answers = m.questions.map((q, i) => [...m.picks[i].chosen.map((j) => q.options[j].label), m.picks[i].other.trim()].filter(Boolean).join(', ') || null);
-  delete m.picks;
+  delete m.picks; delete m.step;
   save(); draw();
   busy = true;
   await ask(gave ? 'Those are my answers. Go ahead.' : 'Skip the questions and go ahead.', [], { followUp: true });
@@ -319,7 +346,7 @@ async function answer(m, gave) {
 /** A question card left unanswered when something else is sent stops waiting. Returns how many did. */
 function dropOpenQuestions() {
   let n = 0;
-  for (const m of activeThread()?.messages || []) if (m.status === 'asking') { m.status = 'dropped'; delete m.picks; n++; }
+  for (const m of activeThread()?.messages || []) if (m.status === 'asking') { m.status = 'dropped'; delete m.picks; delete m.step; n++; }
   return n;
 }
 

@@ -73,12 +73,13 @@ it created, if nothing has been put in it since. Anything from an attached file,
 than 10 changes waits for approval (`needsApproval`) — that is the defence against instructions hidden
 in a PDF, so don't loosen it. PDFs and images go to the model natively as attachments; text files are
 inlined as quoted material. **Ask asks before it guesses**: a task made on a wrong guess costs the user what making
-it would have, so when the result hinges on something it can't work out (a date to plan around, which thing is
-meant, how much to cover) the model returns up to three `questions` with options instead of actions, and the panel
-shows them as a card with picks, a free-text answer, Skip and Continue. The answers (or the skip) go back as a
-follow-up turn that may not ask again (`noQuestions`; `sanitizeQuestions` drops any it sends), so the user is never
-asked twice, and typing a reply instead of picking counts as answering. It must not quiz: a clear request, an
-answer in the task list, or a sensible default means no question. Documents never ask.
+it would have, and any question can be skipped, so whenever it is about to plan something new it returns up to five
+`questions` with options instead of actions (the user asked for it to ask often, and to ask more, since skipping
+is free). The panel shows them one at a time with a tab each: a pick moves on, Next leaves one unanswered, Skip all
+goes ahead on its best guess, Continue sends. The answers (or the skip) go back as a follow-up turn that may not
+ask again (`noQuestions`; `sanitizeQuestions` drops any it sends), so a request is never asked about twice, and
+typing a reply instead of picking counts as answering. A single plain task, a question about their tasks, a clear
+change to existing ones, or anything the task list already answers gets no question. Documents never ask.
 Assist should be generous: anything to do with the user's work, studies, plans or
 schedule is in scope, including planning and short advice. Only what plainly isn't planning (finished code,
 essays or articles, homework answers, unrelated chat) is declined, by the system prompt and, for the shared key,
