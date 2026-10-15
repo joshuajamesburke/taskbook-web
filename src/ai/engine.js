@@ -3,7 +3,8 @@
    Resolves the `fix` descriptors produced by critique.js into real
    mutations (or into a UI request the panel handles).
    --------------------------------------------------------------- */
-import { state, getTask, addTask, snapshot, save, emit, logActivity, projectFamilyTasks, capacityForDay } from '../store.js';
+import { state, getTask, addTask, deleteTask, snapshot, save, emit, logActivity, projectFamilyTasks, capacityForDay } from '../store.js';
+import { applyActions, summarize } from './chat.js';
 import { today, addDays, fmtDate, sum, sortBy, parseYmd } from '../util.js';
 import { planSchedule, applyPlan, urgency } from './schedule.js';
 import { inferDuration, rewriteVague, boundScope } from './coach.js';
@@ -28,6 +29,7 @@ export function applyFix(fix) {
     case 'decompose':   return { ok: true, ui: 'decompose', payload };
     case 'openTask':    return { ok: true, ui: 'openTask', payload };
     case 'triage':      return { ok: true, ui: 'triage', payload };
+    case 'editProject': return { ok: true, ui: 'editProject', payload };
     case 'review':      return { ok: true, ui: 'review', payload };
     case 'rewriteVague':
       return { ok: true, ui: 'rewrite', payload: { items: (payload.taskIds || []).map(getTask).filter(Boolean).map((t) => ({ taskId: t.id, ...rewriteVague(t) })) } };
@@ -131,6 +133,41 @@ export function applyFix(fix) {
       if (t) t.dependsOn = (t.dependsOn || []).filter((d) => d !== depId);
       commit('Broke dependency cycle');
       return { ok: true, message: `Removed “${getTask(depId)?.content}” as a blocker of “${t?.content}”. Check that this is the link that was wrong — the loop is gone either way, but only you know which direction was real.` };
+    }
+
+    case 'merge': {
+      snapshot('merge duplicates');
+      let n = 0;
+      for (const [x, y] of payload.pairs || []) {
+        const a = getTask(x), b = getTask(y);
+        if (!a || !b) continue;
+        // the older task stays, and takes in whatever the other one adds
+        const [keep, drop] = (a.createdAt || 0) <= (b.createdAt || 0) ? [a, b] : [b, a];
+        if (drop.description && drop.description !== keep.description) keep.description = [keep.description, drop.description].filter(Boolean).join('\n\n');
+        keep.labels = [...new Set([...(keep.labels || []), ...(drop.labels || [])])];
+        keep.comments = [...(keep.comments || []), ...(drop.comments || [])];
+        if (!keep.due && drop.due) keep.due = drop.due;
+        if (!keep.deadline && drop.deadline) keep.deadline = drop.deadline;
+        keep.duration = Math.max(keep.duration || 0, drop.duration || 0) || null;
+        keep.priority = Math.min(keep.priority || 4, drop.priority || 4);
+        for (const t of state.tasks) {
+          if (t.parentId === drop.id) t.parentId = keep.id;
+          if (t.dependsOn?.includes(drop.id)) t.dependsOn = [...new Set(t.dependsOn.map((d) => (d === drop.id ? keep.id : d)))].filter((d) => d !== t.id);
+        }
+        deleteTask(drop.id, { cascade: false });
+        n++;
+      }
+      commit(`Merged ${n} duplicate${n === 1 ? '' : 's'}`);
+      return { ok: true, message: `Merged ${n} pair${n === 1 ? '' : 's'}. Each keeps the older task, with the other’s notes, labels and dates folded in.` };
+    }
+
+    case 'actions': {
+      // The reviewer's own suggestion, already held to add/update/complete on real ids by critique.js.
+      // A new task with no project of its own joins the project under review.
+      const acts = (payload.actions || []).map((a) => (a.type === 'add' && !a.project && !a.parentId && payload.projectName ? { ...a, project: payload.projectName } : a));
+      const res = applyActions(acts);
+      const said = summarize(res);
+      return { ok: true, message: `${said.charAt(0).toUpperCase()}${said.slice(1)}.` };
     }
 
     case 'autoSchedule': {

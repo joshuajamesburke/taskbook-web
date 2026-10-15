@@ -74,14 +74,14 @@ function build() {
   threadEl = el('div', { class: 'ai-thread' });
   node.append(threadEl, composer());
   document.body.append(node);
-  draw();
+  draw(lastAnswer() || 'end');
   enter(node);
 }
 
 function startNewThread() {
   if (activeThread()?.messages.length) newThread();
   else if (!activeThread()) newThread();
-  save(); draw();
+  save(); draw('end');
 }
 
 function historyMenu(anchor) {
@@ -93,7 +93,7 @@ function historyMenu(anchor) {
     ...threads.slice(0, 12).map((t) => ({
       label: t.title || 'Untitled',
       right: relTime(t.at),
-      onClick: () => { state.chat.activeId = t.id; save(); draw(); },
+      onClick: () => { state.chat.activeId = t.id; save(); draw(lastAnswer() || 'end'); },
     })),
     threads.length ? { sep: true } : null,
     threads.length ? {
@@ -101,7 +101,7 @@ function historyMenu(anchor) {
       onClick: async () => {
         const t = activeThread();
         if (t && await confirmDialog({ title: 'Delete conversation?', message: 'This removes the thread from every device you sync with.', confirmLabel: 'Delete', danger: true })) {
-          deleteThread(t.id); draw();
+          deleteThread(t.id); draw(lastAnswer() || 'end');
         }
       },
     } : null,
@@ -109,12 +109,24 @@ function historyMenu(anchor) {
 }
 
 /* ============================ the thread ============================ */
-function draw() {
+/* Redraw the thread. `to` says where to look afterwards: 'end' for a question just sent, so the
+   thinking dots are in view; a message id for an answer that has arrived, so its question sits at
+   the top and a long report reads downward instead of opening at its last card; nothing for a
+   card's own buttons, which leave the reader where they were. */
+function draw(to) {
   const t = activeThread();
   const msgs = t?.messages || [];
+  const was = threadEl.scrollTop;
   threadEl.replaceChildren(...(msgs.length ? msgs.map(message) : [emptyThread()]));
-  threadEl.scrollTop = threadEl.scrollHeight;
+  if (to === 'end') threadEl.scrollTop = threadEl.scrollHeight;
+  else if (to) {
+    const i = msgs.findIndex((m) => m.id === to);
+    const from = i > 0 && msgs[i - 1].role === 'user' ? msgs[i - 1].id : to;
+    const n = threadEl.querySelector(`[data-msg="${from}"]`);
+    threadEl.scrollTop = n ? n.getBoundingClientRect().top - threadEl.getBoundingClientRect().top + threadEl.scrollTop - 8 : threadEl.scrollHeight;
+  } else threadEl.scrollTop = was;
 }
+const lastAnswer = () => [...(activeThread()?.messages || [])].reverse().find((m) => m.role === 'assistant' && !m.thinking)?.id;
 
 function emptyThread() {
   return el('div', { class: 'ai-empty' },
@@ -136,7 +148,7 @@ function withHighlight(text) {
 
 function message(m) {
   if (m.role === 'user') {
-    return el('div', { class: 'msg you' }, m.text,
+    return el('div', { class: 'msg you', 'data-msg': m.id }, m.text,
       m.files?.length ? el('div', { class: 'msg-files' }, ...m.files.map((n) => el('span', { class: 'chip' }, icon('file'), n))) : null);
   }
   const body = el('div', { class: 'body' });
@@ -151,7 +163,7 @@ function message(m) {
     if (report) body.append(renderReport(report));
     if (m.pick) body.append(taskPicker((id) => runCommand('/breakdown', { taskId: id }), typeof m.pick === 'string' ? m.pick : ''));
   }
-  return el('div', { class: 'msg bot' }, el('span', { class: 'mark', 'aria-hidden': 'true' }), body);
+  return el('div', { class: 'msg bot', 'data-msg': m.id }, el('span', { class: 'mark', 'aria-hidden': 'true' }), body);
 }
 
 /* ---- the change summary card ---- */
@@ -287,7 +299,7 @@ async function runCommand(cmdName, ctx = {}) {
   if (!activeThread()) newThread();
   addMessage({ id: uid('m'), role: 'user', text: cmdName + (ctx.text ? ' ' + ctx.text : '') });
   const msg = addMessage({ id: uid('m'), role: 'assistant', thinking: labelFor(cmdName) });
-  draw();
+  draw('end');
   try {
     const res = await command.run({ ...ctx, projectId: ctx.projectId ?? currentProjectId() });
     Object.assign(msg, { thinking: null, text: res.text, note: res.note || null, change: res.change || null, pick: res.pick || false });
@@ -295,7 +307,7 @@ async function runCommand(cmdName, ctx = {}) {
   } catch (e) {
     Object.assign(msg, { thinking: null, error: e.message || String(e) });
   }
-  save(); draw();
+  save(); draw(msg.id);
 }
 
 const labelFor = (cmd) => ({
@@ -307,13 +319,13 @@ const currentProjectId = () => (state.ui.view?.type === 'project' ? state.ui.vie
 
 async function ask(text, sent) {
   if (!chatReady()) {
-    addMessage({ id: uid('m'), role: 'assistant', text: 'Questions in your own words need a model. Sign in, or add your own key in Settings → Assistant. The `/` commands work without one.' });
-    save(); draw(); return;
+    const m = addMessage({ id: uid('m'), role: 'assistant', text: 'Questions in your own words need a model. Sign in, or add your own key in Settings → Assistant. The `/` commands work without one.' });
+    save(); draw(m.id); return;
   }
   const t = activeThread();
   const history = t.messages.filter((m) => !m.thinking && !m.error).map((m) => ({ role: m.role, text: m.text || '' }));
   const msg = addMessage({ id: uid('m'), role: 'assistant', thinking: 'Thinking' });
-  draw();
+  draw('end');
   try {
     const { reply, actions } = await askAssistant(history, text, sent);
     Object.assign(msg, { thinking: null, text: reply || 'I couldn’t find anything to do there.', actions, keep: actions.map(() => true) });
@@ -331,7 +343,7 @@ async function ask(text, sent) {
   } catch (e) {
     Object.assign(msg, { thinking: null, error: e.message || String(e) });
   }
-  save(); draw();
+  save(); draw(msg.id);
 }
 
 /* ============================ composer ============================
@@ -501,7 +513,7 @@ function composer() {
     busy = true;
     addMessage({ id: uid('m'), role: 'user', text: text || 'Turn this into tasks.', files: sent.map((f) => f.name) });
     reset();
-    draw();
+    draw('end');
     await ask(text || 'Turn this into tasks.', sent);
     busy = false;
     input.focus();
@@ -593,7 +605,7 @@ function reviewReport(host, res, project, label) {
 }
 
 function findingCard(f, project) {
-  const card = el('div', { class: 'card2' },
+  const card = el('div', { class: 'card2' + (f.done || f.dismissed ? ' resolved' : '') },
     el('div', { class: 'c2h' },
       el('span', { class: 'sev ' + f.severity }),
       el('span', { class: 'grow' }, f.title),
@@ -610,19 +622,27 @@ function findingCard(f, project) {
     card.append(ev);
   }
   const foot = el('div', { class: 'c2f' });
+  // The finding objects live in the report for the session, so what was done here survives a redraw.
+  const settle = (key, value) => { f[key] = value; card.replaceWith(findingCard(f, project)); };
+  if (f.done || f.dismissed) {
+    foot.append(el('span', { class: 'muted small grow' }, f.done ? `Done. ${f.done}` : 'Dismissed.'));
+    card.append(foot);
+    return card;
+  }
   if (f.fix) foot.append(el('button', {
     class: 'btn sm assist', onClick: () => {
       const r = applyFix(f.fix);
       if (r.ui === 'decompose') return runCommand('/breakdown', { taskId: r.payload.taskId });
       if (r.ui === 'schedule') return runCommand('/timeblock', { projectId: project?.id });
       if (r.ui === 'openTask') return openDetail(r.payload.taskId);
+      if (r.ui === 'editProject') return import('./sidebar.js').then((mod) => mod.projectModal(getProject(r.payload.projectId)));
       if (r.ui === 'rewrite') return rewriteModal(r.payload.items);
       if (r.ui === 'triage') return triageModal(r.payload);
       if (r.ui === 'review') return staleModal(r.payload.taskIds);
-      if (r.message) toastUndo(r.message);
+      if (r.message) { toastUndo(r.message); settle('done', r.message); }
     },
   }, icon('zap'), f.fix.label));
-  foot.append(el('button', { class: 'btn sm ghost', onClick: () => { card.style.opacity = '.4'; card.querySelectorAll('button').forEach((b) => { b.disabled = true; }); } }, 'Dismiss'));
+  foot.append(el('button', { class: 'btn sm ghost', onClick: () => settle('dismissed', true) }, 'Dismiss'));
   card.append(foot);
   return card;
 }

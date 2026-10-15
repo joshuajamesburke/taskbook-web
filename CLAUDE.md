@@ -293,6 +293,13 @@ the preview for per-item editing. Every bulk change must be undoable, and a card
 recent change. `openAI(name, ctx)` still accepts the old tab names — `ALIASES` maps them onto commands,
 so existing call sites keep working.
 
+When an answer arrives the thread scrolls to put its question at the top, so a long report reads downward;
+`draw('end')` is only for the thinking dots, and a card's own buttons leave the scroll alone. **Every plan-review
+finding carries a one-click fix** (`fix` descriptors resolved by `applyFix` in `engine.js`): the model's own
+findings suggest theirs as actions held to Ask's closed set, minus deletions, and a card that has been fixed or
+dismissed says so for the rest of the session. A new kind of finding needs a fix too, even if it only opens the
+place to change it.
+
 **Picking a command is a two-step.** The menu narrows as you type (a letter or two matches only the
 command itself; three or more also reach its title and description). Tab, Enter or a click locks the top
 match in as a **lime-outlined chip** — typing `/brief` in full and pressing space does the same — and the

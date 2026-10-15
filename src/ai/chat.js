@@ -124,7 +124,9 @@ const str = (v, max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, m
 const prio = (v) => ([1, 2, 3, 4].includes(Number(v)) ? Number(v) : undefined);
 const minutes = (v) => (Number.isFinite(Number(v)) && Number(v) >= 5 ? Math.min(1440, Math.round(Number(v))) : undefined);
 
-/** Whatever the model sent, keep only well-formed actions that refer to tasks that exist. */
+/** Whatever the model sent, keep only well-formed actions that refer to tasks that exist. The plan review's
+    suggested fixes go through it too. */
+export function sanitizeActions(actions) { return sanitize(actions); }
 function sanitize(actions) {
   if (!Array.isArray(actions)) return [];
   const out = [];

@@ -13,6 +13,7 @@
 import { state, getTask, childrenOf, blockers, dependents, findCycles, projectFamilyTasks, capacityForDay } from '../store.js';
 import { today, addDays, dayDiff, parseYmd, sum, uniq, groupBy, fmtDate, fmtDur } from '../util.js';
 import { llmReady, provider, askJSON, serializeTasks } from './llm.js';
+import { sanitizeActions } from './chat.js';
 import { estimateMinutes, detectArchetype } from './decompose.js';
 
 let seq = 0;
@@ -54,7 +55,8 @@ export function structuralPass(tasks, scope = {}) {
         severity: 'low', category: 'estimate', code: 'no-slack',
         title: 'The plan consumes almost all available time',
         why: `Work fills ${Math.round((demand / capacity) * 100)}% of capacity before ${fmtDate(horizon)}. There is no room for the illness, the interruption, or the task that turns out to be twice as hard — and one of those always happens.`,
-        fix: null,
+        // freeing back to 85% of capacity is the slack the rule asks for
+        fix: { kind: 'triage', label: 'Show what could move', payload: { taskIds: leaves.map((t) => t.id), overBy: Math.round(demand - capacity * 0.85) } },
       }));
     }
   }
@@ -288,7 +290,7 @@ export function structuralPass(tasks, scope = {}) {
       title: `${dups.length} pair${dups.length > 1 ? 's' : ''} of near-identical tasks`,
       why: 'Duplicates double-count effort in the estimate and split the work so neither copy is ever finished. Merge them or make the difference explicit in the wording.',
       evidence: dups.slice(0, 4).map(([a, b]) => ({ taskId: a.id, text: `“${trim(a.content)}” ≈ “${trim(b.content)}”` })),
-      fix: null,
+      fix: { kind: 'merge', label: dups.length > 1 ? 'Merge each pair' : 'Merge them', payload: { pairs: dups.map(([a, b]) => [a.id, b.id]) } },
     }));
   }
 
@@ -372,10 +374,10 @@ export function reasoningPass(texts) {
   const seen = new Set();
   for (const f of FALLACIES) {
     const hits = [];
-    for (const { text, taskId, source } of texts) {
+    for (const { text, taskId, projectId, source } of texts) {
       if (!text) continue;
       const m = String(text).match(f.re);
-      if (m) hits.push({ taskId, text: highlight(text, m[0]), source, phrase: m[0] });
+      if (m) hits.push({ taskId, projectId, text: highlight(text, m[0]), source, phrase: m[0] });
     }
     if (!hits.length || seen.has(f.code)) continue;
     seen.add(f.code);
@@ -385,7 +387,10 @@ export function reasoningPass(texts) {
       why: f.why,
       detail: `Triggered by: “${hits[0].phrase.trim()}”`,
       evidence: hits.slice(0, 4),
-      fix: hits[0].taskId ? { kind: 'openTask', label: 'Open the task', payload: { taskId: hits[0].taskId } } : null,
+      // the wording is the user's to change, so the fix is to open it where it can be reworded
+      fix: hits[0].taskId ? { kind: 'openTask', label: 'Reword the task', payload: { taskId: hits[0].taskId } }
+        : hits[0].projectId ? { kind: 'editProject', label: hits[0].source === 'project name' ? 'Rename the project' : 'Reword the goal', payload: { projectId: hits[0].projectId } }
+        : null,
     }));
   }
   return out;
@@ -410,8 +415,8 @@ export async function critique(scope = {}) {
 
   const structural = structuralPass(tasks, { project });
   const texts = [
-    ...(project?.goal ? [{ text: project.goal, source: 'project goal' }] : []),
-    ...(project?.name ? [{ text: project.name, source: 'project name' }] : []),
+    ...(project?.goal ? [{ text: project.goal, source: 'project goal', projectId: project.id }] : []),
+    ...(project?.name ? [{ text: project.name, source: 'project name', projectId: project.id }] : []),
     ...tasks.flatMap((t) => [
       { text: t.content, taskId: t.id, source: 'task' },
       ...(t.description ? [{ text: t.description, taskId: t.id, source: 'description' }] : []),
@@ -539,9 +544,12 @@ async function critiqueViaLLM(project, tasks, already) {
       already.length ? `Findings already reported — do NOT repeat these:\n${already.map((f) => '- ' + f.title).join('\n')}` : '',
       '',
       'Report up to 5 further flaws that a careful reviewer would raise and the list above misses. Judgement about domain reality is welcome: a step that is missing because of how this kind of work actually goes, an ordering that will not survive contact, an assumption the plan depends on but never states.',
+      'For each finding, add "fix" when a concrete change to the task list would resolve it: a button label of a few words saying what it does ("Add a testing step", "Move the launch to Friday") and the actions that do it. Only add, update or complete tasks, using the ids above; never delete. Leave "fix" out when only the user can judge it.',
     ].filter(Boolean).join('\n'),
-    schemaHint: '{"findings":[{"title":string,"why":string,"severity":"high"|"med"|"low","category":"structure"|"estimate"|"dependency"|"scope"|"reasoning"|"risk","taskIds":string[]}]}',
-    maxTokens: 2200, temperature: 0.5,
+    schemaHint: '{"findings":[{"title":string,"why":string,"severity":"high"|"med"|"low","category":"structure"|"estimate"|"dependency"|"scope"|"reasoning"|"risk","taskIds":string[],'
+      + '"fix"?:{"label":string,"actions":[{"type":"add","content":string,"due"?:"YYYY-MM-DD","duration"?:minutes,"priority"?:1|2|3|4,"parentId"?:string}'
+      + '|{"type":"update","id":string,"content"?:string,"due"?:"YYYY-MM-DD"|null,"duration"?:minutes,"priority"?:1|2|3|4}|{"type":"complete","id":string}]}}]}',
+    maxTokens: 3200, temperature: 0.5,
   });
   return (res.findings || []).map((f) => F({
     severity: ['high', 'med', 'low'].includes(f.severity) ? f.severity : 'med',
@@ -549,8 +557,18 @@ async function critiqueViaLLM(project, tasks, already) {
     title: String(f.title || '').slice(0, 160), why: String(f.why || ''),
     evidence: (f.taskIds || []).map((id) => getTask(id)).filter(Boolean).slice(0, 4).map((t) => ({ taskId: t.id, text: t.content })),
     fromLLM: true,
-    fix: (f.taskIds || []).length === 1 && getTask(f.taskIds[0]) ? { kind: 'openTask', label: 'Open the task', payload: { taskId: f.taskIds[0] } } : null,
+    fix: llmFix(f, project),
   }));
+}
+
+/** The reviewer's suggested fix, held to what Ask may do (no deletions) and checked against real ids. */
+function llmFix(f, project) {
+  const actions = sanitizeActions(f.fix?.actions).filter((a) => a.type !== 'delete');
+  if (actions.length) {
+    const label = typeof f.fix.label === 'string' && f.fix.label.trim() ? f.fix.label.trim().slice(0, 40) : 'Apply the fix';
+    return { kind: 'actions', label, payload: { actions, projectName: project?.name } };
+  }
+  return (f.taskIds || []).length === 1 && getTask(f.taskIds[0]) ? { kind: 'openTask', label: 'Open the task', payload: { taskId: f.taskIds[0] } } : null;
 }
 
 export { FALLACIES };
