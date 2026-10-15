@@ -4,7 +4,7 @@
 import { $, el, clamp } from './util.js';
 import { rubber, reduced } from './ui/motion.js';
 import { state, load, save, emit, subscribe } from './store.js';
-import { seed } from './seed.js';
+import { blank, demo } from './seed.js';
 import { renderSidebar } from './ui/sidebar.js';
 import { renderMain } from './ui/views.js';
 import { renderDetail } from './ui/detail.js';
@@ -24,7 +24,7 @@ export function applyTheme(theme) {
 }
 
 /* ------------------------------ boot ------------------------------ */
-if (!load()) seed();
+if (!load()) blank();
 applyTheme(state.settings.theme);
 
 const sidebar = $('#sidebar'), topbar = $('#topbar'), view = $('#view'), detail = $('#detail'), app = $('#app');
@@ -211,4 +211,4 @@ async function autoReview() {
 }
 
 /* ------------------------ diagnostics ------------------------ */
-window.taskbook = { state, save, emit, sync, todoist };
+window.taskbook = { state, save, emit, sync, todoist, demo };

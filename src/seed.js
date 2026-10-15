@@ -1,11 +1,28 @@
 /* ---------------------------------------------------------------
-   seed.js — demo dataset.
-   Deliberately imperfect: the launch project contains real planning
-   flaws and rhetorical tells so the review engine has something
-   genuine to find on first run.
+   seed.js — what a new account starts with, and the demo dataset.
+   A new account gets an empty Inbox and nothing else. The demo is no
+   longer loaded for anyone: it is kept because the landing page's
+   figures were taken from it, and `taskbook.demo()` in the console
+   loads it into a browser with nothing to lose. It is deliberately
+   imperfect: the launch project contains real planning flaws and
+   rhetorical tells so the review engine has something genuine to find.
    --------------------------------------------------------------- */
-import { state, addProject, addSection, addTask, addLabel, addFilter } from './store.js';
+import { state, addProject, addSection, addTask, addLabel, addFilter, applyPersisted, snapshot, save, emit } from './store.js';
 import { today, addDays, uid } from './util.js';
+
+/** A new account: just the Inbox. */
+export function blank() {
+  addProject({ name: 'Inbox', color: 'sky', inbox: true, order: -1 });
+  state.ui.view = { type: 'today' };
+}
+
+/** Replace everything in this browser with the demo (and the account's copy too, when signed in). */
+export function demo() {
+  snapshot('load the demo');
+  applyPersisted({});
+  seed();
+  save(); emit();
+}
 
 export function seed() {
   const T = today();

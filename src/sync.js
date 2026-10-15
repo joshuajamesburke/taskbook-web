@@ -151,7 +151,10 @@ async function reconcile(user) {
     if (!row || (linked && meta.dirty)) return await push();
 
     const cloudAt = Date.parse(row.updated_at);
-    if (!linked) {
+    // Only ask when this browser has work of its own: a new account's empty Inbox on a second device
+    // just takes the account's copy, and offering to keep it instead would offer to wipe the account.
+    const ownWork = state.tasks.length || state.projects.some((p) => !p.inbox) || state.labels.length || state.filters.length;
+    if (!linked && ownWork) {
       const pick = await chooseCopy(row);
       if (pick === null) return await signOut();
       if (pick === 'local') return await push();

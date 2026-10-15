@@ -14,7 +14,8 @@ node serve.mjs
 ```
 
 Then open <http://localhost:4173/app> for the app (<http://localhost:4173> is the landing page). Data lives
-in `localStorage`; the app seeds a demo workspace on first run.
+in `localStorage`; a new account starts with an empty Inbox. To try everything on sample data, run
+`taskbook.demo()` in the browser console (it replaces what is in that browser).
 
 ---
 
@@ -190,7 +191,7 @@ src/
   nlp.js             quick-add parser
   recur.js           recurrence rules
   filters.js         filter query language (lexer + recursive-descent parser)
-  seed.js            demo workspace
+  seed.js            a new account's empty Inbox, and the demo workspace
   ai/
     decompose.js     archetype detection + step templates
     critique.js      structural pass + reasoning pass
@@ -203,7 +204,7 @@ src/
                      palette, assistant panel, settings, shortcuts
 ```
 
-The demo workspace ships with a deliberately flawed launch project — over
+The demo workspace (`taskbook.demo()`) has a deliberately flawed launch project — over
 capacity, big unsplit tasks, a missing rollback plan, and a goal written with a
 sunk-cost appeal, a false dilemma and a "we just need to". The review finds all
 of it.

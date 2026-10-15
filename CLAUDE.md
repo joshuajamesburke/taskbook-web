@@ -96,7 +96,8 @@ Other pieces worth knowing: `nlp.js` parses quick-add text ("tomorrow at 2pm for
 - Uploads are debounced 1.5s behind `onSave`; a `taskbook.sync` meta entry tracks `{userId, dirty, cloudAt}`
   so edits made offline push on the next load.
 - `apiKey` and per-device layout are stripped before upload.
-- Never overwrite either side silently: first sign-in on a browser with existing tasks asks which copy wins.
+- Never overwrite either side silently: first sign-in on a browser with work of its own asks which copy wins.
+  A browser with only a new account's empty Inbox takes the account's copy without asking.
 - Redirect URLs in Supabase → Authentication must include the scheme, and `https://taskbook.me/app` (sign-ins
   return to the page they started on). If it is missing, Supabase falls back to the Site URL and the
   landing's head script forwards the session on to `/app`. A bare hostname in **Site URL**
@@ -216,7 +217,8 @@ or a sign-in is coming back: new visitors meet the landing page, never the gate 
   the app's real CSS on DOM that `src/landing/kit.js` builds to match the app's markup; when a component's
   markup or class names change in the app, change `kit.js` with it or the page drifts.
 - Every value shown (counts, durations, schedules, parser pills) was taken from the app run against the
-  seed, and every string is the app's own. Keep it that way: the page promises what the app does.
+  demo workspace (`seed()` in `seed.js`; `taskbook.demo()` in the console loads it, since new accounts start
+  with an empty Inbox), and every string is the app's own. Keep it that way: the page promises what the app does.
 - `engine.js` drives everything from scroll: a pinned section's progress is how far through its height you
   are; below 900px nothing pins and each demo plays once on a clock as it arrives; with reduced motion
   everything is drawn finished, so no scene may end on a half-faded state. Demos are `aria-hidden` and
