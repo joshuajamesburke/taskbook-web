@@ -9,7 +9,7 @@
 import { addDays, clamp, fmtDate, fmtDur, fmtTime, sortBy, sum, today } from '../util.js';
 import { parseDatePhrase } from '../nlp.js';
 import {
-  state, getTask, getProject, addTask, updateTask, deleteTask, childrenOf,
+  state, getTask, getProject, addTask, updateTask, deleteTask, deleteProject, childrenOf,
   addSection, snapshot, save, emit, logActivity, inbox, projectFamilyTasks,
 } from '../store.js';
 import {
@@ -50,6 +50,10 @@ export function undoChange(change) {
     const t = getTask(snap.id);
     if (t) Object.assign(t, snap);
     else state.tasks.push(snap);
+  }
+  // Projects the change made go too, unless something has been put in them since.
+  for (const id of change.undo?.projects || []) {
+    if (getProject(id) && !state.tasks.some((t) => t.projectId === id) && !state.projects.some((p) => p.parentId === id)) deleteProject(id);
   }
   change.undone = true;
   save(); emit();

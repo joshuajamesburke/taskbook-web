@@ -67,12 +67,16 @@ it re-exports everything and resolves `fix` descriptors into real mutations. Kee
 **Ask** (`ai/chat.js` + `ui/chat.js`) is the conversational assistant — the first Assist tab, and what
 Assist opens outside a project. Each turn sends a compact task list (`buildContext`, trimmed to 400 by
 relevance) plus earlier turns, and gets back `{reply, actions}`. **The model only proposes**: `sanitize`
-keeps a closed set of actions (`add`, `update`, `complete`, `delete`) that refer to real task ids, and
-`applyActions` applies them as one `snapshot`. Anything from an attached file, any deletion, or more
+keeps a closed set of actions (`add`, `update`, `complete`, `delete`, and `project` to create one) that refer
+to real task ids, and `applyActions` applies them as one `snapshot`; a change's Undo also removes any project
+it created, if nothing has been put in it since. Anything from an attached file, any deletion, or more
 than 10 changes waits for approval (`needsApproval`) — that is the defence against instructions hidden
 in a PDF, so don't loosen it. PDFs and images go to the model natively as attachments; text files are
-inlined as quoted material. Off-topic requests are declined by the system prompt and, for the shared key,
-by a `GUARD` the Worker prepends server-side, so the browser can't remove it.
+inlined as quoted material. Assist should be generous: anything to do with the user's work, studies, plans or
+schedule is in scope, including planning and short advice. Only what plainly isn't planning (finished code,
+essays or articles, homework answers, unrelated chat) is declined, by the system prompt and, for the shared key,
+by a `GUARD` the Worker prepends server-side, so the browser can't remove it. Both say "when unsure, help": the
+user found the stricter version refusing ordinary requests like making a project, so don't tighten it again.
 
 Other pieces worth knowing: `nlp.js` parses quick-add text ("tomorrow at 2pm for 90m every other friday"),
 `filters.js` implements the Todoist-style filter query language, `recur.js` handles recurrence.

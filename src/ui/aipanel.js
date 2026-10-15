@@ -267,6 +267,7 @@ function actionCard(m) {
           const res = applyActions(picked);
           const created = state.tasks.filter((t) => t.aiMeta?.at && Date.now() - t.aiMeta.at < 3000).map((t) => t.id);
           m.undo.created = created;
+          m.undo.projects = res.projects;
           m.status = 'applied'; m.result = res;
           save(); draw(); toastUndo(`Assistant ${summarize(res)}`);
         },
@@ -322,6 +323,7 @@ async function ask(text, sent) {
         msg.undo = { created: [], before: before(actions.filter((a) => a.id).map((a) => a.id)) };
         msg.result = applyActions(actions);
         msg.undo.created = state.tasks.filter((x) => x.aiMeta?.at && Date.now() - x.aiMeta.at < 3000).map((x) => x.id);
+        msg.undo.projects = msg.result.projects;
         msg.status = 'applied';
         toastUndo(`Assistant ${summarize(msg.result)}`);
       }
