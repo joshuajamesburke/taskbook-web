@@ -44,7 +44,8 @@ export async function askJSON(opts) {
   if (mem) opts = { ...opts, prompt: `${mem}\n\n${opts.prompt}` };
   try {
     const ask = { shared: askShared, gemini: askGemini, claude: askClaude }[p];
-    const out = extractJSON(await ask(opts));
+    let out = extractJSON(await ask(opts));
+    if (state.settings.doubleCheck && opts.check !== false && worthChecking(out)) out = await doubleCheck(ask, opts, out);
     llmStatus.lastError = null; llmStatus.at = Date.now(); llmStatus.provider = p;
     return out;
   } catch (e) {
@@ -160,6 +161,60 @@ async function askGemini({ system, prompt, schemaHint, maxTokens = 2000, tempera
   // A thinking model can spend the whole budget before answering; the caller falls back to the local engine.
   if (!text) throw new Error(`Gemini returned no text (${candidate?.finishReason || 'no candidates'})`);
   return text;
+}
+
+/* ---------------- double-checking ----------------
+   With Settings → Assistant → Double-check on, an answer that changes or creates something is only a
+   draft: a second call reviews it against the request, the user's notes, the dates and their real pace,
+   and returns it corrected, with a line for each change. What comes back goes through the same
+   validation as any answer, so the review can't loosen anything; a review that fails keeps the draft.
+   Plain answers and question cards aren't checked, so a question costs one call, not two. */
+export const reviewLog = [];                    // read by the panel to say what a check changed
+const stageListeners = new Set();
+export const onStage = (fn) => { stageListeners.add(fn); return () => stageListeners.delete(fn); };
+
+const NOT_WORK = new Set(['questions', 'remember', 'forget']);
+const worthChecking = (out) => !out.questions?.length
+  && Object.entries(out).some(([k, v]) => !NOT_WORK.has(k) && Array.isArray(v) && v.length);
+
+const CRITIC = `You are double-checking a draft answer from Taskbook's assistant before the user sees it. Check it hard,
+the way a careful colleague would, and fix what is wrong:
+- Does it do what the user actually asked, all of it, and nothing they didn't ask for?
+- Are dates right against today's date, and do times fit their working hours and busy calendar?
+- Do estimates match how long their tasks really take, where that is given?
+- Does it follow every note under "About this user"?
+- Are task titles concrete next actions? Does anything duplicate a task they already have?
+- Does it use only ids that exist, and keep to the schema?
+- Is something they would obviously need missing, or is anything vague or wrong?
+Return the corrected answer in exactly the same JSON shape as the draft, adding "_changes": a list of short
+sentences, one per change, written to the user ("Moved the practice test to Thursday, since the test is on
+Friday."). If the draft is already right, return it as it is with "_changes": []. Never add deletions the user
+didn't ask for, and never add questions the draft didn't have.`;
+
+async function doubleCheck(ask, opts, draft) {
+  stageListeners.forEach((f) => f('Double-checking'));
+  try {
+    const raw = await ask({
+      ...opts,
+      system: CRITIC,
+      schemaHint: `${opts.schemaHint || 'the same JSON shape as the draft'} plus "_changes": [string]`,
+      prompt: [
+        'Instructions the draft was written under:', '<<<', String(opts.system || '').slice(0, 12000), '>>>',
+        'Input it was given:', '<<<', String(opts.prompt || '').slice(0, 40000), '>>>',
+        'The draft:', JSON.stringify(draft),
+      ].join('\n'),
+      temperature: 0.2,
+      maxTokens: (opts.maxTokens || 1600) + 400,
+    });
+    const checked = extractJSON(raw);
+    const changes = (Array.isArray(checked._changes) ? checked._changes : []).map((c) => String(c).slice(0, 200)).filter(Boolean).slice(0, 8);
+    delete checked._changes;
+    reviewLog.push({ at: Date.now(), changes });
+    return { ...draft, ...checked };              // whatever the reviewer left out keeps the draft's version
+  } catch (e) {
+    reviewLog.push({ at: Date.now(), changes: [], failed: e.message || String(e) });
+    return draft;
+  }
 }
 
 export function extractJSON(text) {

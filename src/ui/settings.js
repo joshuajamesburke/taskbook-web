@@ -132,6 +132,11 @@ export function openSettings(tab = 'general') {
         el('input', { type: 'checkbox', checked: s.autoCritique, onChange: (e) => { s.autoCritique = e.target.checked; commit(); } }),
         el('span', { class: 'small' }, 'Surface high-severity plan problems without being asked'))),
 
+      field('Double-check', el('label', { class: 'flex clickable' },
+        el('input', { type: 'checkbox', checked: s.doubleCheck, onChange: (e) => { s.doubleCheck = e.target.checked; commit(); } }),
+        el('span', { class: 'small' }, 'Have Assist check its own work before showing it')),
+        'A second pass reviews anything that changes your tasks against what you asked, your memory, the dates and how long things really take, and fixes what it finds. Answers take a few seconds longer, and on Taskbook’s model each checked answer uses two of your 25 daily calls.'),
+
       el('div', { class: 'hr' }),
       field('Memory', memoryList(),
         'What Assist knows about how you work. Every answer follows it. Assist adds to it when you say “remember…”, when it notices a habit, or when you answer one of its questions, and you can change or delete anything here.'),

@@ -28,6 +28,7 @@ const DEFAULT_SETTINGS = {
   autoCritique: true,
   learn: true,              // Assist may note habits it notices, from corrections and follow-ups, in its memory
   askActuals: true,         // now and then, ask how long a finished task really took
+  doubleCheck: false,       // a second model call reviews and corrects any answer that changes tasks
   showCompleted: false,
   smartSort: true,
   todoistProjects: [],      // project ids mirrored to Todoist
