@@ -2,11 +2,12 @@
    settings.js — preferences, working hours, AI provider, data.
    --------------------------------------------------------------- */
 import { el, icon, DOW, fmtDur, hhmmToMin, relTime, colorOf } from '../util.js';
-import { state, save, emit, resetAll, inbox, projectTree } from '../store.js';
+import { state, save, emit, resetAll, inbox, projectTree, addNote, updateNote, removeNote } from '../store.js';
 import { modal, toast, confirmDialog, segmented } from './shell.js';
 import { sync, signIn, renderGoogleButton, signOut, onSyncChange } from '../sync.js';
 import { todoist, connectTodoist, disconnectTodoist, setTodoistProject, flushTodoist, onTodoistChange } from '../todoist.js';
 import { CLAUDE_MODELS, GEMINI_MODELS, testProvider, llmStatus, sharedLimit } from '../ai/llm.js';
+import { calibration } from '../ai/engine.js';
 import { gcal, connectGcal, disconnectGcal, syncGcal, preloadGis, onGcalChange, needsOwnClientId, busyStatus, recheckEvents } from '../gcal.js';
 
 export function openSettings(tab = 'general') {
@@ -130,7 +131,48 @@ export function openSettings(tab = 'general') {
       field('Automatic review', el('label', { class: 'flex clickable' },
         el('input', { type: 'checkbox', checked: s.autoCritique, onChange: (e) => { s.autoCritique = e.target.checked; commit(); } }),
         el('span', { class: 'small' }, 'Surface high-severity plan problems without being asked'))),
+
+      el('div', { class: 'hr' }),
+      field('Memory', memoryList(),
+        'What Assist knows about how you work. Every answer follows it. Assist adds to it when you say “remember…”, when it notices a habit, or when you answer one of its questions, and you can change or delete anything here.'),
+      field('Learning', el('label', { class: 'flex clickable' },
+        el('input', { type: 'checkbox', checked: s.learn, onChange: (e) => { s.learn = e.target.checked; commit(); } }),
+        el('span', { class: 'small' }, 'Learn from how I use Assist: changes I make to the tasks it creates, and follow-ups I keep asking for')),
+        'Off, Assist only remembers what you tell it to, and asks no questions about how you work.'),
+      field('Time check-ins', el('label', { class: 'flex clickable' },
+        el('input', { type: 'checkbox', checked: s.askActuals, onChange: (e) => { s.askActuals = e.target.checked; commit(); } }),
+        el('span', { class: 'small' }, 'Now and then, ask how long a finished task really took')),
+        'At most twice a day. The answers tune the estimates Assist gives you.'),
     );
+  }
+
+  function memoryList() {
+    const notes = state.memory.notes;
+    const SOURCE = { told: 'You said', noticed: 'Noticed', asked: 'You answered' };
+    const wrap = el('div', { class: 'mem-list' });
+    for (const n of notes) {
+      const text = el('input', {
+        class: 'inp', value: n.text, 'aria-label': 'Memory note',
+        onChange: (e) => { if (e.target.value.trim()) updateNote(n.id, e.target.value); else { removeNote(n.id); draw(); } },
+      });
+      wrap.append(el('div', { class: 'mem-row' }, text,
+        el('span', { class: 'mem-src' }, SOURCE[n.source] || ''),
+        el('button', { class: 'iconbtn xs', title: 'Forget this', 'aria-label': 'Forget this', onClick: () => { removeNote(n.id); draw(); } }, icon('trash'))));
+    }
+    if (!notes.length) wrap.append(el('div', { class: 'hint' }, 'Nothing yet. Tell Assist “remember that…”, or add a note below.'));
+    wrap.append(el('input', {
+      class: 'inp', placeholder: 'Add a note, like “I do focused work best before noon”', 'aria-label': 'Add a memory note',
+      onKeydown: (e) => { if (e.key === 'Enter' && e.target.value.trim()) { addNote(e.target.value, 'told'); draw(); } },
+    }));
+    const cal = calibration();
+    if (cal) wrap.append(el('div', { class: 'hint' }, `Time check-ins so far (real time against the estimate): ${cal}.`));
+    if (notes.length) wrap.append(el('div', {}, el('button', {
+      class: 'btn sm ghost', onClick: async () => {
+        if (!(await confirmDialog({ title: 'Forget everything?', message: 'Assist loses every note about how you work. Your tasks aren’t touched.', confirmLabel: 'Forget all', danger: true }))) return;
+        state.memory.notes = []; commit(); draw();
+      },
+    }, 'Forget everything')));
+    return wrap;
   }
 
   function account() {

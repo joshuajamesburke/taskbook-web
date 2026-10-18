@@ -13,6 +13,7 @@ import { datePickerMenu, priorityMenu, labelMenu, projectMenu, durationMenu, ene
 import { addRow } from './composer.js';
 import { openDetail } from './detail.js';
 import { openAI } from './aipanel.js';
+import { maybeAskActual } from './nudge.js';
 
 export function taskRow(t, opts = {}) {
   const kids = sortBy(childrenOf(t.id), (x) => x.order);
@@ -159,6 +160,7 @@ export function completeTask(id, { advance = false } = {}) {
       flush();
     });
     toastUndo(recurring ? `Completed — next up ${fmtDate(getTask(id)?.due?.date)}` : `Completed “${trunc(cur.content)}”`);
+    if (!recurring) setTimeout(() => maybeAskActual(id), 900);   // after the completion toast has landed
   }, reduced() ? 160 : BEAT));
 }
 

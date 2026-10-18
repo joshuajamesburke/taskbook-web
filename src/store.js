@@ -26,6 +26,8 @@ const DEFAULT_SETTINGS = {
   geminiKey: '',
   geminiModel: 'gemini-3.5-flash-lite',
   autoCritique: true,
+  learn: true,              // Assist may note habits it notices, from corrections and follow-ups, in its memory
+  askActuals: true,         // now and then, ask how long a finished task really took
   showCompleted: false,
   smartSort: true,
   todoistProjects: [],      // project ids mirrored to Todoist
@@ -41,6 +43,7 @@ export const state = {
   tasks: [], projects: [], sections: [], labels: [], filters: [],
   activity: [], settings: { ...DEFAULT_SETTINGS },
   chat: { threads: [], activeId: null },   // Assist conversations; they ride along to the cloud
+  memory: { notes: [], lastPrefAt: 0 },    // what Assist knows about how this user works; sent with every model call
   ui: {
     view: { type: 'today' },      // {type:'today'|'inbox'|'upcoming'|'project'|'label'|'filter'|'search'|'stats'|'completed'|'graph', id?, q?}
     selectedTask: null,
@@ -119,6 +122,7 @@ export function deleteThread(id) {
 /** Everything that survives a reload. */
 export const persisted = () => ({
   chat: state.chat,
+  memory: state.memory,
   tasks: state.tasks, projects: state.projects, sections: state.sections,
   labels: state.labels, filters: state.filters, activity: state.activity.slice(-400),
   settings: state.settings,
@@ -130,6 +134,7 @@ export function applyPersisted(d) {
     labels: d.labels || [], filters: d.filters || [], activity: d.activity || [],
     settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) },
     chat: d.chat && Array.isArray(d.chat.threads) ? d.chat : { threads: [], activeId: null },
+    memory: d.memory && Array.isArray(d.memory.notes) ? d.memory : { notes: [], lastPrefAt: 0 },
   });
   if (state.settings.aiMode === 'api') state.settings.aiMode = 'claude';   // the setting predates the Gemini option
   // Nobody who never touched the setting should be stuck on the old default.
@@ -257,10 +262,48 @@ export function addTask(data = {}, { silent = false } = {}) {
     aiMeta: null,
     ...data,
   };
+  // What Assist set, so a later edit by the user can be read as a correction it should learn from.
+  if (t.aiMeta?.generated && !t.aiMeta.orig) t.aiMeta = { ...t.aiMeta, orig: taskShape(t) };
   state.tasks.push(t);
   if (!silent) { logActivity('add', `Added “${t.content}”`, { taskId: t.id }); save(); emit(); }
   return t;
 }
+/** The parts of a task a correction is about: what it says, when, how long, how urgent, where. */
+export const taskShape = (t) => ({
+  content: t.content, date: t.due?.date || null, time: t.due?.time || null,
+  duration: t.duration || null, priority: t.priority || 4, projectId: t.projectId,
+});
+
+/* ---------------- Assist's memory ---------------- */
+const MAX_NOTES = 30;
+/** source: 'told' (the user said so), 'noticed' (Assist saw a pattern), 'asked' (an answer to its question). */
+export function addNote(text, source = 'told') {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  if (!clean) return null;
+  const notes = state.memory.notes;
+  if (notes.some((n) => n.text.toLowerCase() === clean.toLowerCase())) return null;
+  const note = { id: uid('n'), text: clean, source, at: Date.now() };
+  notes.push(note);
+  // Full: the oldest thing it noticed goes first, since what the user said outranks what was inferred.
+  while (notes.length > MAX_NOTES) {
+    const i = notes.findIndex((n) => n.source === 'noticed');
+    notes.splice(i >= 0 ? i : 0, 1);
+  }
+  save(); emit();
+  return note;
+}
+export function updateNote(id, text) {
+  const n = state.memory.notes.find((x) => x.id === id);
+  const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  if (!n || !clean) return;
+  n.text = clean; n.at = Date.now();
+  save(); emit();
+}
+export function removeNote(id) {
+  state.memory.notes = state.memory.notes.filter((n) => n.id !== id);
+  save(); emit();
+}
+
 export function updateTask(id, patch, { silent = false } = {}) {
   const t = getTask(id); if (!t) return null;
   Object.assign(t, patch);

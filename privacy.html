@@ -28,7 +28,7 @@
 
 <main class="lp-doc" id="main">
   <h1 class="lp-h2">Privacy</h1>
-  <span class="lp-updated">Last updated 8 October 2026</span>
+  <span class="lp-updated">Last updated 18 October 2026</span>
 
   <p class="lp-body">Taskbook is a task manager that runs in your browser. You sign in so your tasks can follow you
     between devices, and every connection to another service beyond that is optional and switched on by you.</p>
@@ -42,9 +42,9 @@
   <h2>What is stored, and where</h2>
   <table>
     <tr><th>What</th><th>Where it lives</th></tr>
-    <tr><td>Tasks, projects, labels, settings and Assist conversations</td><td>Your browser’s local storage, on your device</td></tr>
+    <tr><td>Tasks, projects, labels, settings, Assist conversations and Assist’s memory</td><td>Your browser’s local storage, on your device</td></tr>
     <tr><td>Your email address</td><td>Supabase (Taskbook’s database host), to identify your account</td></tr>
-    <tr><td>A copy of your tasks, settings and conversations</td><td>Supabase, readable only by your account</td></tr>
+    <tr><td>A copy of all of that</td><td>Supabase, readable only by your account</td></tr>
     <tr><td>Google Calendar access, if you connect it</td><td>Supabase, readable only by Taskbook’s server</td></tr>
     <tr><td>API keys you paste in (Claude, Gemini, Todoist)</td><td>Your browser only. They are never uploaded, even when you’re signed in</td></tr>
   </table>
@@ -96,6 +96,13 @@
     that one message for the model to read, and Taskbook keeps only their names, in the conversation. Changes the
     assistant proposes are checked and applied by the app on your device. Anything from an attached file, any
     deletion, and any batch of more than ten changes waits for you to approve it.</p>
+  <p><strong>Assist’s memory.</strong> Assist keeps short notes about how you like to work: things you tell it to
+    remember, habits it notices, and your answers to its occasional questions. It also keeps how long finished tasks
+    really took, when you answer its check-in. Every request to the model carries these notes and that timing summary,
+    so its answers follow them. When you chat, each message also carries the changes you made to tasks Assist created
+    and your recent requests from other conversations, which is what it learns habits from. It never learns from a
+    turn with an attached file. You can see, edit and delete every note in Settings → Assistant, turn learning or the
+    check-ins off there, or forget everything at once.</p>
   <p>Free-tier Gemini usage can be used by Google to improve its products; paid Anthropic and Google API usage is
     not used to train models. Choose accordingly for sensitive work, or leave the assistant on-device.</p>
 

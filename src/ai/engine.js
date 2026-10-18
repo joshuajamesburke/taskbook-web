@@ -15,6 +15,7 @@ export { planSchedule, applyPlan, explainPlan, clearBlocks, loadProfile, freeSlo
 export { nextUp, dailyPlan, weeklyReview, projectHealth, extractTasks, rewriteVague, boundScope, inferDuration } from './coach.js';
 export { llmReady, provider, llmStatus, testProvider, CLAUDE_MODELS, GEMINI_MODELS, ATTACHMENT_TYPES } from './llm.js';
 export { askAssistant, applyActions, needsApproval, describe, summarize, chatReady, turnText } from './chat.js';
+export { applyMemory, memoryText, calibration } from './memory.js';
 
 /**
  * Execute a fix descriptor.

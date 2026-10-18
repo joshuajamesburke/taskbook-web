@@ -139,6 +139,7 @@ body.sb-resizing,body.sb-resizing *{cursor:col-resize!important;user-select:none
 .btn:hover{background:var(--hover)}
 .btn:active{background:var(--press)}
 .btn.sm{height:28px;padding:0 10px;gap:6px;font-size:13px}
+.btn.xs{height:24px;padding:0 var(--s-2);font-size:12px}
 .btn.sm svg{width:13px;height:13px}
 .btn.lg{height:44px;padding:0 var(--s-2) 0 14px;border-radius:var(--r);font-size:15px;font-weight:600}
 .btn.block{width:100%;justify-content:flex-start}
@@ -468,6 +469,19 @@ button.chip:hover{background:var(--hover);color:var(--ink-1)}
 .ask-f{display:flex;align-items:center;gap:8px;padding:10px 14px}
 .ask.done{display:flex;flex-direction:column;gap:6px;padding:10px 14px}
 .ask-line{display:flex;align-items:baseline;gap:8px;font-size:13px;line-height:19px;color:var(--ink-2)}
+.ask-line > svg{flex:none;width:13px;height:13px;align-self:center;color:var(--accent)}
+.ask.done .ask-line .btn{margin-left:auto}
+/* what Assist kept in memory, under a reply */
+.mem{display:flex;flex-direction:column;gap:4px;margin-top:2px}
+.mem-line{display:flex;align-items:center;gap:8px;min-height:26px;font-size:12px;line-height:17px;color:var(--ink-2)}
+.mem-line > svg{flex:none;width:13px;height:13px;color:var(--accent)}
+.mem-line.gone{color:var(--ink-3);text-decoration:line-through}
+.mem-line.gone > svg{color:var(--ink-3)}
+/* Settings → Assistant → Memory */
+.mem-list{display:flex;flex-direction:column;gap:6px}
+.mem-row{display:flex;align-items:center;gap:var(--s-2)}
+.mem-row .inp{flex:1;min-width:0}
+.mem-src{flex:none;width:84px;font-size:11px;color:var(--ink-3);text-align:right}
 .change-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
 .change-h .from,.change-h .to{font-family:var(--mono);font-size:12px}
 .change-h .from{color:var(--ink-3)}
@@ -739,6 +753,9 @@ input[type=file].inp{height:auto;padding:var(--s-2)}
 .toast .toast-action{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px}
 .toast .toast-dismiss{display:grid;place-items:center;width:32px;padding:0;color:var(--canvas);opacity:.6}
 .toast .toast-dismiss svg{width:14px;height:14px}
+.toast.nudge{flex-wrap:wrap;row-gap:0;max-width:min(620px,calc(100vw - 32px))}
+.toast.nudge .nudge-q{display:flex;align-items:center;gap:var(--s-2);margin-right:var(--s-1)}
+.toast.nudge .nudge-q svg{flex:none;width:14px;height:14px;opacity:.7}
 .toast button:hover{background:color-mix(in srgb,var(--canvas) 12%,transparent);opacity:1}
 
 .shortcut-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(224px,1fr));gap:var(--s-6)}

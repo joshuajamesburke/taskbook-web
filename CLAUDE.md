@@ -80,6 +80,16 @@ goes ahead on its best guess, Continue sends. The answers (or the skip) go back 
 ask again (`noQuestions`; `sanitizeQuestions` drops any it sends), so a request is never asked about twice, and
 typing a reply instead of picking counts as answering. A single plain task, a question about their tasks, a clear
 change to existing ones, or anything the task list already answers gets no question. Documents never ask.
+**Assist remembers** (`ai/memory.js`, `state.memory.notes`, synced): short notes about how the user works,
+from three sources: what they tell it ("remember…", source `told`), habits Ask notices (`noticed`), and answers
+to its occasional preference question (`asked`, at most one a day, saved straight to memory with no second call).
+`llm.js` puts the notes, plus the calibration from time check-ins (`t.actual`, asked by `ui/nudge.js` after an
+estimated task is finished, twice a day at most), at the top of **every** model prompt, so each command follows
+them. Ask alone also sees what it learns from: `corrections()` (fields the user changed on tasks Assist created,
+diffed against `aiMeta.orig`, which `addTask` records) and `recentRequests()` from other threads; it returns
+`remember`/`forget`, applied by `applyMemory` and shown under the reply with Forget. Never learn from a turn with
+an attachment, and notes are preferences: they can't loosen `needsApproval`. Settings → Assistant lists and edits
+them and holds the `learn` and `askActuals` switches. The privacy page describes all of this; keep it in step.
 Assist should be generous: anything to do with the user's work, studies, plans or
 schedule is in scope, including planning and short advice. Only what plainly isn't planning (finished code,
 essays or articles, homework answers, unrelated chat) is declined, by the system prompt and, for the shared key,

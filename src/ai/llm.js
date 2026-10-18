@@ -6,6 +6,7 @@
    --------------------------------------------------------------- */
 import { state } from '../store.js';
 import { sync, supabaseToken } from '../sync.js';
+import { memoryText } from './memory.js';
 
 const CLAUDE_ENDPOINT = 'https://api.anthropic.com/v1/messages';
 const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -37,6 +38,10 @@ export const llmStatus = { lastError: null, at: 0, provider: null };
 export async function askJSON(opts) {
   const p = provider();
   if (!p) throw new Error('LLM not configured');
+  // What Assist knows about the user rides at the top of every prompt, so each command follows it. The
+  // prompt, not the system text: the shared Worker trims the system text, and the notes must survive.
+  const mem = memoryText();
+  if (mem) opts = { ...opts, prompt: `${mem}\n\n${opts.prompt}` };
   try {
     const ask = { shared: askShared, gemini: askGemini, claude: askClaude }[p];
     const out = extractJSON(await ask(opts));

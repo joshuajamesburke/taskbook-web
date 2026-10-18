@@ -10,7 +10,7 @@
 import { el, icon, clear, fmtDate, fmtDur, fmtTime, relTime, today, sortBy, sum, uid } from '../util.js';
 import {
   state, getTask, getProject, updateTask, deleteTask, toggleTask, snapshot, save, emit,
-  activeThread, newThread, addMessage, deleteThread,
+  activeThread, newThread, addMessage, deleteThread, addNote, removeNote,
 } from '../store.js';
 import { menu, toast, toastUndo, md, ring, bar, emptyState, confirmDialog } from './shell.js';
 import { openDetail } from './detail.js';
@@ -20,7 +20,7 @@ import { rewriteModal, triageModal, staleModal } from './fixmodals.js';
 import { enter, leave } from './motion.js';
 import {
   applyFix, nextUp, provider, llmStatus, askAssistant, applyActions, needsApproval,
-  describe, summarize, chatReady, turnText, ATTACHMENT_TYPES,
+  describe, summarize, chatReady, turnText, applyMemory, ATTACHMENT_TYPES,
 } from '../ai/engine.js';
 
 const MAX_FILE = 10 * 1024 * 1024;
@@ -88,6 +88,7 @@ function historyMenu(anchor) {
   const threads = state.chat.threads;
   return menu(anchor, [
     { label: 'New chat', icon: 'pen', onClick: startNewThread },
+    { label: 'What Assist remembers', icon: 'brain', onClick: () => import('./settings.js').then((mod) => mod.openSettings('ai')) },
     threads.length ? { sep: true } : null,
     threads.length ? { header: 'Recent' } : null,
     ...threads.slice(0, 12).map((t) => ({
@@ -156,10 +157,12 @@ function message(m) {
   else if (m.error) body.append(el('div', { class: 'txt muted' }, `Couldn’t finish that: ${m.error}`));
   else {
     if (m.text) body.append(withHighlight(m.text));
+    if (m.memory) body.append(memoryLines(m));
     if (m.questions?.length) body.append(questionCard(m));
     if (m.change) body.append(changeCard(m));
     if (m.note) body.append(el('div', { class: 'txt note' }, m.note));
     if (m.actions?.length) body.append(actionCard(m));
+    if (m.preference) body.append(preferenceCard(m));
     const report = live.get(m.id);
     if (report) body.append(renderReport(report));
     if (m.pick) body.append(taskPicker((id) => runCommand('/breakdown', { taskId: id }), typeof m.pick === 'string' ? m.pick : ''));
@@ -332,6 +335,49 @@ function questionCard(m) {
   return card;
 }
 
+/* ---- what Assist kept in its memory, and the occasional question that adds to it ---- */
+function memoryLines(m) {
+  const host = el('div', { class: 'mem' });
+  for (const n of m.memory.added || []) {
+    host.append(el('div', { class: 'mem-line' + (n.gone ? ' gone' : '') }, icon('brain'),
+      el('span', { class: 'grow' }, n.gone ? 'Forgotten: ' : 'Remembered: ', `“${n.text}”`),
+      n.gone ? null : el('button', { class: 'btn xs ghost', onClick: () => { removeNote(n.id); n.gone = true; save(); draw(); } }, 'Forget')));
+  }
+  for (const text of m.memory.forgot || []) host.append(el('div', { class: 'mem-line gone' }, icon('brain'), el('span', { class: 'grow' }, `Forgot: “${text}”`)));
+  return host;
+}
+
+/* One question about how the user likes to work. The answer goes straight into memory, with no
+   second model call: the note is the question and what they said. */
+function preferenceCard(m) {
+  const p = m.preference;
+  if (p.status !== 'asking') {
+    return el('div', { class: 'ask done' }, el('div', { class: 'ask-line' + (p.status === 'saved' ? '' : ' muted') }, icon('brain'),
+      el('span', { class: 'grow' }, p.status === 'saved' ? `Saved to memory: ${p.answer}` : 'Skipped.'),
+      p.status === 'saved' ? el('button', { class: 'btn xs ghost', onClick: () => { removeNote(p.noteId); p.status = 'skipped'; save(); draw(); } }, 'Undo') : null));
+  }
+  const card = el('div', { class: 'ask' });
+  const settle = (answer) => {
+    if (answer) { const note = addNote(`${p.question} → ${answer}`, 'asked'); Object.assign(p, { status: 'saved', answer, noteId: note?.id }); }
+    else p.status = 'skipped';
+    save(); card.replaceWith(preferenceCard(m));
+  };
+  const other = el('input', {
+    class: 'inp ask-other', placeholder: 'Something else…', 'aria-label': `${p.question} Your own answer`,
+    onKeydown: (e) => { if (e.key === 'Enter' && e.target.value.trim()) { e.preventDefault(); settle(e.target.value.trim()); } },
+  });
+  card.append(el('div', { class: 'ask-q' },
+    el('div', { class: 'ask-qh' }, el('span', { class: 'ask-tag' }, p.header), el('span', { class: 'grow' }, p.question)),
+    el('div', { class: 'ask-opts', role: 'radiogroup', 'aria-label': p.question },
+      ...p.options.map((o) => el('button', { type: 'button', class: 'ask-opt', role: 'radio', 'aria-checked': 'false', onClick: () => settle(o) },
+        el('span', { class: 'ask-mark' }), el('span', { class: 'ask-ol' }, el('b', {}, o)))),
+      other)),
+    el('div', { class: 'ask-f' },
+      el('span', { class: 'muted small grow' }, 'So Assist plans this way for you from now on.'),
+      el('button', { class: 'btn sm ghost', onClick: () => settle(null) }, 'Skip')));
+  return card;
+}
+
 async function answer(m, gave) {
   if (busy || m.status !== 'asking') return;
   m.status = gave ? 'answered' : 'skipped';
@@ -428,12 +474,15 @@ async function ask(text, sent, { followUp = false } = {}) {
   const msg = addMessage({ id: uid('m'), role: 'assistant', thinking: 'Thinking' });
   draw('end');
   try {
-    const { reply, actions, questions } = await askAssistant(history, text, sent, { noQuestions: followUp });
+    const { reply, actions, questions, memory, preference } = await askAssistant(history, text, sent, { noQuestions: followUp });
+    const kept = applyMemory(memory);
+    if (kept.added.length || kept.forgot.length) msg.memory = { added: kept.added.map((n) => ({ id: n.id, text: n.text, source: n.source })), forgot: kept.forgot };
     if (questions.length) {
       Object.assign(msg, { thinking: null, text: reply || 'A quick check first, so this comes out right:', questions, status: 'asking' });
       save(); draw(msg.id); return;
     }
-    Object.assign(msg, { thinking: null, text: reply || 'I couldn’t find anything to do there.', actions, keep: actions.map(() => true) });
+    Object.assign(msg, { thinking: null, text: reply || (msg.memory ? 'Noted.' : 'I couldn’t find anything to do there.'), actions, keep: actions.map(() => true) });
+    if (preference) { msg.preference = { ...preference, status: 'asking' }; state.memory.lastPrefAt = Date.now(); }
     if (actions.length) {
       if (needsApproval(actions, sent.length > 0)) msg.status = 'pending';
       else {
