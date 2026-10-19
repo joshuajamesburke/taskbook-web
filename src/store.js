@@ -22,13 +22,13 @@ const DEFAULT_SETTINGS = {
   aiMode: 'shared',         // 'shared' (Taskbook's key) | 'local' | 'claude' | 'gemini'
   aiModeChosen: false,      // true once the user picks one, so the default can move without overriding them
   apiKey: '',
-  model: 'claude-opus-5',
+  model: 'claude-opus-5-5',
   geminiKey: '',
   geminiModel: 'gemini-3.5-flash-lite',
   autoCritique: true,
   learn: true,              // Assist may note habits it notices, from corrections and follow-ups, in its memory
   askActuals: true,         // now and then, ask how long a finished task really took
-  doubleCheck: false,       // a second model call reviews and corrects any answer that changes tasks
+  thinkMore: false,         // models reason longer, and a second call looks over any answer that changes tasks
   showCompleted: false,
   smartSort: true,
   todoistProjects: [],      // project ids mirrored to Todoist
@@ -141,6 +141,11 @@ export function applyPersisted(d) {
   // Nobody who never touched the setting should be stuck on the old default.
   if (!state.settings.aiModeChosen && state.settings.aiMode === 'local') state.settings.aiMode = 'shared';
   if (/^gemini-2\.5/.test(state.settings.geminiModel || '')) state.settings.geminiModel = DEFAULT_SETTINGS.geminiModel;
+  // Claude models that have been replaced map onto their successors
+  const NEWER = { 'claude-opus-5': 'claude-opus-5-5', 'claude-sonnet-5': 'claude-sonnet-5-5', 'claude-haiku-4-5-20251001': 'claude-haiku-5-5' };
+  if (NEWER[state.settings.model]) state.settings.model = NEWER[state.settings.model];
+  // "Double-check" became "Think harder"
+  if ('doubleCheck' in state.settings) { state.settings.thinkMore = state.settings.thinkMore || state.settings.doubleCheck; delete state.settings.doubleCheck; }
   Object.assign(state.ui, d.ui || {});
   state.ui.multiSelect = new Set();
 }

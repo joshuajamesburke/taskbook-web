@@ -20,7 +20,7 @@ import { rewriteModal, triageModal, staleModal } from './fixmodals.js';
 import { enter, leave } from './motion.js';
 import {
   applyFix, nextUp, provider, llmStatus, askAssistant, applyActions, needsApproval,
-  describe, summarize, chatReady, turnText, applyMemory, reviewLog, onStage, ATTACHMENT_TYPES,
+  describe, summarize, chatReady, turnText, applyMemory, ATTACHMENT_TYPES,
 } from '../ai/engine.js';
 
 const MAX_FILE = 10 * 1024 * 1024;
@@ -31,18 +31,6 @@ const TEXT_TYPES = ['text/plain', 'text/markdown', 'text/csv'];
 const live = new Map();
 
 let node = null, threadEl = null, input = null, files = [], busy = false, refreshChips = null, leaving = null;
-
-// While a draft is being double-checked, the thinking line says so.
-onStage((label) => {
-  let hit = false;
-  for (const m of activeThread()?.messages || []) if (m.thinking) { m.thinking = label; hit = true; }
-  if (hit && threadEl) draw();
-});
-/** What a double-check made of the answer just given, read from the calls made since `mark`. */
-function attachReview(msg, mark) {
-  const rv = reviewLog.slice(mark);
-  if (rv.length) msg.review = { changes: rv.flatMap((r) => r.changes).slice(0, 8), failed: rv.find((r) => r.failed)?.failed || null };
-}
 
 export function openAI(cmd = 'ask', ctx = {}) {
   const p = state.ui.aiPanel || {};
@@ -170,7 +158,6 @@ function message(m) {
   else {
     if (m.text) body.append(withHighlight(m.text));
     if (m.memory) body.append(memoryLines(m));
-    if (m.review) body.append(reviewLine(m));
     if (m.questions?.length) body.append(questionCard(m));
     if (m.change) body.append(changeCard(m));
     if (m.note) body.append(el('div', { class: 'txt note' }, m.note));
@@ -348,19 +335,6 @@ function questionCard(m) {
   return card;
 }
 
-/* ---- what a double-check changed ---- */
-function reviewLine(m) {
-  const r = m.review;
-  if (!r.changes.length) {
-    const why = /limit/i.test(r.failed || '') ? 'today’s assistant calls are used up' : 'the check didn’t come back';
-    return el('div', { class: 'checked' + (r.failed ? ' muted' : '') }, icon('shield'),
-      r.failed ? `Not double-checked: ${why}, so this is the first draft.` : 'Double-checked. Nothing needed changing.');
-  }
-  return el('details', { class: 'checked', open: !!m.reviewOpen, onToggle: (e) => { m.reviewOpen = e.target.open; } },
-    el('summary', {}, icon('shield'), `Double-checked: fixed ${r.changes.length} thing${r.changes.length > 1 ? 's' : ''}`, icon('chevronDown', 'chev')),
-    el('ul', {}, ...r.changes.map((c) => el('li', {}, c))));
-}
-
 /* ---- what Assist kept in its memory, and the occasional question that adds to it ---- */
 function memoryLines(m) {
   const host = el('div', { class: 'mem' });
@@ -473,10 +447,8 @@ async function runCommand(cmdName, ctx = {}) {
   addMessage({ id: uid('m'), role: 'user', text: cmdName + (ctx.text ? ' ' + ctx.text : '') });
   const msg = addMessage({ id: uid('m'), role: 'assistant', thinking: labelFor(cmdName) });
   draw('end');
-  const mark = reviewLog.length;
   try {
     const res = await command.run({ ...ctx, projectId: ctx.projectId ?? currentProjectId() });
-    attachReview(msg, mark);
     Object.assign(msg, { thinking: null, text: res.text, note: res.note || null, change: res.change || null, pick: res.pick || false });
     if (res.report) live.set(msg.id, res.report);
   } catch (e) {
@@ -501,10 +473,8 @@ async function ask(text, sent, { followUp = false } = {}) {
   const history = t.messages.filter((m) => !m.thinking && !m.error).map((m) => ({ role: m.role, text: turnText(m) }));
   const msg = addMessage({ id: uid('m'), role: 'assistant', thinking: 'Thinking' });
   draw('end');
-  const mark = reviewLog.length;
   try {
     const { reply, actions, questions, memory, preference } = await askAssistant(history, text, sent, { noQuestions: followUp });
-    attachReview(msg, mark);
     const kept = applyMemory(memory);
     if (kept.added.length || kept.forgot.length) msg.memory = { added: kept.added.map((n) => ({ id: n.id, text: n.text, source: n.source })), forgot: kept.forgot };
     if (questions.length) {
@@ -714,29 +684,13 @@ function composer() {
   }, label)));
   drawChips();
 
-  // Double-check on or off, right where you ask; Settings → Assistant holds the same switch.
-  const checkBtn = el('button', {
-    class: 'check-btn', type: 'button',
-    onClick: () => {
-      state.settings.doubleCheck = !state.settings.doubleCheck; save(); paintCheck();
-      toast(state.settings.doubleCheck ? 'Double-check on. Assist reviews anything that changes your tasks before showing it.' : 'Double-check off.');
-    },
-  }, icon('shield'), 'Check');
-  const paintCheck = () => {
-    const on = !!state.settings.doubleCheck;
-    checkBtn.classList.toggle('on', on);
-    checkBtn.setAttribute('aria-pressed', String(on));
-    checkBtn.title = on ? 'Double-check is on: a second pass reviews and corrects answers that change your tasks' : 'Turn on double-check: a second pass reviews and corrects answers that change your tasks';
-  };
-  paintCheck();
-  refreshChips = () => { drawChips(); paintCheck(); };
+  refreshChips = drawChips;
 
   box.append(cmdRow, input, el('div', { class: 'row' },
     el('button', { class: 'iconbtn lg', type: 'button', 'aria-label': 'Attach a file', title: 'Attach a PDF, image or text file', onClick: () => picker.click() }, icon('paperclip')),
     picker,
     slashBtn,
     hint,
-    checkBtn,
     el('button', { class: 'btn accent-fill', type: 'button', onClick: send }, 'Send')));
   wrap.append(chips, fileChips, box);
   setTimeout(() => input?.focus(), 30);

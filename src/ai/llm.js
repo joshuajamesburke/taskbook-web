@@ -11,7 +11,7 @@ import { memoryText } from './memory.js';
 const CLAUDE_ENDPOINT = 'https://api.anthropic.com/v1/messages';
 const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 
-export const CLAUDE_MODELS = ['claude-opus-5', 'claude-sonnet-5', 'claude-haiku-4-5-20251001'];
+export const CLAUDE_MODELS = ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'];
 export const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.8-flash'];
 
 /** Which provider is configured right now, or null for the on-device engine. */
@@ -45,7 +45,7 @@ export async function askJSON(opts) {
   try {
     const ask = { shared: askShared, gemini: askGemini, claude: askClaude }[p];
     let out = extractJSON(await ask(opts));
-    if (state.settings.doubleCheck && opts.check !== false && worthChecking(out)) out = await doubleCheck(ask, opts, out);
+    if (state.settings.thinkMore && opts.check !== false && worthChecking(out)) out = await secondLook(ask, opts, out);
     llmStatus.lastError = null; llmStatus.at = Date.now(); llmStatus.provider = p;
     return out;
   } catch (e) {
@@ -91,6 +91,7 @@ async function askShared({ system, prompt, schemaHint, maxTokens = 1600, tempera
     headers: { authorization: `Bearer ${jwt}`, 'content-type': 'application/json' },
     body: JSON.stringify({
       system: jsonInstruction(system, schemaHint), prompt, maxTokens, temperature,
+      think: state.settings.thinkMore ? 'high' : 'low',      // the Worker only accepts these two
       attachments: attachments.map(({ mimeType, data }) => ({ mimeType, data })),
     }),
   });
@@ -104,7 +105,14 @@ async function askShared({ system, prompt, schemaHint, maxTokens = 1600, tempera
   return data.text;
 }
 
-async function askClaude({ system, prompt, schemaHint, maxTokens = 2000, temperature = 0.4, attachments = [] }) {
+/* Current Claude models think adaptively and reject sampling settings (a temperature is a 400), so depth is
+   set with effort alone: each model's own default, or xhigh when the user has asked Assist to think harder.
+   Thinking comes out of max_tokens, so it gets the room the API recommends for a call that isn't streamed.
+   Opus and Sonnet also take the server-side fallback, which re-runs a request a model declines on one that
+   will answer it; Haiku doesn't offer it. */
+async function askClaude({ system, prompt, schemaHint, attachments = [] }) {
+  const model = CLAUDE_MODELS.includes(state.settings.model) ? state.settings.model : CLAUDE_MODELS[0];
+  const fallback = !model.startsWith('claude-haiku');
   const res = await fetch(CLAUDE_ENDPOINT, {
     method: 'POST',
     headers: {
@@ -112,11 +120,13 @@ async function askClaude({ system, prompt, schemaHint, maxTokens = 2000, tempera
       'x-api-key': state.settings.apiKey.trim(),
       'anthropic-version': '2023-06-01',
       'anthropic-dangerous-direct-browser-access': 'true',
+      ...(fallback ? { 'anthropic-beta': 'server-side-fallback-2026-07-01' } : {}),
     },
     body: JSON.stringify({
-      model: state.settings.model || CLAUDE_MODELS[0],
-      max_tokens: maxTokens,
-      temperature,
+      model,
+      max_tokens: 16000,
+      ...(state.settings.thinkMore ? { output_config: { effort: 'xhigh' } } : {}),
+      ...(fallback ? { fallbacks: 'default' } : {}),
       system: jsonInstruction(system, schemaHint),
       messages: [{
         role: 'user',
@@ -128,6 +138,8 @@ async function askClaude({ system, prompt, schemaHint, maxTokens = 2000, tempera
   });
   if (!res.ok) throw new Error(`Claude API ${res.status}: ${(await res.text()).slice(0, 200)}`);
   const data = await res.json();
+  if (data.stop_reason === 'refusal') throw new Error('Claude declined this request');
+  // thinking and fallback blocks come first; only the text blocks are the answer
   return (data.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
 }
 
@@ -147,10 +159,11 @@ async function askGemini({ system, prompt, schemaHint, maxTokens = 2000, tempera
       generationConfig: {
         temperature,
         // Thinking tokens come out of this budget, so leave headroom or the answer is truncated away.
-        maxOutputTokens: Math.max(maxTokens, 1024) + 2048,
+        maxOutputTokens: Math.max(maxTokens, 1024) + (s.thinkMore ? 8192 : 2048),
         responseMimeType: 'application/json',   // Gemini emits JSON natively rather than being asked to in the prompt
-        // 3.x models always think; LOW is the least every model in the list accepts (3.8 rejects MINIMAL).
-        thinkingConfig: { thinkingLevel: 'LOW' },
+        // 3.x models always think; LOW is the least every model in the list accepts (3.8 rejects MINIMAL),
+        // HIGH when the user has asked Assist to think harder.
+        thinkingConfig: { thinkingLevel: s.thinkMore ? 'HIGH' : 'LOW' },
       },
     }),
   });
@@ -163,22 +176,19 @@ async function askGemini({ system, prompt, schemaHint, maxTokens = 2000, tempera
   return text;
 }
 
-/* ---------------- double-checking ----------------
-   With Settings → Assistant → Double-check on, an answer that changes or creates something is only a
-   draft: a second call reviews it against the request, the user's notes, the dates and their real pace,
-   and returns it corrected, with a line for each change. What comes back goes through the same
-   validation as any answer, so the review can't loosen anything; a review that fails keeps the draft.
-   Plain answers and question cards aren't checked, so a question costs one call, not two. */
-export const reviewLog = [];                    // read by the panel to say what a check changed
-const stageListeners = new Set();
-export const onStage = (fn) => { stageListeners.add(fn); return () => stageListeners.delete(fn); };
-
+/* ---------------- thinking harder ----------------
+   With Settings → Assistant → Think harder on, every model reasons for longer (above), and an answer that
+   creates or changes something is only a draft: a second call looks it over against the request, the
+   user's notes, the dates and their real pace, and returns it corrected. Nothing about this shows in the
+   conversation; the answer is simply better. What comes back goes through the same validation as any
+   answer, so the second look can't loosen anything, and if it fails the draft stands. Plain answers and
+   question cards don't get one, so a question costs one call, not two. */
 const NOT_WORK = new Set(['questions', 'remember', 'forget']);
 const worthChecking = (out) => !out.questions?.length
   && Object.entries(out).some(([k, v]) => !NOT_WORK.has(k) && Array.isArray(v) && v.length);
 
-const CRITIC = `You are double-checking a draft answer from Taskbook's assistant before the user sees it. Check it hard,
-the way a careful colleague would, and fix what is wrong:
+const SECOND_LOOK = `You are checking a draft answer from Taskbook's assistant before the user sees it. Check it hard, the
+way a careful colleague would, and fix what is wrong:
 - Does it do what the user actually asked, all of it, and nothing they didn't ask for?
 - Are dates right against today's date, and do times fit their working hours and busy calendar?
 - Do estimates match how long their tasks really take, where that is given?
@@ -186,33 +196,23 @@ the way a careful colleague would, and fix what is wrong:
 - Are task titles concrete next actions? Does anything duplicate a task they already have?
 - Does it use only ids that exist, and keep to the schema?
 - Is something they would obviously need missing, or is anything vague or wrong?
-Return the corrected answer in exactly the same JSON shape as the draft, adding "_changes": a list of short
-sentences, one per change, written to the user ("Moved the practice test to Thursday, since the test is on
-Friday."). If the draft is already right, return it as it is with "_changes": []. Never add deletions the user
-didn't ask for, and never add questions the draft didn't have.`;
+Return the corrected answer in exactly the same JSON shape as the draft. If it is already right, return it as
+it is. Never add deletions the user didn't ask for, and never add questions the draft didn't have.`;
 
-async function doubleCheck(ask, opts, draft) {
-  stageListeners.forEach((f) => f('Double-checking'));
+async function secondLook(ask, opts, draft) {
   try {
-    const raw = await ask({
+    const checked = extractJSON(await ask({
       ...opts,
-      system: CRITIC,
-      schemaHint: `${opts.schemaHint || 'the same JSON shape as the draft'} plus "_changes": [string]`,
+      system: SECOND_LOOK,
       prompt: [
         'Instructions the draft was written under:', '<<<', String(opts.system || '').slice(0, 12000), '>>>',
         'Input it was given:', '<<<', String(opts.prompt || '').slice(0, 40000), '>>>',
         'The draft:', JSON.stringify(draft),
       ].join('\n'),
       temperature: 0.2,
-      maxTokens: (opts.maxTokens || 1600) + 400,
-    });
-    const checked = extractJSON(raw);
-    const changes = (Array.isArray(checked._changes) ? checked._changes : []).map((c) => String(c).slice(0, 200)).filter(Boolean).slice(0, 8);
-    delete checked._changes;
-    reviewLog.push({ at: Date.now(), changes });
-    return { ...draft, ...checked };              // whatever the reviewer left out keeps the draft's version
-  } catch (e) {
-    reviewLog.push({ at: Date.now(), changes: [], failed: e.message || String(e) });
+    }));
+    return { ...draft, ...checked };              // whatever the check left out keeps the draft's version
+  } catch {
     return draft;
   }
 }

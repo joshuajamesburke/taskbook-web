@@ -236,9 +236,10 @@ async function assistant(request, env) {
       }],
       generationConfig: {
         temperature: Math.min(1, Math.max(0, Number(body.temperature) || 0.4)),
-        maxOutputTokens: Math.min(MAX_OUTPUT, Number(body.maxTokens) || 1600) + 2048,   // headroom for thinking
+        // Thinking comes out of the output budget; "think harder" (Settings → Assistant) asks for more of it.
+        maxOutputTokens: Math.min(MAX_OUTPUT, Number(body.maxTokens) || 1600) + (body.think === 'high' ? 8192 : 2048),
         responseMimeType: 'application/json',
-        thinkingConfig: { thinkingLevel: 'LOW' },
+        thinkingConfig: { thinkingLevel: body.think === 'high' ? 'HIGH' : 'LOW' },
       },
     }),
   });

@@ -477,16 +477,6 @@ button.chip:hover{background:var(--hover);color:var(--ink-1)}
 .mem-line > svg{flex:none;width:13px;height:13px;color:var(--accent)}
 .mem-line.gone{color:var(--ink-3);text-decoration:line-through}
 .mem-line.gone > svg{color:var(--ink-3)}
-/* what a double-check changed, under a reply */
-.checked{display:flex;align-items:center;gap:8px;min-height:24px;font-size:12px;line-height:17px;color:var(--ink-2)}
-.checked.muted{color:var(--ink-3)}
-.checked > svg,.checked summary svg{flex:none;width:13px;height:13px;color:var(--accent)}
-details.checked{display:block}
-details.checked summary{display:flex;align-items:center;gap:8px;min-height:24px;cursor:pointer;list-style:none}
-details.checked summary::-webkit-details-marker{display:none}
-details.checked summary .chev{width:12px;height:12px;color:var(--ink-3);transition:transform var(--dur) var(--ease)}
-details.checked[open] summary .chev{transform:rotate(180deg)}
-details.checked ul{display:flex;flex-direction:column;gap:3px;margin:4px 0 4px;padding-left:21px}
 /* Settings → Assistant → Memory */
 .mem-list{display:flex;flex-direction:column;gap:6px}
 .mem-row{display:flex;align-items:center;gap:var(--s-2)}
@@ -543,12 +533,6 @@ details.checked ul{display:flex;flex-direction:column;gap:3px;margin:4px 0 4px;p
 .slash-btn:hover{background:var(--hover)}
 .slash-btn.on{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent)}
 .ai-hint{flex:1;padding-left:6px;font-size:12px;color:var(--ink-4)}
-.check-btn{display:inline-flex;align-items:center;gap:5px;height:30px;margin-right:var(--s-1);padding:0 9px;border:1px solid var(--line-strong);
-  border-radius:7px;background:transparent;font-size:12px;color:var(--ink-3);cursor:pointer;
-  transition:background-color var(--dur) var(--ease),border-color var(--dur) var(--ease),color var(--dur) var(--ease)}
-.check-btn svg{width:13px;height:13px}
-.check-btn:hover{background:var(--hover);color:var(--ink-1)}
-.check-btn.on{border-color:var(--accent);background:var(--accent-tint);color:var(--accent)}
 
 .slash-menu{position:absolute;left:22px;right:22px;bottom:100%;z-index:5;margin-bottom:-6px;padding:6px;
   border:1px solid var(--line-strong);border-radius:var(--r-lg);background:var(--surface);

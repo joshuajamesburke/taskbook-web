@@ -90,13 +90,18 @@ diffed against `aiMeta.orig`, which `addTask` records) and `recentRequests()` fr
 `remember`/`forget`, applied by `applyMemory` and shown under the reply with Forget. Never learn from a turn with
 an attachment, and notes are preferences: they can't loosen `needsApproval`. Settings → Assistant lists and edits
 them and holds the `learn` and `askActuals` switches. The privacy page describes all of this; keep it in step.
-**Double-check** (`settings.doubleCheck`, off by default; the Check toggle in the composer and Settings →
-Assistant): in `askJSON`, any answer that creates or changes something (a non-empty array other than questions or
-memory) is a draft, and a second call with the `CRITIC` prompt reviews it against the original instructions, the
-input (memory included) and the draft, returning it corrected plus `_changes`. It applies to every command, the
-corrected answer still goes through the same sanitising, a failed review keeps the draft, and missing keys keep
-the draft's values. `onStage` shows "Double-checking" and `reviewLog` lets the panel say what changed. Plain
-answers and question cards aren't checked, because on the shared key each check costs a second daily call.
+**Think harder** (`settings.thinkMore`, off by default, Settings → Assistant only; the user wanted it invisible,
+not a button in the composer): every model reasons for longer (Claude `output_config.effort: 'xhigh'`, Gemini
+`thinkingLevel: 'HIGH'`, the shared key via the Worker's `think: 'high'` with more output headroom), and in
+`askJSON` an answer that creates or changes something (a non-empty array other than questions or memory) gets
+a second look: a call with `SECOND_LOOK` reviews the draft against the original instructions and input and
+returns it corrected. Nothing about it shows in the thread. The corrected answer still goes through the same
+sanitising, a failed second look keeps the draft, and missing keys keep the draft's values. Plain answers and
+question cards don't get one, because on the shared key it costs a second daily call.
+Claude requests: current models reject `temperature` (400) and take no thinking budget, so depth is effort alone,
+`max_tokens` is 16000 to leave room for thinking, only text blocks are the answer, and Opus/Sonnet send
+`fallbacks: 'default'` with the `server-side-fallback-2026-07-01` beta (not Haiku). Old saved model ids map to
+their successors in `applyPersisted`.
 Assist should be generous: anything to do with the user's work, studies, plans or
 schedule is in scope, including planning and short advice. Only what plainly isn't planning (finished code,
 essays or articles, homework answers, unrelated chat) is declined, by the system prompt and, for the shared key,
