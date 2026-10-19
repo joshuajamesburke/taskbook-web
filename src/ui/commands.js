@@ -6,7 +6,7 @@
    needed to undo it or edit the individual items, and — for the
    read-only ones — a report that the panel renders live.
    --------------------------------------------------------------- */
-import { addDays, clamp, fmtDate, fmtDur, fmtTime, sortBy, sum, today } from '../util.js';
+import { addDays, clamp, fmtDate, fmtDur, fmtTime, sortBy, sum, today, startOfWeek } from '../util.js';
 import { parseDatePhrase } from '../nlp.js';
 import {
   state, getTask, getProject, addTask, updateTask, deleteTask, deleteProject, childrenOf,
@@ -386,9 +386,13 @@ async function runTimeblock(ctx = {}) {
   const touched = before(ids);
   snapshot('time-block tasks');
   applyPlan(plan);
+  const days = Object.keys(plan.byDay).sort();
+  // A week with no working time left (a weekend, a late Friday) puts everything into the next one, which the
+  // calendar isn't showing: move it to where the blocks start, or they seem not to have appeared at all.
+  const shown = startOfWeek(state.ui.calAnchor || today(), state.settings.weekStart);
+  if (days[0] && (days[0] < shown || days[0] > addDays(shown, 6))) state.ui.calAnchor = days[0];
   save(); emit();
 
-  const days = Object.keys(plan.byDay).sort();
   const where = label ? ` from ${label}` : '';
   return {
     text: `{{hl}}Time-blocked ${plural(ids.length, 'task')}{{/hl}}${where} across ${plural(days.length, 'day')}${win.label ? `, ${win.label}` : ''}.`,
