@@ -15,7 +15,8 @@ node serve.mjs
 
 Then open <http://localhost:4173/app> for the app (<http://localhost:4173> is the landing page). Data lives
 in `localStorage`; a new account starts with an empty Inbox. To try everything on sample data, run
-`taskbook.demo()` in the browser console (it replaces what is in that browser).
+`taskbook.demo()` in the browser console (it replaces the tasks in that browser), and `taskbook.clear()` to empty
+it again. Both keep your settings and Assist's memory, and ⌘Z undoes either.
 
 ---
 

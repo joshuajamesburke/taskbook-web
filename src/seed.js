@@ -3,7 +3,8 @@
    A new account gets an empty Inbox and nothing else. The demo is no
    longer loaded for anyone: it is kept because the landing page's
    figures were taken from it, and `taskbook.demo()` in the console
-   loads it into a browser with nothing to lose. It is deliberately
+   loads it into a browser with nothing to lose; `taskbook.clear()`
+   empties it again, back to the Inbox. It is deliberately
    imperfect: the launch project contains real planning flaws and
    rhetorical tells so the review engine has something genuine to find.
    --------------------------------------------------------------- */
@@ -16,12 +17,28 @@ export function blank() {
   state.ui.view = { type: 'today' };
 }
 
-/** Replace everything in this browser with the demo (and the account's copy too, when signed in). */
+/* Both swap out the work and nothing else: settings (keys, connections, working hours), Assist's memory and the
+   conversations are the user's, not the workspace's. Each is one undoable step, and a signed-in browser
+   uploads the result, so the account's copy changes with it. */
+const keepTheRest = () => applyPersisted({ settings: state.settings, memory: state.memory, chat: state.chat });
+
+/** Replace the tasks, projects, labels and filters with the demo. */
 export function demo() {
   snapshot('load the demo');
-  applyPersisted({});
+  keepTheRest();
   seed();
   save(); emit();
+  return 'Demo loaded. ⌘Z (Ctrl+Z) puts your own tasks back.';
+}
+
+/** Empty the workspace back to a new account's Inbox. */
+export function clearAll() {
+  snapshot('clear all tasks');
+  keepTheRest();
+  state.ui.selectedTask = null;
+  blank();
+  save(); emit();
+  return 'Cleared: an empty Inbox, as a new account starts. ⌘Z (Ctrl+Z) undoes it.';
 }
 
 export function seed() {

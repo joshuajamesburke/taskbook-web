@@ -4,7 +4,7 @@
 import { $, el, clamp } from './util.js';
 import { rubber, reduced } from './ui/motion.js';
 import { state, load, save, emit, subscribe } from './store.js';
-import { blank, demo } from './seed.js';
+import { blank, demo, clearAll } from './seed.js';
 import { renderSidebar } from './ui/sidebar.js';
 import { renderMain } from './ui/views.js';
 import { renderDetail } from './ui/detail.js';
@@ -211,4 +211,4 @@ async function autoReview() {
 }
 
 /* ------------------------ diagnostics ------------------------ */
-window.taskbook = { state, save, emit, sync, todoist, demo };
+window.taskbook = { state, save, emit, sync, todoist, demo, clear: clearAll };

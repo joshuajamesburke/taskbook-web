@@ -251,7 +251,7 @@ or a sign-in is coming back: new visitors meet the landing page, never the gate 
   the app's real CSS on DOM that `src/landing/kit.js` builds to match the app's markup; when a component's
   markup or class names change in the app, change `kit.js` with it or the page drifts.
 - Every value shown (counts, durations, schedules, parser pills) was taken from the app run against the
-  demo workspace (`seed()` in `seed.js`; `taskbook.demo()` in the console loads it, since new accounts start
+  demo workspace (`seed()` in `seed.js`; `taskbook.demo()` in the console loads it and `taskbook.clear()` empties it, since new accounts start
   with an empty Inbox), and every string is the app's own. Keep it that way: the page promises what the app does.
 - `engine.js` drives everything from scroll: a pinned section's progress is how far through its height you
   are; below 900px nothing pins and each demo plays once on a clock as it arrives; with reduced motion
