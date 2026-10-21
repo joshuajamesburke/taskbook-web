@@ -24,7 +24,7 @@ export function openQuickAdd(ctx = {}) {
     if (opener?.isConnected) opener.focus({ preventScroll: true });
   };
   const esc = (e) => { if (e.key === 'Escape') { close(); e.stopPropagation(); } };
-  const c = composer({ ...ctx, onDone: (t, keep) => { if (!keep) close(); }, onCancel: close });
+  const c = composer({ ...ctx, voice: true, onDone: (t, keep) => { if (!keep) close(); }, onCancel: close });
   box.append(c);
   ov.addEventListener('click', close);
   document.addEventListener('keydown', esc, true);

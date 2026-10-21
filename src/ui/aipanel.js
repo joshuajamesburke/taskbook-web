@@ -18,6 +18,7 @@ import { durationMenu, datePickerMenu } from './pickers.js';
 import { COMMANDS, ALIASES, findCommand, undoChange, before, suggestionsFor, CHIP_COMMANDS } from './commands.js';
 import { rewriteModal, triageModal, staleModal } from './fixmodals.js';
 import { enter, leave } from './motion.js';
+import { voiceSupported, listen } from './voice.js';
 import {
   applyFix, nextUp, provider, llmStatus, askAssistant, applyActions, needsApproval,
   describe, summarize, chatReady, turnText, applyMemory, ATTACHMENT_TYPES,
@@ -32,6 +33,7 @@ const live = new Map();
 
 let node = null, threadEl = null, input = null, files = [], busy = false, refreshChips = null, leaving = null;
 let draft = '';                                   // what was being typed when the panel closed, put back on reopening
+let hush = null;                                  // stops listening when the panel closes
 
 export function openAI(cmd = 'ask', ctx = {}) {
   const p = state.ui.aiPanel || {};
@@ -47,6 +49,7 @@ export function renderAI() {
   const p = state.ui.aiPanel;
   if (!p) {
     if (node && !leaving) {
+      hush?.();
       draft = input?.value || '';
       const n = node;
       leaving = leave(n, { ms: 200, then: () => { leaving = null; if (node === n) node = null; } });
@@ -157,7 +160,8 @@ function withHighlight(text) {
 function message(m) {
   if (m.role === 'user') {
     return el('div', { class: 'msg you', 'data-msg': m.id }, m.text,
-      m.files?.length ? el('div', { class: 'msg-files' }, ...m.files.map((n) => el('span', { class: 'chip' }, icon('file'), n))) : null);
+      m.files?.length ? el('div', { class: 'msg-files' }, ...m.files.map((n) => el('span', { class: 'chip' }, icon('file'), n))) : null,
+      m.voice ? el('div', { class: 'msg-files' }, el('span', { class: 'chip' }, icon('mic'), 'Spoken')) : null);
   }
   const body = el('div', { class: 'body' });
   if (m.thinking) body.append(el('div', { class: 'thinking' }, el('span', { class: 'dots' }, el('i'), el('i'), el('i')), m.thinking));
@@ -471,7 +475,7 @@ const labelFor = (cmd) => ({
 
 const currentProjectId = () => (state.ui.view?.type === 'project' ? state.ui.view.id : undefined);
 
-async function ask(text, sent, { followUp = false } = {}) {
+async function ask(text, sent, { followUp = false, voice = false } = {}) {
   if (!chatReady()) {
     const m = addMessage({ id: uid('m'), role: 'assistant', text: 'Questions in your own words need a model. Sign in, or add your own key in Settings → Assistant. The `/` commands work without one.' });
     save(); draw(m.id); return;
@@ -481,7 +485,7 @@ async function ask(text, sent, { followUp = false } = {}) {
   const msg = addMessage({ id: uid('m'), role: 'assistant', thinking: 'Thinking' });
   draw('end');
   try {
-    const { reply, actions, questions, memory, preference } = await askAssistant(history, text, sent, { noQuestions: followUp });
+    const { reply, actions, questions, memory, preference } = await askAssistant(history, text, sent, { noQuestions: followUp, voice });
     const kept = applyMemory(memory);
     if (kept.added.length || kept.forgot.length) msg.memory = { added: kept.added.map((n) => ({ id: n.id, text: n.text, source: n.source })), forgot: kept.forgot };
     if (questions.length) {
@@ -491,7 +495,8 @@ async function ask(text, sent, { followUp = false } = {}) {
     Object.assign(msg, { thinking: null, text: reply || (msg.memory ? 'Noted.' : 'I couldn’t find anything to do there.'), actions, keep: actions.map(() => true) });
     if (preference) { msg.preference = { ...preference, status: 'asking' }; state.memory.lastPrefAt = Date.now(); }
     if (actions.length) {
-      if (needsApproval(actions, sent.length > 0)) msg.status = 'pending';
+      // a misheard word shouldn't become a task unseen, so speech waits for a yes, as a file does
+      if (needsApproval(actions, sent.length > 0 || voice)) msg.status = 'pending';
       else {
         msg.undo = { created: [], before: before(actions.filter((a) => a.id).map((a) => a.id)) };
         msg.result = applyActions(actions);
@@ -623,6 +628,7 @@ function composer() {
 
   input.addEventListener('keydown', (e) => {
     e.stopPropagation();                       // the global shortcuts would eat letters typed here
+    if (listening && e.key === 'Escape') { e.preventDefault(); listening.cancel(); return; }
     if (menuNode) {
       if (e.key === 'ArrowDown') { e.preventDefault(); menuIndex = (menuIndex + 1) % matches.length; paintMenu(); return; }
       if (e.key === 'ArrowUp') { e.preventDefault(); menuIndex = (menuIndex - 1 + matches.length) % matches.length; paintMenu(); return; }
@@ -640,6 +646,7 @@ function composer() {
 
   input.addEventListener('input', () => {
     autosize();
+    if (!input.value.trim()) spoken = false;   // cleared: whatever comes next is typed
     if (active) return;                        // locked in: everything typed now is context
     const typed = input.value.match(/^(\/\w+)\s([\s\S]*)$/);
     const c = typed && findCommand(typed[1]);
@@ -653,8 +660,10 @@ function composer() {
   }
 
   async function send() {
+    if (listening) { sendWhenDone = true; listening.stop(); return; }   // Done: stop, and send what was said
     const text = input.value.trim();
     if (busy || (!active && !text && !files.length)) return;
+    const viaVoice = spoken && !files.length; spoken = false;
     const sent = files;
     if (!activeThread()) newThread();
 
@@ -675,10 +684,10 @@ function composer() {
 
     busy = true;
     const replying = dropOpenQuestions() > 0;           // typing an answer instead of picking still counts as one
-    addMessage({ id: uid('m'), role: 'user', text: text || 'Turn this into tasks.', files: sent.map((f) => f.name) });
+    addMessage({ id: uid('m'), role: 'user', text: text || 'Turn this into tasks.', files: sent.map((f) => f.name), ...(viaVoice ? { voice: true } : {}) });
     reset();
     draw('end');
-    await ask(text || 'Turn this into tasks.', sent, { followUp: replying });
+    await ask(text || 'Turn this into tasks.', sent, { followUp: replying, voice: viaVoice });
     busy = false;
     input.focus();
   }
@@ -695,12 +704,52 @@ function composer() {
 
   refreshChips = drawChips;
 
+  /* Talking to Assist: say everything that's on your mind and it comes back as tasks, like typing a long
+     request. The words appear in the box as they are heard. Done (the Send button) sends them; the mic,
+     now a stop button, keeps them in the box to fix first; Esc throws them away. */
+  let listening = null, sendWhenDone = false, spoken = false;
+  const sendBtn = el('button', { class: 'btn accent-fill', type: 'button', onClick: send }, 'Send');
+  const micBtn = voiceSupported() ? el('button', {
+    class: 'iconbtn lg mic-btn', type: 'button', 'aria-label': 'Talk to Assist', title: 'Talk: say everything you need to do',
+    onClick: () => (listening ? listening.stop() : startListening()),
+  }, icon('mic')) : null;
+  function startListening() {
+    if (busy) return;
+    closeMenu(); setCommand(null, { focus: false });
+    const before = input.value.trim();
+    const shown = hint.textContent;
+    sendWhenDone = false;
+    box.classList.add('listening'); micBtn.classList.add('on'); micBtn.replaceChildren(icon('stop'));
+    micBtn.setAttribute('aria-label', 'Stop listening'); micBtn.title = 'Stop, and keep the text to edit';
+    input.readOnly = true; input.placeholder = 'Listening… say everything you need to do';
+    hint.textContent = 'Listening · Done sends it';
+    sendBtn.textContent = 'Done';
+    const show = (text) => { input.value = text; autosize(); input.scrollTop = input.scrollHeight; };
+    listening = listen({
+      onText: (heard, interim) => show([before, heard, interim].filter(Boolean).join(' ')),
+      onEnd: (heard, error) => {
+        listening = null;
+        box.classList.remove('listening'); micBtn.classList.remove('on'); micBtn.replaceChildren(icon('mic'));
+        micBtn.setAttribute('aria-label', 'Talk to Assist'); micBtn.title = 'Talk: say everything you need to do';
+        input.readOnly = false; input.placeholder = ASK_PH;
+        hint.textContent = shown; sendBtn.textContent = 'Send';
+        show([before, heard].filter(Boolean).join(' '));
+        if (heard) spoken = true;
+        if (error) toast(error, { ms: 7000 });
+        input.focus();
+        if (sendWhenDone && heard && !error) send();
+      },
+    });
+  }
+  hush = () => listening?.cancel();
+
   box.append(cmdRow, input, el('div', { class: 'row' },
     el('button', { class: 'iconbtn lg', type: 'button', 'aria-label': 'Attach a file', title: 'Attach a PDF, image or text file', onClick: () => picker.click() }, icon('paperclip')),
     picker,
+    micBtn,
     slashBtn,
     hint,
-    el('button', { class: 'btn accent-fill', type: 'button', onClick: send }, 'Send')));
+    sendBtn));
   wrap.append(chips, fileChips, box);
   setTimeout(() => { autosize(); input?.focus(); }, 30);
   return wrap;

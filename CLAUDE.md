@@ -90,6 +90,13 @@ diffed against `aiMeta.orig`, which `addTask` records) and `recentRequests()` fr
 `remember`/`forget`, applied by `applyMemory` and shown under the reply with Forget. Never learn from a turn with
 an attachment, and notes are preferences: they can't loosen `needsApproval`. Settings → Assistant lists and edits
 them and holds the `learn` and `askActuals` switches. The privacy page describes all of this; keep it in step.
+**Voice** (`ui/voice.js`, the browser's Web Speech API, so no key and no cost; hidden where unsupported, i.e.
+Firefox): the mic in Assist's composer is a ramble, words shown live, Done sends them as a spoken turn
+(`voice: true`, a "Spoken" tag), Stop keeps them to edit, Esc throws them away; `listen()` restarts the
+sessions browsers end after a pause so a long ramble keeps going. A spoken turn tells the model to expect
+speech, and its actions always wait for approval, like a file's, because a misheard word shouldn't become
+a task unseen. Quick add's mic dictates one task into the field so the parser reads it. Taskbook only
+receives text; the privacy page says the browser's speech service hears the audio.
 **Think harder** (`settings.thinkMore`, off by default, Settings → Assistant only; the user wanted it invisible,
 not a button in the composer): every model reasons for longer (Claude `output_config.effort: 'xhigh'`, Gemini
 `thinkingLevel: 'HIGH'`, the shared key via the Worker's `think: 'high'` with more output headroom), and in

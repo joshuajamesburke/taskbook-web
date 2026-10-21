@@ -129,7 +129,7 @@ function buildContext() {
  * `history` is the earlier turns ({role, text}); `attachments` are files the model reads natively
  * ({name, mimeType, data}) or plain text ({name, text}), which is inlined as quoted material.
  */
-export async function askAssistant(history, text, attachments = [], { noQuestions = false } = {}) {
+export async function askAssistant(history, text, attachments = [], { noQuestions = false, voice = false } = {}) {
   const files = attachments.filter((a) => a.data);
   // A document carries its own specifics, and a turn that follows questions has had its chance to ask.
   const mayAsk = !noQuestions && !attachments.length;
@@ -148,6 +148,7 @@ export async function askAssistant(history, text, attachments = [], { noQuestion
     fixes.length ? `\nChanges the user made to tasks you created (what to learn from):\n${fixes.map((f) => '- ' + f.text).join('\n')}` : '',
     elsewhere.length ? `\nTheir recent requests in other conversations, newest first:\n${elsewhere.map((r) => '- ' + r).join('\n')}` : '',
     `\nUser: ${text}`,
+    voice ? '\nThat request was spoken, so it is a speech-recognition transcript: expect run-on sentences, filler words, missing punctuation and misheard words. Split it into separate tasks where several were said, leave out the filler, and correct obvious mishearings from their projects and task names.' : '',
     mayAsk ? '' : '\nDo not ask questions this time: go ahead with what you have, and say in the reply what you assumed.',
     mayPrefer ? '\nYou may add one preference question this time if it would help.' : '\nDo not add a preference question this time.',
   ].filter(Boolean).join('\n');

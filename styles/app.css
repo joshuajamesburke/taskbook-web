@@ -298,7 +298,7 @@ button.chip:hover{background:var(--hover);color:var(--ink-1)}
 .composer .cfoot{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:var(--s-2);margin-top:var(--s-3);padding-top:var(--s-3);border-top:1px solid var(--line)}
 .composer .cfoot .grow{flex:1 1 0}
 /* a narrow composer (a board column) keeps Description as its icon, so Cancel and Add task stay inside */
-@container (max-width:340px){.composer .cdesc{width:28px;padding:0;justify-content:center}.composer .cdesc .lbl{display:none}}
+@container (max-width:340px){.composer .cdesc,.composer .cmic{width:28px;padding:0;justify-content:center}.composer .cdesc .lbl,.composer .cmic .lbl{display:none}}
 .parsed{display:flex;flex-wrap:wrap;gap:var(--s-1);margin-top:var(--s-2)}
 .parsed:empty{display:none}
 .pill{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:var(--r-sm);background:var(--hover);color:var(--ink-2);font-size:12px;line-height:16px;font-weight:500}
@@ -537,6 +537,14 @@ button.chip:hover{background:var(--hover);color:var(--ink-1)}
 .slash-btn:hover{background:var(--hover)}
 .slash-btn.on{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent)}
 .ai-hint{flex:1;padding-left:6px;font-size:12px;color:var(--ink-4)}
+/* talking to Assist (voice.js): the box outlines and the mic, now a stop button, pulses while it listens */
+.ai-box.listening{border-color:var(--accent)}
+.ai-box.listening textarea{color:var(--ink-2)}
+.mic-btn.on{color:var(--accent);background:var(--accent-tint)}
+.mic-btn.on svg,.composer .cmic.on svg{animation:listening 1.4s var(--ease) infinite}
+@keyframes listening{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.mic-btn.on svg,.composer .cmic.on svg{animation:none}}
+.composer .cmic.on{border-color:var(--accent);background:var(--accent-tint);color:var(--accent)}
 
 .slash-menu{position:absolute;left:22px;right:22px;bottom:100%;z-index:5;margin-bottom:-6px;padding:6px;
   border:1px solid var(--line-strong);border-radius:var(--r-lg);background:var(--surface);

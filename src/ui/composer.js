@@ -5,8 +5,9 @@
 import { el, $, icon, clamp, colorOf, fuzzy, sortBy, fmtDate, fmtDur, keep } from '../util.js';
 import { state, addTask, addProject, addSection, addLabel, getProject, getLabel, inbox, snapshot, flush } from '../store.js';
 import { flip } from './motion.js';
+import { voiceSupported, listen } from './voice.js';
 import { parseQuickAdd, describeParse } from '../nlp.js';
-/* removed: unused import from './shell.js' */
+import { toast } from './shell.js';
 import { datePickerMenu, priorityMenu, labelMenu, projectMenu, durationMenu } from './pickers.js';
 
 /**
@@ -174,10 +175,36 @@ export function composer(ctx = {}) {
     if (keepOpen === false) cancel();
     input.focus();
   }
-  const cancel = () => { ac.remove(); ctx.onCancel?.(); box.remove(); };
+  const cancel = () => { dictation?.cancel(); ac.remove(); ctx.onCancel?.(); box.remove(); };
+
+  // Quick add only: say the task instead of typing it. The words land in the field as they are heard, so the
+  // parser fills in the date, time and project exactly as if they had been typed. Rambling several tasks at
+  // once is Assist's job (the mic in its composer).
+  let dictation = null;
+  const micLabel = (on) => [icon(on ? 'stop' : 'mic'), el('span', { class: 'lbl' }, on ? 'Listening…' : 'Speak')];
+  const mic = ctx.voice && voiceSupported() ? el('button', {
+    class: 'btn sm cmic', type: 'button', title: 'Say the task', 'aria-label': 'Say the task',
+    onClick: () => {
+      if (dictation) { dictation.stop(); return; }
+      const before = input.value.trim();
+      const show = (text) => { input.value = text; input.dispatchEvent(new Event('input')); autosize(input); };
+      mic.classList.add('on'); mic.replaceChildren(...micLabel(true));
+      dictation = listen({
+        onText: (heard, interim) => show([before, heard, interim].filter(Boolean).join(' ')),
+        onEnd: (heard, error) => {
+          dictation = null;
+          mic.classList.remove('on'); mic.replaceChildren(...micLabel(false));
+          show([before, heard].filter(Boolean).join(' '));
+          input.focus();
+          if (error) toast(error, { ms: 7000 });
+        },
+      });
+    },
+  }, ...micLabel(false)) : null;
 
   box.append(input, desc, pills, bar, el('div', { class: 'cfoot' },
     el('button', { class: 'btn sm cdesc', title: 'Description', 'aria-label': 'Description', onClick: () => { desc.hidden = !desc.hidden; if (!desc.hidden) desc.focus(); } }, icon('file'), el('span', { class: 'lbl' }, 'Description')),
+    mic,
     el('span', { class: 'grow' }),
     el('button', { class: 'btn ghost sm', onClick: cancel }, 'Cancel'),
     el('button', { class: 'btn primary sm', onClick: () => submit(true) }, 'Add task'),
@@ -186,7 +213,7 @@ export function composer(ctx = {}) {
   refresh();
   requestAnimationFrame(() => { autosize(input); if (!desc.hidden) autosize(desc); });   // size once the caller has mounted it
   if (ctx.autofocus !== false) setTimeout(() => input.focus(), 20);
-  box.destroy = () => ac.remove();
+  box.destroy = () => { dictation?.cancel(); ac.remove(); };
   return box;
 }
 
