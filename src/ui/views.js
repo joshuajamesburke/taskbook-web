@@ -438,7 +438,7 @@ function renderUpcomingBoard(host, ctx) {
         el('span', { class: 'ct' }, fmtDur(sum(tasks.map((t) => t.duration || 0))) || '')),
       bodyEl);
     for (const t of tasks) bodyEl.append(taskCard(t));
-    if (c.date) bodyEl.append(addRow({ due: { date: c.date } }));
+    if (c.date) bodyEl.append(addRow({ due: { date: c.date }, where: 'board' }));
 
     // Only real days take a drop: "Overdue" and "Later" have no single date to move a task to.
     if (c.date) {
@@ -474,7 +474,7 @@ export function renderBoard(host, ctx) {
       s.id ? el('button', { class: 'iconbtn sm', onClick: (e) => sectionMenu(e.currentTarget, s) }, icon('more')) : null),
       bodyEl);
     for (const t of tasks) bodyEl.append(taskCard(t));
-    bodyEl.append(addRow({ projectId: ctx.projectId, sectionId: s.id }));
+    bodyEl.append(addRow({ projectId: ctx.projectId, sectionId: s.id, where: 'board' }));
 
     col.addEventListener('dragover', (e) => { if (getDragId()) { e.preventDefault(); col.classList.add('drop-target'); } });
     col.addEventListener('dragleave', () => col.classList.remove('drop-target'));

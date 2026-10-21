@@ -294,7 +294,11 @@ button.chip:hover{background:var(--hover);color:var(--ink-1)}
 .composer .ci{display:block;width:100%;min-height:20px;background:none;border:0;outline:0;resize:none;overflow:hidden;font-size:14px;line-height:20px}
 .composer .cd{display:block;width:100%;min-height:20px;margin-top:var(--s-1);background:none;border:0;outline:0;resize:none;overflow:hidden;font-size:13px;line-height:20px;color:var(--ink-2)}
 .composer .cbar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2);margin-top:var(--s-3)}
-.composer .cfoot{display:flex;align-items:center;gap:var(--s-2);margin-top:var(--s-3);padding-top:var(--s-3);border-top:1px solid var(--line)}
+.composer{container-type:inline-size}
+.composer .cfoot{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:var(--s-2);margin-top:var(--s-3);padding-top:var(--s-3);border-top:1px solid var(--line)}
+.composer .cfoot .grow{flex:1 1 0}
+/* a narrow composer (a board column) keeps Description as its icon, so Cancel and Add task stay inside */
+@container (max-width:340px){.composer .cdesc{width:28px;padding:0;justify-content:center}.composer .cdesc .lbl{display:none}}
 .parsed{display:flex;flex-wrap:wrap;gap:var(--s-1);margin-top:var(--s-2)}
 .parsed:empty{display:none}
 .pill{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:var(--r-sm);background:var(--hover);color:var(--ink-2);font-size:12px;line-height:16px;font-weight:500}

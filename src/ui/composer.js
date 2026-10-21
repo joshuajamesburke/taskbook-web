@@ -21,7 +21,9 @@ export function composer(ctx = {}) {
     duration: null, deadline: null, energy: null,
   };
 
-  const input = keep(el('textarea', { class: 'ci', rows: 1, placeholder: 'Task name — try “Draft brief tomorrow at 2pm p1 #Work @deep for 90m”', spellcheck: 'false', 'aria-label': 'Task name' }), 'composer:' + (ctx.keepKey || 'quick'));
+  // A board column is too narrow for the example; elsewhere it teaches the quick-add syntax by showing it.
+  const hint = ctx.where === 'board' ? 'Task name' : 'Task name, like “Draft brief tomorrow 2pm #Work for 90m”';
+  const input = keep(el('textarea', { class: 'ci', rows: 1, placeholder: hint, spellcheck: 'false', 'aria-label': 'Task name' }), 'composer:' + (ctx.keepKey || 'quick'));
   const desc = el('textarea', { class: 'cd', rows: 1, placeholder: 'Description', hidden: true });
   const pills = el('div', { class: 'parsed' });
   const bar = el('div', { class: 'cbar' });
@@ -175,7 +177,7 @@ export function composer(ctx = {}) {
   const cancel = () => { ac.remove(); ctx.onCancel?.(); box.remove(); };
 
   box.append(input, desc, pills, bar, el('div', { class: 'cfoot' },
-    el('button', { class: 'btn sm', onClick: () => { desc.hidden = !desc.hidden; if (!desc.hidden) desc.focus(); } }, icon('file'), 'Description'),
+    el('button', { class: 'btn sm cdesc', title: 'Description', 'aria-label': 'Description', onClick: () => { desc.hidden = !desc.hidden; if (!desc.hidden) desc.focus(); } }, icon('file'), el('span', { class: 'lbl' }, 'Description')),
     el('span', { class: 'grow' }),
     el('button', { class: 'btn ghost sm', onClick: cancel }, 'Cancel'),
     el('button', { class: 'btn primary sm', onClick: () => submit(true) }, 'Add task'),
