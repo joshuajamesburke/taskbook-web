@@ -334,7 +334,8 @@ place to change it.
 command itself; three or more also reach its title and description). Tab, Enter or a click locks the top
 match in as a **lime-outlined chip** — typing `/brief` in full and pressing space does the same — and the
 menu closes. What you type next is **context**, and Enter then runs the command with it. Esc or
-backspace against the chip takes it off.
+backspace against the chip takes it off. Otherwise Esc closes the panel, even mid-sentence (the panel's fields
+keep keys from the global shortcuts, so they handle Esc themselves), and the draft comes back on reopening.
 
 **Context is not decoration: every command reads it**, and `COMMANDS[].arg` says what it reads.
 `/brief tomorrow` moves the day (which is why `dailyPlan` takes a day and words its own headings from

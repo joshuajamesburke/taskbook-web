@@ -31,6 +31,7 @@ const TEXT_TYPES = ['text/plain', 'text/markdown', 'text/csv'];
 const live = new Map();
 
 let node = null, threadEl = null, input = null, files = [], busy = false, refreshChips = null, leaving = null;
+let draft = '';                                   // what was being typed when the panel closed, put back on reopening
 
 export function openAI(cmd = 'ask', ctx = {}) {
   const p = state.ui.aiPanel || {};
@@ -46,6 +47,7 @@ export function renderAI() {
   const p = state.ui.aiPanel;
   if (!p) {
     if (node && !leaving) {
+      draft = input?.value || '';
       const n = node;
       leaving = leave(n, { ms: 200, then: () => { leaving = null; if (node === n) node = null; } });
     }
@@ -60,6 +62,11 @@ export function renderAI() {
 /* ============================ the panel ============================ */
 function build() {
   node = el('aside', { class: 'ai-panel', 'aria-label': 'Assist' });
+  // Esc closes the panel from inside it too, typing included: the fields here keep keys from the app's
+  // shortcuts, so they would otherwise swallow it. The composer handles its own (menu, then chip, then close).
+  node.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && e.target !== input && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) { e.preventDefault(); closeAI(); }
+  });
   node.append(
     el('div', { class: 'ai-head' },
       el('span', { class: 'ttl' }, 'Assist'),
@@ -515,6 +522,7 @@ function composer() {
   const box = el('div', { class: 'ai-box' });
   const cmdRow = el('div', { class: 'cmd-row', hidden: true });
   input = el('textarea', { rows: 2, 'aria-label': 'Message Assist', placeholder: ASK_PH });
+  input.value = draft; draft = '';
   const picker = el('input', { type: 'file', accept: [...ATTACHMENT_TYPES, ...TEXT_TYPES, '.md', '.txt'].join(','), multiple: true, hidden: true });
   const hint = el('span', { class: 'ai-hint' }, 'Type / for actions');
   const slashBtn = el('button', { class: 'slash-btn', type: 'button', 'aria-label': 'Actions', title: 'Actions', onClick: onSlashBtn }, '/');
@@ -622,6 +630,7 @@ function composer() {
       if (e.key === 'Escape') { e.preventDefault(); closeMenu(); return; }
     }
     if (active && e.key === 'Escape') { e.preventDefault(); setCommand(null); return; }
+    if (e.key === 'Escape') { e.preventDefault(); closeAI(); return; }
     // backspace against the chip takes the command off, the way any chip field behaves
     if (active && e.key === 'Backspace' && input.selectionStart === 0 && input.selectionEnd === 0) {
       e.preventDefault(); setCommand(null); return;
@@ -693,7 +702,7 @@ function composer() {
     hint,
     el('button', { class: 'btn accent-fill', type: 'button', onClick: send }, 'Send')));
   wrap.append(chips, fileChips, box);
-  setTimeout(() => input?.focus(), 30);
+  setTimeout(() => { autosize(); input?.focus(); }, 30);
   return wrap;
 }
 
