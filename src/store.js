@@ -45,6 +45,9 @@ export const state = {
   activity: [], settings: { ...DEFAULT_SETTINGS },
   chat: { threads: [], activeId: null },   // Assist conversations; they ride along to the cloud
   memory: { notes: [], lastPrefAt: 0 },    // what Assist knows about how this user works; sent with every model call
+  // Things found elsewhere (Canvas assignments, tasks in emails) waiting for the user to accept or skip. Synced,
+  // so a second device neither shows them again nor re-imports what was skipped.
+  incoming: { items: [], skipped: [], seen: [] },
   ui: {
     view: { type: 'today' },      // {type:'today'|'inbox'|'upcoming'|'project'|'label'|'filter'|'search'|'stats'|'completed'|'graph', id?, q?}
     selectedTask: null,
@@ -124,6 +127,7 @@ export function deleteThread(id) {
 export const persisted = () => ({
   chat: state.chat,
   memory: state.memory,
+  incoming: state.incoming,
   tasks: state.tasks, projects: state.projects, sections: state.sections,
   labels: state.labels, filters: state.filters, activity: state.activity.slice(-400),
   settings: state.settings,
@@ -136,6 +140,7 @@ export function applyPersisted(d) {
     settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) },
     chat: d.chat && Array.isArray(d.chat.threads) ? d.chat : { threads: [], activeId: null },
     memory: d.memory && Array.isArray(d.memory.notes) ? d.memory : { notes: [], lastPrefAt: 0 },
+    incoming: d.incoming && Array.isArray(d.incoming.items) ? { skipped: [], seen: [], ...d.incoming } : { items: [], skipped: [], seen: [] },
   });
   if (state.settings.aiMode === 'api') state.settings.aiMode = 'claude';   // the setting predates the Gemini option
   // Nobody who never touched the setting should be stuck on the old default.

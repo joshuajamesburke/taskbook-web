@@ -70,6 +70,7 @@ export function openCmdK(initial = '') {
       ['Go to Today', 'view', go({ type: 'today' }), 'calendar'],
       ['Go to Inbox', 'view', go({ type: 'inbox' }), 'inbox'],
       ['Go to Upcoming', 'view', go({ type: 'upcoming' }), 'calendarDays'],
+      ['Go to Incoming', 'view', go({ type: 'incoming' }), 'incoming'],
       ['Go to Planner', 'view', go({ type: 'planner' }), 'compass'],
       ['Go to Insights', 'view', go({ type: 'stats' }), 'trending'],
       ['Go to Completed', 'view', go({ type: 'completed' }), 'check'],

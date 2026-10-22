@@ -8,29 +8,35 @@ import { sync, signIn, renderGoogleButton, signOut, onSyncChange } from '../sync
 import { todoist, connectTodoist, disconnectTodoist, setTodoistProject, flushTodoist, onTodoistChange } from '../todoist.js';
 import { CLAUDE_MODELS, GEMINI_MODELS, testProvider, llmStatus, sharedLimit } from '../ai/llm.js';
 import { calibration } from '../ai/engine.js';
+import { canvas, canvasMeta, connectCanvas, disconnectCanvas, syncCanvas, onCanvasChange } from '../canvas.js';
+import { gmail, gmailConnected, connectGmail, disconnectGmail, scanGmail, onGmailChange } from '../gmail.js';
+import { llmReady } from '../ai/engine.js';
 import { gcal, connectGcal, disconnectGcal, syncGcal, preloadGis, onGcalChange, needsOwnClientId, busyStatus, recheckEvents } from '../gcal.js';
 
 export function openSettings(tab = 'general') {
   const s = state.settings;
   const body = el('div');
   const tabs = el('div', { class: 'ai-tabs modal-tabs' });
-  const PAGES = [['general', 'General'], ['hours', 'Working hours'], ['ai', 'Assistant'], ['account', 'Sync'], ['todoist', 'Todoist'], ['calendar', 'Calendar'], ['data', 'Data']];
+  const PAGES = [['general', 'General'], ['hours', 'Working hours'], ['ai', 'Assistant'], ['account', 'Sync'], ['todoist', 'Todoist'], ['calendar', 'Calendar'], ['canvas', 'Canvas'], ['email', 'Email'], ['data', 'Data']];
   let cur = tab;
 
   const draw = () => {
     tabs.replaceChildren(...PAGES.map(([id, label]) => el('button', {
       class: 'ai-tab' + (id === cur ? ' on' : ''), onClick: () => { cur = id; draw(); },
     }, label)));
-    body.replaceChildren({ general, hours, ai, account, todoist: todoistPage, calendar: calendarPage, data }[cur]());
+    body.replaceChildren({ general, hours, ai, account, todoist: todoistPage, calendar: calendarPage, canvas: canvasPage, email: emailPage, data }[cur]());
   };
   const unsubscribers = [
     onSyncChange(() => { if (cur === 'account') draw(); }),
     onTodoistChange(() => { if (cur === 'todoist') draw(); }),
     onGcalChange(() => { if (cur === 'calendar') draw(); }),
+    onCanvasChange(() => { if (cur === 'canvas') draw(); }),
+    onGmailChange(() => { if (cur === 'email') draw(); }),
   ];
   const unsubscribe = () => unsubscribers.forEach((f) => f());
 
   const commit = () => { save(); emit(); };
+  const closeTo = (type) => { state.ui.view = { type }; state.ui.selectedTask = null; m.close(); emit(); };
   const field = (label, node, hint) => el('div', { class: 'field' }, el('label', {}, label), node, hint ? el('div', { class: 'hint' }, hint) : null);
   const num = (key, min, max, step = 1) => el('input', {
     class: 'inp', type: 'number', value: s[key], min, max, step,
@@ -374,6 +380,118 @@ export function openSettings(tab = 'general') {
           class: 'btn ghost', onClick: () => { disconnectGcal(); toast('Disconnected. The Taskbook calendar and its events stay in Google Calendar.'); },
         }, 'Disconnect')),
     );
+  }
+
+  function canvasPage() {
+    const c = canvasMeta();
+    const feed = el('input', { class: 'inp', placeholder: 'https://school.instructure.com/feeds/calendars/user_….ics', spellcheck: 'false', autocomplete: 'off' });
+    const base = el('input', { class: 'inp', placeholder: 'https://school.instructure.com', spellcheck: 'false', autocomplete: 'off', value: c.base });
+    const token = el('input', { class: 'inp', type: 'password', placeholder: 'Paste the token', spellcheck: 'false', autocomplete: 'off' });
+    const connect = (label, cls, read) => {
+      const btn = el('button', {
+        class: cls, onClick: async () => {
+          const args = read();
+          if (!args) return;
+          btn.disabled = true;
+          try {
+            const r = await connectCanvas(args);
+            toast(r?.added ? `Canvas connected · ${r.added} assignment${r.added > 1 ? 's' : ''} in Incoming` : `Canvas connected · ${r?.total || 0} assignment${r?.total === 1 ? '' : 's'} found, nothing new due`);
+          } catch (err) { toast(`Could not connect: ${err.message}`, { ms: 10000 }); }
+          finally { btn.disabled = false; draw(); }
+        },
+      }, label);
+      return btn;
+    };
+    const fromFeed = () => {
+      const v = feed.value.trim();
+      if (!/^https:\/\/.+\.ics(\?.*)?$/i.test(v)) { toast('That doesn’t look like a Canvas feed link. It starts with https:// and ends in .ics'); feed.focus(); return null; }
+      return { feed: v };
+    };
+    const fromToken = () => {
+      const b = base.value.trim(), t = token.value.trim();
+      if (!/^https:\/\/[^/]+/i.test(b)) { toast('Enter your school’s Canvas address, starting with https://'); base.focus(); return null; }
+      if (!t) { token.focus(); return null; }
+      return { base: b, token: t };
+    };
+    const tokenFields = (cls) => el('div', {},
+      field('Canvas address', base),
+      field('Access token', token, 'In Canvas, open Account → Settings and choose New access token. It adds whether you have handed work in, so submitted assignments tick themselves off. Some schools turn tokens off; the feed link works everywhere.'),
+      connect(c.token ? 'Replace token' : 'Connect with a token', cls, fromToken));
+    const stored = 'Links and tokens stay in this browser and are never uploaded to your account, so connect again on another device. What you accept or skip follows you everywhere.';
+
+    if (!c.feed && !c.token) {
+      return el('div', {},
+        el('div', { class: 'card2' }, el('div', { class: 'c2b' },
+          'Bring your Canvas assignments into Taskbook. New ones wait in Incoming until you accept them, and an accepted one follows Canvas: when a due date changes, the task moves with it.')),
+        field('Calendar feed link', feed, 'In Canvas, open Calendar and choose Calendar Feed (bottom right), then copy the link. Works at any school, and gives titles, courses and due dates.'),
+        el('div', { class: 'field' }, connect('Connect Canvas', 'btn primary', fromFeed)),
+        el('div', { class: 'hr' }),
+        el('div', { class: 'hint' }, 'Or, for submission status too:'),
+        tokenFields('btn ghost'),
+        el('div', { class: 'hint mt-16' }, stored));
+    }
+
+    const status = {
+      syncing: 'Checking…',
+      idle: canvas.lastAt ? `Up to date · checked ${relTime(canvas.lastAt)}` : 'Connected',
+      error: `Stopped: ${canvas.error}`,
+    }[canvas.status] || 'Connected';
+    return el('div', {},
+      field('Canvas', el('div', {}, c.token ? `Reading ${c.base.replace(/^https:\/\//, '')} with your access token` : 'Reading your calendar feed'), status),
+      el('div', { class: 'field flex' },
+        el('button', {
+          class: 'btn ghost', onClick: async () => {
+            try { const r = await syncCanvas({ manual: true }); toast(r?.added ? `${r.added} new in Incoming` : 'Nothing new from Canvas'); }
+            catch (err) { toast(`Canvas: ${err.message}`, { ms: 9000 }); }
+          },
+        }, icon('refresh'), 'Check now'),
+        el('button', { class: 'btn ghost', onClick: () => closeTo('incoming') }, icon('incoming'), 'Open Incoming'),
+        el('button', {
+          class: 'btn ghost', onClick: () => { disconnectCanvas(); toast('Canvas disconnected. Tasks you accepted stay.'); draw(); },
+        }, 'Disconnect')),
+      c.token ? null : el('div', {},
+        el('div', { class: 'hr' }),
+        el('div', { class: 'hint mb-12' }, 'Add an access token and handed-in work ticks itself off here too.'),
+        tokenFields('btn ghost')),
+      el('div', { class: 'hint mt-16' }, stored));
+  }
+
+  function emailPage() {
+    if (!gmailConnected()) {
+      const btn = el('button', {
+        class: 'btn primary', disabled: !sync.user, onClick: async () => {
+          btn.disabled = true;
+          try { await connectGmail(); }
+          catch (err) { toast(`Could not connect: ${err.message}`, { ms: 10000 }); btn.disabled = false; }
+        },
+      }, icon('mail'), 'Connect Gmail');
+      return el('div', {},
+        el('div', { class: 'card2' }, el('div', { class: 'c2b' },
+          'Every few hours, Taskbook reads the new email in your Gmail primary inbox and Assist picks out the real to-dos: deadlines, requests made of you, forms to send back. They wait in Incoming until you accept them. Taskbook can only read your email. It can’t send, delete or change anything in Gmail.')),
+        el('div', { class: 'field' }, btn),
+        llmReady() ? null : el('div', { class: 'hint' }, 'Reading email needs Assist’s AI: Taskbook’s model, or your own key in Settings → Assistant.'),
+        el('div', { class: 'hint' }, 'Each check that finds new email uses one of Assist’s daily calls. The emails go to the assistant’s model to be read, and Taskbook keeps only the tasks it suggests, with the sender and subject. While Google reviews Taskbook’s Gmail access, its sign-in screen may say the app isn’t verified yet.'));
+    }
+    const status = {
+      scanning: 'Reading new email…',
+      idle: gmail.lastScan ? `Checked ${relTime(gmail.lastScan)} · next check within a few hours` : 'Connected · the first check runs shortly',
+      error: `Stopped: ${gmail.error}`,
+      off: 'Connected',
+    }[gmail.status];
+    return el('div', {},
+      field('Gmail', el('div', {}, 'Reading new email in your primary inbox'), status),
+      el('div', { class: 'field flex' },
+        el('button', {
+          class: 'btn ghost', onClick: async () => {
+            try { const n = await scanGmail({ manual: true }); toast(n ? `${n} possible task${n > 1 ? 's' : ''} in Incoming` : 'Nothing new that needs doing'); }
+            catch (err) { toast(`Email: ${err.message}`, { ms: 9000 }); }
+          },
+        }, icon('refresh'), 'Check now'),
+        el('button', { class: 'btn ghost', onClick: () => closeTo('incoming') }, icon('incoming'), 'Open Incoming'),
+        el('button', {
+          class: 'btn ghost', onClick: async () => { await disconnectGmail(); toast('Gmail disconnected. Tasks you accepted stay.'); draw(); },
+        }, 'Disconnect')),
+      el('div', { class: 'hint' }, 'Disconnecting deletes the Gmail permission Taskbook’s server keeps. Google lists Taskbook under your account’s third-party connections until you remove it there.'));
   }
 
   function data() {

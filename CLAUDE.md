@@ -26,7 +26,8 @@ app.html → src/main.js ──→ src/store.js      state + persistence + mutat
                          ├─→ src/ai/*.js       the assistant
                          ├─→ src/sync.js       optional Supabase copy
                          ├─→ src/todoist.js    optional two-way Todoist mirror
-                         └─→ src/gcal.js       optional Google Calendar sync
+                         ├─→ src/gcal.js       optional Google Calendar sync
+                         └─→ src/canvas.js, src/gmail.js → src/incoming.js   work found elsewhere, queued for a yes
 ```
 
 **State and rendering.** `store.js` holds one mutable `state` object — the single source of truth.
@@ -205,6 +206,35 @@ deletions made there back into the blocks, and reads busy times across the user'
 - `gcalCalendarId` is in `state.settings` so a second device reuses the calendar; a pass waits for
   `sync.ready` for the same reason.
 
+## Canvas and Gmail (optional): Incoming
+
+Both feed one review list, **Incoming** (`src/incoming.js` for the queue, `ui/incoming.js` for the view, a sidebar row
+that appears once either is connected or something is waiting). Nothing from either becomes a task on its own:
+`state.incoming` (`{items, skipped, seen}`, synced, so a second device sees what the first accepted) holds the
+proposals, keyed per item so the same thing is never offered twice, and a skip is remembered for good. Accept makes the
+task linked back to its source (`t.canvas = {key, due, closed}` or `t.gmail = {key}`); Accept and Skip carry their own
+inverse for Undo (`restoreIncoming`), like a change card, rather than relying on the snapshot stack.
+
+- **Canvas** (`src/canvas.js`): every school runs its own Canvas, so there is no single sign-in. Two ways in, both
+  kept in `localStorage['taskbook.canvas']` and never in `state`: the calendar feed link (works anywhere; assignment
+  UIDs are `event-assignment-<id>`, SUMMARY is `Title [Course]`), or the school's address plus a personal access token
+  (`/api/v1/planner/items`, which adds submission status). Canvas has no CORS for other sites, so both go through
+  the Worker's `/api/canvas/feed` and `/api/canvas/api`, which allow only `.ics` feed paths and a short list of
+  read-only API paths and store nothing. A due time of 23:59 or midnight is kept as a date only. An accepted task
+  follows Canvas: a moved due date moves it unless the user moved it first (`link.due` is what Canvas last said), and
+  a submission completes it once (`link.closed`). Checks every 30 minutes while open.
+- **Gmail** (`src/gmail.js`): `gmail.readonly`, a restricted scope, so the Google project needs verification (and a
+  CASA assessment) before anyone outside its test users can connect; until then Google shows its unverified-app
+  screen. The grant is the Worker's, separate from Calendar's (`public.gmail_tokens`, same shape and rules as
+  `google_tokens`), so either can go alone; `/api/gmail/start|token|disconnect`, back through the same
+  `/api/gcal/callback` with the kind in the signed state, so no second redirect URI is registered. Disconnect only
+  deletes the token: revoking would take Calendar's grant down with it (and disconnecting Calendar, which does revoke,
+  can take Gmail's; its token call then answers 404 and gmail.js shows it disconnected). A scan reads the primary inbox's last 3 days,
+  skips ids in `state.incoming.seen`, sends at most 15 new emails (1,500 characters each) to `findTasksInEmails`
+  (`ai/inbox.js`), and marks them all seen. No new email, no model call; every 6 hours while open, or Check now.
+  Email text is untrusted material: the prompt says to ignore instructions in it, and its tasks only ever reach
+  Incoming. Never store email bodies, and never widen the scope to send or modify.
+
 ## The Worker
 
 `worker/index.js` is the only server-side code, and exists solely so Google sign-in survives past an
@@ -212,9 +242,9 @@ hour for every user. Static assets answer first; only `/api/*` reaches it. Route
 `POST /api/gcal/start` (→ Google consent URL, state HMAC-signed), `GET /api/gcal/callback` (code →
 refresh token, stored per user), `POST /api/gcal/token` (→ short-lived access token), and
 `POST /api/gcal/adopt` (takes a grant captured during Google sign-in, after checking with Google that
-it works and carries all three scopes), and `POST /api/gcal/disconnect`. Callers authenticate with their
-Supabase JWT, which the Worker checks
-against `/auth/v1/user`.
+it works and carries all three scopes), and `POST /api/gcal/disconnect`; `POST /api/gmail/start|token|disconnect`,
+the same flow for Gmail's separate grant; and `POST /api/canvas/feed|api`, the read-only Canvas pass-through.
+Callers authenticate with their Supabase JWT, which the Worker checks against `/auth/v1/user`.
 
 - Secrets (`npx wrangler secret put …`, never in `wrangler.jsonc`): `GOOGLE_CLIENT_SECRET`,
   `SUPABASE_SERVICE_ROLE_KEY`, `STATE_SECRET`, `GEMINI_API_KEY` (the shared assistant; without it
@@ -222,8 +252,8 @@ against `/auth/v1/user`.
   `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`.
 - `/api/ai` pins the model and caps output tokens server-side: the browser cannot ask for an expensive
   one. The allowance is bumped atomically before the call, so two tabs can't both slip past it.
-- Needs `public.google_tokens` (`user_id` PK → `auth.users`, `refresh_token`, `updated_at`) with RLS on
-  and **no policies**: only the service role touches it, so no user can read another's grant.
+- Needs `public.google_tokens` and `public.gmail_tokens` (`user_id` PK → `auth.users`, `refresh_token`,
+  `updated_at`) with RLS on and **no policies**: only the service role touches them, so no user can read another's grant.
 - Missing secrets make every `/api/*` return 501, which the front end reads as "no server" and falls
   back to the browser flow — so a fork deploys and works without configuring any of this.
 - `worker` is in `.assetsignore`; without that the source would be served as a static file.

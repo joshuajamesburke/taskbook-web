@@ -660,6 +660,22 @@ button.chip:hover{background:var(--hover);color:var(--ink-1)}
 .chartbars .cb span{font-size:12px;line-height:16px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .prio-stat{min-width:96px}
 
+/* Incoming: work found in Canvas and email, waiting for a yes */
+.inc-bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2);margin-bottom:var(--s-2)}
+.inc-status{font-size:13px;line-height:18px;color:var(--ink-3)}
+.inc-row{align-items:flex-start}
+.inc-src{display:grid;place-items:center;width:20px;height:20px;flex:none;margin-top:2px;color:var(--ink-3)}
+.inc-src svg{width:16px;height:16px}
+.inc-row .t-title{cursor:default}
+.inc-row .t-meta a.mi{color:var(--ink-3);text-decoration:none}
+.inc-row .t-meta a.mi:hover{color:var(--ink-1)}
+.inc-act{display:flex;align-items:center;gap:var(--s-2);flex:none}
+.inc-note{margin-top:var(--s-3)}
+@media (max-width:600px){
+  .inc-row{flex-wrap:wrap}
+  .inc-act{width:100%;justify-content:flex-end}
+}
+
 /* workload chart */
 .wl{display:flex;align-items:flex-end;gap:var(--s-2);height:176px;margin-top:var(--s-5)}
 .wl-col{display:flex;flex-direction:column;align-items:center;gap:var(--s-1);flex:1;min-width:0;height:100%;cursor:pointer}

@@ -21,7 +21,7 @@
   // passed on.
   (() => {
     const q = location.search, h = location.hash;
-    const callback = /[#&?](access_token|code|error_description|gcal)=/.test(q + h);
+    const callback = /[#&?](access_token|code|error_description|gcal|gmail)=/.test(q + h);
     let signedIn = false;
     try { signedIn = Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch { /* storage blocked */ }
     if (callback || (signedIn && !/[?&]home(=|&|$)/.test(q))) location.replace('/app' + (callback ? q + h : ''));

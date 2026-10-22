@@ -19,6 +19,7 @@ import { projectModal, filterModal } from './sidebar.js';
 import { renderCalendar } from './calendar.js';
 import { renderStats } from './stats.js';
 import { renderPlanner } from './planner.js';
+import { renderIncoming } from './incoming.js';
 import { projectHealth } from '../ai/engine.js';
 
 export const isNarrow = () => window.matchMedia('(max-width:900px)').matches;
@@ -42,6 +43,7 @@ export function renderMain(topbar, view) {
 
   if (v.type === 'stats') return renderStats(view);
   if (v.type === 'planner') return renderPlanner(view);
+  if (v.type === 'incoming') return renderIncoming(view);
   if (v.type === 'upcoming' && ctx.layout === 'calendar') return renderCalendar(view, { mode: state.ui.calRange });
   if (v.type === 'upcoming' && ctx.layout === 'board') return renderUpcomingBoard(view, ctx);
   if (ctx.layout === 'calendar') return renderCalendar(view, { mode: state.ui.calRange, tasks: ctx.tasks, ctx });
@@ -88,6 +90,8 @@ export function viewContext(v) {
       return { title: 'Planner', icon: 'compass', tasks: state.tasks.filter((t) => !t.completed), layout: 'planner' };
     case 'stats':
       return { title: 'Insights', icon: 'trending', tasks: state.tasks, layout: 'stats' };
+    case 'incoming':
+      return { title: 'Incoming', icon: 'incoming', tasks: [], layout: 'incoming' };
     case 'upcoming': {
       const layout = state.ui.layout.upcoming || 'calendar';
       // The calendar also places undated work; list and board are about dates, so they show only dated tasks.

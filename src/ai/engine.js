@@ -16,6 +16,7 @@ export { nextUp, dailyPlan, weeklyReview, projectHealth, extractTasks, rewriteVa
 export { llmReady, provider, llmStatus, testProvider, CLAUDE_MODELS, GEMINI_MODELS, ATTACHMENT_TYPES } from './llm.js';
 export { askAssistant, applyActions, needsApproval, describe, summarize, chatReady, turnText } from './chat.js';
 export { applyMemory, memoryText, calibration } from './memory.js';
+export { findTasksInEmails } from './inbox.js';
 
 /**
  * Execute a fix descriptor.

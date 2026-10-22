@@ -10,7 +10,7 @@
   // buttons) or are partway through signing in (a link or Google coming back here). This runs before
   // the app loads, so a visitor sent away never has a first-run workspace saved for them.
   (() => {
-    const asked = /[#&?](signin|access_token|code|error_description|gcal)(=|&|$)/.test(location.search + location.hash);
+    const asked = /[#&?](signin|access_token|code|error_description|gcal|gmail)(=|&|$)/.test(location.search + location.hash);
     let signedIn = true;
     try { signedIn = Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch { /* storage blocked: let the app say so */ }
     if (!signedIn && !asked) location.replace('/');

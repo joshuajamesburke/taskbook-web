@@ -24,7 +24,7 @@ const KEYS = [
     ['Esc', 'Close panel / menu'],
   ]],
   ['Navigate', [
-    ['G then T', 'Today'], ['G then I', 'Inbox'], ['G then U', 'Upcoming'],
+    ['G then T', 'Today'], ['G then I', 'Inbox'], ['G then U', 'Upcoming'], ['G then N', 'Incoming'],
     ['G then P', 'Planner'], ['G then S', 'Insights'], ['G then C', 'Completed'],
     ['↑ / ↓ / J / K', 'Move between tasks'], ['Enter', 'Open the selected task'],
   ]],
@@ -64,7 +64,7 @@ export function installShortcuts() {
     /* chords */
     if (chord === 'g') {
       clearChord();
-      const map = { t: 'today', i: 'inbox', u: 'upcoming', p: 'planner', s: 'stats', c: 'completed' };
+      const map = { t: 'today', i: 'inbox', u: 'upcoming', n: 'incoming', p: 'planner', s: 'stats', c: 'completed' };
       const v = map[k.toLowerCase()];
       if (v) { e.preventDefault(); state.ui.view = { type: v }; state.ui.selectedTask = null; emit(); }
       return;

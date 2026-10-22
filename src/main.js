@@ -15,6 +15,8 @@ import { critique } from './ai/engine.js';
 import { startSync, sync, hasStoredSession, onSyncChange } from './sync.js';
 import { startTodoist, todoist } from './todoist.js';
 import { startGcal, gcal } from './gcal.js';
+import { startCanvas } from './canvas.js';
+import { startGmail } from './gmail.js';
 import { showGate, hideGate } from './ui/gate.js';
 
 /* 'system' leaves the attribute off so the tokens' prefers-color-scheme block decides. */
@@ -103,6 +105,8 @@ function open() {
   installShortcuts();
   startTodoist();
   startGcal();
+  startCanvas();
+  startGmail();
   setTimeout(autoReview, 1600);
 }
 

@@ -17,10 +17,10 @@ export function blank() {
   state.ui.view = { type: 'today' };
 }
 
-/* Both swap out the work and nothing else: settings (keys, connections, working hours), Assist's memory and the
-   conversations are the user's, not the workspace's. Each is one undoable step, and a signed-in browser
+/* Both swap out the work and nothing else: settings (keys, connections, working hours), Assist's memory, the
+   conversations and what Incoming has already read or been told to skip are the user's, not the workspace's. Each is one undoable step, and a signed-in browser
    uploads the result, so the account's copy changes with it. */
-const keepTheRest = () => applyPersisted({ settings: state.settings, memory: state.memory, chat: state.chat });
+const keepTheRest = () => applyPersisted({ settings: state.settings, memory: state.memory, chat: state.chat, incoming: state.incoming });
 
 /** Replace the tasks, projects, labels and filters with the demo. */
 export function demo() {

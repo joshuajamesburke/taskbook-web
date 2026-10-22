@@ -9,6 +9,7 @@ import {
 import { menu, modal, confirmDialog, promptDialog, colorPicker, toastUndo } from './shell.js';
 import { getDragId } from './task.js';
 import { openAI } from './aipanel.js';
+import { incomingConnected } from './incoming.js';
 import { runFilter, validateFilter, FILTER_EXAMPLES } from '../filters.js';
 
 export function renderSidebar(host) {
@@ -38,6 +39,9 @@ export function renderSidebar(host) {
     item({ ico: 'inbox', name: 'Inbox', count: c.inbox, active: is('inbox'), onClick: () => go({ type: 'inbox' }), dropProject: inbox()?.id }),
     item({ ico: 'calendar', name: 'Today', count: c.today, hot: c.overdue > 0, active: is('today'), onClick: () => go({ type: 'today' }) }),
     item({ ico: 'upcoming', name: 'Upcoming', count: c.upcoming, active: is('upcoming'), onClick: () => go({ type: 'upcoming' }) }),
+    // only once there is something to bring in, so it isn't one more row for everyone else
+    ...(state.incoming.items.length || incomingConnected()
+      ? [item({ ico: 'incoming', name: 'Incoming', count: state.incoming.items.length, active: is('incoming'), onClick: () => go({ type: 'incoming' }) })] : []),
     item({ ico: 'compass', name: 'Planner', active: is('planner'), onClick: () => go({ type: 'planner' }) }),
     item({ ico: 'trending', name: 'Insights', active: is('stats'), onClick: () => go({ type: 'stats' }) }),
     item({ ico: 'check', name: 'Completed', active: is('completed'), onClick: () => go({ type: 'completed' }) }),

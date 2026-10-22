@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy · Taskbook</title>
-<meta name="description" content="What Taskbook stores, where it lives, and what it sends to Google Calendar, Todoist and the assistant.">
+<meta name="description" content="What Taskbook stores, where it lives, and what it sends to Google Calendar, Gmail, Canvas, Todoist and the assistant.">
 <link rel="icon" href="/logo/favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="/logo/app-icon.png">
 <link rel="preload" href="/fonts/schibsted-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -28,7 +28,7 @@
 
 <main class="lp-doc" id="main">
   <h1 class="lp-h2">Privacy</h1>
-  <span class="lp-updated">Last updated 21 October 2026</span>
+  <span class="lp-updated">Last updated 22 October 2026</span>
 
   <p class="lp-body">Taskbook is a task manager that runs in your browser. You sign in so your tasks can follow you
     between devices, and every connection to another service beyond that is optional and switched on by you.</p>
@@ -45,8 +45,9 @@
     <tr><td>Tasks, projects, labels, settings, Assist conversations and Assist’s memory</td><td>Your browser’s local storage, on your device</td></tr>
     <tr><td>Your email address</td><td>Supabase (Taskbook’s database host), to identify your account</td></tr>
     <tr><td>A copy of all of that</td><td>Supabase, readable only by your account</td></tr>
-    <tr><td>Google Calendar access, if you connect it</td><td>Supabase, readable only by Taskbook’s server</td></tr>
-    <tr><td>API keys you paste in (Claude, Gemini, Todoist)</td><td>Your browser only. They are never uploaded, even when you’re signed in</td></tr>
+    <tr><td>Google Calendar and Gmail access, if you connect them</td><td>Supabase, readable only by Taskbook’s server</td></tr>
+    <tr><td>Tasks waiting in Incoming, and the ids of emails already read</td><td>With your tasks, in your browser and your account’s copy</td></tr>
+    <tr><td>API keys and links you paste in (Claude, Gemini, Todoist, Canvas)</td><td>Your browser only. They are never uploaded, even when you’re signed in</td></tr>
   </table>
   <p>You can sign in with Google, or with a one-time link sent to your email address. Either way Taskbook never sees
     or stores a password. Signing in with Google gives Taskbook the email address on that account and nothing else
@@ -72,9 +73,32 @@
     Google and deletes it. The “Taskbook” calendar and its events stay in your Google Calendar until you delete them.</p>
   <p>Taskbook’s use of information received from Google APIs follows the
     <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services
-    User Data Policy</a>, including its Limited Use requirements. Google Calendar data is never used for advertising,
+    User Data Policy</a>, including its Limited Use requirements. Google Calendar and Gmail data is never used for advertising,
     never sold, never used to train any AI model, and is never read by a human except where you ask for support or
     the law requires it.</p>
+
+  <h2>Gmail</h2>
+  <p>If you connect Gmail, Taskbook asks Google for one permission, to read your email, and uses it for one thing:
+    finding the things you need to do. Every few hours while Taskbook is open, or when you press Check now, it reads
+    the messages from the last three days in your primary inbox that it hasn’t read before, at most fifteen at a time:
+    each one’s sender, subject, date and the first 1,500 characters of its text. Those go to the assistant’s model
+    (see below) with an instruction to pick out real tasks and to ignore anything an email asks it to do.</p>
+  <p>Taskbook keeps only what you see in Incoming: each suggested task, with the sender’s name, the subject and a link
+    back to the email, plus the ids of the emails it has read so it never reads one twice. It does not keep the text of
+    any email. It never sends, deletes, labels or changes your email, and nothing it finds becomes a task until you
+    accept it.</p>
+  <p>Taskbook’s server keeps Google’s permission for Gmail separately from Calendar’s, so either can be disconnected
+    alone. Disconnecting in Settings → Email deletes it. To remove Taskbook from your Google account entirely, use
+    Google’s third-party connections page in your account settings. If you have added your own Gemini key on Google’s
+    free tier, what the assistant reads can be used by Google to improve its products; Taskbook’s own model and paid
+    keys don’t allow that.</p>
+
+  <h2>Canvas</h2>
+  <p>If you connect Canvas, Taskbook reads your assignments: their titles, course names, due dates and links, and,
+    if you use an access token, whether you have handed them in. Canvas doesn’t let a website on another address read
+    it from your browser, so those requests pass through Taskbook’s server, which can only make read-only requests,
+    forwards them and keeps nothing. Your feed link or access token stays in your browser. New assignments wait in
+    Incoming until you accept them; Taskbook never writes anything to Canvas.</p>
 
   <h2>Todoist</h2>
   <p>If you connect Todoist with a personal API token, tasks in the projects you tick are sent to your Todoist
