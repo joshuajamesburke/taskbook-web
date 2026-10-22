@@ -297,6 +297,8 @@ async function disconnect(request, env, kind = 'gcal') {
    signed-in Taskbook user, and keeps nothing: the user's Canvas token passes through and is never stored. */
 const CANVAS_API = /^\/api\/v1\/(planner\/items|users\/self\/profile|users\/self\/courses|courses\/\d+\/assignments)(\?[^#]*)?$/;
 const MAX_FEED = 3_000_000;
+// Some schools' firewalls turn away a request that doesn't say what it is, and a Worker's fetch says nothing by default.
+const CANVAS_UA = 'Taskbook/1.0 (+https://taskbook.me)';
 
 async function canvasFeed(request, env) {
   if (!(await userFrom(request, env))) return json({ error: 'sign in to Taskbook first' }, 401);
@@ -306,7 +308,7 @@ async function canvasFeed(request, env) {
   if (u.protocol !== 'https:' || !/^\/feeds\/calendars\/[\w.-]+\.ics$/.test(u.pathname)) {
     return json({ error: 'that isn’t a Canvas calendar feed link (it ends in .ics)' }, 400);
   }
-  const res = await fetch(u.toString(), { headers: { accept: 'text/calendar' } });
+  const res = await fetch(u.toString(), { headers: { accept: 'text/calendar', 'user-agent': CANVAS_UA } });
   if (!res.ok) return json({ error: `Canvas answered ${res.status}` }, 502);
   const text = await res.text();
   if (text.length > MAX_FEED || !text.includes('BEGIN:VCALENDAR')) return json({ error: 'that link didn’t return a calendar' }, 502);
@@ -321,13 +323,17 @@ async function canvasApi(request, env) {
   catch { return json({ error: 'your Canvas address should start with https://' }, 400); }
   if (!CANVAS_API.test(String(path || ''))) return json({ error: 'not a Canvas request Taskbook makes' }, 400);
   if (!canvasToken) return json({ error: 'no Canvas token' }, 400);
-  const res = await fetch(origin + path, { headers: { authorization: `Bearer ${canvasToken}`, accept: 'application/json' } });
-  const body = await res.json().catch(() => null);
+  const res = await fetch(origin + path, { headers: { authorization: `Bearer ${canvasToken}`, accept: 'application/json', 'user-agent': CANVAS_UA } });
+  // Canvas can prefix JSON with while(1); and anything that isn't JSON (a firewall's page, a site that isn't Canvas)
+  // comes back as body null, so the app can say which it was instead of a bare status code.
+  const text = await res.text();
+  let body = null;
+  try { body = JSON.parse(text.replace(/^while\(1\);/, '')); } catch { /* not Canvas data */ }
   // Canvas pages with a Link header; hand back the next page's path if it stays on this Canvas
   const next = (res.headers.get('link') || '').split(',').map((p) => p.match(/<([^>]+)>;\s*rel="next"/)).find(Boolean)?.[1];
   let nextPath = null;
   if (next) { const n = new URL(next); if (n.origin === origin) nextPath = n.pathname + n.search; }
-  return json({ status: res.status, body, next: nextPath });
+  return json({ status: res.status, body, next: nextPath, ...(body === null ? { page: text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160) } : {}) });
 }
 
 // One home, so sign-ins, browser storage and Google grants never split across two addresses.

@@ -103,27 +103,82 @@ function whenIso(iso) {
   return isNaN(d) ? { date: null, time: null } : dayAndTime(d);
 }
 
-async function fromToken(m) {
-  let path = `/api/v1/planner/items?start_date=${addDays(today(), -1)}&end_date=${addDays(today(), 120)}&per_page=100`;
+/** What Canvas said when it refused, so the message can carry it. */
+function canvasSaid(body) {
+  if (!body || typeof body !== 'object') return null;
+  const e = Array.isArray(body.errors) ? body.errors[0]?.message : typeof body.errors === 'string' ? body.errors : body.errors?.message;
+  return String(e || body.message || body.error || '').trim().slice(0, 140) || null;
+}
+
+/** One API call through the Worker; a refusal becomes an error that says why, carrying the status. */
+async function call(m, path) {
+  const r = await viaWorker('/api/canvas/api', { base: m.base, path, token: m.token });
+  if (r.status < 400) return r;
+  const host = m.base.replace(/^https:\/\//, '');
+  const said = canvasSaid(r.body);
+  let msg;
+  if (r.body === null) {
+    msg = `${host} answered ${r.status} with a web page, not Canvas data. Check it’s the address your Canvas dashboard opens on; if it is, your school may block outside apps, and the feed link still works`;
+  } else if (r.status === 401) {
+    msg = 'Canvas didn’t accept that token. Check it was made on this Canvas and hasn’t expired';
+  } else msg = `Canvas answered ${r.status}${said ? `: “${said}”` : ''}`;
+  throw Object.assign(new Error(msg), { status: r.status });
+}
+
+async function pages(m, path, max = 6) {
   const out = [];
-  for (let page = 0; path && page < 6; page++) {
-    const r = await viaWorker('/api/canvas/api', { base: m.base, path, token: m.token });
-    if (r.status === 401) throw new Error('Canvas didn’t accept that token');
-    if (r.status >= 400) throw new Error(`Canvas answered ${r.status}`);
-    for (const it of Array.isArray(r.body) ? r.body : []) {
-      if (!['assignment', 'quiz', 'discussion_topic'].includes(it.plannable_type)) continue;
-      const p = it.plannable || {};
-      const id = p.assignment_id || it.plannable_id;               // the id the feed uses, so the two agree
-      const sub = it.submissions || {};
-      const { date, time } = whenIso(p.due_at || it.plannable_date);
-      out.push({
-        key: `canvas:${id}`, title: p.title || 'Assignment', course: it.context_name || 'Canvas', due: date, time,
-        link: it.html_url ? new URL(it.html_url, m.base).toString() : null, done: !!(sub.submitted || sub.graded || sub.excused),
-      });
-    }
+  for (let page = 0; path && page < max; page++) {
+    const r = await call(m, path);
+    if (Array.isArray(r.body)) out.push(...r.body);
     path = r.next;
   }
   return out;
+}
+
+const isDone = (sub) => !!(sub && (sub.submitted || sub.graded || sub.excused || sub.submitted_at || ['submitted', 'graded', 'pending_review'].includes(sub.workflow_state)));
+
+/* The planner is one call for everything, but some schools switch it off (a 403 or 404). Then each course's
+   assignments are read instead: slower, same result. Which worked is remembered, so a refusal costs one call once. */
+async function fromPlanner(m) {
+  const items = await pages(m, `/api/v1/planner/items?start_date=${addDays(today(), -1)}&end_date=${addDays(today(), 120)}&per_page=100`);
+  return items.filter((it) => ['assignment', 'quiz', 'discussion_topic'].includes(it.plannable_type)).map((it) => {
+    const p = it.plannable || {};
+    const { date, time } = whenIso(p.due_at || it.plannable_date);
+    return {
+      key: `canvas:${p.assignment_id || it.plannable_id}`,               // the id the feed uses, so the two agree
+      title: p.title || 'Assignment', course: it.context_name || 'Canvas', due: date, time,
+      link: it.html_url ? new URL(it.html_url, m.base).toString() : null, done: isDone(it.submissions),
+    };
+  });
+}
+
+async function fromCourses(m) {
+  const courses = (await pages(m, '/api/v1/users/self/courses?enrollment_state=active&per_page=100', 3))
+    .filter((c) => c && c.id && !c.access_restricted_by_date).slice(0, 25);
+  const out = [];
+  for (let i = 0; i < courses.length; i += 4) {                          // a few at a time, not one burst
+    const batch = await Promise.all(courses.slice(i, i + 4).map((c) =>
+      pages(m, `/api/v1/courses/${c.id}/assignments?include[]=submission&bucket=future&order_by=due_at&per_page=100`, 3)
+        .then((list) => list.map((a) => ({ a, c })))
+        .catch((e) => (e.status === 403 || e.status === 404 ? [] : Promise.reject(e)))));   // one closed course isn't fatal
+    for (const { a, c } of batch.flat()) {
+      const { date, time } = whenIso(a.due_at);
+      out.push({ key: `canvas:${a.id}`, title: a.name || 'Assignment', course: c.name || c.course_code || 'Canvas', due: date, time, link: a.html_url || null, done: isDone(a.submission) });
+    }
+  }
+  return out;
+}
+
+async function fromToken(m) {
+  if (m.planner !== false) {
+    try { return await fromPlanner(m); }
+    catch (e) {
+      if (e.status !== 403 && e.status !== 404) throw e;
+      try { const items = await fromCourses(m); writeMeta({ ...readMeta(), planner: false }); return items; }
+      catch (e2) { throw e2.status === 401 || e2.status === undefined ? e2 : e; }   // say what the first refusal said
+    }
+  }
+  return fromCourses(m);
 }
 
 /* ---------------- a pass ---------------- */
@@ -166,7 +221,11 @@ export async function connectCanvas({ feed = '', base = '', token = '' }) {
   const prev = readMeta();
   const next = { ...prev };
   if (feed) next.feed = feed.trim();
-  if (base && token) { next.base = base.trim().replace(/\/+$/, ''); next.token = token.trim(); }
+  if (base && token) {
+    // only the address matters, whatever page of Canvas it was copied from
+    try { next.base = new URL(base.trim()).origin; } catch { next.base = base.trim(); }
+    next.token = token.trim(); delete next.planner;
+  }
   writeMeta(next);
   try { return await syncCanvas({ manual: true }); }
   catch (e) { writeMeta(prev); setStatus(prev.feed || prev.token ? 'idle' : 'off'); throw e; }

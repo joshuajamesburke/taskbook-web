@@ -218,9 +218,12 @@ inverse for Undo (`restoreIncoming`), like a change card, rather than relying on
 - **Canvas** (`src/canvas.js`): every school runs its own Canvas, so there is no single sign-in. Two ways in, both
   kept in `localStorage['taskbook.canvas']` and never in `state`: the calendar feed link (works anywhere; assignment
   UIDs are `event-assignment-<id>`, SUMMARY is `Title [Course]`), or the school's address plus a personal access token
-  (`/api/v1/planner/items`, which adds submission status). Canvas has no CORS for other sites, so both go through
+  (`/api/v1/planner/items`, which adds submission status; some schools switch the planner off with a 403, so it falls
+  back to each active course's assignments and remembers that in the meta as `planner: false`). Canvas has no CORS for other sites, so both go through
   the Worker's `/api/canvas/feed` and `/api/canvas/api`, which allow only `.ics` feed paths and a short list of
-  read-only API paths and store nothing. A due time of 23:59 or midnight is kept as a date only. An accepted task
+  read-only API paths, send a `Taskbook/1.0` user agent (some school firewalls reject a request without one) and
+  store nothing. A refusal comes back with what Canvas said, or `body: null` plus the page's text when it wasn't
+  Canvas data, and the app's message says which. A due time of 23:59 or midnight is kept as a date only. An accepted task
   follows Canvas: a moved due date moves it unless the user moved it first (`link.due` is what Canvas last said), and
   a submission completes it once (`link.closed`). Checks every 30 minutes while open.
 - **Gmail** (`src/gmail.js`): `gmail.readonly`, a restricted scope, so the Google project needs verification (and a
