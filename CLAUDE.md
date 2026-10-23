@@ -211,7 +211,9 @@ deletions made there back into the blocks, and reads busy times across the user'
 Both feed one review list, **Incoming** (`src/incoming.js` for the queue, `ui/incoming.js` for the view, a sidebar row
 that appears once either is connected or something is waiting). Nothing from either becomes a task on its own:
 `state.incoming` (`{items, skipped, seen}`, synced, so a second device sees what the first accepted) holds the
-proposals, keyed per item so the same thing is never offered twice, and a skip is remembered for good. Accept makes the
+proposals, keyed per item so the same thing is never offered twice, and a skip is remembered until it is restored:
+`skipped` holds the keys (600), `skippedItems` the latest 60 in full for the folded Skipped list and its Restore; an
+older skip can only be looked for again (`forgetBareSkips`: Canvas re-offers it, an email's id leaves `seen`). Accept makes the
 task linked back to its source (`t.canvas = {key, due, closed}` or `t.gmail = {key}`); Accept and Skip carry their own
 inverse for Undo (`restoreIncoming`), like a change card, rather than relying on the snapshot stack.
 

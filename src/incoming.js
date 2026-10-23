@@ -5,13 +5,15 @@
    tasks on their own: they queue here (state.incoming, synced) until
    the user accepts or skips them. A key per item (the Canvas assignment
    id, the email and title) keeps the same thing from being offered
-   twice, and a skip is remembered so it never comes back. Accepting
-   makes the task, linked back to where it came from.
+   twice, and a skip is remembered so it never comes back unless the
+   user restores it (the latest skips keep their details for that).
+   Accepting makes the task, linked back to where it came from.
    --------------------------------------------------------------- */
 import { uid } from './util.js';
 import { state, save, emit, addTask, addProject, snapshot } from './store.js';
 
 const MAX_SKIPPED = 600;
+const MAX_SKIPPED_ITEMS = 60;      // skips that keep their details, so they can be listed and restored
 const COURSE_COLORS = ['indigo', 'teal', 'tomato', 'amber', 'violet', 'green', 'sky', 'pink'];
 
 const linkedTask = (key) => state.tasks.find((t) => t.canvas?.key === key || t.gmail?.key === key);
@@ -35,6 +37,7 @@ export function addIncoming(list) {
 /** Drop everything queued from one source, as when it is disconnected. */
 export function dropIncoming(source) {
   state.incoming.items = state.incoming.items.filter((x) => x.source !== source);
+  state.incoming.skippedItems = state.incoming.skippedItems.filter((x) => x.source !== source);
   save(); emit();
 }
 
@@ -82,7 +85,9 @@ export function acceptIncoming(ids = null) {
 export function skipIncoming(ids) {
   const picked = state.incoming.items.filter((x) => ids.includes(x.id));
   if (!picked.length) return picked;
-  state.incoming.skipped = [...picked.map((x) => x.key), ...state.incoming.skipped].slice(0, MAX_SKIPPED);
+  const keys = new Set(picked.map((x) => x.key));
+  state.incoming.skipped = [...keys, ...state.incoming.skipped.filter((k) => !keys.has(k))].slice(0, MAX_SKIPPED);
+  state.incoming.skippedItems = [...picked.map((x) => ({ ...x, skippedAt: Date.now() })), ...state.incoming.skippedItems.filter((x) => !keys.has(x.key))].slice(0, MAX_SKIPPED_ITEMS);
   state.incoming.items = state.incoming.items.filter((x) => !picked.includes(x));
   save(); emit();
   return picked;
@@ -97,7 +102,31 @@ export function restoreIncoming(picked, { made = [], projects = [] } = {}) {
   for (const id of projects) if (!state.tasks.some((t) => t.projectId === id)) state.projects = state.projects.filter((p) => p.id !== id);
   const keys = new Set(picked.map((x) => x.key));
   state.incoming.skipped = state.incoming.skipped.filter((k) => !keys.has(k));
+  state.incoming.skippedItems = state.incoming.skippedItems.filter((x) => !keys.has(x.key));
   const queued = new Set(state.incoming.items.map((x) => x.key));
-  state.incoming.items.push(...picked.filter((x) => !queued.has(x.key)));
+  state.incoming.items.push(...picked.filter((x) => !queued.has(x.key) && !linkedTask(x.key)).map(({ skippedAt, ...x }) => x));
   save(); emit();
+}
+
+/** Put skipped items back in the queue, from the Skipped list. */
+export function unskipIncoming(keys) {
+  restoreIncoming(state.incoming.skippedItems.filter((x) => keys.includes(x.key)));
+}
+
+/** Skips old enough to have lost their details. */
+export const bareSkips = () => {
+  const kept = new Set(state.incoming.skippedItems.map((x) => x.key));
+  return state.incoming.skipped.filter((k) => !kept.has(k));
+};
+
+/* Those can't be put back directly, only looked for again: Canvas re-offers an assignment still ahead on its next
+   check, and an email is read again once its id leaves the seen list (gmail:<message id>:<title>). The caller checks. */
+export function forgetBareSkips() {
+  const bare = new Set(bareSkips());
+  if (!bare.size) return 0;
+  const mails = new Set([...bare].filter((k) => k.startsWith('gmail:')).map((k) => k.split(':')[1]));
+  state.incoming.skipped = state.incoming.skipped.filter((k) => !bare.has(k));
+  state.incoming.seen = state.incoming.seen.filter((id) => !mails.has(id));
+  save(); emit();
+  return bare.size;
 }

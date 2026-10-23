@@ -671,6 +671,9 @@ button.chip:hover{background:var(--hover);color:var(--ink-1)}
 .inc-row .t-meta a.mi:hover{color:var(--ink-1)}
 .inc-act{display:flex;align-items:center;gap:var(--s-2);flex:none}
 .inc-note{margin-top:var(--s-3)}
+.inc-row.skipped .t-title{color:var(--ink-2)}
+.inc-bare{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3) 0;font-size:13px;line-height:19px;color:var(--ink-3)}
+.inc-bare .btn{flex:none}
 @media (max-width:600px){
   .inc-row{flex-wrap:wrap}
   .inc-act{width:100%;justify-content:flex-end}
