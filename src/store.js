@@ -149,6 +149,19 @@ export function applyPersisted(d) {
   // Claude models that have been replaced map onto their successors
   const NEWER = { 'claude-opus-5': 'claude-opus-5-5', 'claude-sonnet-5': 'claude-sonnet-5-5', 'claude-haiku-4-5-20251001': 'claude-haiku-5-5' };
   if (NEWER[state.settings.model]) state.settings.model = NEWER[state.settings.model];
+  // Tasks accepted from Canvas or email before their link moved out of the description: move it, and give them the
+  // source label. Only once per task (link becomes defined), so a label the user removes stays removed.
+  for (const t of state.tasks) {
+    const src = t.canvas ? ['canvas', 'canvas', 'tomato', /^From Canvas(?::\s*(https?:\/\/\S+))?\s*$/m]
+      : t.gmail ? ['gmail', 'email', 'sky', /\n?(https:\/\/mail\.google\.com\/\S+)\s*$/] : null;
+    if (!src || t[src[0]].link !== undefined) continue;
+    const [key, label, color, re] = src;
+    const m = (t.description || '').match(re);
+    t[key].link = m?.[1] || null;
+    if (m) t.description = t.description.replace(re, '').trim();
+    if (!(t.labels || []).some((l) => l.toLowerCase() === label)) t.labels = [...(t.labels || []), label];
+    if (!state.labels.some((l) => l.name.toLowerCase() === label)) state.labels.push({ id: uid('l'), name: label, color, favorite: false, order: state.labels.length });
+  }
   // "Double-check" became "Think harder"
   if ('doubleCheck' in state.settings) { state.settings.thinkMore = state.settings.thinkMore || state.settings.doubleCheck; delete state.settings.doubleCheck; }
   Object.assign(state.ui, d.ui || {});

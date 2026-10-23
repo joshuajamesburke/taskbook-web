@@ -94,11 +94,12 @@
     keys don’t allow that.</p>
 
   <h2>Canvas</h2>
-  <p>If you connect Canvas, Taskbook reads your assignments: their titles, course names, due dates and links, and,
+  <p>If you connect Canvas, Taskbook reads your assignments: their titles, descriptions, course names, due dates and links, and,
     if you use an access token, whether you have handed them in. Canvas doesn’t let a website on another address read
     it from your browser, so those requests pass through Taskbook’s server, which can only make read-only requests,
     forwards them and keeps nothing. Your feed link or access token stays in your browser. New assignments wait in
-    Incoming until you accept them; Taskbook never writes anything to Canvas.</p>
+    Incoming until you accept them, and an accepted one keeps its description with your tasks; Taskbook never writes
+    anything to Canvas.</p>
 
   <h2>Todoist</h2>
   <p>If you connect Todoist with a personal API token, tasks in the projects you tick are sent to your Todoist

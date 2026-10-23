@@ -56,6 +56,8 @@ export function taskRow(t, opts = {}) {
     icon('link'), el('span', {}, `waiting on ${blockers(t).length}`)));
   else if (dependents(t.id).length) meta.append(el('span', { class: 'mi', title: dependents(t.id).map((d) => d.content).join('\n') },
     icon('gitBranch'), el('span', {}, `blocks ${dependents(t.id).length}`)));
+  const src = sourceLink(t);
+  if (src) meta.append(el('a', { class: 'mi src', href: src.href, target: '_blank', rel: 'noopener', title: src.title }, icon(src.icon), el('span', {}, src.label)));
   for (const name of t.labels || []) {
     meta.append(el('button', {
       class: 'chip lab',
@@ -113,6 +115,13 @@ export function taskRow(t, opts = {}) {
   for (const k of kids) if (!k.completed || state.settings.showCompleted) sub.append(taskRow(k, { ...opts, showProject: false, breakdown: false }));
   sub.append(addRow({ projectId: t.projectId, parentId: t.id, sectionId: t.sectionId }, 'Add sub-task'));
   return el('div', {}, row, sub);
+}
+
+/** Where a task came from, as a link back: the Canvas assignment or the email it was found in. */
+export function sourceLink(t) {
+  if (t.canvas?.link) return { href: t.canvas.link, icon: 'book', label: 'Canvas', title: 'Open the assignment in Canvas', open: 'Open in Canvas' };
+  if (t.gmail?.link) return { href: t.gmail.link, icon: 'mail', label: 'Email', title: 'Open the email in Gmail', open: 'Open the email' };
+  return null;
 }
 
 const iconBtn = (name, title, onClick) => el('button', { class: 'iconbtn sm', title, 'aria-label': title, onClick }, icon(name));

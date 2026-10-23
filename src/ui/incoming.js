@@ -68,7 +68,7 @@ function row(it, skipped = false) {
       el('div', { class: 't-title' }, it.title),
       it.source === 'gmail'
         ? el('div', { class: 't-desc' }, `${it.from || 'An email'}: “${it.subject || ''}”${it.why ? ` · ${it.why}` : ''}`)
-        : null,
+        : it.description ? el('div', { class: 't-desc' }, it.description) : null,
       el('div', { class: 't-meta' },
         when ? el('span', { class: 'mi due' }, icon('calendar'), when) : el('span', { class: 'mi' }, 'No date'),
         it.duration ? el('span', { class: 'mi' }, icon('clock'), fmtDur(it.duration)) : null,

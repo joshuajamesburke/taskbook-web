@@ -12,9 +12,11 @@
    Both are kept in this browser only (localStorage), never in state,
    so they don't travel to the account copy.
 
-   New assignments wait in Incoming for a yes. Once accepted, a task
-   follows Canvas: a moved due date moves it (unless the user moved it
-   first), and a submission completes it.
+   New assignments wait in Incoming for a yes, with their description
+   (the feed and the course lists carry it; a planner item is looked up
+   once, when it is first offered). Once accepted, a task follows
+   Canvas: a moved due date moves it (unless the user moved it first),
+   and a submission completes it.
    --------------------------------------------------------------- */
 import { ymd, pad, today, addDays } from './util.js';
 import { state, save, emit, toggleTask } from './store.js';
@@ -50,6 +52,20 @@ async function viaWorker(path, body) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || `request failed (HTTP ${res.status})`);
   return data;
+}
+
+/** An assignment's description as plain text: Canvas writes it in HTML, and the feed sometimes wraps it in junk. */
+const MAX_DESC = 2000;
+function plain(text, html = false) {
+  let s = String(text || '');
+  if (html) {
+    s = s.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|h\d|tr)>/gi, '\n')
+      .replace(/<li[^>]*>/gi, '• ').replace(/<[^>]+>/g, '');
+    s = s.replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
+      .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&amp;/g, '&');
+  }
+  s = s.replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  return s.length > MAX_DESC ? s.slice(0, MAX_DESC - 1).trimEnd() + '…' : s;
 }
 
 /* ---------------- the calendar feed ---------------- */
@@ -92,7 +108,10 @@ export function parseFeed(text) {
     const summary = e.SUMMARY?.value || 'Assignment';
     const named = summary.match(/^(.*?)\s*\[([^\]]+)\]\s*$/);       // "Essay draft [ENG 101]"
     const { date, time } = whenIcs(e.DTSTART);
-    return { key: `canvas:${id}`, title: (named ? named[1] : summary).trim(), course: named ? named[2].trim() : 'Canvas', due: date, time, link: e.URL?.value || null, done: false };
+    return {
+      key: `canvas:${id}`, title: (named ? named[1] : summary).trim(), course: named ? named[2].trim() : 'Canvas', due: date, time,
+      link: e.URL?.value || null, done: false, description: plain(e.DESCRIPTION?.value),
+    };
   }).filter(Boolean);
 }
 
@@ -144,10 +163,12 @@ async function fromPlanner(m) {
   return items.filter((it) => ['assignment', 'quiz', 'discussion_topic'].includes(it.plannable_type)).map((it) => {
     const p = it.plannable || {};
     const { date, time } = whenIso(p.due_at || it.plannable_date);
+    const assignmentId = p.assignment_id || (it.plannable_type === 'assignment' ? it.plannable_id : null);
     return {
-      key: `canvas:${p.assignment_id || it.plannable_id}`,               // the id the feed uses, so the two agree
+      key: `canvas:${assignmentId || it.plannable_id}`,                    // the id the feed uses, so the two agree
       title: p.title || 'Assignment', course: it.context_name || 'Canvas', due: date, time,
       link: it.html_url ? new URL(it.html_url, m.base).toString() : null, done: isDone(it.submissions),
+      courseId: it.course_id || null, assignmentId,                     // for the description, which the planner leaves out
     };
   });
 }
@@ -163,15 +184,33 @@ async function fromCourses(m) {
         .catch((e) => (e.status === 403 || e.status === 404 ? [] : Promise.reject(e)))));   // one closed course isn't fatal
     for (const { a, c } of batch.flat()) {
       const { date, time } = whenIso(a.due_at);
-      out.push({ key: `canvas:${a.id}`, title: a.name || 'Assignment', course: c.name || c.course_code || 'Canvas', due: date, time, link: a.html_url || null, done: isDone(a.submission) });
+      out.push({
+        key: `canvas:${a.id}`, title: a.name || 'Assignment', course: c.name || c.course_code || 'Canvas', due: date, time,
+        link: a.html_url || null, done: isDone(a.submission), description: plain(a.description, true),
+      });
     }
   }
   return out;
 }
 
+/* The planner gives no description, so each assignment about to be offered for the first time is looked up once.
+   Only those: what is already queued, skipped or accepted has had its chance. A failed lookup just goes without. */
+async function describeNew(m, items) {
+  const T = today();
+  const known = new Set([...state.incoming.items.map((x) => x.key), ...state.incoming.skipped, ...state.tasks.map((t) => t.canvas?.key).filter(Boolean)]);
+  const want = items.filter((it) => it.description === undefined && it.courseId && it.assignmentId && !it.done && it.due >= T && !known.has(it.key)).slice(0, 40);
+  for (let i = 0; i < want.length; i += 4) {
+    await Promise.all(want.slice(i, i + 4).map(async (it) => {
+      try { it.description = plain((await call(m, `/api/v1/courses/${it.courseId}/assignments/${it.assignmentId}`)).body?.description, true); }
+      catch { /* offered without one */ }
+    }));
+  }
+  return items;
+}
+
 async function fromToken(m) {
   if (m.planner !== false) {
-    try { return await fromPlanner(m); }
+    try { return await describeNew(m, await fromPlanner(m)); }
     catch (e) {
       if (e.status !== 403 && e.status !== 404) throw e;
       try { const items = await fromCourses(m); writeMeta({ ...readMeta(), planner: false }); return items; }

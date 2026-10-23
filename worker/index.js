@@ -295,7 +295,7 @@ async function disconnect(request, env, kind = 'gcal') {
    Canvas doesn't let browsers on other sites read from it, so this fetches for the app. It reaches only a
    Canvas calendar feed (a /feeds/calendars/….ics link) and a short list of read-only API paths, only for a
    signed-in Taskbook user, and keeps nothing: the user's Canvas token passes through and is never stored. */
-const CANVAS_API = /^\/api\/v1\/(planner\/items|users\/self\/profile|users\/self\/courses|courses\/\d+\/assignments)(\?[^#]*)?$/;
+const CANVAS_API = /^\/api\/v1\/(planner\/items|users\/self\/profile|users\/self\/courses|courses\/\d+\/assignments(\/\d+)?)(\?[^#]*)?$/;
 const MAX_FEED = 3_000_000;
 // Some schools' firewalls turn away a request that doesn't say what it is, and a Worker's fetch says nothing by default.
 const CANVAS_UA = 'Taskbook/1.0 (+https://taskbook.me)';

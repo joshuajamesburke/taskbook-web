@@ -214,14 +214,18 @@ that appears once either is connected or something is waiting). Nothing from eit
 proposals, keyed per item so the same thing is never offered twice, and a skip is remembered until it is restored:
 `skipped` holds the keys (600), `skippedItems` the latest 60 in full for the folded Skipped list and its Restore; an
 older skip can only be looked for again (`forgetBareSkips`: Canvas re-offers it, an email's id leaves `seen`). Accept makes the
-task linked back to its source (`t.canvas = {key, due, closed}` or `t.gmail = {key}`); Accept and Skip carry their own
+task linked back to its source (`t.canvas = {key, due, closed, link}` or `t.gmail = {key, link}`), labelled `@canvas` or
+`@email` so a filter finds them (an existing label of that name is reused). The link is shown as a link on the row and as
+**From** in the detail panel, never pasted into the description, which is plain text; a Canvas task's description is the
+assignment's own (plain text, 2,000 characters). `applyPersisted` moves the link out of older tasks' descriptions once; Accept and Skip carry their own
 inverse for Undo (`restoreIncoming`), like a change card, rather than relying on the snapshot stack.
 
 - **Canvas** (`src/canvas.js`): every school runs its own Canvas, so there is no single sign-in. Two ways in, both
   kept in `localStorage['taskbook.canvas']` and never in `state`: the calendar feed link (works anywhere; assignment
-  UIDs are `event-assignment-<id>`, SUMMARY is `Title [Course]`), or the school's address plus a personal access token
+  UIDs are `event-assignment-<id>`, SUMMARY is `Title [Course]`, DESCRIPTION the assignment's text), or the school's address plus a personal access token
   (`/api/v1/planner/items`, which adds submission status; some schools switch the planner off with a 403, so it falls
-  back to each active course's assignments and remembers that in the meta as `planner: false`). Canvas has no CORS for other sites, so both go through
+  back to each active course's assignments and remembers that in the meta as `planner: false`). The planner has no
+descriptions, so `describeNew` looks up each assignment once, when it is first offered. Canvas has no CORS for other sites, so both go through
   the Worker's `/api/canvas/feed` and `/api/canvas/api`, which allow only `.ics` feed paths and a short list of
   read-only API paths, send a `Taskbook/1.0` user agent (some school firewalls reject a request without one) and
   store nothing. A refusal comes back with what Canvas said, or `body: null` plus the page's text when it wasn't

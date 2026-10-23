@@ -10,7 +10,7 @@ import { menu, toast, toastUndo, md } from './shell.js';
 import { datePickerMenu, priorityMenu, labelMenu, durationMenu, energyMenu, dependencyMenu } from './pickers.js';
 import { addRow } from './composer.js';
 import { openAI } from './aipanel.js';
-import { taskMenu, completeTask, isPending } from './task.js';
+import { taskMenu, completeTask, isPending, sourceLink } from './task.js';
 import { enter, leave } from './motion.js';
 
 export function openDetail(id, opts = {}) {
@@ -89,7 +89,9 @@ export function renderDetail(host) {
   const row = (k, v) => el('div', { class: 'dt-row' }, el('span', { class: 'k' }, k), el('div', { class: 'v' }, v));
   const btn = (label, onClick, isSet) => el('button', { class: 'btn sm' + (isSet ? ' set' : ''), onClick }, label);
 
+  const src = sourceLink(t);
   body.append(el('div', { class: 'dt-fields' },
+    src ? row('From', el('a', { class: 'btn sm', href: src.href, target: '_blank', rel: 'noopener', title: src.title }, icon(src.icon), src.open)) : null,
     row('Due', btn(t.due?.date ? fmtDate(t.due.date) + (t.due.time ? ', ' + fmtTime(t.due.time) : '') + (t.due.recurring ? ` · ↻ ${t.due.recurring}` : '') : 'Set date',
       (e) => datePickerMenu(e.currentTarget, t.due, (d) => { snapshot('change date'); updateTask(t.id, { due: d }); }), t.due ? 'var(--ok)' : null)),
     row('Deadline', btn(t.deadline ? fmtDate(t.deadline) : 'None',

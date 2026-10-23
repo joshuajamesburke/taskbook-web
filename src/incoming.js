@@ -10,7 +10,7 @@
    Accepting makes the task, linked back to where it came from.
    --------------------------------------------------------------- */
 import { uid } from './util.js';
-import { state, save, emit, addTask, addProject, snapshot } from './store.js';
+import { state, save, emit, addTask, addProject, addLabel, snapshot } from './store.js';
 
 const MAX_SKIPPED = 600;
 const MAX_SKIPPED_ITEMS = 60;      // skips that keep their details, so they can be listed and restored
@@ -26,7 +26,8 @@ export function addIncoming(list) {
     if (!it?.key || !it.title) continue;
     if (inc.skipped.includes(it.key) || linkedTask(it.key)) continue;
     const queued = inc.items.find((x) => x.key === it.key);
-    if (queued) { Object.assign(queued, it, { id: queued.id, at: queued.at }); continue; }
+    // refreshed with what's new, but a lookup that didn't happen this time doesn't wipe one that did
+    if (queued) { for (const [k, v] of Object.entries(it)) if (v !== undefined && k !== 'id' && k !== 'at') queued[k] = v; continue; }
     inc.items.push({ ...it, id: uid('in'), at: Date.now() });
     added++;
   }
@@ -51,20 +52,31 @@ function projectFor(course, created) {
   return p.id;
 }
 
+/* Every task from one source carries its label, so @canvas or @email filters them. The label is made the first time;
+   one the user already has (any case) is reused. */
+export const SOURCE_LABEL = { canvas: ['canvas', 'tomato'], gmail: ['email', 'sky'] };
+function sourceLabel(source) {
+  const [name, color] = SOURCE_LABEL[source];
+  const had = state.labels.find((l) => l.name.toLowerCase() === name);
+  return had ? had.name : addLabel(name, color).name;
+}
+
+/* The link back lives on the task's source record, where the row and the detail panel show it as a link: a URL in the
+   description is only text. The description is what the work is: the assignment's own, or where the email came from. */
 function makeTask(it, created) {
   const due = it.due ? { date: it.due, ...(it.time ? { time: it.time } : {}) } : null;
   if (it.source === 'canvas') {
     return addTask({
       content: it.title, projectId: projectFor(it.course, created), due, duration: it.duration || null,
-      description: it.link ? `From Canvas: ${it.link}` : 'From Canvas',
-      canvas: { key: it.key, due: it.due || null, closed: false },
+      description: it.description || '', labels: [sourceLabel('canvas')],
+      canvas: { key: it.key, due: it.due || null, closed: false, link: it.link || null },
     }, { silent: true });
   }
   // found in an email by Assist, so its edits teach Assist like any task it made
   return addTask({
     content: it.title, due, duration: it.duration || null,
-    description: [`From ${it.from || 'an email'}: “${it.subject || ''}”`, it.link].filter(Boolean).join('\n'),
-    gmail: { key: it.key }, aiMeta: { generated: true, at: Date.now() },
+    description: `From ${it.from || 'an email'}: “${it.subject || ''}”`, labels: [sourceLabel('gmail')],
+    gmail: { key: it.key, link: it.link || null }, aiMeta: { generated: true, at: Date.now() },
   }, { silent: true });
 }
 
