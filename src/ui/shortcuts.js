@@ -44,7 +44,7 @@ let chord = null, chordTimer = null;
 
 export function installShortcuts() {
   document.addEventListener('keydown', (e) => {
-    if (document.body.classList.contains('gated')) return;   // signed out: the app is behind the gate
+    if (document.body.classList.contains('gated') || document.body.classList.contains('onboarding')) return;   // behind the gate or the guided start
     const tag = e.target.tagName;
     const typing = tag === 'INPUT' || tag === 'TEXTAREA' || e.target.isContentEditable;
 

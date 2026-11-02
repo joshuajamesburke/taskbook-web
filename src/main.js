@@ -19,6 +19,7 @@ import { startCanvas } from './canvas.js';
 import { startGmail } from './gmail.js';
 import { showGate, hideGate } from './ui/gate.js';
 import { dragLock } from './ui/drag.js';
+import { startOnboarding, runOnboarding } from './ui/onboard.js';
 
 /* 'system' leaves the attribute off so the tokens' prefers-color-scheme block decides. */
 export function applyTheme(theme) {
@@ -110,6 +111,7 @@ function open() {
   startGcal();
   startCanvas();
   startGmail();
+  startOnboarding();
   setTimeout(autoReview, 1600);
 }
 
@@ -218,4 +220,4 @@ async function autoReview() {
 }
 
 /* ------------------------ diagnostics ------------------------ */
-window.taskbook = { state, save, emit, sync, todoist, demo, clear: clearAll };
+window.taskbook = { state, save, emit, sync, todoist, demo, clear: clearAll, onboard: runOnboarding };

@@ -846,6 +846,74 @@ body.gated .app{display:none}
 .gate-foot{margin:var(--s-2) 0 0;font-size:12px;color:var(--ink-3)}
 .gate-foot a{color:var(--accent)}
 
+/* ------------------------------ guided start (onboard.js) ------------------------------
+   The same paper page as the sign-in gate, one question at a time. Choices are tiles; the picked one takes the
+   accent border, never a lime fill. */
+.ob{position:fixed;inset:0;z-index:76;display:flex;flex-direction:column;align-items:center;overflow:auto;background:var(--canvas);
+  transition:opacity 220ms var(--ease)}
+.ob.entering{opacity:0;transition:none}
+.ob.leaving{opacity:0;pointer-events:none}
+.ob-top{display:flex;align-items:center;gap:var(--s-3);width:min(720px,100%);padding:var(--s-5) var(--s-4) 0}
+.ob-brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-size:20px;font-weight:800;letter-spacing:-.5px;
+  font-variation-settings:"opsz" 12;color:var(--ink-1)}
+.ob-card{display:flex;flex-direction:column;width:min(640px,100%);margin:auto 0;padding:var(--s-6) var(--s-4) var(--s-7)}
+.ob-step{display:flex;flex-direction:column;gap:var(--s-3)}
+.ob-count{font-family:var(--mono);font-size:12px;line-height:16px;color:var(--ink-3)}
+.ob-title{margin:0;font-family:var(--font-display);font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1.08;
+  font-variation-settings:"opsz" 12;color:var(--ink-1)}
+.ob-sub{margin:0 0 var(--s-2);font-size:15px;line-height:1.5;color:var(--ink-2)}
+.ob-grid,.ob-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3)}
+.ob-tile,.ob-preset{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:var(--s-4);
+  text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);color:var(--ink-1);transition:var(--tr)}
+.ob-tile:hover,.ob-preset:hover{border-color:var(--line-strong)}
+.ob-tile.on,.ob-preset.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.ob-tile .ob-ico{margin-bottom:var(--s-2)}
+.ob-ico{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:var(--r);background:var(--hover);color:var(--ink-2)}
+.ob-ico svg{width:18px;height:18px}
+.ob-tile.on .ob-ico{color:var(--accent)}
+.ob-tile-t{display:flex;align-items:center;gap:var(--s-2);font-size:15px;line-height:22px;font-weight:600;color:var(--ink-1)}
+.ob-tile-d{font-size:13px;line-height:19px;color:var(--ink-3)}
+.ob-tick{position:absolute;top:var(--s-3);right:var(--s-3);display:grid;place-items:center;width:20px;height:20px;border-radius:50%;
+  border:1px solid var(--line-strong);color:transparent;transition:var(--tr)}
+.ob-tick svg{width:12px;height:12px;stroke-width:3}
+.ob-tile.on .ob-tick{border-color:var(--accent);background:var(--accent);color:var(--surface)}
+.ob-rec{height:20px;padding:0 7px;border:1px solid var(--line-strong);border-radius:10px;font-family:var(--mono);font-size:11px;
+  line-height:18px;font-weight:400;color:var(--ink-3)}
+.ob-custom{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3) var(--s-5);margin-top:var(--s-1)}
+.ob-times{display:flex;align-items:center;gap:var(--s-2)}
+.ob-times .inp{width:128px}
+.ob-days{display:flex;flex-wrap:wrap;gap:4px}
+.ob-days .btn{min-width:44px}
+.ob-note{margin:0;font-size:13px;line-height:19px;color:var(--ink-3)}
+.ob-sources{display:flex;flex-direction:column;gap:var(--s-3)}
+.ob-source{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s-2) var(--s-3);padding:var(--s-4);
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg)}
+.ob-source-b{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ob-source-f{grid-column:2 / -1;display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.ob-source-f .inp{flex:1;min-width:0}
+.ob-help{flex-basis:100%;font-size:12px;line-height:17px;color:var(--ink-3)}
+.ob-ok{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--accent)}
+.ob-ok svg{width:14px;height:14px;stroke-width:2.5}
+.ob-source.done .ob-ico{color:var(--accent)}
+.ob-dump{width:100%;min-height:184px;padding:var(--s-3);font-size:15px;line-height:1.55;resize:vertical}
+.ob-tools{display:flex;justify-content:flex-end}
+.ob-tools .btn.on{color:var(--tb-red);border-color:currentColor}
+.ob-tips{display:flex;flex-direction:column;gap:var(--s-2)}
+.ob-tip{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3) var(--s-4);background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r-lg);font-size:14px;line-height:20px;color:var(--ink-2)}
+.ob-foot{display:flex;align-items:center;gap:var(--s-2);margin-top:var(--s-6);padding-top:var(--s-4);border-top:1px solid var(--line)}
+.ob-dots{display:flex;align-items:center;gap:6px}
+.ob-dots i{width:6px;height:6px;border-radius:3px;background:var(--line-strong);transition:width var(--spring-dur,380ms) var(--spring,var(--ease)),background-color var(--dur) var(--ease)}
+.ob-dots i.done{background:var(--ink-4)}
+.ob-dots i.on{width:18px;background:var(--ink-1)}
+@media (max-width:560px){
+  .ob-grid,.ob-presets{grid-template-columns:minmax(0,1fr)}
+  .ob-title{font-size:28px}
+  .ob-source{grid-template-columns:auto minmax(0,1fr)}
+  .ob-source > .btn,.ob-source > .ob-ok{grid-column:2;justify-self:start}
+  .ob-source-f{grid-column:1 / -1}
+}
+
 @media (max-width:900px){
   .app,.app.detail-open,.app.sb-collapsed{grid-template-columns:minmax(0,1fr)}
   .resizer{display:none}

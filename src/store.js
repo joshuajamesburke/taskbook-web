@@ -31,6 +31,8 @@ const DEFAULT_SETTINGS = {
   thinkMore: false,         // models reason longer, and a second call looks over any answer that changes tasks
   showCompleted: false,
   smartSort: true,
+  onboarded: false,         // the guided start has been through (or skipped) on this account
+
   todoistProjects: [],      // project ids mirrored to Todoist
   todoistUser: null,        // Todoist account the task links belong to
   gcalClientId: '',         // Google OAuth client ID — public by design, so it syncs
@@ -172,11 +174,16 @@ let saveTimer = null;
 export function save() {
   saveHooks.forEach((f) => { try { f(); } catch (e) { console.warn('save hook failed', e); } });
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    try { localStorage.setItem(KEY, JSON.stringify(persisted())); }
-    catch (e) { console.warn('save failed', e); }
-  }, 180);
+  saveTimer = setTimeout(writeNow, 180);
 }
+function writeNow() {
+  saveTimer = null;
+  try { localStorage.setItem(KEY, JSON.stringify(persisted())); }
+  catch (e) { console.warn('save failed', e); }
+}
+// A page being left can't wait out the debounce: an edit made just before closing the tab, or before a sign-in
+// that leaves for Google, would otherwise never be written.
+addEventListener('pagehide', () => { if (saveTimer) { clearTimeout(saveTimer); writeNow(); } });
 export function load() {
   try {
     const raw = localStorage.getItem(KEY);

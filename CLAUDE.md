@@ -50,7 +50,8 @@ and the change card are.
 `toastUndo(msg)` to offer the revert.
 
 **Persistence.** `persisted()` builds the blob, `applyPersisted(d)` restores it, `save()` debounces the
-`localStorage` write by 180ms and runs `onSave` hooks synchronously first. Key: `taskbook.v1`.
+`localStorage` write by 180ms and runs `onSave` hooks synchronously first, and a pending write is flushed on
+`pagehide` (an edit just before a redirect to Google was being lost). Key: `taskbook.v1`.
 
 **The assistant** (`src/ai/`) is local, deterministic and offline by default: `decompose.js` (archetype
 templates), `critique.js` (a structural arithmetic/graph pass plus a rhetorical-tell pass), `schedule.js`
@@ -115,6 +116,19 @@ schedule is in scope, including planning and short advice. Only what plainly isn
 essays or articles, homework answers, unrelated chat) is declined, by the system prompt and, for the shared key,
 by a `GUARD` the Worker prepends server-side, so the browser can't remove it. Both say "when unsure, help": the
 user found the stricter version refusing ordinary requests like making a project, so don't tighten it again.
+
+**The guided start** (`ui/onboard.js`): a new account with no tasks meets five skippable steps on a full-screen
+page like the gate, once its account copy has landed (`sync.ready`), and never again (`settings.onboarded`, synced;
+Settings → General → Run it again, or `taskbook.onboard()`). It adapts to who they are: 1. what it's for (school,
+work, a side project, life admin, any mix); 2. hours, with presets suggested from step 1, written to the working
+hours and a capacity of three quarters of the window; 3. the connections that fit (Canvas and Gmail for school, Gmail
+and Todoist for work…), Canvas and Todoist inline; 4. a brain dump (typed or spoken), sent to Assist through
+`askAI(shown, {prompt, followUp: true})` so it goes ahead without questions, or parsed line by line by `parseQuickAdd`
+when there is no model; 5. next steps chosen from all of it. The answers become memory notes (source `asked`, flagged
+`onboard` so a re-run replaces them), which is how every later prompt knows who they are. Google's consent screen
+leaves the page, so progress sits in sessionStorage (`taskbook.onboard`) and the flow resumes at the same step. The
+global shortcuts are off while it is up (`body.onboarding`). It finishes on Incoming if something is waiting there,
+otherwise Today.
 
 Other pieces worth knowing: `nlp.js` parses quick-add text ("tomorrow at 2pm for 90m every other friday"),
 `filters.js` implements the Todoist-style filter query language, `recur.js` handles recurrence.
