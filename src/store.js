@@ -388,6 +388,15 @@ export function moveTask(id, { projectId, sectionId, parentId, beforeId, afterId
   save(); emit();
 }
 
+/* A day's hand order, for the views where a day is the list (Today, Upcoming): where a task was put down is where
+   it stays, rather than re-sorting under the pointer. Kept with its date, so a task moved to another day by any
+   other means simply has no place there yet and goes after the ones arranged by hand. */
+export const dayRank = (t) => (t.dayOrder && t.dayOrder.date === t.due?.date ? t.dayOrder.i : Infinity);
+export function setDayOrder(date, ids) {
+  ids.forEach((id, i) => { const t = getTask(id); if (t) t.dayOrder = { date, i }; });
+  save(); emit();
+}
+
 /* projects */
 export function addProject(data = {}) {
   const p = {

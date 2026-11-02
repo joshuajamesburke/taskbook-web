@@ -365,7 +365,10 @@ Every render rebuilds the DOM, so two things have to be carried across it on pur
   items measured as if the slot weren't there, which is what stops it oscillating. Targets register themselves:
   `sortable(area, body, {accepts, reorder, commit})` for lists with a position (sections, board columns, sub-tasks;
   `dropFor` in views.js says what each list group means), `dropZone(node, {accepts, drop})` for things dropped onto
-  (sidebar projects, calendar slots). Items are `[data-drag-item]` children of a body; a parent with open sub-tasks
+  (sidebar projects, calendar slots). A task put down stays where it was put down: in Today and Upcoming (list and
+  board) a day keeps a hand order (`t.dayOrder = {date, i}`, `setDayOrder`/`dayRank` in store.js, `byDay`/`intoDay`
+  in views.js), which wins over time and priority and lapses when the date changes; re-sorting a dropped card was
+  the bug the user called unintuitive. Items are `[data-drag-item]` children of a body; a parent with open sub-tasks
   moves as its `.twrap`. Renders wait while a drag is on (`dragLock` in `main.js`). The landing's board demo plays
   the same sequence, so change `landing/board.js` with it.
 - Menus close on an outside **pointer-down**. Listening for the outside click closed any menu whose

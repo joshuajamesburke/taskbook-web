@@ -7,7 +7,7 @@ import {
 } from '../util.js';
 import {
   state, getTask, getProject, getLabel, getFilter, inbox, projectTasks, subprojects, addSection,
-  deleteSection, save, emit, flush, snapshot, moveTask, isBlocked, isOverdue, updateTask,
+  deleteSection, save, emit, flush, snapshot, moveTask, isBlocked, isOverdue, updateTask, dayRank, setDayOrder,
 } from '../store.js';
 import { flip } from './motion.js';
 import { runFilter } from '../filters.js';
@@ -329,7 +329,7 @@ function buildGroups(ctx) {
   const g = state.ui.groupBy;
   if (ctx.isUpcoming) {
     const t0 = today();
-    const byDate = sortBy(tasks, (t) => `${t.due.date} ${t.due.time || '99:99'} ${t.priority}`);
+    const byDate = byDay(tasks);
     const od = byDate.filter((t) => t.due.date < t0);
     const days = [...new Set(byDate.filter((t) => t.due.date >= t0).map((t) => t.due.date))];
     return [
@@ -342,7 +342,7 @@ function buildGroups(ctx) {
   }
   if (ctx.isToday) {
     const od = tasks.filter(isOverdue);
-    const rest = tasks.filter((t) => !isOverdue(t));
+    const rest = state.ui.sortBy === 'default' ? byDay(tasks.filter((t) => !isOverdue(t)), (t) => t.order ?? 0) : tasks.filter((t) => !isOverdue(t));
     return [
       od.length ? { key: 'overdue', label: 'Overdue', tasks: od, meta: fmtDur(sum(od.map((t) => t.duration || 30))) } : null,
       { key: 'today', label: `Today · ${MON[new Date().getMonth()]} ${new Date().getDate()}`, tasks: rest, meta: fmtDur(sum(rest.map((t) => t.duration || 30))) },
@@ -384,6 +384,24 @@ function buildGroups(ctx) {
   return [{ key: 'all', label: null, tasks }];
 }
 
+/** A list that takes nothing in, and whose own order isn't by hand: a task picked up from it can only go back. */
+const STAY = { accepts: () => false, reorder: false };
+
+/** A day's tasks: in the order they were arranged by hand, then anything with a time by its time, then by priority. */
+const byDay = (ts, last = (t) => t.priority) => sortBy(ts, (t) => t.due?.date || '', dayRank, (t) => t.due?.time || '99:99', last);
+
+/** Put a task into a day at the position it was let go: the day's hand order is rewritten to match what was shown. */
+const intoDay = (date, shown, said) => (id, { beforeId, afterId, same }) => {
+  const t = getTask(id); if (!t) return;
+  snapshot(same ? 'reorder' : 'reschedule');
+  const ids = shown.map((x) => x.id).filter((x) => x !== id);
+  const at = beforeId ? ids.indexOf(beforeId) : afterId ? ids.indexOf(afterId) + 1 : ids.length;
+  ids.splice(at < 0 ? ids.length : at, 0, id);
+  if (!same) t.due = { ...(t.due || {}), date };
+  setDayOrder(date, ids);
+  if (!same && said) toastUndo(said);
+};
+
 function smartScore(t) {
   let s = (4 - t.priority) * 20;
   if (t.due?.date) { const d = dayDiff(t.due.date, today()); s += d < 0 ? 120 : d === 0 ? 90 : Math.max(0, 50 - d * 4); }
@@ -416,15 +434,18 @@ function dropFor(ctx, g) {
     },
   });
   const onDate = (date, said) => set((t) => ({ due: date ? { ...(t.due || {}), date } : null }), said);
-  if (ctx.showDone) return { accepts: () => false };
-  if (ctx.isUpcoming) return g.date ? onDate(g.date, `Moved to ${dayLabel(g.date).split(' · ')[0]}`) : { accepts: () => false };
-  if (ctx.isToday) return g.key === 'today' ? onDate(T, 'Moved to today') : { accepts: () => false };
+  if (ctx.showDone) return STAY;
+  if (ctx.isUpcoming) return g.date ? { commit: intoDay(g.date, g.tasks, `Moved to ${dayLabel(g.date).split(' · ')[0]}`) } : STAY;
+  if (ctx.isToday) {
+    if (g.key !== 'today') return STAY;
+    return state.ui.sortBy === 'default' ? { commit: intoDay(T, g.tasks, 'Moved to today') } : onDate(T, 'Moved to today');
+  }
   const by = state.ui.groupBy;
   if (by === 'priority') return set({ priority: +g.key.slice(1) });
   if (by === 'energy') return set({ energy: g.key === 'none' ? null : g.key });
   if (by === 'due') {
     const date = { today: T, tomorrow: addDays(T, 1), none: null }[g.key];
-    return date !== undefined ? onDate(date, date ? `Moved to ${g.label.toLowerCase()}` : 'Date removed') : { accepts: () => false };
+    return date !== undefined ? onDate(date, date ? `Moved to ${g.label.toLowerCase()}` : 'Date removed') : STAY;
   }
   if (by === 'project') {
     return { reorder: false, commit: (id) => { snapshot('move task'); moveTask(id, { projectId: g.key, sectionId: null, parentId: null }); toastUndo(`Moved to ${g.label}`); } };
@@ -439,7 +460,7 @@ function dropFor(ctx, g) {
       },
     };
   }
-  return { accepts: () => false };
+  return STAY;
 }
 
 /** "Today · Sep 30", "Tomorrow · Oct 1", "Friday · Oct 2". */
@@ -458,7 +479,7 @@ function renderUpcomingBoard(host, ctx) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(t0, i));
   const ids = new Set(ctx.tasks.map((t) => t.id));
   const roots = ctx.tasks.filter((t) => !t.parentId || !ids.has(t.parentId));
-  const order = (ts) => sortBy(ts, (t) => `${t.due.date} ${t.due.time || '99:99'} ${t.priority}`);
+  const order = (ts) => byDay(ts);
   const cols = [
     { key: 'overdue', label: 'Overdue', tasks: roots.filter((t) => t.due.date < t0) },
     ...days.map((d) => ({ key: d, date: d, label: dayLabel(d), tasks: roots.filter((t) => t.due.date === d) })),
@@ -477,17 +498,9 @@ function renderUpcomingBoard(host, ctx) {
     for (const t of tasks) bodyEl.append(taskCard(t));
     if (c.date) bodyEl.append(addRow({ due: { date: c.date }, where: 'board' }));
 
-    // Only real days take a drop: "Overdue" and "Later" have no single date to move a task to. A day's order is its
-    // times, so the card goes where the pointer is and then settles into its time.
-    sortable(col, bodyEl, c.date ? {
-      reorder: false,
-      commit: (id) => {
-        const t = getTask(id); if (!t) return;
-        snapshot('reschedule');
-        updateTask(id, { due: { ...(t.due || {}), date: c.date } });
-        toastUndo(`Moved to ${c.label.split(' · ')[0]}`);
-      },
-    } : { accepts: () => false });
+    // Only real days take a drop: "Overdue" and "Later" have no single date to move a task to. A card stays where it
+    // was put down: the day keeps that order.
+    sortable(col, bodyEl, c.date ? { commit: intoDay(c.date, tasks, `Moved to ${c.label.split(' · ')[0]}`) } : STAY);
     board.append(col);
   }
 }
