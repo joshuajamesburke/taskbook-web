@@ -5,7 +5,7 @@
 import { el, icon, colorOf, fmtDate, fmtDur, fmtTime, today, dayDiff, sortBy, addDays } from '../util.js';
 import {
   state, getTask, getProject, getSection, getLabel, childrenOf, toggleTask, updateTask,
-  deleteTask, addTask, blockers, isBlocked, dependents, snapshot, save, emit, flush, moveTask,
+  deleteTask, addTask, blockers, isBlocked, dependents, descendantsOf, snapshot, save, emit, flush, moveTask,
 } from '../store.js';
 import { flip, reduced } from './motion.js';
 import { menu, toast, toastUndo, confirmDialog } from './shell.js';
@@ -14,6 +14,7 @@ import { addRow } from './composer.js';
 import { openDetail } from './detail.js';
 import { openAI } from './aipanel.js';
 import { maybeAskActual } from './nudge.js';
+import { dragItem, sortable } from './drag.js';
 
 export function taskRow(t, opts = {}) {
   const kids = sortBy(childrenOf(t.id), (x) => x.order);
@@ -87,7 +88,7 @@ export function taskRow(t, opts = {}) {
 
   const row = el('div', {
     class: 'task' + (t.completed ? ' done' : '') + (pendingDone ? ' completing' : '') + (blocked ? ' blocked' : '') + (state.ui.selectedTask === t.id ? ' sel' : ''),
-    dataset: { id: t.id, flip: 't:' + t.id }, draggable: 'true', tabIndex: 0,
+    dataset: { id: t.id, flip: 't:' + t.id }, tabIndex: 0,
   },
     el('span', { class: 'grip' }, icon('grip')),
     check,
@@ -108,13 +109,19 @@ export function taskRow(t, opts = {}) {
   row.addEventListener('keydown', (e) => {
     if (e.target === row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); openDetail(t.id); }
   });
-  wireDrag(row, t);
+  dragItem(row, t.id);
 
-  if (!kids.length || !expanded) return row;
+  if (!kids.length || !expanded) { row.dataset.dragItem = t.id; return row; }
   const sub = el('div', { class: 'subwrap' });
   for (const k of kids) if (!k.completed || state.settings.showCompleted) sub.append(taskRow(k, { ...opts, showProject: false, breakdown: false }));
   sub.append(addRow({ projectId: t.projectId, parentId: t.id, sectionId: t.sectionId }, 'Add sub-task'));
-  return el('div', {}, row, sub);
+  // sub-tasks reorder among themselves, and another task dropped in here becomes one (never a task into its own)
+  sortable(sub, sub, {
+    accepts: (id) => id !== t.id && !descendantsOf(id).some((x) => x.id === t.id),
+    commit: (id, { same, ...pos }) => { snapshot(same ? 'reorder' : 'move task'); moveTask(id, { projectId: t.projectId, sectionId: t.sectionId, parentId: t.id, ...pos }); },
+  });
+  // dragging the parent carries its sub-tasks, so it is the whole block that moves
+  return el('div', { class: 'twrap', dataset: { dragItem: t.id } }, row, sub);
 }
 
 /** Where a task came from, as a link back: the Canvas assignment or the email it was found in. */
@@ -221,58 +228,11 @@ export function taskMenu(anchor, t) {
   ]);
 }
 
-/* ------------------------------ drag & drop ------------------------------ */
-let dragId = null;
-
-/* The browser's own drag image is a see-through snapshot of the row's text.
-   Hand it a lifted copy instead, held at the point it was grabbed, so the
-   thing under the pointer looks like the thing that was picked up. */
-function dragImage(node, e) {
-  const r = node.getBoundingClientRect();
-  const g = node.cloneNode(true);
-  for (const x of [g, ...g.querySelectorAll('[data-flip],[data-keep]')]) { x.removeAttribute('data-flip'); x.removeAttribute('data-keep'); }
-  g.classList.remove('sel', 'dragging');
-  g.classList.add('drag-image');
-  Object.assign(g.style, { position: 'fixed', top: '-2000px', left: '0', width: r.width + 'px' });
-  document.body.append(g);
-  e.dataTransfer.setDragImage(g, e.clientX - r.left, e.clientY - r.top);
-  setTimeout(() => g.remove(), 0);
-}
-
-export function wireDrag(node, t) {
-  node.addEventListener('dragstart', (e) => {
-    dragId = t.id; node.classList.add('dragging');
-    e.dataTransfer.effectAllowed = 'move';
-    e.dataTransfer.setData('text/plain', t.id);
-    dragImage(node, e);
-  });
-  node.addEventListener('dragend', () => { dragId = null; node.classList.remove('dragging'); document.querySelectorAll('.drop-above,.drop-below,.drop-target').forEach((n) => n.classList.remove('drop-above', 'drop-below', 'drop-target')); });
-  node.addEventListener('dragover', (e) => {
-    if (!dragId || dragId === t.id) return;
-    e.preventDefault();
-    const r = node.getBoundingClientRect();
-    const above = e.clientY < r.top + r.height / 2;
-    node.classList.toggle('drop-above', above); node.classList.toggle('drop-below', !above);
-  });
-  node.addEventListener('dragleave', () => node.classList.remove('drop-above', 'drop-below'));
-  node.addEventListener('drop', (e) => {
-    e.preventDefault(); e.stopPropagation();
-    const above = node.classList.contains('drop-above');
-    node.classList.remove('drop-above', 'drop-below');
-    if (!dragId || dragId === t.id) return;
-    const id = dragId;
-    snapshot('reorder');
-    // the rows slide into their new order rather than jumping to it
-    flip(() => { moveTask(id, { projectId: t.projectId, sectionId: t.sectionId, parentId: t.parentId, ...(above ? { beforeId: t.id } : { afterId: t.id }) }); flush(); });
-  });
-}
-export const getDragId = () => dragId;
-
 /* ------------------------------ board card ------------------------------ */
 export function taskCard(t) {
   const kids = childrenOf(t.id);
   const card = el('div', {
-    class: 'card' + (pending.has(t.id) ? ' completing' : ''), dataset: { id: t.id, flip: 't:' + t.id }, draggable: 'true', tabIndex: 0,
+    class: 'card' + (pending.has(t.id) ? ' completing' : ''), dataset: { id: t.id, flip: 't:' + t.id, dragItem: t.id }, tabIndex: 0,
     onClick: () => openDetail(t.id),
     onKeydown: (e) => { if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDetail(t.id); } },
   },
@@ -297,7 +257,6 @@ export function taskCard(t) {
   (t.labels || []).forEach((n) => meta.append(el('span', { class: 'chip lab' }, '@' + n)));
   if (meta.childElementCount) card.append(meta);
   card.addEventListener('contextmenu', (e) => { e.preventDefault(); taskMenu(e, t); });
-  card.addEventListener('dragstart', (e) => { dragId = t.id; card.classList.add('dragging'); e.dataTransfer.setData('text/plain', t.id); dragImage(card, e); });
-  card.addEventListener('dragend', () => { dragId = null; card.classList.remove('dragging'); });
+  dragItem(card, t.id);
   return card;
 }

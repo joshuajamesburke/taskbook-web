@@ -8,7 +8,7 @@ import {
 } from '../util.js';
 import { state, getTask, updateTask, snapshot, emit, capacityForDay } from '../store.js';
 import { taskRow } from './task.js';
-import { getDragId } from './task.js';
+import { dragItem, dropZone } from './drag.js';
 import { openDetail } from './detail.js';
 import { busyOn } from '../gcal.js';
 /* removed: unused import from './composer.js' */
@@ -50,11 +50,10 @@ function renderTimeGrid(host, opts, days) {
       el('span', { class: 'unsched-note' },
         `${unsched.length} due in this range with no time set — drag one onto the grid, or let the assistant place them all.`),
       ...unsched.map((t) => {
-        const chip = el('button', { class: `chip draggable p${t.priority}`, draggable: 'true', onClick: () => openDetail(t.id) },
+        const chip = el('button', { class: `chip draggable p${t.priority}`, dataset: { dragItem: t.id }, onClick: () => openDetail(t.id) },
           t.content.length > 34 ? t.content.slice(0, 33) + '…' : t.content,
           t.duration ? el('span', { class: 'muted' }, ' · ' + fmtDur(t.duration)) : null);
-        chip.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', t.id); dragging = t.id; });
-        chip.addEventListener('dragend', () => { dragging = null; });
+        dragItem(chip, t.id);
         return chip;
       })));
   }
@@ -83,11 +82,7 @@ function renderTimeGrid(host, opts, days) {
     for (const d of dayList) {
       const cell = el('div', { class: 'cal-cell', dataset: { day: d, hour: String(h) } });
       cell.addEventListener('click', () => quickBlock(d, h * 60));
-      cell.addEventListener('dragover', (e) => { if (dragging || getDragId()) { e.preventDefault(); cell.classList.add('drop-target'); } });
-      cell.addEventListener('dragleave', () => cell.classList.remove('drop-target'));
-      cell.addEventListener('drop', (e) => {
-        e.preventDefault(); cell.classList.remove('drop-target');
-        const id = dragging || getDragId() || e.dataTransfer.getData('text/plain');
+      dropZone(cell, { drop: (id) => {
         const t = getTask(id); if (!t) return;
         snapshot('schedule task');
         const mins = t.duration || 60;
@@ -97,7 +92,7 @@ function renderTimeGrid(host, opts, days) {
           duration: mins,
         });
         toastUndo(`Scheduled “${t.content.slice(0, 28)}” at ${fmtTime(minToHhmm(h * 60))}`);
-      });
+      } });
       grid.append(cell);
     }
   }
@@ -173,8 +168,6 @@ function renderTimeGrid(host, opts, days) {
       ...sortBy(undated, (t) => t.priority).slice(0, 12).map((t) => taskRow(t))));
   }
 }
-
-let dragging = null;
 
 /* After a drop the grid is rebuilt from the store, so the block that lands is a
    new node. It starts where the pointer let go of the old one and settles into
@@ -395,12 +388,9 @@ function renderMonth(host, opts) {
       cell.append(el('div', { class: `mtask p${t.priority}` + (t.completed ? ' done' : ''), title: t.content, onClick: () => openDetail(t.id) }, t.content));
     }
     if (tasks.length > 4) cell.append(el('div', { class: 'mcell-more' }, `+${tasks.length - 4} more`));
-    cell.addEventListener('dragover', (e) => { if (getDragId()) { e.preventDefault(); cell.classList.add('drop-target'); } });
-    cell.addEventListener('dragleave', () => cell.classList.remove('drop-target'));
-    cell.addEventListener('drop', (e) => {
-      e.preventDefault(); cell.classList.remove('drop-target');
-      const t = getTask(getDragId()); if (!t) return;
-      snapshot('reschedule'); updateTask(t.id, { due: { ...(t.due || {}), date: d } }); toastUndo(`Moved to ${fmtDate(d)}`);
+    dropZone(cell, {
+      accepts: (id) => getTask(id)?.due?.date !== d,
+      drop: (id) => { const t = getTask(id); if (!t) return; snapshot('reschedule'); updateTask(t.id, { due: { ...(t.due || {}), date: d } }); toastUndo(`Moved to ${fmtDate(d)}`); },
     });
     cell.addEventListener('dblclick', () => import('./cmdk.js').then((m) => m.openQuickAdd({ due: { date: d } })));
     grid.append(cell);

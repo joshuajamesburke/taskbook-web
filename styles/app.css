@@ -209,9 +209,6 @@ a.btn{text-decoration:none}
 .task:hover,.task:focus-within{background:var(--surface)}
 .task.sel{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-strong)}
 .task.clickable{cursor:pointer}
-.task.dragging{opacity:.4}
-.task.drop-above{box-shadow:inset 0 2px 0 var(--accent)}
-.task.drop-below{box-shadow:inset 0 -2px 0 var(--accent)}
 .task .grip{position:absolute;left:-14px;top:16px;display:grid;place-items:center;width:14px;height:14px;
   color:var(--ink-4);cursor:grab;opacity:0;transition:opacity var(--dur) var(--ease)}
 .task .grip svg{width:14px;height:14px}
@@ -220,10 +217,22 @@ a.btn{text-decoration:none}
 /* the beat between pressing the box and the row leaving: it reads as done straight away */
 .t-title,.card-title{transition:color var(--dur) var(--ease)}
 .task.completing .t-title,.card.completing .card-title{color:var(--ink-3);text-decoration:line-through;text-decoration-color:var(--ink-4)}
-/* the copy the browser drags around: a lifted row rather than a see-through snapshot of its text */
-.drag-image{margin:0!important;background:var(--surface)!important;border:1px solid var(--line-strong)!important;
-  border-radius:var(--r-lg)!important;box-shadow:var(--elev)!important;opacity:1!important}
-.drag-image .t-actions,.drag-image .grip{display:none!important}
+/* Dragging (drag.js): the task lifts out as a solid copy that floats, so it gets the one shadow; where it came from,
+   or will land, is a slot the size of the task, and the list slides apart around it. */
+.drag-lift{position:fixed;left:0;top:0;z-index:1000;pointer-events:none;will-change:transform}
+.drag-lift > *{margin:0!important;box-sizing:border-box}
+.lifted{transform-origin:50% 50%;transition:box-shadow var(--spring-quick-dur,240ms) var(--spring-quick,var(--ease)),border-color var(--dur) var(--ease)}
+.lifted.task{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg)}
+.lifted.up{box-shadow:var(--elev);border-color:var(--line-strong)}
+.lifted .t-actions,.lifted .grip{display:none!important}
+.drag-ph{background:var(--press)!important;border-color:transparent!important;box-shadow:none!important;border-radius:var(--r-lg)}
+.drag-ph > *{visibility:hidden}
+.drag-ph-item .subwrap{display:none}
+body.tb-drag,body.tb-drag *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+body.tb-drag .task:hover{background:transparent}
+body.tb-drag .task .t-actions,body.tb-drag .task .grip{opacity:0!important}
+body.tb-drag .card:hover{border-color:var(--line)}
+.task,.card,.chip.draggable{-webkit-touch-callout:none}
 .flip-ghost,.flip-ghost *{transition:none!important}
 .task.blocked .t-title{color:var(--ink-2)}
 
@@ -318,14 +327,12 @@ button.chip:hover{background:var(--hover);color:var(--ink-1)}
 .col-head{display:flex;align-items:center;gap:var(--s-2);height:40px;flex:none;padding:0 var(--s-1);border-bottom:1px solid var(--line);font-size:13px;line-height:20px;font-weight:600}
 .col-head .ct{font-size:12px;font-weight:400;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .col-body{display:flex;flex-direction:column;gap:var(--s-2);min-height:64px;padding:var(--s-3) 0;overflow:auto;border-radius:var(--r-lg);transition:background-color var(--dur) var(--ease)}
-.col.drop-target .col-body{background:var(--accent-tint)}
 .col-body .addrow{margin:0;height:36px}
 .add-col{height:40px;padding:0 var(--s-1);color:var(--ink-3);font-size:13px;border-bottom:1px dashed var(--line-strong);transition:var(--tr)}
 .add-col:hover{color:var(--ink-1);border-bottom-color:var(--ink-4)}
 .card{padding:var(--s-3);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);cursor:pointer;transition:var(--tr)}
 .card:hover{border-color:var(--line-strong)}
 .card:active{background:var(--hover)}
-.card.dragging{opacity:.4}
 .card .ct-row{display:flex;align-items:flex-start;gap:var(--s-3)}
 .card-title{font-size:13px;line-height:20px;color:var(--ink-1)}
 .card .t-meta{margin-top:var(--s-2);padding-left:30px}

@@ -3,11 +3,11 @@
    --------------------------------------------------------------- */
 import { el, $, clear, icon, colorOf, logoMark, today } from '../util.js';
 import {
-  state, counts, projectTree, subprojects, inbox, addProject, updateProject, deleteProject,
+  state, getTask, counts, projectTree, subprojects, inbox, addProject, updateProject, deleteProject,
   addFilter, deleteFilter, deleteLabel, save, emit, snapshot, projectFamilyTasks, moveTask,
 } from '../store.js';
 import { menu, modal, confirmDialog, promptDialog, colorPicker, toastUndo } from './shell.js';
-import { getDragId } from './task.js';
+import { dropZone } from './drag.js';
 import { openAI } from './aipanel.js';
 import { incomingConnected } from './incoming.js';
 import { runFilter, validateFilter, FILTER_EXAMPLES } from '../filters.js';
@@ -145,13 +145,9 @@ function item({ ico, glyph, color, name, count, hot, active, assist, sub, onClic
     node.addEventListener('contextmenu', (e) => { e.preventDefault(); onMenu(e); });
   }
   if (dropProject) {
-    node.addEventListener('dragover', (e) => { if (getDragId()) { e.preventDefault(); node.classList.add('drop-target'); } });
-    node.addEventListener('dragleave', () => node.classList.remove('drop-target'));
-    node.addEventListener('drop', (e) => {
-      e.preventDefault(); node.classList.remove('drop-target');
-      const id = getDragId(); if (!id) return;
-      snapshot('move task'); moveTask(id, { projectId: dropProject, sectionId: null });
-      toastUndo(`Moved to ${name}`);
+    dropZone(node, {
+      accepts: (id) => getTask(id)?.projectId !== dropProject,
+      drop: (id) => { snapshot('move task'); moveTask(id, { projectId: dropProject, sectionId: null, parentId: null }); toastUndo(`Moved to ${name}`); },
     });
   }
   return node;

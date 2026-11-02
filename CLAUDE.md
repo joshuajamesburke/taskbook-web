@@ -356,6 +356,18 @@ Every render rebuilds the DOM, so two things have to be carried across it on pur
 - Completing goes through `completeTask()` in task.js (fill on press, a 420ms beat, then the list
   closes up; a second press inside the beat cancels). Deleting goes through `removeTask()`.
 - Drags track the pointer 1:1 and settle on release; past a limit they rubber-band (`rubber()`).
+- **Moving a task goes through `ui/drag.js`, never the browser's drag and drop** (the user found that janky and
+  cheap, and asked for Todoist's feel): press and travel 5px (or hold 280ms on touch) and the task lifts out as a
+  solid copy with the one shadow (`.lifted.up`), held where it was grabbed; it leaves a slot (`.drag-ph`, `--press`)
+  that moves to where it would land while everything it displaces slides (`[data-flip]`, `SPRING.quick`); letting go
+  settles the copy into the slot (`SPRING.land`) and only then writes the change inside `flip()`, so the redraw lands
+  where the eye already is. Esc glides it home. The slot is placed by the carried card's middle against the other
+  items measured as if the slot weren't there, which is what stops it oscillating. Targets register themselves:
+  `sortable(area, body, {accepts, reorder, commit})` for lists with a position (sections, board columns, sub-tasks;
+  `dropFor` in views.js says what each list group means), `dropZone(node, {accepts, drop})` for things dropped onto
+  (sidebar projects, calendar slots). Items are `[data-drag-item]` children of a body; a parent with open sub-tasks
+  moves as its `.twrap`. Renders wait while a drag is on (`dragLock` in `main.js`). The landing's board demo plays
+  the same sequence, so change `landing/board.js` with it.
 - Menus close on an outside **pointer-down**. Listening for the outside click closed any menu whose
   button didn't stop propagation, on the click that opened it.
 

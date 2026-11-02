@@ -6,12 +6,13 @@ import {
   sum, DOW_FULL, MON, parseYmd,
 } from '../util.js';
 import {
-  state, getProject, getLabel, getFilter, inbox, projectTasks, subprojects, addSection,
+  state, getTask, getProject, getLabel, getFilter, inbox, projectTasks, subprojects, addSection,
   deleteSection, save, emit, flush, snapshot, moveTask, isBlocked, isOverdue, updateTask,
 } from '../store.js';
 import { flip } from './motion.js';
 import { runFilter } from '../filters.js';
-import { taskRow, taskCard, getDragId } from './task.js';
+import { taskRow, taskCard } from './task.js';
+import { sortable } from './drag.js';
 import { addRow, dropInlineComposer } from './composer.js';
 import { menu, toastUndo, emptyState, segmented, promptDialog, confirmDialog, ring, bar } from './shell.js';
 import { openAI, closeAI } from './aipanel.js';
@@ -231,8 +232,7 @@ export function renderList(host, ctx) {
     else if (ctx.isToday && g.key === 'today') bodyEl.append(addRow({ due: { date: today() } }));
     else if (ctx.isUpcoming && g.date) bodyEl.append(addRow({ due: { date: g.date } }));
     sec.append(bodyEl);
-    // section as a drop target
-    if (g.section) wireSectionDrop(sec, ctx.projectId, g.section.id);
+    sortable(sec, bodyEl, dropFor(ctx, g));
     page.append(sec);
   }
 
@@ -400,13 +400,46 @@ function sectionMenu(anchor, s) {
     } },
   ]);
 }
-function wireSectionDrop(node, projectId, sectionId) {
-  node.addEventListener('dragover', (e) => { if (getDragId()) e.preventDefault(); });
-  node.addEventListener('drop', (e) => {
-    const id = getDragId(); if (!id) return;
-    e.preventDefault(); snapshot('move task');
-    flip(() => { moveTask(id, { projectId, sectionId }); flush(); });
+/* What putting a task into a list group means, mirroring how buildGroups made the group. Every group is a target,
+   so hovering the list a task came from always offers its old place back; a group that means nothing to move into
+   (Overdue, a label, a search) takes only its own task back. In a project in manual order the position is kept;
+   anywhere else the task re-sorts into the group after the drop. */
+function dropFor(ctx, g) {
+  const T = today();
+  const set = (patch, said) => ({
+    reorder: false,
+    commit: (id) => {
+      const t = getTask(id); if (!t) return;
+      snapshot('move task');
+      updateTask(id, typeof patch === 'function' ? patch(t) : patch);
+      if (said) toastUndo(said);
+    },
   });
+  const onDate = (date, said) => set((t) => ({ due: date ? { ...(t.due || {}), date } : null }), said);
+  if (ctx.showDone) return { accepts: () => false };
+  if (ctx.isUpcoming) return g.date ? onDate(g.date, `Moved to ${dayLabel(g.date).split(' · ')[0]}`) : { accepts: () => false };
+  if (ctx.isToday) return g.key === 'today' ? onDate(T, 'Moved to today') : { accepts: () => false };
+  const by = state.ui.groupBy;
+  if (by === 'priority') return set({ priority: +g.key.slice(1) });
+  if (by === 'energy') return set({ energy: g.key === 'none' ? null : g.key });
+  if (by === 'due') {
+    const date = { today: T, tomorrow: addDays(T, 1), none: null }[g.key];
+    return date !== undefined ? onDate(date, date ? `Moved to ${g.label.toLowerCase()}` : 'Date removed') : { accepts: () => false };
+  }
+  if (by === 'project') {
+    return { reorder: false, commit: (id) => { snapshot('move task'); moveTask(id, { projectId: g.key, sectionId: null, parentId: null }); toastUndo(`Moved to ${g.label}`); } };
+  }
+  if (by === 'default' && ctx.projectId) {
+    const manual = state.ui.sortBy === 'default';
+    return {
+      reorder: manual,
+      commit: (id, { same, ...pos }) => {
+        snapshot(same ? 'reorder' : 'move task');
+        moveTask(id, { projectId: ctx.projectId, sectionId: g.section?.id ?? null, parentId: null, ...(manual ? pos : {}) });
+      },
+    };
+  }
+  return { accepts: () => false };
 }
 
 /** "Today · Sep 30", "Tomorrow · Oct 1", "Friday · Oct 2". */
@@ -444,20 +477,17 @@ function renderUpcomingBoard(host, ctx) {
     for (const t of tasks) bodyEl.append(taskCard(t));
     if (c.date) bodyEl.append(addRow({ due: { date: c.date }, where: 'board' }));
 
-    // Only real days take a drop: "Overdue" and "Later" have no single date to move a task to.
-    if (c.date) {
-      col.addEventListener('dragover', (e) => { if (getDragId()) { e.preventDefault(); col.classList.add('drop-target'); } });
-      col.addEventListener('dragleave', () => col.classList.remove('drop-target'));
-      col.addEventListener('drop', (e) => {
-        e.preventDefault(); col.classList.remove('drop-target');
-        const id = getDragId();
-        const t = id && state.tasks.find((x) => x.id === id);
-        if (!t || t.due?.date === c.date) return;
+    // Only real days take a drop: "Overdue" and "Later" have no single date to move a task to. A day's order is its
+    // times, so the card goes where the pointer is and then settles into its time.
+    sortable(col, bodyEl, c.date ? {
+      reorder: false,
+      commit: (id) => {
+        const t = getTask(id); if (!t) return;
         snapshot('reschedule');
-        flip(() => { updateTask(id, { due: { ...(t.due || {}), date: c.date } }); flush(); });
+        updateTask(id, { due: { ...(t.due || {}), date: c.date } });
         toastUndo(`Moved to ${c.label.split(' · ')[0]}`);
-      });
-    }
+      },
+    } : { accepts: () => false });
     board.append(col);
   }
 }
@@ -480,13 +510,8 @@ export function renderBoard(host, ctx) {
     for (const t of tasks) bodyEl.append(taskCard(t));
     bodyEl.append(addRow({ projectId: ctx.projectId, sectionId: s.id, where: 'board' }));
 
-    col.addEventListener('dragover', (e) => { if (getDragId()) { e.preventDefault(); col.classList.add('drop-target'); } });
-    col.addEventListener('dragleave', () => col.classList.remove('drop-target'));
-    col.addEventListener('drop', (e) => {
-      e.preventDefault(); col.classList.remove('drop-target');
-      const id = getDragId(); if (!id) return;
-      snapshot('move task');
-      flip(() => { moveTask(id, { projectId: ctx.projectId, sectionId: s.id }); flush(); });
+    sortable(col, bodyEl, {
+      commit: (id, { same, ...pos }) => { snapshot(same ? 'reorder' : 'move task'); moveTask(id, { projectId: ctx.projectId, sectionId: s.id, parentId: null, ...pos }); },
     });
     board.append(col);
   }

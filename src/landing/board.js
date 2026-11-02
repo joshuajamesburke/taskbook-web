@@ -1,11 +1,11 @@
 /* ---------------------------------------------------------------
    landing/board.js — 03 Board: a card dragged from Backlog to In
-   progress, the way the board really does it. The card left behind
-   fades to 40% while a solid copy follows the pointer, held where it
-   was grabbed; the column under the pointer tints; on the drop the
-   card glides from its old place to the end of In progress (moveTask
-   appends when nothing is named) and Backlog closes up. The column
-   counts and hours are the demo project's real ones.
+   progress, the way the board really does it (ui/drag.js). The card
+   lifts out as a solid copy with a shadow, held where it was grabbed,
+   and leaves a slot; as the pointer crosses into In progress the slot
+   moves there, Backlog closing up and In progress opening at the end;
+   on the drop the copy settles into the slot and becomes the card.
+   The column counts and hours are the demo project's real ones.
    --------------------------------------------------------------- */
 import { el } from '../util.js';
 import { scene, onResize, seg, ease, lerp, fix } from './engine.js';
@@ -46,16 +46,14 @@ const dstSlot = el('div', { class: 'lp-slot' }, dst);
 const heads = [el('div'), el('div'), el('div')];
 const doing = el('div', { class: 'col' }, heads[1], el('div', { class: 'col-body' }, ...DOING.map(boardCard), dstSlot, addRow()));
 const copy = boardCard(MOVED);
-copy.classList.add('drag-image', 'lp-float');
-const flyer = boardCard(MOVED);
-flyer.classList.add('lp-float');
+copy.classList.add('lifted', 'lp-float');
 const pointer = cursor();
 const board = el('div', { class: 'board lp-board' },
   el('div', { class: 'col' }, heads[0], el('div', { class: 'col-body' }, srcSlot, ...BACKLOG.map(boardCard), addRow())),
   doing,
   el('div', { class: 'col' }, heads[2], el('div', { class: 'col-body' }, ...REVIEW.map(boardCard), addRow())),
   el('div', { class: 'col add-col' }, '+ Add section'),
-  flyer, copy, pointer);
+  copy, pointer);
 const app = el('div', { class: 'lp-app' }, topbar({ name: 'Atlas Launch', color: 'tomato', pct: 29, layout: 'board' }), board);
 const frame = el('div', { class: 'lp-window lp-crop lp-appframe' }, app);
 stage.append(frame);
@@ -75,7 +73,8 @@ onResize(() => {
   srcSlot.style.height = '0px';
   const to = box(dst);
   srcSlot.style.height = '';
-  geo = { from, to, h, grab: { x: from.x + 70, y: from.y + 22 }, drop: { x: to.x + 70, y: to.y + 22 } };
+  // let go a little off the slot, so the settle shows
+  geo = { from, to, h, grab: { x: from.x + 70, y: from.y + 22 }, drop: { x: to.x + 82, y: to.y + 40 } };
   // wide: the window fills the stage; narrow: just enough to see the card land
   frame.style.height = (wide ? innerHeight - 212 : (to.y + to.h + 70) * z) + 'px';
 });
@@ -86,9 +85,9 @@ let counted = '';
 scene(sec, (p) => {
   if (!geo) return;
   const { from, to, h, grab, drop } = geo;
-  // 0.04–0.12 the pointer arrives · 0.12 press · 0.14–0.6 drag · 0.6 drop: counts change,
-  // the card glides to the end of In progress and Backlog closes up (0.6–0.76)
-  const dragging = p >= 0.14 && p < 0.6, dropped = p >= 0.6;
+  // 0.04–0.12 the pointer arrives · 0.12 press · 0.14 lift · 0.14–0.6 drag, the slot changing columns as the
+  // pointer crosses (0.36–0.42) · 0.6 let go: counts change and the copy settles into the slot (0.6–0.68)
+  const lifted = p >= 0.14, dropped = p >= 0.6, landed = p >= 0.68;
   const key = String(dropped);
   if (key !== counted) {
     counted = key;
@@ -98,7 +97,6 @@ scene(sec, (p) => {
     heads[2].replaceChildren(colHead('Review', REVIEW.length, mins(REVIEW)));
   }
   src.classList.toggle('lp-press', p >= 0.12 && p < 0.14);
-  src.classList.toggle('dragging', dragging);
 
   // the pointer: in from below right, onto the card, across to In progress, then away
   const m = ease(seg(p, 0.16, 0.58));
@@ -108,21 +106,25 @@ scene(sec, (p) => {
   place(pointer, at.x, at.y);
   pointer.style.opacity = fix(seg(p, 0.02, 0.08) * (1 - seg(p, 0.64, 0.72)));
 
-  // the copy under the pointer, held at the point it was grabbed
-  copy.style.display = dragging ? '' : 'none';
-  if (dragging) { copy.style.width = from.w + 'px'; place(copy, at.x - (grab.x - from.x), at.y - (grab.y - from.y)); }
-  doing.classList.toggle('drop-target', dragging && m > 0.45);
-
-  // after the drop the card itself travels from where it was to where it now belongs
-  const t = ease(seg(p, 0.6, 0.76));
+  // the slot: where the card was, until it moves to the end of In progress and the columns slide around it
+  const k = ease(seg(p, 0.36, 0.42));
+  src.classList.toggle('drag-ph', lifted);
+  dst.classList.toggle('drag-ph', !landed);
   // a slot at zero height would still take the column's 8px gap, so it gives that back as it closes
-  srcSlot.style.height = dropped ? fix(h * (1 - t), 1) + 'px' : '';
-  srcSlot.style.marginBottom = dropped ? fix(-8 * t, 2) + 'px' : '';
-  src.style.visibility = dropped ? 'hidden' : '';
-  dstSlot.style.height = dropped ? fix(h * t, 1) + 'px' : '0px';
-  dstSlot.style.marginBottom = fix(-8 * (1 - (dropped ? t : 0)), 2) + 'px';
-  const landed = p >= 0.76;
-  dst.style.visibility = landed ? '' : 'hidden';
-  flyer.style.display = dropped && !landed ? '' : 'none';
-  if (dropped && !landed) { flyer.style.width = from.w + 'px'; place(flyer, lerp(from.x, to.x, t), lerp(from.y, to.y, t)); }
+  srcSlot.style.height = lifted ? fix(h * (1 - k), 1) + 'px' : '';
+  srcSlot.style.marginBottom = lifted ? fix(-8 * k, 2) + 'px' : '';
+  dstSlot.style.height = fix(h * k, 1) + 'px';
+  dstSlot.style.marginBottom = fix(-8 * (1 - k), 2) + 'px';
+
+  // the copy: held where it was grabbed while dragging, then settling into the slot with its shadow dropping away
+  copy.style.display = lifted && !landed ? '' : 'none';
+  copy.classList.toggle('up', lifted && !dropped);
+  if (lifted && !landed) {
+    copy.style.width = from.w + 'px';
+    const held = { x: at.x - (grab.x - from.x), y: at.y - (grab.y - from.y) };
+    const s = ease(seg(p, 0.6, 0.68));
+    const x = dropped ? lerp(drop.x - (grab.x - from.x), to.x, s) : held.x;
+    const y = dropped ? lerp(drop.y - (grab.y - from.y), to.y, s) : held.y;
+    place(copy, x, y, `scale(${fix(dropped ? lerp(1.02, 1, s) : 1 + 0.02 * ease(seg(p, 0.14, 0.17)), 4)})`);
+  }
 }, { dur: 4400 });

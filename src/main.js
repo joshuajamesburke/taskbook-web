@@ -18,6 +18,7 @@ import { startGcal, gcal } from './gcal.js';
 import { startCanvas } from './canvas.js';
 import { startGmail } from './gmail.js';
 import { showGate, hideGate } from './ui/gate.js';
+import { dragLock } from './ui/drag.js';
 
 /* 'system' leaves the attribute off so the tokens' prefers-color-scheme block decides. */
 export function applyTheme(theme) {
@@ -76,6 +77,8 @@ function restore({ fields, scrolls }) {
 
 let scrollTop = 0;
 function render() {
+  // a redraw mid-drag would rebuild the list out from under the pointer; it runs when the task is put down
+  if (dragLock.active) { dragLock.pending = true; return; }
   scrollTop = view.scrollTop;
   const kept = capture();
   app.classList.toggle('sb-collapsed', !!state.ui.sidebarCollapsed);
