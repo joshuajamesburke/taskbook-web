@@ -55,7 +55,7 @@ and the change card are.
 
 **The assistant** (`src/ai/`) is local, deterministic and offline by default: `decompose.js` (archetype
 templates), `critique.js` (a structural arithmetic/graph pass plus a rhetorical-tell pass), `schedule.js`
-(time blocking against working hours, dependencies and a deep-work cap), `coach.js` (briefs, reviews,
+(time blocking against working hours, dependencies and a deep-work cap, never into the part of today that has gone), `coach.js` (briefs, reviews,
 note extraction). `llm.js` picks the engine: **`shared` is the default** — Taskbook's own key, proxied through
 `POST /api/ai` on the Worker (Gemini Flash-Lite, 25 calls per account per day, counted in Supabase by
 `bump_ai_usage`). Over the allowance or signed out, it falls back to the on-device engine, which is why
@@ -119,16 +119,23 @@ user found the stricter version refusing ordinary requests like making a project
 
 **The guided start** (`ui/onboard.js`): a new account with no tasks meets five skippable steps on a full-screen
 page like the gate, once its account copy has landed (`sync.ready`), and never again (`settings.onboarded`, synced;
-Settings → General → Run it again, or `taskbook.onboard()`). It adapts to who they are: 1. what it's for (school,
-work, a side project, life admin, any mix); 2. hours, with presets suggested from step 1, written to the working
-hours and a capacity of three quarters of the window; 3. the connections that fit (Canvas and Gmail for school, Gmail
-and Todoist for work…), Canvas and Todoist inline; 4. a brain dump (typed or spoken), sent to Assist through
-`askAI(shown, {prompt, followUp: true})` so it goes ahead without questions, or parsed line by line by `parseQuickAdd`
-when there is no model; 5. next steps chosen from all of it. The answers become memory notes (source `asked`, flagged
-`onboard` so a re-run replaces them), which is how every later prompt knows who they are. Google's consent screen
-leaves the page, so progress sits in sessionStorage (`taskbook.onboard`) and the flow resumes at the same step. The
-global shortcuts are off while it is up (`body.onboarding`). It finishes on Incoming if something is waiting there,
-otherwise Today.
+Settings → General → Run it again, or `taskbook.onboard()`). Assist is what sets Taskbook apart, so the flow builds to
+it: 1. what it's for (school, work, a side project, life admin, any mix); 2. hours, with presets suggested from step 1,
+written to the working hours and a capacity of three quarters of the window; 3. the connections that fit (Canvas and
+Gmail for school, Gmail and Todoist for work…), Canvas and Todoist inline; 4. a brain dump (typed or spoken; the
+button is the lime "Plan it with Assist"); 5. **Assist plans it inside setup**, not after it closes: `askAssistant`
+reads the dump (as speech if it was dictated) and may ask its questions, shown all at once with Skip; the answers go
+back as a turn that can't ask again; what it proposes is listed for a yes, grouped by project, deletions unticked
+(so `needsApproval` is always met); "Add N and plan my week" applies it, runs `planSchedule` on the new tasks that
+have no time of their own, and shows the week. With no model, or a failed call, each line goes through
+`parseQuickAdd` instead and is still planned. The exchange is saved as an Assist thread (the questions, an applied
+action card and a time-block change card, both undoable), and finishing opens Upcoming with that thread in the panel.
+The answers to 1 and 2 become memory notes (source `asked`, flagged `onboard` so a re-run replaces them), previewed
+under each step as "Assist will remember" and saved **before** the plan call, so that prompt and every later one knows
+who they are. Google's consent screen leaves the page, so progress sits in sessionStorage (`taskbook.onboard`) and the
+flow resumes at the same step; Assist's answer isn't kept there, so a reload on step 5 asks again, unless the plan was
+already made (`p.planned`), which would make every task twice. The global shortcuts are off while it is up
+(`body.onboarding`). Without a plan it finishes on Incoming if something is waiting there, otherwise Today.
 
 Other pieces worth knowing: `nlp.js` parses quick-add text ("tomorrow at 2pm for 90m every other friday"),
 `filters.js` implements the Todoist-style filter query language, `recur.js` handles recurrence.

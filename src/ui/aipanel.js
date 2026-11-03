@@ -43,14 +43,6 @@ export function openAI(cmd = 'ask', ctx = {}) {
 }
 export function closeAI() { state.ui.aiPanel = null; emit(); }
 
-/** Open Assist on a new conversation that starts with `text` from the user. `prompt`, when given, is what the model
-    is sent in its place (the guided start shows the brain dump but asks with the instructions around it). */
-export function askAI(text, { prompt = text, followUp = false } = {}) {
-  const p = state.ui.aiPanel || {};
-  state.ui.aiPanel = { key: p.key || uid('ai'), run: null, send: { text, prompt, followUp } };
-  emit();
-}
-
 /* The panel leaves along the edge it came in from. Its exit is a transition, so
    reopening it mid-exit turns it round from wherever it has got to. */
 export function renderAI() {
@@ -68,17 +60,6 @@ export function renderAI() {
   if (!node) build();
   else refreshChips?.();                 // the suggestions follow whichever view you are in
   if (p.run) { const r = p.run; p.run = null; runCommand(r.cmd, r.ctx); }
-  if (p.send) { const s = p.send; p.send = null; sendNew(s); }
-}
-
-async function sendNew({ text, prompt, followUp }) {
-  if (busy) return;
-  busy = true;
-  newThread();
-  addMessage({ id: uid('m'), role: 'user', text });
-  draw('end');
-  await ask(prompt, [], { followUp });
-  busy = false;
 }
 
 /* ============================ the panel ============================ */

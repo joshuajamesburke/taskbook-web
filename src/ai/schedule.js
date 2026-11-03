@@ -57,9 +57,13 @@ function pinned(day, exclude = new Set()) {
 export function freeSlots(day, exclude = new Set()) {
   const gap = state.settings.breakMin;
   const busy = pinned(day, exclude);
+  // the part of today that has already gone isn't free: a block at 6 PM is no use at 8
+  const now = new Date();
+  const from = day === today() ? Math.ceil((now.getHours() * 60 + now.getMinutes()) / 5) * 5 : 0;
   const out = [];
   for (const [ws, we] of dayWindows(day)) {
-    let cur = ws;
+    let cur = Math.max(ws, from);
+    if (we - cur < MIN_SESSION) continue;
     for (const [bs, be] of busy) {
       if (be <= ws || bs >= we) continue;
       if (bs - cur >= MIN_SESSION) out.push([cur, bs - gap]);

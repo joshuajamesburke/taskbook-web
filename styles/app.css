@@ -901,6 +901,31 @@ body.gated .app{display:none}
 .ob-tips{display:flex;flex-direction:column;gap:var(--s-2)}
 .ob-tip{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3) var(--s-4);background:var(--surface);border:1px solid var(--line);
   border-radius:var(--r-lg);font-size:14px;line-height:20px;color:var(--ink-2)}
+.ob-mem{display:flex;flex-direction:column;gap:2px;margin-top:var(--s-1)}
+.ob-mem-h{font-family:var(--mono);font-size:11px;line-height:16px;color:var(--ink-3)}
+/* Assist planning the dump: its thinking, questions and proposals reuse the panel's cards, so setup teaches what
+   Assist looks like everywhere else */
+.ob-quote{max-height:180px;overflow:auto;padding:var(--s-3) var(--s-4);border:1px solid var(--line);border-radius:var(--r-lg);
+  background:var(--surface);font-size:14px;line-height:1.55;color:var(--ink-3);white-space:pre-wrap;overflow-wrap:anywhere}
+.ob .ask-q:last-child{border-bottom:0}
+.ob .change-list li.off{color:var(--ink-3)}
+.ob .change-list li.off .ob-pick-t{text-decoration:line-through}
+.ob-pick{display:flex;align-items:baseline;gap:var(--s-2);cursor:pointer}
+.ob-pick .cbx{flex:none;margin:0;align-self:center}
+.ob-pick-t{flex:1;min-width:0;color:var(--ink-1);overflow-wrap:anywhere}
+.ob-pick-t b{font-weight:600}
+.ob-pick-m{flex:none;font-size:12px;color:var(--ink-3);white-space:nowrap}
+.ob-week{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);overflow:hidden}
+.ob-day{display:grid;grid-template-columns:96px minmax(0,1fr);gap:var(--s-3);padding:var(--s-3) var(--s-4);border-top:1px solid var(--line)}
+.ob-day:first-child{border-top:0}
+.ob-day.more{display:block;font-size:13px;color:var(--ink-3)}
+.ob-day-h{font-family:var(--mono);font-size:12px;line-height:20px;color:var(--ink-2)}
+.ob-slots{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ob-slot{display:flex;align-items:baseline;gap:var(--s-2);min-width:0;font-size:14px;line-height:20px;color:var(--ink-1)}
+.ob-slot-t{flex:none;width:64px;font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+.ob-slot-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ob-slot-d{flex:none;font-size:12px;color:var(--ink-3)}
+.ob-slot.more{font-size:13px;color:var(--ink-3)}
 .ob-foot{display:flex;align-items:center;gap:var(--s-2);margin-top:var(--s-6);padding-top:var(--s-4);border-top:1px solid var(--line)}
 .ob-dots{display:flex;align-items:center;gap:6px}
 .ob-dots i{width:6px;height:6px;border-radius:3px;background:var(--line-strong);transition:width var(--spring-dur,380ms) var(--spring,var(--ease)),background-color var(--dur) var(--ease)}
@@ -912,6 +937,9 @@ body.gated .app{display:none}
   .ob-source{grid-template-columns:auto minmax(0,1fr)}
   .ob-source > .btn,.ob-source > .ob-ok{grid-column:2;justify-self:start}
   .ob-source-f{grid-column:1 / -1}
+  .ob-day{grid-template-columns:minmax(0,1fr);gap:var(--s-1)}
+  .ob-pick{flex-wrap:wrap}
+  .ob-pick-m{flex-basis:100%;padding-left:24px}
 }
 
 @media (max-width:900px){

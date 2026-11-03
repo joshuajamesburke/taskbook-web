@@ -1,23 +1,31 @@
 /* ---------------------------------------------------------------
    onboard.js — the guided start: a new account's first two minutes.
 
-   An empty Inbox doesn't show what Taskbook does, so a new account is
-   walked from nothing to a planned week, adapting to who it is:
+   An empty Inbox doesn't show what Taskbook does, and Assist is what
+   sets it apart, so a new account is walked from nothing to a week
+   Assist has planned, adapting to who it is:
    1. what it's for (school, work, a side project, life admin);
    2. when they get things done, with hours suggested from step 1,
       which the scheduler then plans inside;
    3. the connections that fit (Canvas for school, Gmail for work…);
-   4. a brain dump, which Assist turns into tasks and projects;
-   5. a few next steps, chosen from all of the above.
+   4. a brain dump, typed or spoken;
+   5. Assist plans it, here rather than after setup closes: it reads
+      the dump knowing steps 1 and 2, asks what it would otherwise
+      guess, shows what it will make for a yes, then time-blocks it.
+      The exchange is saved as an Assist conversation, which is open
+      when setup closes, so the next change is one sentence away.
    Every step can be skipped. What they said is kept as Assist memory
-   (source 'asked'), so every model prompt fits them from then on.
+   (source 'asked'), shown as it is built, and saved before Assist
+   plans, so the plan and every later prompt fit them.
    A connection that leaves for Google's consent screen comes back to
    the same step: progress is kept in sessionStorage until the end.
    Runs once per account (settings.onboarded, synced); Settings →
    General and taskbook.onboard() run it again.
    --------------------------------------------------------------- */
-import { el, icon, DOW, DOW_FULL, fmtTime, hhmmToMin, logoMark } from '../util.js';
-import { state, save, emit, addNote, removeNote, addTask, addProject, addLabel, getLabel, snapshot } from '../store.js';
+import { el, icon, DOW, DOW_FULL, fmtTime, fmtDate, fmtDur, hhmmToMin, logoMark, uid, sum } from '../util.js';
+import {
+  state, save, emit, addNote, removeNote, addTask, addProject, addLabel, getLabel, getProject, snapshot, newThread, addMessage,
+} from '../store.js';
 import { sync } from '../sync.js';
 import { enter, leave } from './motion.js';
 import { toast } from './shell.js';
@@ -26,9 +34,9 @@ import { gcal, connectGcal, onGcalChange } from '../gcal.js';
 import { gmailConnected, connectGmail, onGmailChange } from '../gmail.js';
 import { todoist, connectTodoist, onTodoistChange } from '../todoist.js';
 import { voiceSupported, listen } from './voice.js';
-import { llmReady } from '../ai/engine.js';
+import { llmReady, askAssistant, applyActions, applyMemory, describe, turnText, planSchedule, applyPlan } from '../ai/engine.js';
 import { parseQuickAdd } from '../nlp.js';
-import { askAI } from './aipanel.js';
+import { before } from './commands.js';
 
 const KEY = 'taskbook.onboard';
 const STEPS = 5;
@@ -67,8 +75,11 @@ const DUMP_PH = {
 };
 
 /* ------------------------------ progress ------------------------------ */
-const fresh = () => ({ step: 1, uses: [], preset: null, start: null, end: null, days: null, dump: '' });
+const fresh = () => ({ step: 1, uses: [], preset: null, start: null, end: null, days: null, dump: '', spoken: false, planned: false });
 let p = fresh();
+/* Assist's work on the dump. Not kept in sessionStorage: a reload asks again, unless the plan was already made
+   (p.planned), when asking again would make every task twice. */
+let ai = null;
 const keep = () => { try { sessionStorage.setItem(KEY, JSON.stringify(p)); } catch { /* private mode: no resume, nothing else lost */ } };
 const restore = () => { try { return JSON.parse(sessionStorage.getItem(KEY)); } catch { return null; } };
 const forget = () => { try { sessionStorage.removeItem(KEY); } catch { /* as above */ } };
@@ -88,13 +99,13 @@ export function startOnboarding() {
     if (!sync.ready) return;
     clearInterval(wait);
     const resumed = restore();
-    if (resumed) { p = { ...fresh(), ...resumed }; open(); return; }
+    if (resumed) { p = { ...fresh(), ...resumed }; if (p.step === STEPS) startPlan(); open(); return; }
     if (!state.settings.onboarded && !state.tasks.length) open();
   }, 300);
 }
 
 /** Run it again (Settings → General, taskbook.onboard()). */
-export function runOnboarding() { p = fresh(); open(); }
+export function runOnboarding() { p = fresh(); ai = null; open(); }
 
 function open() {
   if (node) return;
@@ -119,6 +130,7 @@ function open() {
 
 function close() {
   hush?.(); hush = null;
+  ai = null;                                            // an answer still on its way lands nowhere
   unwatch.forEach((f) => f()); unwatch = [];
   document.body.classList.remove('onboarding');
   if (node) leave(node, { ms: 220 });
@@ -128,13 +140,14 @@ function close() {
 function go(step) {
   p.step = Math.max(1, Math.min(STEPS, step));
   keep();
+  if (p.step === STEPS) startPlan();
   draw();
   node?.querySelector('.ob-card')?.scrollTo?.({ top: 0 });
 }
 
 function draw() {
   if (!node) return;
-  const body = [stepUses, stepHours, stepConnect, stepDump, stepDone][p.step - 1]();
+  const body = [stepUses, stepHours, stepConnect, stepDump, stepPlan][p.step - 1]();
   // replaceChildren would write a null out as the word "null", so the optional pieces are filtered first
   stepEl.replaceChildren(...[el('div', { class: 'ob-count' }, `${p.step} of ${STEPS}`), ...body.content].filter(Boolean));
   footEl.replaceChildren(...[
@@ -142,10 +155,13 @@ function draw() {
     el('span', { class: 'spacer' }),
     p.step > 1 && p.step < STEPS ? el('button', { class: 'btn ghost', onClick: () => go(p.step - 1) }, 'Back') : null,
     ...body.actions].filter(Boolean));
-  setTimeout(() => (stepEl.querySelector('[data-autofocus]') || footEl.querySelector('.btn.primary'))?.focus({ preventScroll: true }), 40);
+  setTimeout(() => (stepEl.querySelector('[data-autofocus]') || footEl.querySelector('.btn.primary, .btn.accent-fill'))?.focus({ preventScroll: true }), 40);
 }
 
 const head = (title, sub) => [el('h1', { class: 'ob-title' }, title), sub ? el('p', { class: 'ob-sub' }, sub) : null];
+const memLine = (text) => el('div', { class: 'mem-line' }, icon('brain'), el('span', {}, text));
+/* What Assist will know about them, shown as each answer is given, so memory is something they watch being made. */
+const memPreview = (texts) => (texts.length ? el('div', { class: 'ob-mem' }, el('div', { class: 'ob-mem-h' }, 'Assist will remember'), ...texts.map(memLine)) : null);
 
 /* 1 ------------------------------ what it's for ------------------------------ */
 function stepUses() {
@@ -155,8 +171,8 @@ function stepUses() {
   }, el('span', { class: 'ob-ico' }, icon(u.icon)), el('span', { class: 'ob-tile-t' }, u.name), el('span', { class: 'ob-tile-d' }, u.desc),
     el('span', { class: 'ob-tick' }, icon('check'))));
   return {
-    content: [...head('What will you use Taskbook for?', 'Pick any. It decides what Taskbook suggests from here, and Assist remembers it.'),
-      el('div', { class: 'ob-grid' }, ...tiles)],
+    content: [...head('What will you use Taskbook for?', 'Pick any. Assist remembers it, so what it plans for you fits from the start.'),
+      el('div', { class: 'ob-grid' }, ...tiles), memPreview(answerNotes().slice(0, p.uses.length ? 1 : 0))],
     actions: [el('button', { class: 'btn primary', onClick: () => go(2) }, p.uses.length ? 'Continue' : 'Skip this')],
   };
 }
@@ -196,7 +212,8 @@ function stepHours() {
         days),
       el('p', { class: 'ob-note' }, len && h.days.length
         ? `About ${Math.round((capacity(len) / 60) * 10) / 10} hours a day of planned work, leaving room for the interruptions that always come. Change it any time in Settings → Working hours.`
-        : 'Pick at least one day, with an end after the start.')],
+        : 'Pick at least one day, with an end after the start.'),
+      len && h.days.length ? memPreview([hoursNote(h)]) : null],
     actions: [el('button', { class: 'btn primary', disabled: !len || !h.days.length, onClick: () => { applyHours(); go(3); } }, 'Continue')],
   };
 }
@@ -274,12 +291,15 @@ function sourceCard(id) {
 /* 4 ------------------------------ the brain dump ------------------------------ */
 function stepDump() {
   const first = ['school', 'work', 'side', 'life'].find((u) => p.uses.includes(u));
-  const label = () => (p.dump.trim() ? 'Continue' : 'Skip this');
-  const cont = el('button', { class: 'btn primary', onClick: () => { hush?.(); go(5); } }, label());
+  // sending the dump to Assist is an AI moment, so it takes the lime fill, like Send
+  const label = () => (p.planned ? 'Continue' : p.dump.trim() ? 'Plan it with Assist' : 'Skip this');
+  const look = () => 'btn ' + (p.dump.trim() && !p.planned ? 'accent-fill' : 'primary');
+  const cont = el('button', { class: look(), onClick: () => { hush?.(); go(5); } }, label());
+  const relabel = () => { cont.textContent = label(); cont.className = look(); };
   const area = el('textarea', {
     class: 'inp ob-dump', rows: 7, value: p.dump, 'data-autofocus': '', 'aria-label': 'Everything on your plate',
     placeholder: DUMP_PH[first] || 'Finish the report by Thursday\nCall the dentist\nGroceries on Saturday\nPlan the trip in June',
-    onInput: (e) => { p.dump = e.target.value; keep(); cont.textContent = label(); },
+    onInput: (e) => { p.dump = e.target.value; keep(); relabel(); },
   });
   const tools = [];
   if (voiceSupported()) {
@@ -293,7 +313,9 @@ function stepDump() {
           onEnd: (text, err) => {
             hush = null;
             if (err) toast(err, { ms: 8000 });
-            area.value = base + (text || ''); p.dump = area.value; keep(); cont.textContent = label();
+            area.value = base + (text || ''); p.dump = area.value;
+            if (text) p.spoken = true;                       // Assist is told to expect a transcript
+            keep(); relabel();
             mic.classList.remove('on'); mic.replaceChildren(icon('mic'), 'Say it instead');
           },
         });
@@ -303,18 +325,313 @@ function stepDump() {
     tools.push(mic);
   }
   return {
-    content: [...head('What’s on your plate?', 'Get it all out of your head: due dates, errands, half-ideas. One per line, or just ramble. Assist sorts it into tasks and projects.'),
+    content: [...head('What’s on your plate?', 'Get it all out of your head: due dates, errands, half-ideas. One per line, or just ramble. Assist turns it into tasks, asks about anything it would otherwise guess, and plans it into your week.'),
       area, tools.length ? el('div', { class: 'ob-tools' }, ...tools) : null],
     actions: [cont],
   };
 }
 
-/* 5 ------------------------------ next steps ------------------------------ */
+/* 5 ------------------------------ Assist plans it ------------------------------ */
+const planPrompt = (dump) => `I just set up Taskbook, and this is everything on my plate right now:\n\n${dump}\n\n`
+  + 'Turn it into tasks, grouped into projects where several belong together, with the dates and times I mentioned. '
+  + 'Give each task an estimate in minutes, so it can be planned into my week.';
+
+/** Going to step 5 sends the dump, unless Assist has already read this exact text or the plan is made. */
+function startPlan() {
+  const dump = p.dump.trim();
+  if (!dump || p.planned) { ai = null; return; }
+  if (ai && ai.dump === dump) return;                   // back from step 4 with the list unchanged: its answer still stands
+  plan(dump);
+}
+
+async function plan(dump) {
+  remember();                                           // steps 1 and 2 ride at the top of this prompt, as of every later one
+  const run = ai = { phase: 'thinking', dump, prompt: planPrompt(dump), memory: [] };
+  if (!llmReady()) { byLine(run); return; }
+  try {
+    const res = await askAssistant([], run.prompt, [], { voice: p.spoken });
+    if (ai !== run) return;
+    learnFrom(run, res);
+    if (res.questions.length) {
+      Object.assign(run, { phase: 'asking', reply: res.reply, questions: res.questions, picks: res.questions.map(() => ({ chosen: [], other: '' })) });
+    } else propose(run, res);
+  } catch (e) {
+    if (ai !== run) return;
+    byLine(run, e.message || String(e));
+  }
+  if (p.step === STEPS) draw();
+}
+
+/* The answers go back the way the panel sends them, as a turn that may not ask again. */
+async function answerQuestions(gave) {
+  const run = ai;
+  if (!run || run.phase !== 'asking') return;
+  const answers = run.questions.map((q, i) => [...run.picks[i].chosen.map((j) => q.options[j].label), run.picks[i].other.trim()].filter(Boolean).join(', ') || null);
+  gave = gave && answers.some(Boolean);
+  run.asked = { role: 'assistant', text: run.reply, questions: run.questions, status: gave ? 'answered' : 'skipped', ...(gave ? { answers } : {}) };
+  Object.assign(run, { phase: 'thinking', thinking: gave ? 'Planning it with your answers' : 'Going with its best guess' });
+  draw();
+  try {
+    const res = await askAssistant([{ role: 'user', text: run.prompt }, { role: 'assistant', text: turnText(run.asked) }],
+      gave ? 'Those are my answers. Go ahead.' : 'Skip the questions and go ahead.', [], { noQuestions: true });
+    if (ai !== run) return;
+    learnFrom(run, res);
+    propose(run, res);
+  } catch (e) {
+    if (ai !== run) return;
+    byLine(run, e.message || String(e));
+  }
+  if (p.step === STEPS) draw();
+}
+
+function learnFrom(run, res) {
+  const kept = applyMemory(res.memory);
+  run.memory.push(...kept.added);
+}
+
+function propose(run, res) {
+  run.reply = res.reply;
+  if (!res.actions.length) { byLine(run, null); return; }
+  // a deletion is shown but never ticked for them: setup is no place to lose a task by not reading closely
+  Object.assign(run, { phase: 'review', actions: res.actions, keep: res.actions.map((a) => a.type !== 'delete') });
+}
+
+/* No model to read it (no account to bill, the day's allowance spent, a failed call): each line becomes a task the way
+   quick add reads it, recurrence and all, and the scheduler still plans them, so setup ends in a week either way. */
+function byLine(run, why = null) {
+  const actions = [];
+  for (const line of run.dump.split('\n').map((x) => x.trim()).filter(Boolean)) {
+    const q = parseQuickAdd(line);
+    if (!q.content.trim()) continue;
+    actions.push({
+      type: 'add', content: q.content, project: q._newProject || (q.projectId ? getProject(q.projectId)?.name : undefined),
+      due: q.due?.date, time: q.due?.time, duration: q.duration || undefined, priority: q.priority, labels: q.labels, q,
+    });
+  }
+  Object.assign(run, { phase: 'review', actions, keep: actions.map(() => true), local: true, why });
+}
+
+/* A "project" action that tasks name is made with them, so it isn't a row of its own, and it isn't made when every
+   one of its tasks is unticked. */
+const namesProject = (run, name) => run.actions.some((a) => a.type === 'add' && a.project?.toLowerCase() === name.toLowerCase());
+function chosen(run) {
+  const kept = run.actions.filter((_, i) => run.keep[i]);
+  const used = new Set(kept.filter((a) => a.type === 'add' && a.project).map((a) => a.project.toLowerCase()));
+  return run.actions.filter((a, i) => (a.type === 'project' && namesProject(run, a.name) ? used.has(a.name.toLowerCase()) : run.keep[i]));
+}
+
+/** Makes what they ticked, fits it into their hours, and keeps the exchange as an Assist conversation. */
+function addAndPlan() {
+  const run = ai;
+  if (!run || run.phase !== 'review') return;
+  const picked = chosen(run);
+  if (!picked.some((a) => a.type !== 'project')) return;
+  const had = new Set(state.tasks.map((t) => t.id));
+  const touched = before(picked.filter((a) => a.id).map((a) => a.id));
+  const res = applyActions(picked.filter((a) => !a.q));
+  const local = picked.filter((a) => a.q);
+  if (local.length) {
+    snapshot('add tasks');
+    const made = {};
+    for (const { q } of local) {
+      const pid = q._newProject ? (made[q._newProject.toLowerCase()] ||= addProject({ name: q._newProject }).id) : q.projectId;
+      q.labels.forEach((l) => { if (!getLabel(l)) addLabel(l); });
+      addTask({ content: q.content, projectId: pid, priority: q.priority, labels: q.labels, due: q.due, duration: q.duration, deadline: q.deadline }, { silent: true });
+    }
+    res.added += local.length;
+    res.projects.push(...Object.values(made));
+  }
+  const made = state.tasks.filter((t) => !had.has(t.id));
+
+  // a task with a time of its own is an appointment already; the rest are fitted round it
+  const open = made.filter((t) => !t.completed && !t.due?.time);
+  const was = before(open.map((t) => t.id));
+  const week = open.length ? planSchedule(open, { days: 14 }) : null;
+  if (week?.blocks.length) {
+    applyPlan(week);
+    state.ui.calAnchor = Object.keys(week.byDay).sort()[0];   // Upcoming's calendar opens where the blocks start
+  }
+
+  newThread();
+  addMessage({ id: uid('m'), role: 'user', text: run.dump, ...(p.spoken ? { voice: true } : {}) });
+  if (run.asked) addMessage({ id: uid('m'), ...run.asked });
+  const shown = picked.map(({ q, ...a }) => a);          // a quick-add parse is no use to the thread, and would bloat the sync
+  addMessage({
+    id: uid('m'), role: 'assistant', text: run.reply || 'Each line went in as a task.',
+    ...(run.memory.length ? { memory: { added: run.memory.map((n) => ({ id: n.id, text: n.text, source: n.source })), forgot: [] } } : {}),
+    actions: shown, keep: shown.map(() => true), status: 'applied', result: res,
+    undo: { created: made.map((t) => t.id), before: touched, projects: res.projects },
+  });
+  if (week?.blocks.length) {
+    const ids = [...new Set(week.blocks.map((b) => b.taskId))];
+    const days = Object.keys(week.byDay).length;
+    addMessage({
+      id: uid('m'), role: 'assistant',
+      text: `{{hl}}Time-blocked ${ids.length} task${ids.length === 1 ? '' : 's'}{{/hl}} across ${days} day${days === 1 ? '' : 's'}, inside the hours you set.`,
+      change: {
+        from: 'Unscheduled', to: 'Time-blocked', count: fmtDur(sum(week.blocks.map((b) => b.minutes))),
+        items: week.blocks.slice(0, 12).map((b) => `${trim(b.task.content, 34)} · ${fmtDate(b.day, { weekday: false })} ${fmtTime(b.start.slice(11))}`),
+        ids, edit: 'blocks', undo: { created: [], before: was.filter((x) => ids.includes(x.id)) },
+      },
+    });
+  }
+  save(); emit();
+  Object.assign(run, { phase: 'planned', week, made, result: res });
+  p.planned = true;
+  keep();
+  draw();
+  node?.querySelector('.ob-card')?.scrollTo?.({ top: 0 });
+}
+const trim = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
+
+function stepPlan() {
+  if (!ai) return stepDone();
+  return { thinking: thinkingView, asking: askingView, review: reviewView, planned: plannedView }[ai.phase](ai);
+}
+
+function thinkingView(run) {
+  return {
+    content: [...head(run.thinking || 'Assist is reading your list', null),
+      el('div', { class: 'thinking', role: 'status' }, el('span', { class: 'dots' }, el('i'), el('i'), el('i')),
+        run.asked ? 'Making the tasks, then fitting them into your week' : 'Working out what’s a task, what belongs together, and what it would have to guess'),
+      el('div', { class: 'ob-quote' }, run.dump)],
+    actions: [el('button', { class: 'btn ghost', onClick: () => { ai = null; go(4); } }, 'Back')],
+  };
+}
+
+function askingView(run) {
+  const qs = run.questions.map((q, i) => {
+    const pk = run.picks[i];
+    const opts = q.options.map((o, j) => {
+      const b = el('button', {
+        type: 'button', class: 'ask-opt' + (pk.chosen.includes(j) ? ' on' : ''), role: q.multi ? 'checkbox' : 'radio', 'aria-checked': String(pk.chosen.includes(j)),
+        onClick: () => {
+          pk.chosen = q.multi ? (pk.chosen.includes(j) ? pk.chosen.filter((x) => x !== j) : [...pk.chosen, j]) : (pk.chosen.includes(j) ? [] : [j]);
+          if (!q.multi) { pk.other = ''; other.value = ''; }
+          mark();
+        },
+      }, el('span', { class: 'ask-mark' }, pk.chosen.includes(j) ? icon('check') : null),
+      el('span', { class: 'ask-ol' }, el('b', {}, o.label), o.description ? el('span', {}, o.description) : null));
+      return b;
+    });
+    // picks are marked in place: a redraw would take the focus, and the text typed into "Something else"
+    const mark = () => opts.forEach((b, j) => {
+      const on = pk.chosen.includes(j);
+      b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on));
+      b.firstChild.replaceChildren(...(on ? [icon('check')] : []));
+    });
+    const other = el('input', {
+      class: 'inp ask-other', value: pk.other, placeholder: q.options.length ? 'Something else…' : 'Your answer', 'aria-label': `${q.question} Your own answer`,
+      onInput: (e) => { pk.other = e.target.value; if (!q.multi && pk.other.trim()) { pk.chosen = []; mark(); } },
+      onKeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); answerQuestions(true); } },
+    });
+    return el('div', { class: 'ask-q' },
+      el('div', { class: 'ask-qh' }, q.header ? el('span', { class: 'ask-tag' }, q.header) : null, el('span', { class: 'grow' }, q.question),
+        q.multi ? el('span', { class: 'ask-hint' }, 'Pick any') : null),
+      el('div', { class: 'ask-opts', role: q.multi ? 'group' : 'radiogroup', 'aria-label': q.question }, ...opts, other));
+  });
+  return {
+    content: [...head(run.questions.length > 1 ? 'A few questions first' : 'One question first',
+      run.reply || 'So the plan fits, rather than guessing. Skip any you like.'),
+    el('div', { class: 'ask' }, ...qs)],
+    actions: [
+      el('button', { class: 'btn ghost', onClick: () => answerQuestions(false) }, 'Skip, use your best guess'),
+      el('button', { class: 'btn accent-fill', onClick: () => answerQuestions(true) }, 'Continue')],
+  };
+}
+
+function reviewView(run) {
+  const rows = run.actions.map((a, i) => ({ a, i })).filter(({ a }) => !(a.type === 'project' && namesProject(run, a.name)));
+  const exists = (name) => state.projects.some((x) => !x.archived && x.name.toLowerCase() === name.toLowerCase());
+  const groups = new Map();
+  for (const r of rows) {
+    const key = r.a.type === 'add' ? (r.a.project || 'Inbox') : r.a.type === 'project' ? 'New projects' : 'Changes to your tasks';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(r);
+  }
+  const go5 = el('button', { class: 'btn accent-fill', onClick: addAndPlan });
+  const count = () => {
+    const n = chosen(run).filter((a) => a.type !== 'project').length;
+    go5.disabled = !n;
+    go5.textContent = n ? `Add ${n} and plan my week` : 'Nothing ticked';
+  };
+  count();
+  const cards = [...groups].map(([name, list]) => el('div', { class: 'change' },
+    el('div', { class: 'change-h' },
+      el('span', { class: 'from' }, list[0].a.type === 'add' ? '#' + name : name),
+      list[0].a.type === 'add' && name !== 'Inbox' && !exists(name) ? el('span', { class: 'to' }, 'new project') : null,
+      el('span', { class: 'n' }, `${list.length}`)),
+    el('ul', { class: 'change-list' }, ...list.map(({ a, i }) => {
+      const d = describe(a);
+      const meta = a.type === 'add'
+        ? [a.due ? fmtDate(a.due) : null, a.time ? fmtTime(a.time) : null, a.duration ? fmtDur(a.duration) : null, a.priority < 4 ? `P${a.priority}` : null].filter(Boolean).join(' · ')
+        : d.meta;
+      const li = el('li', { class: run.keep[i] ? '' : 'off' }, el('label', { class: 'ob-pick' },
+        el('input', {
+          class: 'cbx', type: 'checkbox', checked: run.keep[i], 'aria-label': `Include: ${d.text}`,
+          onChange: (e) => { run.keep[i] = e.target.checked; li.classList.toggle('off', !e.target.checked); count(); },
+        }),
+        el('span', { class: 'ob-pick-t' }, a.type === 'add' ? null : el('b', {}, d.verb + ' '), d.text),
+        meta ? el('span', { class: 'ob-pick-m' }, meta) : null));
+      return li;
+    }))));
+  const said = run.local
+    ? (run.why ? `Assist couldn’t answer just now (${run.why}), so each line is one task, as written.` : !llmReady() ? 'Assist needs an account or your own key to read it, so each line is one task, as written.' : 'Assist didn’t find tasks in that, so each line is one, as written.')
+    : null;
+  return {
+    content: [...head('Here’s what Assist made of it', said || run.reply || 'Untick anything you don’t want.'),
+      said && run.reply ? el('p', { class: 'ob-note' }, `Assist said: “${run.reply}”`) : null,
+      ...cards,
+      run.memory.length ? memPreview(run.memory.map((n) => n.text)) : null,
+      el('p', { class: 'ob-note' }, 'Nothing is added until you say so. Then the tasks are fitted into the hours you set, around anything already on your calendar.')],
+    actions: [el('button', { class: 'btn ghost', onClick: () => go(4) }, 'Back'), go5],
+  };
+}
+
+function plannedView(run) {
+  const { week, made, result } = run;
+  const blocks = week?.blocks || [];
+  const byDay = {};
+  for (const b of blocks) {
+    (byDay[b.day] ||= []).push({ at: b.start.slice(11), title: b.task.content, len: b.minutes, part: b.sessions > 1 ? `part ${b.session} of ${b.sessions}` : '' });
+  }
+  for (const t of made.filter((x) => x.due?.time)) (byDay[t.due.date] ||= []).push({ at: t.due.time, title: t.content, len: t.duration, part: 'set time' });
+  Object.values(byDay).forEach((xs) => xs.sort((a, b) => a.at.localeCompare(b.at)));
+  const days = Object.keys(byDay).sort();
+  const total = sum(blocks.map((b) => b.minutes));
+  const SHOW = 4, PER_DAY = 4;
+  const n = made.length, k = result.projects.length;
+  const sub = [
+    `Assist made ${n} task${n === 1 ? '' : 's'}${k ? ` in ${k} new project${k === 1 ? '' : 's'}` : ''}`,
+    total ? ` and fitted ${fmtDur(total)} of work into the hours you set.` : '.',
+    week?.unplaced.length ? ` ${week.unplaced.length} didn’t fit: ${week.unplaced[0].reason}` : '',
+  ].join('');
+  const notes = [...new Set([...answerNotes(), ...run.memory.map((x) => x.text)])];
+  return {
+    content: [...head(days.length ? 'Your week, planned' : 'Your tasks are in', sub),
+      days.length ? el('div', { class: 'ob-week' },
+        ...days.slice(0, SHOW).map((d) => el('div', { class: 'ob-day' },
+          el('div', { class: 'ob-day-h' }, fmtDate(d)),
+          el('div', { class: 'ob-slots' },
+            ...byDay[d].slice(0, PER_DAY).map((x) => el('div', { class: 'ob-slot' },
+              el('span', { class: 'ob-slot-t' }, fmtTime(x.at)),
+              el('span', { class: 'ob-slot-n' }, x.title),
+              el('span', { class: 'ob-slot-d' }, [x.len ? fmtDur(x.len) : null, x.part].filter(Boolean).join(' · ')))),
+            byDay[d].length > PER_DAY ? el('div', { class: 'ob-slot more' }, `+ ${byDay[d].length - PER_DAY} more`) : null))),
+        days.length > SHOW ? el('div', { class: 'ob-day more' }, `+ ${days.length - SHOW} more day${days.length - SHOW === 1 ? '' : 's'}, all in Upcoming`) : null) : null,
+      memPreview(notes),
+      el('p', { class: 'ob-note' }, 'Assist stays open when you go in. Ask it for any change in your own words, like “move the essay to Thursday” or “I can’t do Monday”.')],
+    actions: [el('button', { class: 'btn primary', onClick: () => finish() }, 'Open Taskbook')],
+  };
+}
+
+/* No brain dump (or setup resumed after the plan was made): a few next steps, chosen from their answers. */
 function tips() {
   const out = [];
   const has = (u) => p.uses.includes(u);
-  if (p.dump.trim()) out.push(['assist', llmReady() ? 'Assist is turning what you wrote into tasks. Look it over in the panel, and say if anything’s off.' : 'What you wrote goes in as tasks, one per line.']);
+  if (p.planned) out.push(['assist', 'Your tasks and time blocks are in. Open Assist to change anything in your own words.']);
   if (state.incoming.items.length) out.push(['incoming', `${state.incoming.items.length} item${state.incoming.items.length > 1 ? 's are' : ' is'} waiting in Incoming. Accept the ones you want as tasks.`]);
+  if (!p.planned) out.push(['assist', 'Tell Assist what’s coming up, in your own words, and it makes the tasks and plans them: press A.']);
   out.push(['plus', has('school')
     ? 'Press Q and type a task the way you’d say it: “Bio lab report Thursday 4pm for 2h #Biology”.'
     : 'Press Q and type a task the way you’d say it: “Call Sam tomorrow at 2pm for 30m”.']);
@@ -328,10 +645,11 @@ function tips() {
 function stepDone() {
   return {
     content: [...head('You’re set', 'A few things worth trying first:'),
-      el('div', { class: 'ob-tips' }, ...tips().map(([ic, text]) => el('div', { class: 'ob-tip' }, el('span', { class: 'ob-ico' }, icon(ic)), el('span', {}, text))))],
+      el('div', { class: 'ob-tips' }, ...tips().map(([ic, text]) => el('div', { class: 'ob-tip' }, el('span', { class: 'ob-ico' }, icon(ic)), el('span', {}, text)))),
+      memPreview(answerNotes())],
     actions: [
-      el('button', { class: 'btn ghost', onClick: () => go(4) }, 'Back'),
-      el('button', { class: 'btn primary', onClick: () => finish() }, 'Open Taskbook')],
+      p.planned ? null : el('button', { class: 'btn ghost', onClick: () => go(4) }, 'Back'),
+      el('button', { class: 'btn primary', onClick: () => finish() }, 'Open Taskbook')].filter(Boolean),
   };
 }
 
@@ -350,43 +668,32 @@ const daysText = (days) => {
 };
 const list = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 
+const hoursNote = (h) => `Usually gets things done ${daysText(h.days)}, ${fmtTime(h.start)}–${fmtTime(h.end)}.`;
+/** What their answers say, as Assist will keep it. */
+function answerNotes() {
+  const out = [];
+  if (p.uses.length) out.push(`Uses Taskbook for ${list(USES.filter((u) => p.uses.includes(u.id)).map((u) => u.note))}.`);
+  if (p.start && p.end && p.days?.length) out.push(hoursNote(p));
+  return out;
+}
+
 /* What they said becomes Assist memory, as answers to its questions. Notes from an earlier run go first, so running
    it again replaces them rather than piling up. */
 function remember() {
   for (const n of state.memory.notes.filter((x) => x.onboard)) removeNote(n.id);
-  const add = (text) => { const n = addNote(text, 'asked'); if (n) n.onboard = true; };
-  if (p.uses.length) add(`Uses Taskbook for ${list(USES.filter((u) => p.uses.includes(u.id)).map((u) => u.note))}.`);
-  if (p.start && p.end && p.days?.length) add(`Usually gets things done ${daysText(p.days)}, ${fmtTime(p.start)}–${fmtTime(p.end)}.`);
+  for (const text of answerNotes()) { const n = addNote(text, 'asked'); if (n) n.onboard = true; }
 }
 
 function finish({ skipped = false } = {}) {
-  if (!skipped) remember();
+  const planned = p.planned;
+  if (!skipped || planned) remember();
   state.settings.onboarded = true;
-  const dump = skipped ? '' : p.dump.trim();
   forget();
   close();
-  state.ui.view = { type: state.incoming.items.length ? 'incoming' : 'today' };
+  state.ui.view = { type: planned ? 'upcoming' : state.incoming.items.length ? 'incoming' : 'today' };
   state.ui.selectedTask = null;
+  // the conversation it just had is open beside the plan, ready for "move the essay to Thursday"
+  if (planned) state.ui.aiPanel = { key: uid('ai'), run: null };
   save(); emit();
-  if (!dump) { if (!skipped) toast('You’re set. Press Q to add a task any time.'); return; }
-  if (llmReady()) {
-    askAI(dump, {
-      prompt: `I just set up Taskbook, and this is everything on my plate right now:\n\n${dump}\n\nTurn it into tasks, grouped into projects where several belong together, with the dates, times and estimates I mentioned.`,
-      followUp: true,                                      // they have just answered questions; this one goes ahead
-    });
-    return;
-  }
-  // no model to read it: each line goes in the way quick add would read it
-  snapshot('add tasks');
-  let n = 0;
-  for (const line of dump.split('\n').map((x) => x.trim()).filter(Boolean)) {
-    const q = parseQuickAdd(line);
-    if (!q.content.trim()) continue;
-    const pid = q._newProject ? addProject({ name: q._newProject }).id : q.projectId;
-    q.labels.forEach((l) => { if (!getLabel(l)) addLabel(l); });
-    addTask({ content: q.content, projectId: pid, priority: q.priority, labels: q.labels, due: q.due, duration: q.duration, deadline: q.deadline }, { silent: true });
-    n++;
-  }
-  save(); emit();
-  toast(`Added ${n} task${n === 1 ? '' : 's'}. Press Q to add more.`);
+  if (!skipped && !planned) toast('You’re set. Press Q to add a task any time.');
 }
