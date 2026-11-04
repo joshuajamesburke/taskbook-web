@@ -55,7 +55,9 @@ and the change card are.
 
 **The assistant** (`src/ai/`) is local, deterministic and offline by default: `decompose.js` (archetype
 templates), `critique.js` (a structural arithmetic/graph pass plus a rhetorical-tell pass), `schedule.js`
-(time blocking against working hours, dependencies and a deep-work cap, never into the part of today that has gone), `coach.js` (briefs, reviews,
+(time blocking against working hours, dependencies and a deep-work cap, never into the part of today that has gone;
+a session that fits its gap whole beats a partial one, and no remainder under 25 minutes is left unless the week is
+too cut up for anything else; `/timeblock` leaves a task with a set time where it is, since it is an appointment), `coach.js` (briefs, reviews,
 note extraction). `llm.js` picks the engine: **`shared` is the default** — Taskbook's own key, proxied through
 `POST /api/ai` on the Worker (Gemini Flash-Lite, 25 calls per account per day, counted in Supabase by
 `bump_ai_usage`). Over the allowance or signed out, it falls back to the on-device engine, which is why
@@ -322,13 +324,20 @@ or a sign-in is coming back: new visitors meet the landing page, never the gate 
 - Every value shown (counts, durations, schedules, parser pills) was taken from the app run against the
   demo workspace (`seed()` in `seed.js`; `taskbook.demo()` in the console loads it and `taskbook.clear()` empties it, since new accounts start
   with an empty Inbox), and every string is the app's own. Keep it that way: the page promises what the app does.
+- **The hero is the pitch: Assist planning a week** (`landing/hero.js`). A brain dump is typed into Assist, it asks
+  two questions (the real question card), its change card makes the tasks, and Auto time-block fills next week's
+  calendar; below 900px it is the panel alone and `/timeblock` is picked from the / menu. The replies are a model's,
+  but the cards, strip, sentences and every block are the app's: the blocks are `planSchedule` run on that week with
+  those busy times, so a scheduler change means re-running it and updating `PLAN`. Assist and Undo come first after it.
 - `engine.js` drives everything from scroll: a pinned section's progress is how far through its height you
-  are; below 900px nothing pins and each demo plays once on a clock as it arrives; with reduced motion
+  are; below 900px nothing pins and each demo plays once on a clock as it arrives (the hero plays on a clock at
+  every width once most of it is on screen, and again when it comes back); with reduced motion
   everything is drawn finished, so no scene may end on a half-faded state. Demos are `aria-hidden` and
   `inert`.
 - Page copy has no em dashes. `privacy.html` shares `landing.css` (top bar, type, footer), and its claims
   were checked against the code: change it when the data handling changes, and its date with it.
-- `landing/og.jpg` is the share image (the hero, rendered at 1200×630). `design/` (the designer's
+- `landing/og.jpg` is the share image: the headline over the hero's finished demo, rendered at 1200×630 from the
+  page itself with reduced motion (top bar, eyebrow, lede and buttons hidden). `design/` (the designer's
   handoff) is local only: not committed, and kept out of a manual deploy by `.assetsignore`.
 
 ## UI conventions

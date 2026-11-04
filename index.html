@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Taskbook: get on top of your tasks</title>
-<meta name="description" content="Taskbook makes a busy list easy to manage. Add tasks the way you'd say them, see them as a list, board or calendar, and let Assist help plan the big ones.">
-<meta property="og:title" content="Taskbook: get on top of your tasks. Stay there.">
-<meta property="og:description" content="Add tasks the way you'd say them, see them as a list, board or calendar, and let Assist help plan the big ones.">
+<title>Taskbook: tell it everything, get back a planned week</title>
+<meta name="description" content="Taskbook is a task manager with an assistant that plans. Tell Assist what's on your plate, answer a question or two, and get back tasks fitted into your week, every change with Undo.">
+<meta property="og:title" content="Taskbook: tell it everything. Get back a planned week.">
+<meta property="og:description" content="Tell Assist what's on your plate, answer a question or two, and get back tasks fitted into your week, every change with Undo.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://taskbook.me/">
 <meta property="og:image" content="https://taskbook.me/landing/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Get on top of your tasks. Stay there. Above Taskbook's board view of a project.">
+<meta property="og:image:alt" content="Tell it everything. Get back a planned week. Above Taskbook's calendar, with Assist having time-blocked the week.">
 <meta name="twitter:card" content="summary_large_image">
 <script>
   // Signed-in users go straight to the app; /?home shows this page anyway. Only a session counts: a
@@ -45,8 +45,8 @@
     <span>Taskbook</span>
   </a>
   <nav class="lp-nav" aria-label="Primary">
-    <a href="#views">Views</a>
     <a href="#assist">Assist</a>
+    <a href="#views">Views</a>
     <a href="#sync">Sync</a>
     <a href="#features">Features</a>
     <a href="#faq">FAQ</a>
@@ -61,32 +61,60 @@
 
 <!-- ============================== hero ============================== -->
 <section class="lp-hero" id="top">
-  <span class="lp-eyebrow"><i aria-hidden="true"></i>Tasks, projects and a planning assistant</span>
-  <h1 class="lp-h1">Get on top of your tasks. <span class="lp-hl">Stay</span> there.</h1>
-  <p class="lp-lede">Taskbook makes a busy list easy to manage. Add tasks the way you’d say them, see them as a list, board or calendar, and let Assist help plan the big ones.</p>
+  <span class="lp-eyebrow"><i aria-hidden="true"></i>A task manager with an assistant that plans</span>
+  <h1 class="lp-h1">Tell it everything. Get back a <span class="lp-hl">planned</span> week.</h1>
+  <p class="lp-lede">Type or say what’s on your plate, however it comes out. Assist asks about anything it would otherwise guess, turns the rest into tasks and fits them into your week. Every change has Undo.</p>
   <div class="lp-ctas">
     <div class="lp-ctas-row">
       <a class="lp-btn lp-btn-ink lp-btn-lg" href="/app?signin">Get started</a>
-      <a class="lp-btn lp-btn-line lp-btn-lg" href="#quick-add">See it in action ↓</a>
+      <a class="lp-btn lp-btn-line lp-btn-lg" href="#plan">Watch it plan a week ↓</a>
     </div>
     <span class="lp-note">Sign up with Google or an email link.</span>
   </div>
-  <div class="lp-stage">
+  <div class="lp-stage" id="plan">
     <div class="lp-bar lp-bar-1" aria-hidden="true"></div>
     <div class="lp-bar lp-bar-2" aria-hidden="true"></div>
-    <div class="lp-shot">
-      <img src="/landing/hero-board.jpg" srcset="/landing/hero-board.jpg 1440w, /landing/hero-board-2x.jpg 2880w"
-        sizes="(max-width: 1200px) calc(100vw - 40px), 1120px" width="1120" height="700"
-        alt="Taskbook showing the Atlas Launch project as a board, with Backlog, In progress and Review columns">
-    </div>
+    <p class="lp-sr">Taskbook’s calendar with Assist open. A brain dump about a presentation, a report and two errands is typed in;
+      Assist asks how long the slides will take and when the practice run should be, makes five tasks and a project, and
+      Auto time-block fits them into the week around meetings.</p>
+    <div class="lp-shot" aria-hidden="true" inert></div>
   </div>
 </section>
 
-<!-- ============================== 01 quick add ============================== -->
+<!-- ============================== 01 assist ============================== -->
+<section class="lp-pin" id="assist">
+  <div class="lp-stick">
+    <div class="lp-copy">
+      <span class="lp-kicker"><i aria-hidden="true"></i><b>01</b>Assist</span>
+      <h2 class="lp-h2">Help with the hard parts, from Gemini.</h2>
+      <p class="lp-body">Assist runs on Google Gemini. Ask in your own words, or type / to pick a command. Here it breaks a big task into steps you can start today.</p>
+      <div class="lp-keys">
+        <span><code>A</code> opens Assist</span>
+        <span><code>/</code> commands</span>
+        <span><code>Tab</code> picks</span>
+      </div>
+    </div>
+    <div class="lp-demo" aria-hidden="true" inert></div>
+  </div>
+</section>
+
+<!-- ============================== 02 undo ============================== -->
+<section class="lp-pin" id="undo">
+  <div class="lp-stick">
+    <div class="lp-copy">
+      <span class="lp-kicker"><i aria-hidden="true"></i><b>02</b>Undo</span>
+      <h2 class="lp-h2">You’re always in control.</h2>
+      <p class="lp-body">Assist shows every change as a card with its own Undo, even after other edits. Deletions and big batches wait for your OK.</p>
+    </div>
+    <div class="lp-demo" aria-hidden="true" inert></div>
+  </div>
+</section>
+
+<!-- ============================== 03 quick add ============================== -->
 <section class="lp-pin" id="quick-add">
   <div class="lp-stick">
     <div class="lp-copy">
-      <span class="lp-kicker"><i aria-hidden="true"></i><b>01</b>Quick add</span>
+      <span class="lp-kicker"><i aria-hidden="true"></i><b>03</b>Quick add</span>
       <h2 class="lp-h2">Type it the way you’d say it.</h2>
       <p class="lp-body">Write it like a note to yourself. The date, time, length, project, labels and priority are picked out as you type.</p>
       <div class="lp-keys">
@@ -100,11 +128,11 @@
   </div>
 </section>
 
-<!-- ============================== 02 list ============================== -->
+<!-- ============================== 04 list ============================== -->
 <section class="lp-pin" id="views">
   <div class="lp-stick">
     <div class="lp-copy">
-      <span class="lp-kicker"><i aria-hidden="true"></i><b>02</b>List</span>
+      <span class="lp-kicker"><i aria-hidden="true"></i><b>04</b>List</span>
       <h2 class="lp-h2">Clear out your day, one tick at a time.</h2>
       <p class="lp-body">Group tasks by section, see how the project is tracking at the top, and tick things off as you go. Changed your mind? Every completion has Undo.</p>
       <div class="lp-keys">
@@ -116,11 +144,11 @@
   </div>
 </section>
 
-<!-- ============================== 03 board ============================== -->
+<!-- ============================== 05 board ============================== -->
 <section class="lp-pin" id="board">
   <div class="lp-stick">
     <div class="lp-copy">
-      <span class="lp-kicker"><i aria-hidden="true"></i><b>03</b>Board</span>
+      <span class="lp-kicker"><i aria-hidden="true"></i><b>05</b>Board</span>
       <h2 class="lp-h2">Move work along as it happens.</h2>
       <p class="lp-body">Each section is a column. Drag a card into In progress when you start it, and the column totals update as you go.</p>
       <div class="lp-keys">
@@ -131,13 +159,13 @@
   </div>
 </section>
 
-<!-- ============================== 04 calendar ============================== -->
+<!-- ============================== 06 calendar ============================== -->
 <section class="lp-pin" id="calendar">
   <div class="lp-stick">
     <div class="lp-copy">
-      <span class="lp-kicker"><i aria-hidden="true"></i><b>04</b>Calendar</span>
+      <span class="lp-kicker"><i aria-hidden="true"></i><b>06</b>Calendar</span>
       <h2 class="lp-h2">Give every task a time.</h2>
-      <p class="lp-body">Drag a task to the slot you want, then pull the bottom edge to make it longer. Each day shows how full it is, and meetings from Google Calendar appear as Busy.</p>
+      <p class="lp-body">Drag a task to the slot you want, then pull the bottom edge to make it longer, or press Auto time-block and let Assist place them all. Each day shows how full it is, and meetings from Google Calendar appear as Busy.</p>
       <div class="lp-keys">
         <span><code>drag</code> to move</span>
         <span><code>bottom edge</code> to resize</span>
@@ -148,27 +176,12 @@
   </div>
 </section>
 
-<!-- ============================== 05 auto time-block ============================== -->
-<section class="lp-pin" id="autoblock">
-  <div class="lp-stick">
-    <div class="lp-copy">
-      <span class="lp-kicker"><i aria-hidden="true"></i><b>05</b>Auto time-block</span>
-      <h2 class="lp-h2">Let Taskbook find the time.</h2>
-      <p class="lp-body">Got a pile of tasks with no time set? Press Auto time-block and they’re placed into your week around meetings, lunch and your working hours. Don’t like a spot? Drag it, or undo the whole thing.</p>
-      <div class="lp-keys">
-        <span><code>Z</code> time-block the selected task</span>
-      </div>
-    </div>
-    <div class="lp-demo" aria-hidden="true" inert></div>
-  </div>
-</section>
-
-<!-- ============================== 06 sync ============================== -->
+<!-- ============================== 07 sync ============================== -->
 <section class="lp-pin" id="sync">
   <div class="lp-stick lp-stack">
     <div class="lp-synchead">
       <div class="lp-syncintro">
-        <span class="lp-kicker"><i aria-hidden="true"></i><b>06</b>Sync</span>
+        <span class="lp-kicker"><i aria-hidden="true"></i><b>07</b>Sync</span>
         <h2 class="lp-h2">Works with the tools you already use.</h2>
       </div>
       <p class="lp-aside">Both are optional. Connect them in Settings whenever you’re ready.</p>
@@ -188,39 +201,26 @@
   </div>
 </section>
 
-<!-- ============================== 07 assist ============================== -->
-<section class="lp-pin" id="assist">
-  <div class="lp-stick">
-    <div class="lp-copy">
-      <span class="lp-kicker"><i aria-hidden="true"></i><b>07</b>Assist</span>
-      <h2 class="lp-h2">Help with the hard parts, from Gemini.</h2>
-      <p class="lp-body">Assist runs on Google Gemini. Ask in your own words, or type / to pick a command. Here it breaks a big task into steps you can start today.</p>
-      <div class="lp-keys">
-        <span><code>A</code> opens Assist</span>
-        <span><code>/</code> commands</span>
-        <span><code>Tab</code> picks</span>
-      </div>
-    </div>
-    <div class="lp-demo" aria-hidden="true" inert></div>
-  </div>
-</section>
-
-<!-- ============================== 08 undo ============================== -->
-<section class="lp-pin" id="undo">
-  <div class="lp-stick">
-    <div class="lp-copy">
-      <span class="lp-kicker"><i aria-hidden="true"></i><b>08</b>Undo</span>
-      <h2 class="lp-h2">You’re always in control.</h2>
-      <p class="lp-body">Assist shows every change as a card with its own Undo, even after other edits. Deletions and big batches wait for your OK.</p>
-    </div>
-    <div class="lp-demo" aria-hidden="true" inert></div>
-  </div>
-</section>
-
 <!-- ============================== features ============================== -->
 <section class="lp-band" id="features">
   <h2 class="lp-h2">Everything else you’d expect.</h2>
   <ul class="lp-grid">
+    <li class="lp-card">
+      <h3 class="lp-h4">Remembers how you work</h3>
+      <p>Tell Assist how you like to plan, or let it notice. Every plan after that follows it, and you can see and edit everything it knows.</p>
+    </li>
+    <li class="lp-card">
+      <h3 class="lp-h4">Talk it through</h3>
+      <p>Press the mic and ramble. Assist picks out the tasks and waits for your OK before adding them.</p>
+    </li>
+    <li class="lp-card">
+      <h3 class="lp-h4">Daily brief</h3>
+      <p>A short morning summary: what’s due, what slipped, and where to start.</p>
+    </li>
+    <li class="lp-card">
+      <h3 class="lp-h4">Planner</h3>
+      <p>See the next two weeks against the hours you have, and what to do next.</p>
+    </li>
     <li class="lp-card">
       <h3 class="lp-h4">Recurring tasks</h3>
       <p>Type <code>every other monday</code> or <code>every weekday at 9:30am</code> and it repeats.</p>
@@ -234,28 +234,12 @@
       <p>Save searches like <code>@deep &amp; no date</code> and see how many tasks match as you type.</p>
     </li>
     <li class="lp-card">
-      <h3 class="lp-h4">Planner</h3>
-      <p>See the next two weeks against the hours you have, and what to do next.</p>
-    </li>
-    <li class="lp-card">
-      <h3 class="lp-h4">Daily brief</h3>
-      <p>A short morning summary: what’s due, what slipped, and where to start.</p>
-    </li>
-    <li class="lp-card">
       <h3 class="lp-h4">Insights</h3>
       <p>Daily and weekly goals, a streak, and a look back at your week.</p>
     </li>
     <li class="lp-card">
       <h3 class="lp-h4">Keyboard first</h3>
       <p><kbd>Q</kbd> add · <kbd>⌘K</kbd> search · <kbd>A</kbd> Assist · <kbd>E</kbd> complete.</p>
-    </li>
-    <li class="lp-card">
-      <h3 class="lp-h4">Board, list or calendar</h3>
-      <p>Every project works all three ways, and you can switch any time.</p>
-    </li>
-    <li class="lp-card">
-      <h3 class="lp-h4">Light and dark</h3>
-      <p>Pick one, or follow your system setting.</p>
     </li>
   </ul>
 </section>

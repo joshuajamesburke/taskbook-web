@@ -349,6 +349,61 @@ export function actionCard(m) {
         m.status === 'applied' ? el('button', { type: 'button', class: 'btn sm ghost' }, 'Undo') : null])));
 }
 
+/**
+ * Assist's question card (aipanel.js questionCard): a tab per question, the current one's options and its own
+ * answer field, Skip all and Next or Continue. With `answers`, the card it becomes once they are given.
+ * @param {{questions:Array<{header, question, options:string[]}>, step?:number, picks?:Array<number|undefined>, answers?:string[]}} m
+ */
+export function questionCard(m) {
+  if (m.answers) {
+    return el('div', { class: 'ask done' }, ...m.questions.map((q, i) => el('div', { class: 'ask-line' }, el('span', { class: 'ask-tag' }, q.header), m.answers[i])));
+  }
+  const n = m.questions.length, step = m.step || 0, last = step === n - 1, picks = m.picks || [];
+  const q = m.questions[step], has = (i) => picks[i] != null;
+  return el('div', { class: 'ask' },
+    n > 1 ? el('div', { class: 'ask-tabs' }, ...m.questions.map((x, i) => el('button', {
+      type: 'button', class: 'ask-tab' + (i === step ? ' on' : '') + (has(i) ? ' done' : ''),
+    }, has(i) ? icon('check') : null, x.header))) : null,
+    el('div', { class: 'ask-q' },
+      el('div', { class: 'ask-qh' }, n === 1 ? el('span', { class: 'ask-tag' }, q.header) : null, el('span', { class: 'grow' }, q.question)),
+      el('div', { class: 'ask-opts' },
+        ...q.options.map((o, j) => el('button', { type: 'button', class: 'ask-opt' + (picks[step] === j ? ' on' : '') },
+          el('span', { class: 'ask-mark' }, picks[step] === j ? icon('check') : null), el('span', { class: 'ask-ol' }, el('b', {}, o)))),
+        el('input', { class: 'inp ask-other', placeholder: 'Something else…', tabIndex: -1 }))),
+    el('div', { class: 'ask-f' },
+      el('span', { class: 'muted small grow' }, n > 1 ? `${step + 1} of ${n}` : 'Or skip, and I’ll go with my best guess.'),
+      el('button', { type: 'button', class: 'btn sm ghost' }, n > 1 ? 'Skip all' : 'Skip'),
+      step > 0 ? el('button', { type: 'button', class: 'btn sm ghost' }, 'Back') : null,
+      el('button', { type: 'button', class: 'btn sm accent-fill', disabled: last && !picks.some((x) => x != null) }, last ? 'Continue' : 'Next')));
+}
+
+/** commands.js COMMANDS, in menu order: [command, title, description, what the words after it are read as]. */
+export const COMMANDS = [
+  ['/brief', 'Brief me on today', 'What’s due, what slipped, where to start', 'a day — “tomorrow”, “friday”'],
+  ['/breakdown', 'Break down a task', 'Split into steps with estimates', 'a task name, and how fine to cut it'],
+  ['/review', 'Review my plan', 'Spot overload and conflicts', 'a project, @label or “overdue”'],
+  ['/timeblock', 'Time-block my day', 'Place tasks into free time', 'what to place, and the window'],
+  ['/extract', 'Extract tasks', 'From notes, an email or a syllabus', 'the notes — #project to file them'],
+  ['/week', 'Review the week', 'What landed, what slipped', '“last week”, or “3 weeks ago”'],
+];
+
+/** Fill the / menu (aipanel.js) with the actions matching `q`, the `on`th of them highlighted. */
+export function drawSlashMenu(menu, q, on) {
+  const list = q ? COMMANDS.filter(([c]) => c.slice(1).startsWith(q)) : COMMANDS;
+  menu.replaceChildren(
+    el('div', { class: 'hd' }, el('span', {}, q ? `Actions matching /${q}` : 'Actions'),
+      el('span', { class: 'tab-hint' }, el('span', { class: 'kbd' }, 'Tab'), 'to pick')),
+    ...list.map(([c, title, desc], i) => el('button', { type: 'button', class: 'slash-item' + (i === on ? ' on' : '') },
+      el('span', { class: 'cmd' }, c), el('span', { class: 'st' }, el('b', {}, title), el('span', {}, desc)))));
+}
+
+/** A command locked in as the lime-outlined chip, with what it reads beside it (aipanel.js). */
+export function commandChip(cmd) {
+  const [c, title, , arg] = COMMANDS.find(([x]) => x === cmd);
+  return [el('span', { class: 'cmd-chip' }, el('span', { class: 'c' }, c), el('span', { class: 'l' }, title),
+    el('button', { type: 'button', class: 'chip-x' }, icon('x'))), el('span', { class: 'cmd-arg' }, arg)];
+}
+
 /** Swap the composer's textarea for a drawn one, so the caret and placeholder show without focus. */
 export function drawnField(ai) {
   const typed = el('span', { class: 'lp-typed' }), caret = el('span', { class: 'lp-caret' }), ph = el('span', { class: 'lp-ph' });

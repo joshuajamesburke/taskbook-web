@@ -46,7 +46,7 @@ body.landing{overflow:visible;overflow-x:clip;background:var(--tb-bg);color:var(
   transform:scaleX(var(--p,0));transform-origin:0 50%}
 
 /* ------------------------------ hero ------------------------------ */
-.lp-hero{position:relative;display:flex;flex-direction:column;align-items:center;gap:20px;height:1300px;padding-top:118px;overflow:hidden}
+.lp-hero{position:relative;display:flex;flex-direction:column;align-items:center;gap:20px;padding:118px 0 120px;overflow:hidden}
 .lp-eyebrow{display:flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--tb-border);border-radius:16px;
   font-family:var(--mono);font-size:13px;line-height:18px}
 .lp-eyebrow i{width:8px;height:8px;border-radius:2px;background:var(--tb-accent)}
@@ -61,16 +61,22 @@ body.landing{overflow:visible;overflow-x:clip;background:var(--tb-bg);color:var(
 .lp-ctas-row{display:flex;gap:12px}
 .lp-note{font-size:14px;line-height:20px;color:var(--tb-text-muted)}
 
-.lp-stage{position:relative;display:flex;justify-content:center;width:100%;margin-top:20px;perspective:1800px}
-/* the logo's two ruled lines, running in behind the screenshot */
+.lp-stage{position:relative;display:flex;justify-content:center;width:100%;margin-top:20px;scroll-margin-top:96px}
+/* the logo's two ruled lines, running in behind the demo */
 .lp-bar{position:absolute;left:0;width:100%;height:60px;background:var(--tb-accent);
   transform:scaleX(var(--bar,.18));transform-origin:0 50%}
 .lp-bar-1{top:240px}
 .lp-bar-2{top:320px}
-.lp-shot{position:relative;width:min(1120px,calc(100% - 40px));aspect-ratio:1120/700;overflow:hidden;
-  background:var(--tb-bg);border:1px solid var(--tb-border);border-radius:16px;box-shadow:0 30px 80px var(--tb-shadow);
-  transform-origin:50% 0;transform:rotateX(var(--rx,22deg)) scale(var(--sc,.86));will-change:transform}
-.lp-shot img{display:block;width:100%;height:100%;object-fit:cover}
+/* the hero's demo: the app's window at 1280×800, scaled to fit (hero.js) */
+.lp-shot{position:relative;width:min(1120px,calc(100% - 40px));aspect-ratio:1280/800;overflow:hidden;
+  background:var(--canvas);border:1px solid var(--tb-border);border-radius:16px;box-shadow:0 30px 80px var(--tb-shadow)}
+.lp-heroapp{width:1280px;height:800px}
+/* Assist docked as the app docks it: the page keeps clear of it (app.css .app.assist-open .main) */
+.lp-heroapp .lp-main{padding-right:var(--assist-w)}
+.lp-heroapp .ai-thread,.lp-herosolo .ai-thread{position:relative}
+.lp-shot .lp-cursor{z-index:50}
+.lp-shot .btn.lp-press,.lp-shot .ask-opt.lp-press{background:var(--press)}
+.lp-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* ------------------------------ pinned sections ------------------------------
    The section is taller than the screen and its stage sticks, so the demo plays
@@ -147,8 +153,7 @@ body.landing{overflow:visible;overflow-x:clip;background:var(--tb-bg);color:var(
 .lp-layer{position:absolute;pointer-events:none}
 .lp-calgrid .lp-cursor{z-index:30}
 
-/* ------------------------------ 05 auto time-block ------------------------------ */
-#autoblock{--h:2000px}
+/* ------------------------------ Assist docked beside a page (the hero) ------------------------------ */
 .lp-app{position:relative}
 /* Assist as the app docks it: the window's right edge, full height, with the page making room */
 .lp-hasai .ai-panel{position:absolute;top:0;right:0;bottom:0;z-index:40;width:440px;transition:none}
@@ -309,8 +314,9 @@ body.landing{overflow:visible;overflow-x:clip;background:var(--tb-bg);color:var(
   .lp-hero{height:auto;padding:104px 0 64px}
   .lp-lede{font-size:18px}
   .lp-ctas-row{flex-wrap:wrap;justify-content:center;padding:0 16px}
-  /* no scroll animation down here: the screenshot simply sits flat */
-  .lp-shot{transform:none;width:calc(100% - 32px)}
+  /* down here the demo is Assist on its own, as on a phone */
+  .lp-shot{width:calc(100% - 32px)}
+  .lp-shot.lp-heroframe-solo{width:min(calc(100% - 32px),480px);height:600px;aspect-ratio:auto}
   .lp-bar{transform:none;height:40px}
   .lp-bar-1{top:30%}
   .lp-bar-2{top:calc(30% + 56px)}
@@ -356,7 +362,6 @@ body.landing{overflow:visible;overflow-x:clip;background:var(--tb-bg);color:var(
   .lp-signin{display:none}
 }
 @media (prefers-reduced-motion:reduce){
-  .lp-shot{transform:none}
   .lp-bar{transform:none}
   .lp-caret{animation:none}
 }

@@ -3,15 +3,16 @@
 
    Everything on the page is a function of how far you have scrolled,
    so one pass per frame reads scrollY and writes the lot: the top bar's
-   progress line, the hero's tilt, and each pinned section's demo. A
+   progress line, the hero's ruled lines, and each pinned section's demo. A
    pinned section's progress is how far through its own height you are,
    0 at its top and 1 when its sticky content is about to scroll away.
    Scenes write text, classes and CSS custom properties, never layout,
    so a frame stays cheap however fast you scroll.
 
    On a narrow screen nothing is pinned: each demo plays once, on a
-   clock, as it scrolls into view. With reduced motion every demo is
-   drawn finished and nothing moves.
+   clock, as it scrolls into view. The hero's demo plays on a clock at
+   every width, and again whenever it comes back on screen. With reduced
+   motion every demo is drawn finished and nothing moves.
    --------------------------------------------------------------- */
 import { reduced } from '../ui/motion.js';
 
@@ -39,13 +40,15 @@ export function onResize(fn) { resizers.push(fn); }
  * Register a pinned section. `draw(p)` is called whenever its progress (0–1) changes.
  * @param {HTMLElement} el the tall <section>
  * @param {(p:number)=>void} draw
- * @param {{dur?: number, cue?: HTMLElement, at?: (r: DOMRect, V: number) => number}} opts dur: how long the
- *   demo plays on a narrow screen, in ms; cue: the element whose arrival starts it there (default: the
- *   section); at: for a section that isn't pinned, its progress from its rect and the viewport height,
- *   which then follows the scroll at every width
+ * @param {{dur?: number, cue?: HTMLElement, at?: (r: DOMRect, V: number) => number, clock?: boolean,
+ *   ready?: (r: DOMRect, V: number) => boolean}} opts dur: how long the demo plays on a narrow screen, in ms;
+ *   cue: the element whose arrival starts it there (default: the section); at: for a section that isn't pinned,
+ *   its progress from its rect and the viewport height, which then follows the scroll at every width; clock:
+ *   play on the clock at every width, and again each time the cue comes back after leaving the screen; ready:
+ *   when the cue counts as arrived, from its rect (default: its bottom edge in view)
  */
-export function scene(el, draw, { dur = 3200, cue = el, at = null } = {}) {
-  scenes.push({ el, draw, dur, cue, at, last: -1, start: 0 });
+export function scene(el, draw, { dur = 3200, cue = el, at = null, clock = false, ready = null } = {}) {
+  scenes.push({ el, draw, dur, cue, at, clock, ready, last: -1, start: 0 });
 }
 
 /* ------------------------------ top bar + hero ------------------------------ */
@@ -56,10 +59,8 @@ const hero = document.querySelector('.lp-hero');
 function drawChrome(y, max) {
   top.style.setProperty('--p', max > 0 ? clamp01(y / max).toFixed(4) : 0);
   top.classList.toggle('scrolled', y > 20);
-  // The screenshot starts tipped back and lies flat over the first 700px.
+  // The logo's two ruled lines run in behind the demo over the first 700px.
   const hp = reduced() || narrow() ? 1 : clamp01(y / 700);
-  hero.style.setProperty('--rx', (22 * (1 - hp)).toFixed(3) + 'deg');
-  hero.style.setProperty('--sc', (0.86 + 0.14 * hp).toFixed(4));
   hero.style.setProperty('--bar', (0.18 + 0.82 * hp).toFixed(4));
 }
 
@@ -68,13 +69,16 @@ function progress(s, V, now) {
   if (reduced()) return 1;
   const r = s.el.getBoundingClientRect();
   if (s.at) return clamp01(s.at(r, V));
-  if (!narrow()) return clamp01(-r.top / Math.max(1, r.height - V));
+  if (!narrow() && !s.clock) return clamp01(-r.top / Math.max(1, r.height - V));
   // Narrow: start the clock once the whole demo is in view, then play it through once. The
   // action sits at the bottom of the taller ones, so the bottom edge arriving is the cue.
   // At the foot of the page the edge can't rise any further, so being on screen is enough there.
   const c = s.cue === s.el ? r : s.cue.getBoundingClientRect();
+  // a clocked demo that has finished and left the screen starts over, so coming back shows it again
+  if (s.clock && s.start && now - s.start >= s.dur && (c.bottom < 0 || c.top > V)) s.start = 0;
   const end = window.scrollY >= root.scrollHeight - V - 2;
-  if (!s.start && c.bottom > 0 && (c.bottom < V * 0.95 || (end && c.bottom <= V + 1))) s.start = now;
+  const arrived = s.ready ? s.ready(c, V) : c.bottom > 0 && (c.bottom < V * 0.95 || (end && c.bottom <= V + 1));
+  if (!s.start && arrived) s.start = now;
   return s.start ? clamp01((now - s.start) / s.dur) : 0;
 }
 

@@ -10,22 +10,13 @@
    steps are a model's answer, so in the app they vary; the sentence
    and the card are exactly what the app writes for "into 4 steps".
    --------------------------------------------------------------- */
-import { el, icon } from '../util.js';
+import { el } from '../util.js';
 import { scene, onResize, seg, fix } from './engine.js';
-import { assistPanel, userMsg, botMsg, changeCard, drawnField } from './kit.js';
+import { assistPanel, userMsg, botMsg, changeCard, drawnField, COMMANDS, drawSlashMenu, commandChip } from './kit.js';
 
 const sec = document.getElementById('assist');
 const stage = sec.querySelector('.lp-demo');
 
-// commands.js COMMANDS, in menu order
-const COMMANDS = [
-  ['/brief', 'Brief me on today', 'What’s due, what slipped, where to start'],
-  ['/breakdown', 'Break down a task', 'Split into steps with estimates', 'a task name, and how fine to cut it'],
-  ['/review', 'Review my plan', 'Spot overload and conflicts'],
-  ['/timeblock', 'Time-block my day', 'Place tasks into free time'],
-  ['/extract', 'Extract tasks', 'From notes, an email or a syllabus'],
-  ['/week', 'Review the week', 'What landed, what slipped'],
-];
 const CONTEXT = 'Write onboarding copy into 4 steps';
 const STEPS = ['Decide who the copy is for and the one thing it must say', 'Gather notes and examples from the current flow',
   'Draft the welcome, verify and profile screens', 'Edit it down, then read it aloud in the app'];
@@ -67,17 +58,10 @@ function drawMenu(q, on) {
   const key = `${q}|${on}`;
   if (key === menuKey) return;
   menuKey = key;
-  const list = q ? COMMANDS.filter(([c]) => c.slice(1).startsWith(q)) : COMMANDS;
-  menu.replaceChildren(
-    el('div', { class: 'hd' }, el('span', {}, q ? `Actions matching /${q}` : 'Actions'),
-      el('span', { class: 'tab-hint' }, el('span', { class: 'kbd' }, 'Tab'), 'to pick')),
-    ...list.map(([c, title, desc], i) => el('button', { type: 'button', class: 'slash-item' + (i === on ? ' on' : '') },
-      el('span', { class: 'cmd' }, c), el('span', { class: 'st' }, el('b', {}, title), el('span', {}, desc)))));
+  drawSlashMenu(menu, q, on);
 }
 const ARG = COMMANDS[1][3];
-const chip = el('span', { class: 'cmd-chip' }, el('span', { class: 'c' }, '/breakdown'), el('span', { class: 'l' }, 'Break down a task'),
-  el('button', { type: 'button', class: 'chip-x' }, icon('x')));
-ai.cmdRow.append(chip, el('span', { class: 'cmd-arg' }, ARG));
+ai.cmdRow.append(...commandChip('/breakdown'));
 
 scene(sec, (p) => {
   // 0.03 "/" opens the menu · 0.1–0.36 arrows walk it · 0.4–0.43 "br" narrows it · 0.49 down to
