@@ -405,6 +405,24 @@ export function setDayOrder(date, ids) {
 }
 
 /* projects */
+/* What a project's name comes down to when a person or the model writes it: case, a leading #, spacing, punctuation,
+   accents and emoji don't count. Matching on the bare name made a second "School" whenever the model wrote "#School"
+   (the form the task list it reads uses) or the real one was "📚 School". */
+export const projectKey = (name) => String(name || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+/** The open project a name refers to, or null. "Work / Q3 Report" finds the sub-project, "Biology project" finds
+    "Biology", and "Inbox" finds the inbox whatever it is called. */
+export function projectNamed(name) {
+  const raw = String(name || '').trim();
+  if (!raw) return null;
+  const open = state.projects.filter((p) => !p.archived);
+  const find = (s) => {
+    const k = projectKey(s);
+    return k ? open.find((p) => projectKey(p.name) === k) : open.find((p) => p.name.trim().toLowerCase() === s.trim().toLowerCase());
+  };
+  const tail = raw.split(/\s*[/>›»]\s*/).pop();
+  return find(raw) || (tail !== raw && find(tail)) || find(raw.replace(/\s+project$/i, ''))
+    || (projectKey(raw) === 'inbox' ? inbox() : null) || null;
+}
 export function addProject(data = {}) {
   const p = {
     id: uid('p'), name: 'New project', color: 'charcoal', parentId: null,

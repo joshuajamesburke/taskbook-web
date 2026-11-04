@@ -10,7 +10,7 @@
    Accepting makes the task, linked back to where it came from.
    --------------------------------------------------------------- */
 import { uid } from './util.js';
-import { state, save, emit, addTask, addProject, addLabel, snapshot } from './store.js';
+import { state, save, emit, addTask, addProject, addLabel, snapshot, projectNamed } from './store.js';
 
 const MAX_SKIPPED = 600;
 const MAX_SKIPPED_ITEMS = 60;      // skips that keep their details, so they can be listed and restored
@@ -45,7 +45,7 @@ export function dropIncoming(source) {
 function projectFor(course, created) {
   const name = String(course || '').trim();
   if (!name) return undefined;
-  const hit = state.projects.find((p) => !p.archived && p.name.toLowerCase() === name.toLowerCase());
+  const hit = projectNamed(name);
   if (hit) return hit.id;
   const p = addProject({ name, color: COURSE_COLORS[state.projects.length % COURSE_COLORS.length] });
   created.push(p.id);

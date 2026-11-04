@@ -8,7 +8,7 @@
    --------------------------------------------------------------- */
 import {
   state, getTask, getProject, addTask, updateTask, toggleTask, deleteTask, moveTask,
-  addProject, addLabel, inbox, snapshot, save, emit,
+  addProject, addLabel, inbox, snapshot, save, emit, projectNamed, projectKey,
 } from '../store.js';
 import { today, addDays, parseYmd, ymd, DOW_FULL, minToHhmm, fmtDate, fmtTime, fmtDur } from '../util.js';
 import { askJSON, llmReady } from './llm.js';
@@ -60,6 +60,8 @@ do it without being asked. Keep it useful:
   usual pattern). Only after you have done what they asked, never alongside "questions", and only if it is useful.
 Rules:
 - Refer to existing tasks only by the ids given. Never invent an id.
+- Write a project's name exactly as it appears under "Projects", without the "#". Tasks for a project that exists go
+  into it by that name; a "project" action is only for one that isn't listed.
 - Resolve relative dates ("Monday", "next week") against today's date below. Dates YYYY-MM-DD, times HH:MM (24h).
 - Priority: 1 is most urgent, 4 means none.
 - Propose deletions only when the user plainly asks for them.
@@ -199,6 +201,12 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^\d{2}:\d{2}$/;
 const str = (v, max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : undefined);
 const prio = (v) => ([1, 2, 3, 4].includes(Number(v)) ? Number(v) : undefined);
+/** A project as the model named it: an existing one under its real name, so the card shows it and nothing is made
+    twice; otherwise the new name, without the "#" it may have copied from the task list. */
+const projectName = (v) => {
+  const name = str(String(v ?? '').replace(/^\s*#+/, ''), 80);
+  return name ? projectNamed(name)?.name || name : undefined;
+};
 const minutes = (v) => (Number.isFinite(Number(v)) && Number(v) >= 5 ? Math.min(1440, Math.round(Number(v))) : undefined);
 
 /** Whatever the model sent, keep only well-formed actions that refer to tasks that exist. The plan review's
@@ -215,7 +223,7 @@ function sanitize(actions) {
       out.push({
         type: 'add', content,
         description: str(a.description, 4000),
-        project: str(a.project, 80),
+        project: projectName(a.project),
         due: DATE.test(a.due) ? a.due : undefined,
         time: TIME.test(a.time) ? a.time : undefined,
         duration: minutes(a.duration),
@@ -231,7 +239,7 @@ function sanitize(actions) {
       if ('time' in a) u.time = a.time === null ? null : TIME.test(a.time) ? a.time : undefined;
       if ('duration' in a) u.duration = a.duration === null ? null : minutes(a.duration);
       if (prio(a.priority)) u.priority = prio(a.priority);
-      if (str(a.project, 80)) u.project = str(a.project, 80);
+      if (projectName(a.project)) u.project = projectName(a.project);
       if (Array.isArray(a.labels)) u.labels = a.labels.map((l) => str(String(l).replace(/^@/, ''), 40)).filter(Boolean).slice(0, 8);
       Object.keys(u).forEach((k) => u[k] === undefined && delete u[k]);
       if (Object.keys(u).length > 2) out.push(u);
@@ -239,12 +247,15 @@ function sanitize(actions) {
       out.push({ type: a.type, id: a.id });
     } else if (a.type === 'project') {
       // a project that already exists, or is already being made, is no change at all
-      const name = str(a.name, 80);
-      if (name && !findProject(name) && !out.some((b) => b.type === 'project' && b.name.toLowerCase() === name.toLowerCase())) {
+      const name = projectName(a.name);
+      if (name && !projectNamed(name) && !out.some((b) => b.type === 'project' && b.name.toLowerCase() === name.toLowerCase())) {
         out.push({ type: 'project', name });
       }
     }
   }
+  // a task naming a project made in the same answer takes that project's spelling, so the two read as one
+  const made = new Map(out.filter((a) => a.type === 'project').map((a) => [projectKey(a.name), a.name]));
+  for (const a of out) if (a.project && made.has(projectKey(a.project))) a.project = made.get(projectKey(a.project));
   return out;
 }
 
@@ -275,9 +286,6 @@ export function describe(a) {
 }
 
 /* ---------------- doing it ---------------- */
-/** Projects are matched by name, as quick-add does; an unknown name becomes a new project. */
-const findProject = (name) => state.projects.find((p) => !p.archived && p.name.toLowerCase() === name.toLowerCase());
-
 /** Applies validated actions as one undoable step. Returns counts for the summary, and the ids of any
     projects it made (asked for, or named by a new task), so the change's Undo can take them away. */
 export function applyActions(actions) {
@@ -285,7 +293,8 @@ export function applyActions(actions) {
   if (!actions.length) return done;
   const projectFor = (name) => {
     if (!name) return inbox()?.id;
-    const hit = findProject(name);
+    // matched loosely (store.js projectNamed); only a name that matches nothing becomes a new project
+    const hit = projectNamed(name);
     if (hit) return hit.id;
     const p = addProject({ name });
     done.projects.push(p.id);

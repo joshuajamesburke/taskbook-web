@@ -70,7 +70,9 @@ it re-exports everything and resolves `fix` descriptors into real mutations. Kee
 Assist opens outside a project. Each turn sends a compact task list (`buildContext`, trimmed to 400 by
 relevance) plus earlier turns, and gets back `{reply, actions}`. **The model only proposes**: `sanitize`
 keeps a closed set of actions (`add`, `update`, `complete`, `delete`, and `project` to create one) that refer
-to real task ids, and `applyActions` applies them as one `snapshot`; a change's Undo also removes any project
+to real task ids, and `applyActions` applies them as one `snapshot`. A project is found by name through `projectNamed`
+(store.js), which ignores case, a leading `#`, spacing, punctuation and emoji: an exact match made a second "School"
+every time the model wrote "#School", the form its task list uses; a change's Undo also removes any project
 it created, if nothing has been put in it since. Anything from an attached file, any deletion, or more
 than 10 changes waits for approval (`needsApproval`) — that is the defence against instructions hidden
 in a PDF, so don't loosen it. PDFs and images go to the model natively as attachments; text files are
