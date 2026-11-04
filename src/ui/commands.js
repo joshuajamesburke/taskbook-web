@@ -358,18 +358,21 @@ async function runTimeblock(ctx = {}) {
   const win = takeWindow(ctx.text);
   const scope = resolveScope(win.rest);
   let { tasks = null, label = null, rest } = scope;
+  let named = false;
 
-  if (ctx.taskIds) { tasks = ctx.taskIds.map(getTask).filter(Boolean); label = null; }
+  if (ctx.taskIds) { tasks = ctx.taskIds.map(getTask).filter(Boolean); label = null; named = true; }
   else if (!tasks && rest) {
     const hit = findTask(rest, ctx.projectId);
-    if (hit.task) { tasks = [hit.task]; label = `“${trim(hit.task.content, 28)}”`; rest = ''; }
+    if (hit.task) { tasks = [hit.task]; label = `“${trim(hit.task.content, 28)}”`; rest = ''; named = true; }
   }
   if (!tasks && ctx.projectId) { tasks = projectFamilyTasks(ctx.projectId); label = getProject(ctx.projectId)?.name; }
   if (!tasks) {
     // the default sweep: leaf work that has no time against it yet
     tasks = state.tasks.filter((t) => !t.completed && !childrenOf(t.id).some((c) => !c.completed) && !(t.timeBlock || []).length);
   }
-  tasks = tasks.filter((t) => !t.completed);
+  // A task with a set time is an appointment: it is on the calendar already and the planner works around it. Swept up
+  // with the rest, it was given blocks somewhere else while its time stayed, so a 3 PM call also showed up at 10.
+  tasks = tasks.filter((t) => !t.completed && (named || !t.due?.time));
   if (!tasks.length) {
     return { text: label ? `Nothing open in ${label} to place.` : 'Everything in scope already has time blocked against it.', note: unused(rest) };
   }

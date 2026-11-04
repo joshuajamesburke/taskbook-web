@@ -200,7 +200,14 @@ export function planSchedule(tasks, opts = {}) {
   return { blocks, unplaced, notes, byDay, from, days: horizon };
 }
 
-function bestSlot({ dayList, free, deepUsed, earliest, hard, soft, energy, need }) {
+/* Snug first: a session that fits its gap whole, and never a remainder too small to sit down for. Taking whatever
+   fitted made 30-minute scraps before lunch and a 20-minute "3 of 3" the next morning. Only when nothing meets that
+   (a calendar cut into pieces) does it settle for any gap, so a fragmented week still gets its work placed. */
+function bestSlot(opts) {
+  return pickSlot(opts, true) || pickSlot(opts, false);
+}
+
+function pickSlot({ dayList, free, deepUsed, earliest, hard, soft, energy, need, remaining }, strict) {
   let best = null;
   for (const day of dayList) {
     if (day < earliest) continue;
@@ -212,14 +219,16 @@ function bestSlot({ dayList, free, deepUsed, earliest, hard, soft, energy, need 
       if (avail < MIN_SESSION) continue;
       const len = Math.min(need, avail, MAX_SESSION);
       if (len < Math.min(MIN_SESSION, need)) continue;
+      if (strict && remaining - len > 0 && remaining - len < MIN_SESSION) continue;
       if (energy === 'deep' && deepUsed[day] + len > cap && deepUsed[day] > 0) continue;
       const dayCost = dayList.indexOf(day) * 6;                     // prefer earlier days
       const fit = energyFit(energy, s) * 26;
       const waste = (avail - len) / 60;                             // prefer snug fits
+      const partial = strict ? (need - len) / 4 : 0;                // and a gap that holds the whole session
       // pull work in front of its due date, and harder in front of a real deadline
       const softBoost = soft ? (day <= soft ? 8 : -14) : 0;
       const urgencyBoost = hard ? Math.max(0, 10 - dayDiff(hard, day)) * 2 : softBoost;
-      const score = fit + urgencyBoost - dayCost - waste;
+      const score = fit + urgencyBoost - dayCost - waste - partial;
       if (!best || score > best.score) best = { day, idx: i, start: s, len, score };
     }
     if (best && best.day === day && best.score > 20) break;          // good enough, stop scanning
