@@ -32,6 +32,8 @@ const DEFAULT_SETTINGS = {
   showCompleted: false,
   smartSort: true,
   onboarded: false,         // the guided start has been through (or skipped) on this account
+  metrics: true,            // count which features get used (never what tasks say); off deletes what was recorded
+  metricsSeen: false,       // they have been told, once, that this happens
 
   todoistProjects: [],      // project ids mirrored to Todoist
   todoistUser: null,        // Todoist account the task links belong to

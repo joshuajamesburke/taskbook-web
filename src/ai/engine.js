@@ -3,6 +3,7 @@
    Resolves the `fix` descriptors produced by critique.js into real
    mutations (or into a UI request the panel handles).
    --------------------------------------------------------------- */
+import { count } from '../metrics.js';
 import { state, getTask, addTask, deleteTask, snapshot, save, emit, logActivity, projectFamilyTasks, capacityForDay } from '../store.js';
 import { applyActions, summarize } from './chat.js';
 import { today, addDays, fmtDate, sum, sortBy, parseYmd } from '../util.js';
@@ -15,7 +16,7 @@ export { planSchedule, applyPlan, explainPlan, clearBlocks, loadProfile, freeSlo
 export { nextUp, dailyPlan, weeklyReview, projectHealth, extractTasks, rewriteVague, boundScope, inferDuration } from './coach.js';
 export { llmReady, provider, llmStatus, testProvider, CLAUDE_MODELS, GEMINI_MODELS, ATTACHMENT_TYPES } from './llm.js';
 export { askAssistant, applyActions, needsApproval, describe, summarize, chatReady, turnText } from './chat.js';
-export { applyMemory, memoryText, calibration } from './memory.js';
+export { applyMemory, memoryText, calibration, aiCorrected } from './memory.js';
 export { findTasksInEmails } from './inbox.js';
 
 /**
@@ -24,6 +25,7 @@ export { findTasksInEmails } from './inbox.js';
  */
 export function applyFix(fix) {
   if (!fix) return { ok: false };
+  count('fix_applied');
   const { kind, payload = {} } = fix;
 
   switch (kind) {

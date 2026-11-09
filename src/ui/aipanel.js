@@ -7,6 +7,7 @@
    see every item or undo the lot. Rich read-only output (the brief,
    the plan review) is rebuilt live and never stored in the thread.
    --------------------------------------------------------------- */
+import { count } from '../metrics.js';
 import { el, icon, clear, fmtDate, fmtDur, fmtTime, relTime, today, sortBy, sum, uid } from '../util.js';
 import {
   state, getTask, getProject, updateTask, deleteTask, toggleTask, snapshot, save, emit,
@@ -261,6 +262,7 @@ function blockRow(t, redraw) {
 
 function undoCard(m) {
   undoChange(m.change);
+  count('cmd_undone');
   save(); draw();
   toast('Reverted');
 }
@@ -395,6 +397,7 @@ async function answer(m, gave) {
   if (gave) m.answers = m.questions.map((q, i) => [...m.picks[i].chosen.map((j) => q.options[j].label), m.picks[i].other.trim()].filter(Boolean).join(', ') || null);
   delete m.picks; delete m.step;
   save(); draw();
+  count(gave ? 'q_answered' : 'q_skipped');
   busy = true;
   await ask(gave ? 'Those are my answers. Go ahead.' : 'Skip the questions and go ahead.', [], { followUp: true });
   busy = false;
@@ -428,7 +431,7 @@ function actionCard(m) {
   const foot = el('div', { class: 'change-f' });
   if (m.status === 'pending') {
     foot.append(
-      el('button', { class: 'btn sm ghost', onClick: () => { m.status = 'cancelled'; save(); draw(); } }, 'Cancel'),
+      el('button', { class: 'btn sm ghost', onClick: () => { m.status = 'cancelled'; save(); draw(); count('ask_cancelled'); } }, 'Cancel'),
       el('button', {
         class: 'btn sm accent-fill', onClick: () => {
           const picked = m.actions.filter((_, i) => m.keep[i]);
@@ -439,11 +442,12 @@ function actionCard(m) {
           m.undo.projects = res.projects;
           m.status = 'applied'; m.result = res;
           save(); draw(); toastUndo(`Assistant ${summarize(res)}`);
+          count('ask_applied'); count('add_ai', res.added);
         },
       }, 'Apply'));
   } else {
     foot.append(el('span', { class: 'muted small grow' }, m.status === 'cancelled' ? 'Not applied.' : `Done — ${summarize(m.result)}.`));
-    if (m.status === 'applied' && m.undo) foot.append(el('button', { class: 'btn sm ghost', onClick: () => { undoChange({ undo: m.undo }); m.status = 'cancelled'; save(); draw(); } }, 'Undo'));
+    if (m.status === 'applied' && m.undo) foot.append(el('button', { class: 'btn sm ghost', onClick: () => { undoChange({ undo: m.undo }); m.status = 'cancelled'; save(); draw(); count('ask_undone'); } }, 'Undo'));
   }
   card.append(foot);
   return card;
@@ -458,12 +462,15 @@ async function runCommand(cmdName, ctx = {}) {
   addMessage({ id: uid('m'), role: 'user', text: cmdName + (ctx.text ? ' ' + ctx.text : '') });
   const msg = addMessage({ id: uid('m'), role: 'assistant', thinking: labelFor(cmdName) });
   draw('end');
+  count(`cmd_${cmdName.slice(1)}`);
   try {
     const res = await command.run({ ...ctx, projectId: ctx.projectId ?? currentProjectId() });
     Object.assign(msg, { thinking: null, text: res.text, note: res.note || null, change: res.change || null, pick: res.pick || false });
     if (res.report) live.set(msg.id, res.report);
+    if (res.change) count('cmd_change');
   } catch (e) {
     Object.assign(msg, { thinking: null, error: e.message || String(e) });
+    count('cmd_error');
   }
   save(); draw(msg.id);
 }
@@ -484,13 +491,15 @@ async function ask(text, sent, { followUp = false, voice = false } = {}) {
   const history = t.messages.filter((m) => !m.thinking && !m.error).map((m) => ({ role: m.role, text: turnText(m) }));
   const msg = addMessage({ id: uid('m'), role: 'assistant', thinking: 'Thinking' });
   draw('end');
+  count('ask'); if (voice) count('ask_voice'); if (sent.length) count('ask_file');
   try {
     const { reply, actions, questions, memory, preference } = await askAssistant(history, text, sent, { noQuestions: followUp, voice });
     const kept = applyMemory(memory);
+    count('mem_added', kept.added.length);
     if (kept.added.length || kept.forgot.length) msg.memory = { added: kept.added.map((n) => ({ id: n.id, text: n.text, source: n.source })), forgot: kept.forgot };
     if (questions.length) {
       Object.assign(msg, { thinking: null, text: reply || 'A quick check first, so this comes out right:', questions, status: 'asking' });
-      save(); draw(msg.id); return;
+      save(); draw(msg.id); count('ask_questions'); return;
     }
     Object.assign(msg, { thinking: null, text: reply || (msg.memory ? 'Noted.' : 'I couldn’t find anything to do there.'), actions, keep: actions.map(() => true) });
     if (preference) { msg.preference = { ...preference, status: 'asking' }; state.memory.lastPrefAt = Date.now(); }
@@ -504,10 +513,12 @@ async function ask(text, sent, { followUp = false, voice = false } = {}) {
         msg.undo.projects = msg.result.projects;
         msg.status = 'applied';
         toastUndo(`Assistant ${summarize(msg.result)}`);
+        count('ask_applied'); count('add_ai', msg.result.added);
       }
-    }
+    } else count('ask_plain');
   } catch (e) {
     Object.assign(msg, { thinking: null, error: e.message || String(e) });
+    count('ask_error');
   }
   save(); draw(msg.id);
 }

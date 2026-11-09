@@ -20,6 +20,7 @@
    While a drag is on, renders wait (dragLock): a sync landing mid-drag
    would otherwise rebuild the list out from under the pointer.
    --------------------------------------------------------------- */
+import { count } from '../metrics.js';
 import { SPRING, reduced, flip } from './motion.js';
 import { flush, emit } from '../store.js';
 
@@ -318,7 +319,7 @@ function finish(g, commit, keepLift = false) {
   settling = false;
   const pending = dragLock.pending;
   dragLock.pending = false;
-  if (commit) flip(() => { commit(); flush(); });
+  if (commit) { count('drag'); flip(() => { commit(); flush(); }); }
   else if (pending) emit();
   if (!keepLift) g.lift.remove();
 }

@@ -27,6 +27,7 @@ import {
   state, save, emit, addNote, removeNote, addTask, addProject, addLabel, getLabel, getProject, snapshot, newThread, addMessage,
 } from '../store.js';
 import { sync } from '../sync.js';
+import { count } from '../metrics.js';
 import { enter, leave } from './motion.js';
 import { toast } from './shell.js';
 import { canvasMeta, connectCanvas, onCanvasChange } from '../canvas.js';
@@ -75,7 +76,7 @@ const DUMP_PH = {
 };
 
 /* ------------------------------ progress ------------------------------ */
-const fresh = () => ({ step: 1, uses: [], preset: null, start: null, end: null, days: null, dump: '', spoken: false, planned: false });
+const fresh = () => ({ step: 1, far: 1, counted: false, uses: [], preset: null, start: null, end: null, days: null, dump: '', spoken: false, planned: false });
 let p = fresh();
 /* Assist's work on the dump. Not kept in sessionStorage: a reload asks again, unless the plan was already made
    (p.planned), when asking again would make every task twice. */
@@ -83,6 +84,9 @@ let ai = null;
 const keep = () => { try { sessionStorage.setItem(KEY, JSON.stringify(p)); } catch { /* private mode: no resume, nothing else lost */ } };
 const restore = () => { try { return JSON.parse(sessionStorage.getItem(KEY)); } catch { return null; } };
 const forget = () => { try { sessionStorage.removeItem(KEY); } catch { /* as above */ } };
+
+/* Only a new account's first run is the funnel; Run it again would count people who have already been through it. */
+const obCount = (name) => { if (!state.settings.onboarded) count(name); };
 
 const presetsFor = (uses) => {
   const ids = [...new Set((uses.length ? ['school', 'work', 'side', 'life'].filter((u) => uses.includes(u)) : ['work', 'side']).flatMap((u) => PRESETS_FOR[u]))];
@@ -109,6 +113,7 @@ export function runOnboarding() { p = fresh(); ai = null; open(); }
 
 function open() {
   if (node) return;
+  if (!p.counted) { p.counted = true; keep(); obCount('ob_start'); }
   node = el('div', { class: 'ob', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Set up Taskbook' });
   stepEl = el('div', { class: 'ob-step' });
   footEl = el('div', { class: 'ob-foot' });
@@ -139,6 +144,12 @@ function close() {
 
 function go(step) {
   p.step = Math.max(1, Math.min(STEPS, step));
+  if (p.step > (p.far || 1)) {
+    p.far = p.step;
+    obCount(`ob_step_${p.step}`);
+    if (p.step === 2) p.uses.forEach((u) => obCount(`ob_use_${u}`));
+    if (p.step === STEPS && p.dump.trim()) obCount('ob_dump');
+  }
   keep();
   if (p.step === STEPS) startPlan();
   draw();
@@ -399,6 +410,7 @@ function propose(run, res) {
 /* No model to read it (no account to bill, the day's allowance spent, a failed call): each line becomes a task the way
    quick add reads it, recurrence and all, and the scheduler still plans them, so setup ends in a week either way. */
 function byLine(run, why = null) {
+  obCount('ob_local');
   const actions = [];
   for (const line of run.dump.split('\n').map((x) => x.trim()).filter(Boolean)) {
     const q = parseQuickAdd(line);
@@ -478,6 +490,8 @@ function addAndPlan() {
   save(); emit();
   Object.assign(run, { phase: 'planned', week, made, result: res });
   p.planned = true;
+  obCount('ob_planned');
+  count('add_ai', res.added);
   keep();
   draw();
   node?.querySelector('.ob-card')?.scrollTo?.({ top: 0 });
@@ -686,6 +700,7 @@ function remember() {
 
 function finish({ skipped = false } = {}) {
   const planned = p.planned;
+  obCount(skipped && !planned ? 'ob_skip' : 'ob_done');
   if (!skipped || planned) remember();
   state.settings.onboarded = true;
   forget();

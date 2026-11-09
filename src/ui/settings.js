@@ -1,6 +1,7 @@
 /* ---------------------------------------------------------------
    settings.js — preferences, working hours, AI provider, data.
    --------------------------------------------------------------- */
+import { setMetrics } from '../metrics.js';
 import { el, icon, DOW, fmtDur, hhmmToMin, relTime, colorOf } from '../util.js';
 import { state, save, emit, resetAll, inbox, projectTree, addNote, updateNote, removeNote } from '../store.js';
 import { modal, toast, confirmDialog, segmented } from './shell.js';
@@ -55,6 +56,10 @@ export function openSettings(tab = 'general') {
       field('Completed tasks', el('label', { class: 'flex clickable' },
         el('input', { type: 'checkbox', checked: s.showCompleted, onChange: (e) => { s.showCompleted = e.target.checked; commit(); } }),
         el('span', { class: 'small' }, 'Show completed tasks in lists'))),
+      field('Usage counts', el('label', { class: 'flex clickable' },
+        el('input', { type: 'checkbox', checked: s.metrics !== false, onChange: (e) => setMetrics(e.target.checked) }),
+        el('span', { class: 'small' }, 'Count which features get used, so Taskbook can be improved')),
+        'Numbers only, never what your tasks say or what you tell Assist. Off, nothing more is counted and what has been recorded for your account is deleted. The privacy page has the full list.'),
       field('Guided start', el('button', {
         class: 'btn ghost', onClick: () => { m.close(); import('./onboard.js').then((x) => x.runOnboarding()); },
       }, icon('compass'), 'Run it again'), 'The questions a new account starts with: what you use Taskbook for, your hours and connections. Your tasks stay as they are.'),

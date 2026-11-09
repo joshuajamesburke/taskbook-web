@@ -2,6 +2,7 @@
    composer.js — quick-add box with live NLP parsing and inline
    autocomplete for #projects, @labels and /sections.
    --------------------------------------------------------------- */
+import { count } from '../metrics.js';
 import { el, $, icon, clamp, colorOf, fuzzy, sortBy, fmtDate, fmtDur, keep } from '../util.js';
 import { state, addTask, addProject, addSection, addLabel, getProject, getLabel, inbox, snapshot, flush } from '../store.js';
 import { flip } from './motion.js';
@@ -168,6 +169,7 @@ export function composer(ctx = {}) {
       flush();
       return made;
     });
+    count('add_manual');
     ctx.onDone?.(t, keepOpen);
     input.value = ''; desc.value = ''; desc.hidden = true;
     Object.assign(draft, { priority: 4, labels: [], duration: null, deadline: null, energy: null, due: ctx.due || null });
@@ -189,6 +191,7 @@ export function composer(ctx = {}) {
       const before = input.value.trim();
       const show = (text) => { input.value = text; input.dispatchEvent(new Event('input')); autosize(input); };
       mic.classList.add('on'); mic.replaceChildren(...micLabel(true));
+      count('voice_quick');
       dictation = listen({
         onText: (heard, interim) => show([before, heard, interim].filter(Boolean).join(' ')),
         onEnd: (heard, error) => {

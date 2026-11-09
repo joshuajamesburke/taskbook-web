@@ -1,6 +1,7 @@
 /* ---------------------------------------------------------------
    views.js — topbar + the list and board views + the router.
    --------------------------------------------------------------- */
+import { count } from '../metrics.js';
 import {
   el, $, clear, icon, colorOf, fmtDate, fmtDur, today, addDays, dayDiff, sortBy, groupBy,
   sum, DOW_FULL, MON, parseYmd,
@@ -138,7 +139,7 @@ function renderTopbar(host, ctx) {
     const key = ctx.isUpcoming ? 'upcoming' : ctx.projectId;
     host.append(segmented(
       [{ label: 'List', value: 'list' }, { label: 'Board', value: 'board' }, { label: 'Calendar', value: 'calendar' }],
-      ctx.layout, (l) => { state.ui.layout[key] = l; save(); emit(); }));
+      ctx.layout, (l) => { state.ui.layout[key] = l; save(); emit(); count(`layout_${l}`); }));
   }
 
   host.append(

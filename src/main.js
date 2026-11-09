@@ -4,6 +4,7 @@
 import { $, el, clamp } from './util.js';
 import { rubber, reduced } from './ui/motion.js';
 import { state, load, save, emit, subscribe } from './store.js';
+import { count, startMetrics } from './metrics.js';
 import { blank, demo, clearAll } from './seed.js';
 import { renderSidebar } from './ui/sidebar.js';
 import { renderMain } from './ui/views.js';
@@ -11,12 +12,12 @@ import { renderDetail } from './ui/detail.js';
 import { renderAI } from './ui/aipanel.js';
 import { installShortcuts } from './ui/shortcuts.js';
 import { toast } from './ui/shell.js';
-import { critique } from './ai/engine.js';
+import { critique, provider, aiCorrected } from './ai/engine.js';
 import { startSync, sync, hasStoredSession, onSyncChange } from './sync.js';
 import { startTodoist, todoist } from './todoist.js';
 import { startGcal, gcal } from './gcal.js';
-import { startCanvas } from './canvas.js';
-import { startGmail } from './gmail.js';
+import { startCanvas, canvasMeta } from './canvas.js';
+import { startGmail, gmailConnected } from './gmail.js';
 import { showGate, hideGate } from './ui/gate.js';
 import { dragLock } from './ui/drag.js';
 import { startOnboarding, runOnboarding } from './ui/onboard.js';
@@ -93,6 +94,45 @@ function render() {
   view.scrollTop = scrollTop;
   restore(kept);
 }
+/* --------------------------- usage counts --------------------------- */
+/* Every render is a state change, so this is the one place that sees all the ways a view can change. */
+let lastView = null, lastPanel = false;
+function noteView() {
+  const v = state.ui.view?.type;
+  if (v && v !== lastView) { lastView = v; count(`view_${v}`); }
+  if (!!state.ui.aiPanel !== lastPanel) { lastPanel = !lastPanel; if (lastPanel) count('assist_open'); }
+}
+
+const size = (n) => (n === 0 ? '0' : n < 10 ? '1-9' : n < 50 ? '10-49' : n < 200 ? '50-199' : '200+');
+function browserName() {
+  const ua = navigator.userAgent;
+  return /Edg\//.test(ua) ? 'edge' : /Firefox\//.test(ua) ? 'firefox' : /Chrome\//.test(ua) ? 'chrome' : /Safari\//.test(ua) ? 'safari' : 'other';
+}
+/* General facts that go with each batch. Sizes and yes/no, on the Worker's closed list: what is connected, never
+   what came from it. The Assist figures are the honest test of it: do people finish what it makes, or rewrite it? */
+function usageSnapshot() {
+  const now = Date.now(), recent = (at, days) => at && now - at < days * 864e5;
+  const ai = state.tasks.filter((t) => t.aiMeta?.generated && recent(t.aiMeta.at, 30));
+  const meta = canvasMeta();
+  return {
+    engine: provider() || 'device',
+    device: matchMedia('(max-width:600px)').matches ? 'phone' : matchMedia('(pointer:coarse)').matches ? 'tablet' : 'computer',
+    browser: browserName(),
+    theme: state.settings.theme || 'system',
+    tasks: size(state.tasks.filter((t) => !t.completed).length),
+    projects: size(state.projects.filter((p) => !p.inbox && !p.archived).length),
+    gcal: gcal.status !== 'off',
+    todoist: todoist.status !== 'off',
+    canvas: meta.feed || meta.token,
+    gmail: gmailConnected(),
+    done_7: Math.min(5000, state.tasks.filter((t) => t.completed && recent(t.completedAt, 7)).length),
+    ai_made_30: Math.min(5000, ai.length),
+    ai_done_30: Math.min(5000, ai.filter((t) => t.completed).length),
+    ai_fixed_30: Math.min(5000, ai.filter(aiCorrected).length),
+    notes: Math.min(5000, state.memory.notes.length),
+  };
+}
+
 startSync();   // after boot, so loading and seeding never count as edits to upload
 
 /* ------------------------ the sign-in gate ------------------------
@@ -105,7 +145,10 @@ function open() {
   if (opened) return;
   opened = true;
   subscribe(render);
+  subscribe(noteView);
   render();
+  startMetrics(usageSnapshot);
+  noteView();
   installShortcuts();
   startTodoist();
   startGcal();

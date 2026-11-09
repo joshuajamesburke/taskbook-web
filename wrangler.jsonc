@@ -12,6 +12,7 @@
     "SUPABASE_URL": "https://vzgfjwswkotvvykwiqzd.supabase.co",
     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_r8mBWguvrFsEh6usCwmopw_RXm-8ozU"
   }
-  // Secrets (never in this file): GOOGLE_CLIENT_SECRET, SUPABASE_SERVICE_ROLE_KEY, STATE_SECRET
+  // Secrets (never in this file): GOOGLE_CLIENT_SECRET, SUPABASE_SERVICE_ROLE_KEY, STATE_SECRET,
+  // METRICS_SALT and METRICS_ADMINS (usage metrics; without the salt nothing is recorded)
   // npx wrangler secret put GOOGLE_CLIENT_SECRET
 }

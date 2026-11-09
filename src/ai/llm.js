@@ -7,6 +7,7 @@
 import { state } from '../store.js';
 import { sync, supabaseToken } from '../sync.js';
 import { memoryText } from './memory.js';
+import { count } from '../metrics.js';
 
 const CLAUDE_ENDPOINT = 'https://api.anthropic.com/v1/messages';
 const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -42,6 +43,7 @@ export async function askJSON(opts) {
   // prompt, not the system text: the shared Worker trims the system text, and the notes must survive.
   const mem = memoryText();
   if (mem) opts = { ...opts, prompt: `${mem}\n\n${opts.prompt}` };
+  count(`ai_${p}`);
   try {
     const ask = { shared: askShared, gemini: askGemini, claude: askClaude }[p];
     let out = extractJSON(await ask(opts));
@@ -50,6 +52,7 @@ export async function askJSON(opts) {
     return out;
   } catch (e) {
     llmStatus.lastError = e.message || String(e); llmStatus.at = Date.now(); llmStatus.provider = p;
+    count('ai_fail');
     throw e;
   }
 }
@@ -98,6 +101,7 @@ async function askShared({ system, prompt, schemaHint, maxTokens = 1600, tempera
   const data = await res.json().catch(() => ({}));
   if (res.status === 429) {
     sharedLimit.reached = true; sharedLimit.at = Date.now();
+    count('ai_limit');
     throw new Error(data.error || 'daily assistant limit reached');
   }
   if (!res.ok) throw new Error(data.error || `assistant unavailable (HTTP ${res.status})`);

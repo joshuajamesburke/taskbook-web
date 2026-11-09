@@ -3,6 +3,7 @@
    the same blob localStorage does; this browser stays the working
    copy, so the app still runs offline and signed out.
    --------------------------------------------------------------- */
+import { count } from './metrics.js';
 import { el } from './util.js';
 import { state, emit, save, onSave, persisted, applyPersisted, getTask, getProject } from './store.js';
 import { modal, toast } from './ui/shell.js';
@@ -27,7 +28,7 @@ function setStatus(s) {
 }
 function fail(e) {
   const msg = e?.message || String(e);
-  if (sync.status !== 'error') toast(`Sync failed: ${msg}`);
+  if (sync.status !== 'error') { toast(`Sync failed: ${msg}`); count('err_sync'); }
   sync.error = msg;
   sync.status = 'error';
   listeners.forEach((f) => f());

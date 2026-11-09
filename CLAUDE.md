@@ -27,6 +27,7 @@ app.html → src/main.js ──→ src/store.js      state + persistence + mutat
                          ├─→ src/sync.js       optional Supabase copy
                          ├─→ src/todoist.js    optional two-way Todoist mirror
                          ├─→ src/gcal.js       optional Google Calendar sync
+                         ├─→ src/metrics.js    usage counts for /metrics (numbers only)
                          └─→ src/canvas.js, src/gmail.js → src/incoming.js   work found elsewhere, queued for a yes
 ```
 
@@ -277,11 +278,11 @@ hour for every user. Static assets answer first; only `/api/*` reaches it. Route
 refresh token, stored per user), `POST /api/gcal/token` (→ short-lived access token), and
 `POST /api/gcal/adopt` (takes a grant captured during Google sign-in, after checking with Google that
 it works and carries all three scopes), and `POST /api/gcal/disconnect`; `POST /api/gmail/start|token|disconnect`,
-the same flow for Gmail's separate grant; and `POST /api/canvas/feed|api`, the read-only Canvas pass-through.
+the same flow for Gmail's separate grant; `POST /api/canvas/feed|api`, the read-only Canvas pass-through; and `POST /api/metrics`, `POST /api/metrics/forget`, `GET /api/metrics/rows`.
 Callers authenticate with their Supabase JWT, which the Worker checks against `/auth/v1/user`.
 
 - Secrets (`npx wrangler secret put …`, never in `wrangler.jsonc`): `GOOGLE_CLIENT_SECRET`,
-  `SUPABASE_SERVICE_ROLE_KEY`, `STATE_SECRET`, `GEMINI_API_KEY` (the shared assistant; without it
+  `SUPABASE_SERVICE_ROLE_KEY`, `STATE_SECRET`, `METRICS_SALT` and `METRICS_ADMINS` (usage metrics), `GEMINI_API_KEY` (the shared assistant; without it
   `/api/ai` returns 501 and everyone falls back to on-device). Vars in `wrangler.jsonc`: `GOOGLE_CLIENT_ID`,
   `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`.
 - `/api/ai` pins the model and caps output tokens server-side: the browser cannot ask for an expensive
@@ -291,6 +292,24 @@ Callers authenticate with their Supabase JWT, which the Worker checks against `/
 - Missing secrets make every `/api/*` return 501, which the front end reads as "no server" and falls
   back to the browser flow — so a fork deploys and works without configuring any of this.
 - `worker` is in `.assetsignore`; without that the source would be served as a static file.
+
+## Usage metrics (optional)
+
+Counts of what gets used, so what to improve can be decided on evidence. `src/metrics.js` buffers named counters
+(`count('ask')`) and sends a batch every minute with a snapshot of general facts (`usageSnapshot` in `main.js`).
+`worker/index.js` keeps a **closed list** of counter names and snapshot values (`METRIC_COUNTS`, `METRIC_SNAPSHOT`), so a
+new counter means adding it there, and anything not listed is dropped. Storage is `public.metrics_daily` (`worker/metrics.sql`,
+pasted into Supabase once; RLS on, no policies), **one row per account per UTC day** under `HMAC(METRICS_SALT, user id)`:
+counts add up atomically in `bump_metrics`, the snapshot keeps the latest values, rows expire after 400 days.
+
+- **Numbers only, ever.** No titles, names, prompts, email, IP, per-event timestamps or error text (an error message can
+  quote a task). From Calendar, Gmail and Canvas, only whether each is connected: Google's Limited Use terms apply to the rest.
+  The privacy page lists exactly what is counted; change it when `METRIC_COUNTS` or the snapshot changes in kind.
+- Without the `METRICS_SALT` secret every route answers 501 and the browser goes quiet for the session, so a fork records nothing.
+- `METRICS_ADMINS` (secret, comma-separated emails) says who can read rows. Those accounts aren't counted: with few users the owner's own testing would swamp everyone else's.
+- `settings.metrics` is the switch (Settings → General); off also deletes that account's rows (`/api/metrics/forget`). Each account is told once, after the first batch lands (`settings.metricsSeen`).
+- `/metrics` (`metrics.html`, `src/dashboard/`) is a standalone page that reads the rows and adds them up in the browser
+  (`report.js`, pure, so a Worker's CPU limit never matters), organised by the decision each number informs. It must never import a store-backed module, for the landing page's reason.
 
 ## Deploy
 

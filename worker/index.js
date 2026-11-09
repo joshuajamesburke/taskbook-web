@@ -5,8 +5,8 @@
    secret stays server-side, each user's refresh tokens (Calendar and,
    separately, Gmail) are kept in Supabase, and the browser is handed
    short-lived access tokens on demand. It also runs the shared
-   assistant, and fetches from Canvas for the browser, which Canvas's
-   CORS rules don't allow directly.
+   assistant, fetches from Canvas for the browser, which Canvas's
+   CORS rules don't allow directly, and records usage counts.
    Everything else on the domain is static assets.
    --------------------------------------------------------------- */
 
@@ -336,6 +336,91 @@ async function canvasApi(request, env) {
   return json({ status: res.status, body, next: nextPath, ...(body === null ? { page: text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160) } : {}) });
 }
 
+/* ---------------- usage metrics ----------------
+   How much each part of the app gets used, so what to improve can be decided on evidence. One row per account
+   per day (worker/metrics.sql). This list is closed, as Assist's actions are: a name that isn't here is dropped
+   and a value must be a bounded number or one of a few words, so no title, name or message can be stored even
+   if the browser sends one. Nothing from Google, Gmail or Canvas beyond whether it is connected. Without
+   METRICS_SALT every route answers 501 and the browser stops asking, which is the off switch for a deployment. */
+const METRIC_COUNTS = new Set([
+  'open', 'assist_open', 'add_manual', 'add_ai', 'voice_quick', 'drag', 'fix_applied',
+  'ask', 'ask_voice', 'ask_file', 'ask_questions', 'ask_plain', 'ask_applied', 'ask_cancelled', 'ask_undone', 'ask_error',
+  'q_answered', 'q_skipped', 'mem_added',
+  'cmd_brief', 'cmd_breakdown', 'cmd_review', 'cmd_timeblock', 'cmd_extract', 'cmd_week', 'cmd_change', 'cmd_undone', 'cmd_error',
+  'ai_shared', 'ai_claude', 'ai_gemini', 'ai_fail', 'ai_limit',
+  'in_accept', 'in_skip',
+  'view_inbox', 'view_today', 'view_upcoming', 'view_project', 'view_planner', 'view_stats', 'view_completed', 'view_incoming', 'view_filter', 'view_label',
+  'layout_list', 'layout_board', 'layout_calendar',
+  'ob_start', 'ob_step_2', 'ob_step_3', 'ob_step_4', 'ob_step_5', 'ob_dump', 'ob_local', 'ob_planned', 'ob_done', 'ob_skip',
+  'ob_use_school', 'ob_use_work', 'ob_use_side', 'ob_use_life',
+  'err_js', 'err_sync',
+]);
+const oneOf = (...allowed) => (v) => allowed.includes(v);
+const flag = (v) => v === true || v === false;
+const upTo5000 = (v) => Number.isInteger(v) && v >= 0 && v <= 5000;
+const SIZE = oneOf('0', '1-9', '10-49', '50-199', '200+');
+const METRIC_SNAPSHOT = {
+  engine: oneOf('shared', 'claude', 'gemini', 'device'),
+  device: oneOf('phone', 'tablet', 'computer'),
+  browser: oneOf('chrome', 'edge', 'safari', 'firefox', 'other'),
+  theme: oneOf('light', 'dark', 'system'),
+  tasks: SIZE, projects: SIZE,
+  gcal: flag, todoist: flag, canvas: flag, gmail: flag,
+  done_7: upTo5000, ai_made_30: upTo5000, ai_done_30: upTo5000, ai_fixed_30: upTo5000, notes: upTo5000,
+};
+const METRIC_ROWS_PAGE = 1000;
+
+function cleanMetrics(body) {
+  const counts = {}, snapshot = {};
+  for (const [k, v] of Object.entries(body?.counts || {})) if (METRIC_COUNTS.has(k) && Number.isInteger(v) && v > 0) counts[k] = Math.min(v, 5000);
+  for (const [k, v] of Object.entries(body?.snapshot || {})) if (METRIC_SNAPSHOT[k]?.(v)) snapshot[k] = v;
+  return { counts, snapshot };
+}
+/** The code a row is filed under: stable for an account, and no use without the secret. */
+const metricsId = async (env, user) => b64url(await hmac(env.METRICS_SALT, user.id));
+/** Whoever runs Taskbook, by email (METRICS_ADMINS, comma-separated). Their own use isn't counted: while there are few accounts it would swamp everyone else's. */
+const metricsOwner = (env, user) => String(env.METRICS_ADMINS || '').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean).includes(String(user.email || '').toLowerCase());
+const metricsReady = (env) => !!(env.METRICS_SALT && env.SUPABASE_SERVICE_ROLE_KEY);
+
+async function recordMetrics(request, env) {
+  if (!metricsReady(env)) return json({ error: 'metrics are not configured' }, 501);
+  const user = await userFrom(request, env);
+  if (!user) return json({ error: 'sign in to Taskbook first' }, 401);
+  if (metricsOwner(env, user)) return json({ ok: true, owner: true });
+  const { counts, snapshot } = cleanMetrics(await request.json().catch(() => ({})));
+  if (!Object.keys(counts).length && !Object.keys(snapshot).length) return json({ ok: true });
+  const res = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/bump_metrics`, {
+    method: 'POST',
+    headers: restHeaders(env),
+    body: JSON.stringify({ p_pid: await metricsId(env, user), p_day: new Date().toISOString().slice(0, 10), p_counts: counts, p_snapshot: snapshot }),
+  });
+  if (!res.ok) return json({ error: `could not record that (${res.status})` }, 502);
+  return json({ ok: true });
+}
+
+/** Turning the switch off in Settings deletes this account's rows. */
+async function forgetMetrics(request, env) {
+  if (!metricsReady(env)) return json({ error: 'metrics are not configured' }, 501);
+  const user = await userFrom(request, env);
+  if (!user) return json({ error: 'sign in to Taskbook first' }, 401);
+  const res = await fetch(`${env.SUPABASE_URL}/rest/v1/metrics_daily?pid=eq.${await metricsId(env, user)}`, { method: 'DELETE', headers: restHeaders(env) });
+  if (!res.ok) return json({ error: `could not delete that (${res.status})` }, 502);
+  return json({ ok: true });
+}
+
+/** A page of rows for /metrics, which does the adding up itself so this stays within a Worker's CPU limit. Owner only. */
+async function metricRows(request, env, url) {
+  if (!metricsReady(env)) return json({ error: 'metrics are not configured' }, 501);
+  const user = await userFrom(request, env);
+  if (!user) return json({ error: 'sign in to Taskbook first' }, 401);
+  if (!metricsOwner(env, user)) return json({ error: 'this account can’t see metrics' }, 403);
+  const offset = Math.max(0, Number(url.searchParams.get('offset')) || 0);
+  const res = await fetch(`${env.SUPABASE_URL}/rest/v1/metrics_daily?select=pid,day,counts,snapshot&order=day.asc,pid.asc&limit=${METRIC_ROWS_PAGE}&offset=${offset}`, { headers: restHeaders(env) });
+  if (!res.ok) return json({ error: `could not read metrics (${res.status})` }, 502);
+  const rows = await res.json();
+  return json({ rows, more: rows.length === METRIC_ROWS_PAGE });
+}
+
 // One home, so sign-ins, browser storage and Google grants never split across two addresses.
 const CANONICAL_HOST = 'taskbook.me';
 
@@ -363,6 +448,9 @@ export default {
       if (url.pathname === '/api/gmail/disconnect' && request.method === 'POST') return await disconnect(request, env, 'gmail');
       if (url.pathname === '/api/canvas/feed' && request.method === 'POST') return await canvasFeed(request, env);
       if (url.pathname === '/api/canvas/api' && request.method === 'POST') return await canvasApi(request, env);
+      if (url.pathname === '/api/metrics' && request.method === 'POST') return await recordMetrics(request, env);
+      if (url.pathname === '/api/metrics/forget' && request.method === 'POST') return await forgetMetrics(request, env);
+      if (url.pathname === '/api/metrics/rows' && request.method === 'GET') return await metricRows(request, env, url);
     } catch (e) {
       return json({ error: e.message || 'server error' }, 500);
     }

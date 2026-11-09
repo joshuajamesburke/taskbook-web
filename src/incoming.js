@@ -11,6 +11,7 @@
    --------------------------------------------------------------- */
 import { uid } from './util.js';
 import { state, save, emit, addTask, addProject, addLabel, snapshot, projectNamed } from './store.js';
+import { count } from './metrics.js';
 
 const MAX_SKIPPED = 600;
 const MAX_SKIPPED_ITEMS = 60;      // skips that keep their details, so they can be listed and restored
@@ -90,6 +91,7 @@ export function acceptIncoming(ids = null) {
   const made = picked.filter((it) => !linkedTask(it.key)).map((it) => makeTask(it, projects));
   state.incoming.items = state.incoming.items.filter((x) => !picked.includes(x));
   save(); emit();
+  count('in_accept', made.length);
   return { picked, made, projects };
 }
 
@@ -102,6 +104,7 @@ export function skipIncoming(ids) {
   state.incoming.skippedItems = [...picked.map((x) => ({ ...x, skippedAt: Date.now() })), ...state.incoming.skippedItems.filter((x) => !keys.has(x.key))].slice(0, MAX_SKIPPED_ITEMS);
   state.incoming.items = state.incoming.items.filter((x) => !picked.includes(x));
   save(); emit();
+  count('in_skip', picked.length);
   return picked;
 }
 

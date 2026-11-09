@@ -47,6 +47,14 @@ export function calibration() {
 const fp = (o) => JSON.stringify(o);
 
 /** Tasks Assist made that the user has since changed, and how, newest first. */
+/** Whether the user has since changed what Assist wrote on a task. Dates don't count: time-blocking moves them without anyone disagreeing. */
+export function aiCorrected(t) {
+  const o = t.aiMeta?.orig;
+  if (!o) return false;
+  const now = taskShape(t);
+  return now.content !== o.content || now.priority !== o.priority || now.projectId !== o.projectId || (!!o.duration && now.duration !== o.duration);
+}
+
 export function corrections(limit = 12) {
   const out = [];
   for (const t of state.tasks) {
