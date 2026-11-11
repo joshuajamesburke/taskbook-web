@@ -89,9 +89,11 @@ export function sendVisits(leaving = false) {
 addEventListener('pagehide', () => sendVisits(true));
 document.addEventListener('visibilitychange', () => { if (document.hidden) sendVisits(true); });
 
-/** The bottom of the funnel, once per browser: the first time it is signed in, new account or not. */
+/** The bottom of the funnel, once per browser: the first time it is signed in. An existing account signing in on a
+    browser that was never counted as a visitor (everyone already signed in when this began) is no visit at all. */
 export function noteSignedIn({ fresh, provider }) {
   if (isMember()) return;
+  if (!fresh && !get(KEY)) { put(MEMBER, '1'); return; }
   if (fresh) {
     const r = record();
     const days = r ? Math.round((Date.parse(utcDay()) - Date.parse(r.day)) / 864e5) : 0;

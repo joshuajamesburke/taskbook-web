@@ -217,7 +217,8 @@ export function buildVisitReport(allRows, { days = 30, today = new Date().toISOS
     if (n > a.last) { a.last = n; a.snapshot = { ...a.snapshot, ...r.snapshot }; }
     byVid.set(r.pid, a);
   }
-  const list = [...byVid.values()];
+  // a row holding nothing but a returning sign-in is an existing user's browser, not a visitor
+  const list = [...byVid.values()].filter((a) => Object.keys(a.counts).some((k) => k !== 'signin_returning'));
   const visitors = list.length;
   const has = (keys, among = list) => among.filter((a) => keys.some((k) => a.counts[k] > 0)).length;
   const total = (k) => list.reduce((s, a) => s + (a.counts[k] || 0), 0);
@@ -227,7 +228,7 @@ export function buildVisitReport(allRows, { days = 30, today = new Date().toISOS
   const daily = [];
   for (let n = from; n <= end; n++) {
     let on = 0, joined = 0;
-    for (const r of allRows) if (isVisit(r) && dayN(r.day) === n) { on++; if (r.counts?.signup) joined++; }
+    for (const r of allRows) if (isVisit(r) && dayN(r.day) === n && Object.keys(r.counts || {}).some((k) => k !== 'signin_returning')) { on++; if (r.counts?.signup) joined++; }
     daily.push({ day: dayS(n), visitors: on, signups: joined });
   }
 
