@@ -7,6 +7,8 @@
   // run_worker_first: without it, static files answer before the Worker and the canonical-host
   // redirect never runs. The Worker hands everything that is not /api/* straight to ASSETS.
   "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": true },
+  // Every minute, reminders that have come due are sent as pushes (sendDue). Without the VAPID secrets it does nothing.
+  "triggers": { "crons": ["* * * * *"] },
   "vars": {
     "GOOGLE_CLIENT_ID": "843481769133-bf61b3mum709ndrtek5l28qrba3g7vqv.apps.googleusercontent.com",
     "SUPABASE_URL": "https://vzgfjwswkotvvykwiqzd.supabase.co",
@@ -14,5 +16,7 @@
   }
   // Secrets (never in this file): GOOGLE_CLIENT_SECRET, SUPABASE_SERVICE_ROLE_KEY, STATE_SECRET,
   // METRICS_SALT and METRICS_ADMINS (usage metrics; without the salt nothing is recorded)
+  // VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY (reminder pushes; make the pair with `node worker/vapid.mjs`, and
+  // paste worker/push.sql into Supabase; without them reminders only show while Taskbook is open)
   // npx wrangler secret put GOOGLE_CLIENT_SECRET
 }

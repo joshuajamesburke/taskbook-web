@@ -23,6 +23,7 @@ import { showGate, hideGate } from './ui/gate.js';
 import { dragLock } from './ui/drag.js';
 import { startOnboarding, runOnboarding } from './ui/onboard.js';
 import { noteActiveDay, maybeAskRecommend } from './ui/nps.js';
+import { startReminders, remind } from './reminders.js';
 
 /* 'system' leaves the attribute off so the tokens' prefers-color-scheme block decides. */
 export function applyTheme(theme) {
@@ -122,6 +123,8 @@ function usageSnapshot() {
     todoist: todoist.status !== 'off',
     canvas: meta.feed || meta.token,
     gmail: gmailConnected(),
+    remind: remind.on,
+    installed: remind.installed,
     done_7: Math.min(5000, state.tasks.filter((t) => t.completed && recent(t.completedAt, 7)).length),
     ai_made_30: Math.min(5000, ai.length),
     ai_done_30: Math.min(5000, ai.filter((t) => t.completed).length),
@@ -162,6 +165,7 @@ function open() {
   startCanvas();
   startGmail();
   startOnboarding();
+  startReminders();
   setTimeout(autoReview, 1600);
   // a day of use, and on the third, after they've had a moment to get going, the one recommend question
   noteActiveDay();

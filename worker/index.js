@@ -6,9 +6,11 @@
    separately, Gmail) are kept in Supabase, and the browser is handed
    short-lived access tokens on demand. It also runs the shared
    assistant, fetches from Canvas for the browser, which Canvas's
-   CORS rules don't allow directly, and records usage counts.
+   CORS rules don't allow directly, records usage counts, and sends
+   reminders as pushes, since a closed browser can't remind anyone.
    Everything else on the domain is static assets.
    --------------------------------------------------------------- */
+import { sendPush } from './push.js';
 
 const GOOGLE_AUTH = 'https://accounts.google.com/o/oauth2/v2/auth';
 const GOOGLE_TOKEN = 'https://oauth2.googleapis.com/token';
@@ -356,6 +358,7 @@ const METRIC_COUNTS = new Set([
   'err_js', 'err_sync',
   'task_done', 'active_min', 'detail_open', 'cmdk_open', 'quickadd_open', 'shortcut', 'undo', 'signout', 'checkin_answered',
   'load_fast', 'load_ok', 'load_slow', 'ai_fast', 'ai_ok', 'ai_slow',
+  'remind_on', 'remind_fired', 'remind_click', 'install',
   'conn_gcal', 'conn_gcal_fail', 'conn_canvas', 'conn_canvas_fail', 'conn_todoist', 'conn_todoist_fail', 'conn_gmail', 'conn_gmail_fail',
   // the one recommend question (0 to 10), and Assist's answers rated useful or not, by kind, with a reason from a fixed four
   ...Array.from({ length: 11 }, (_, n) => `nps_${n}`), 'nps_dismissed',
@@ -381,7 +384,7 @@ const METRIC_SNAPSHOT = {
   browser: oneOf('chrome', 'edge', 'safari', 'firefox', 'other'),
   theme: oneOf('light', 'dark', 'system'),
   tasks: SIZE, projects: SIZE,
-  gcal: flag, todoist: flag, canvas: flag, gmail: flag,
+  gcal: flag, todoist: flag, canvas: flag, gmail: flag, remind: flag, installed: flag,
   done_7: upTo5000, ai_made_30: upTo5000, ai_done_30: upTo5000, ai_fixed_30: upTo5000, notes: upTo5000,
 };
 const VISIT_SNAPSHOT = {
@@ -468,6 +471,112 @@ async function metricRows(request, env, url) {
   return json({ rows, more: rows.length === METRIC_ROWS_PAGE });
 }
 
+/* ---------------- reminders ----------------
+   The browser works out the week's reminders and sends them here (public.reminders, replaced whole each time);
+   a cron tick each minute sends the ones that have come due to every device the account subscribed
+   (public.push_subs) and deletes them. Only what a notification shows is kept: a time, a title, one line. */
+const pushReady = (env) => !!(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY && env.SUPABASE_SERVICE_ROLE_KEY);
+// The Worker posts to whatever address a subscription names, so only the real push services are accepted.
+const PUSH_HOSTS = /(^|\.)(fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com|push\.apple\.com)$/;
+const MAX_REMINDERS = 100, MAX_DEVICES = 10;
+const rest = (env, path, init = {}) => fetch(`${env.SUPABASE_URL}/rest/v1/${path}`, { ...init, headers: { ...restHeaders(env), ...(init.headers || {}) } });
+const subsOf = async (env, userId) => {
+  const res = await rest(env, `push_subs?user_id=eq.${userId}&select=endpoint,p256dh,auth&order=updated_at.desc&limit=${MAX_DEVICES}`);
+  return res.ok ? res.json() : [];
+};
+const dropSub = (env, endpoint) => rest(env, `push_subs?endpoint=eq.${encodeURIComponent(endpoint)}`, { method: 'DELETE' });
+
+async function pushSubscribe(request, env) {
+  const user = await userFrom(request, env);
+  if (!user) return json({ error: 'sign in to Taskbook first' }, 401);
+  const b = await request.json().catch(() => ({}));
+  let host = '';
+  try { const u = new URL(b.endpoint); if (u.protocol === 'https:') host = u.hostname; } catch { /* not an address */ }
+  const key = (v, max) => typeof v === 'string' && v.length <= max && /^[A-Za-z0-9_-]+$/.test(v);
+  if (!PUSH_HOSTS.test(host) || b.endpoint.length > 1000 || !key(b.p256dh, 120) || !key(b.auth, 40)) return json({ error: 'not a push subscription' }, 400);
+  const res = await rest(env, 'push_subs', {
+    method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' },
+    body: JSON.stringify({ endpoint: b.endpoint, user_id: user.id, p256dh: b.p256dh, auth: b.auth, updated_at: new Date().toISOString() }),
+  });
+  if (!res.ok) throw new Error(`could not store the subscription (${res.status})`);
+  return json({ ok: true });
+}
+
+async function pushUnsubscribe(request, env) {
+  const user = await userFrom(request, env);
+  if (!user) return json({ error: 'sign in to Taskbook first' }, 401);
+  const b = await request.json().catch(() => ({}));
+  if (typeof b.endpoint === 'string') await rest(env, `push_subs?user_id=eq.${user.id}&endpoint=eq.${encodeURIComponent(b.endpoint)}`, { method: 'DELETE' });
+  // nothing left to send to: the schedule goes too
+  if (!(await subsOf(env, user.id)).length) await rest(env, `reminders?user_id=eq.${user.id}`, { method: 'DELETE' });
+  return json({ ok: true });
+}
+
+/** Replace the account's coming reminders. Answers how many devices would get them, so a browser can stop sending to no one. */
+async function pushSchedule(request, env) {
+  const user = await userFrom(request, env);
+  if (!user) return json({ error: 'sign in to Taskbook first' }, 401);
+  const b = await request.json().catch(() => ({}));
+  const subs = (await subsOf(env, user.id)).length;
+  const now = Date.now(), text = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
+  const seen = new Set(), rows = [];
+  for (const r of Array.isArray(b.items) ? b.items : []) {
+    const tag = text(r?.tag, 120);
+    if (!tag || seen.has(tag) || !Number.isFinite(r.at) || r.at < now - 60e3 || r.at > now + 8 * 864e5) continue;
+    seen.add(tag);
+    rows.push({ user_id: user.id, tag, at: new Date(r.at).toISOString(), title: text(r.title, 120) || 'Taskbook', body: text(r.body, 200), task: text(r.task, 40) || null });
+    if (rows.length >= MAX_REMINDERS) break;
+  }
+  await rest(env, `reminders?user_id=eq.${user.id}`, { method: 'DELETE' });
+  if (subs && rows.length) {
+    const res = await rest(env, 'reminders', { method: 'POST', body: JSON.stringify(rows) });
+    if (!res.ok) throw new Error(`could not store the reminders (${res.status})`);
+  }
+  return json({ subs, kept: subs ? rows.length : 0 });
+}
+
+/** Send to every device of one account; a device the push service says is gone is forgotten. */
+async function pushTo(env, subs, payload) {
+  let sent = 0;
+  await Promise.all(subs.map(async (sub) => {
+    try {
+      const status = await sendPush(env, sub, payload);
+      if (status === 404 || status === 410) await dropSub(env, sub.endpoint);
+      else if (status >= 200 && status < 300) sent++;
+    } catch { /* one bad device must not stop the others */ }
+  }));
+  return sent;
+}
+
+async function pushTest(request, env) {
+  const user = await userFrom(request, env);
+  if (!user) return json({ error: 'sign in to Taskbook first' }, 401);
+  const sent = await pushTo(env, await subsOf(env, user.id), {
+    tag: 'test', title: 'This is a Taskbook reminder', body: 'It will look like this before a timed task starts.', task: null,
+  });
+  return sent ? json({ sent }) : json({ error: 'no device could be reached' }, 502);
+}
+
+/** The cron tick: everything that has come due goes out and is deleted. */
+async function sendDue(env) {
+  if (!pushReady(env)) return;
+  const now = Date.now(), until = encodeURIComponent(new Date(now).toISOString());
+  const res = await rest(env, `reminders?at=lte.${until}&select=user_id,tag,at,title,body,task&limit=500`);
+  const due = res.ok ? await res.json() : [];
+  if (!due.length) return;
+  // Deleted before sending: a tick that overruns must not send the same reminder twice.
+  await rest(env, `reminders?at=lte.${until}`, { method: 'DELETE' });
+  const byUser = new Map();
+  for (const r of due) {
+    if (now - Date.parse(r.at) > 20 * 60e3) continue;      // the cron was down: a stale reminder is worse than none
+    byUser.set(r.user_id, [...(byUser.get(r.user_id) || []), r]);
+  }
+  await Promise.all([...byUser].map(async ([userId, rows]) => {
+    const subs = await subsOf(env, userId);
+    for (const r of rows) await pushTo(env, subs, { tag: r.tag, title: r.title, body: r.body, task: r.task });
+  }));
+}
+
 // One home, so sign-ins, browser storage and Google grants never split across two addresses.
 const CANONICAL_HOST = 'taskbook.me';
 
@@ -483,7 +592,13 @@ export default {
     if (forGoogle && (!env.GOOGLE_CLIENT_SECRET || !env.SUPABASE_SERVICE_ROLE_KEY || !env.STATE_SECRET)) {
       return json({ error: 'server-side Google sign-in is not configured on this deployment' }, 501);
     }
+    if (url.pathname.startsWith('/api/push/') && !pushReady(env)) return json({ error: 'reminders by push are not configured on this deployment' }, 501);
     try {
+      if (url.pathname === '/api/push/key' && request.method === 'GET') return json({ key: env.VAPID_PUBLIC_KEY });
+      if (url.pathname === '/api/push/subscribe' && request.method === 'POST') return await pushSubscribe(request, env);
+      if (url.pathname === '/api/push/unsubscribe' && request.method === 'POST') return await pushUnsubscribe(request, env);
+      if (url.pathname === '/api/push/schedule' && request.method === 'POST') return await pushSchedule(request, env);
+      if (url.pathname === '/api/push/test' && request.method === 'POST') return await pushTest(request, env);
       if (url.pathname === '/api/gcal/start' && request.method === 'POST') return await start(request, env, url);
       if (url.pathname === '/api/gcal/callback' && request.method === 'GET') return await callback(request, env, url);
       if (url.pathname === '/api/gcal/token' && request.method === 'POST') return await token(request, env);
@@ -503,5 +618,8 @@ export default {
       return json({ error: e.message || 'server error' }, 500);
     }
     return json({ error: 'not found' }, 404);
+  },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(sendDue(env));
   },
 };

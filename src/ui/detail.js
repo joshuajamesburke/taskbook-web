@@ -13,6 +13,7 @@ import { addRow } from './composer.js';
 import { openAI } from './aipanel.js';
 import { taskMenu, completeTask, isPending, sourceLink } from './task.js';
 import { enter, leave } from './motion.js';
+import { remind, OFFSETS, offsetLabel, offsetFor, hasTime, enableReminders } from '../reminders.js';
 
 export function openDetail(id, opts = {}) {
   if (state.ui.selectedTask !== id) count('detail_open');
@@ -96,6 +97,9 @@ export function renderDetail(host) {
     src ? row('From', el('a', { class: 'btn sm', href: src.href, target: '_blank', rel: 'noopener', title: src.title }, icon(src.icon), src.open)) : null,
     row('Due', btn(t.due?.date ? fmtDate(t.due.date) + (t.due.time ? ', ' + fmtTime(t.due.time) : '') + (t.due.recurring ? ` · ↻ ${t.due.recurring}` : '') : 'Set date',
       (e) => datePickerMenu(e.currentTarget, t.due, (d) => { snapshot('change date'); updateTask(t.id, { due: d }); }), t.due ? 'var(--ok)' : null)),
+    hasTime(t) && remind.supported ? row('Reminder', remind.on
+      ? btn(offsetFor(t) == null ? 'None' : offsetLabel(offsetFor(t)), (e) => reminderMenu(e.currentTarget, t))
+      : btn('Turn on reminders', async () => { if (!(await enableReminders())) toast('Notifications are blocked for Taskbook in this browser.'); })) : null,
     row('Deadline', btn(t.deadline ? fmtDate(t.deadline) : 'None',
       (e) => datePickerMenu(e.currentTarget, t.deadline ? { date: t.deadline } : null, (d) => { snapshot('set deadline'); updateTask(t.id, { deadline: d?.date || null }); }), t.deadline ? 'var(--p1)' : null)),
     row('Priority', btn('P' + t.priority, (e) => priorityMenu(e.currentTarget, t.priority, (p) => { snapshot('change priority'); updateTask(t.id, { priority: p }); }), t.priority < 4 ? `var(--p${t.priority})` : null)),
@@ -179,6 +183,20 @@ export function renderDetail(host) {
   body.append(el('div', { class: 'hr' }),
     el('div', { class: 'muted small' }, `Created ${relTime(t.createdAt)}${t.completedAt ? ` · completed ${relTime(t.completedAt)}` : ''}`));
   if (opening) enter(host);     // after the build, so the first frame painted is already the start of the slide
+}
+
+/* A task follows the default from Settings until it is given its own: `remind` is minutes before, or false for none. */
+function reminderMenu(anchor, t) {
+  const set = (v) => { snapshot('change reminder'); updateTask(t.id, { remind: v }); };
+  const def = state.settings.remindBefore, own = t.remind !== undefined && t.remind !== null;
+  return menu(anchor, [
+    { header: 'Reminder' },
+    { label: `Default (${Number.isFinite(def) ? offsetLabel(def).toLowerCase() : 'none'})`, icon: 'bell', checked: !own, onClick: () => set(null) },
+    { sep: true },
+    ...OFFSETS.map((m) => ({ label: offsetLabel(m), icon: 'clock', checked: own && t.remind === m, onClick: () => set(m) })),
+    { sep: true },
+    { label: 'No reminder', icon: 'x', checked: t.remind === false, onClick: () => set(false) },
+  ]);
 }
 
 function aiMenu(anchor, t) {

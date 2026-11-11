@@ -718,6 +718,7 @@ button.chip:hover{background:var(--hover);color:var(--ink-1)}
 .m-foot{display:flex;justify-content:flex-end;gap:var(--s-2);flex:none;padding:var(--s-3) var(--s-5);border-top:1px solid var(--line)}
 .dialog-text{margin:0;font-size:13px;line-height:20px;color:var(--ink-2)}
 .field{margin-bottom:var(--s-5)}
+.inp.time-inp{width:144px}
 .field:last-child{margin-bottom:0}
 .field > label{display:block;margin-bottom:var(--s-2);font-size:13px;line-height:20px;font-weight:500;color:var(--ink-1)}
 .field .hint,.hint{margin-top:var(--s-2);font-size:12px;line-height:16px;color:var(--ink-3)}

@@ -12,20 +12,21 @@ import { calibration } from '../ai/engine.js';
 import { canvas, canvasMeta, connectCanvas, disconnectCanvas, syncCanvas, onCanvasChange } from '../canvas.js';
 import { gmail, gmailConnected, connectGmail, disconnectGmail, scanGmail, onGmailChange } from '../gmail.js';
 import { llmReady } from '../ai/engine.js';
+import { remind, OFFSETS, offsetLabel, enableReminders, disableReminders, testReminder, install, onRemindChange } from '../reminders.js';
 import { gcal, connectGcal, disconnectGcal, syncGcal, preloadGis, onGcalChange, needsOwnClientId, busyStatus, recheckEvents } from '../gcal.js';
 
 export function openSettings(tab = 'general') {
   const s = state.settings;
   const body = el('div');
   const tabs = el('div', { class: 'ai-tabs modal-tabs' });
-  const PAGES = [['general', 'General'], ['hours', 'Working hours'], ['ai', 'Assistant'], ['account', 'Sync'], ['todoist', 'Todoist'], ['calendar', 'Calendar'], ['canvas', 'Canvas'], ['email', 'Email'], ['data', 'Data']];
+  const PAGES = [['general', 'General'], ['hours', 'Working hours'], ['remind', 'Reminders'], ['ai', 'Assistant'], ['account', 'Sync'], ['todoist', 'Todoist'], ['calendar', 'Calendar'], ['canvas', 'Canvas'], ['email', 'Email'], ['data', 'Data']];
   let cur = tab;
 
   const draw = () => {
     tabs.replaceChildren(...PAGES.map(([id, label]) => el('button', {
       class: 'ai-tab' + (id === cur ? ' on' : ''), onClick: () => { cur = id; draw(); },
     }, label)));
-    body.replaceChildren({ general, hours, ai, account, todoist: todoistPage, calendar: calendarPage, canvas: canvasPage, email: emailPage, data }[cur]());
+    body.replaceChildren({ general, hours, remind: remindPage, ai, account, todoist: todoistPage, calendar: calendarPage, canvas: canvasPage, email: emailPage, data }[cur]());
   };
   const unsubscribers = [
     onSyncChange(() => { if (cur === 'account') draw(); }),
@@ -33,6 +34,7 @@ export function openSettings(tab = 'general') {
     onGcalChange(() => { if (cur === 'calendar') draw(); }),
     onCanvasChange(() => { if (cur === 'canvas') draw(); }),
     onGmailChange(() => { if (cur === 'email') draw(); }),
+    onRemindChange(() => { if (cur === 'remind') draw(); }),
   ];
   const unsubscribe = () => unsubscribers.forEach((f) => f());
 
@@ -63,6 +65,53 @@ export function openSettings(tab = 'general') {
       field('Guided start', el('button', {
         class: 'btn ghost', onClick: () => { m.close(); import('./onboard.js').then((x) => x.runOnboarding()); },
       }, icon('compass'), 'Run it again'), 'The questions a new account starts with: what you use Taskbook for, your hours and connections. Your tasks stay as they are.'),
+    );
+  }
+
+  /* Reminders: the account's choices (how long before, the morning summary) sync; whether this device shows
+     notifications at all is its own, because the browser's permission is. */
+  function remindPage() {
+    const p = remind.permission;
+    const status = !remind.supported
+      ? (remind.ios && !remind.installed
+        ? 'On iPhone and iPad, notifications need Taskbook on your Home Screen: tap Share, then Add to Home Screen, and open it from there.'
+        : 'This browser has no notifications, so reminders can’t show here.')
+      : p === 'denied' ? 'Notifications are blocked for Taskbook in this browser. Allow them in the site’s settings, then come back.'
+      : !remind.on ? 'Off on this device.'
+      : remind.push ? 'On. This device gets reminders even when Taskbook is closed.'
+      : 'On, while Taskbook is open in a tab.';
+    const sel = (value, options, onPick) => el('select', { class: 'inp', onChange: (e) => onPick(e.target.value) },
+      ...options.map(([v, label]) => el('option', { value: v, selected: String(v) === String(value) }, label)));
+    return el('div', {},
+      field('On this device', el('div', { class: 'flex wrap' },
+        remind.on
+          ? el('button', { class: 'btn ghost', onClick: () => disableReminders() }, 'Turn off')
+          : el('button', { class: 'btn primary', disabled: !remind.supported || p === 'denied', onClick: () => enableReminders() }, icon('bell'), 'Turn on notifications'),
+        remind.on ? el('button', { class: 'btn ghost', onClick: async () => {
+          const how = await testReminder();
+          toast(how === 'push' ? 'Sent. It should arrive in a few seconds, even with this tab closed.' : 'Sent. Look for it where your notifications appear.');
+        } }, 'Send a test') : null), status),
+      field('Remind me', sel(s.remindBefore ?? 'off', [...OFFSETS.map((m) => [m, offsetLabel(m)]), ['off', 'Never']],
+        (v) => { s.remindBefore = v === 'off' ? null : +v; commit(); }),
+        'Before a task with a set time starts. A task can have its own, in its details.'),
+      field('Time blocks', el('label', { class: 'flex clickable' },
+        el('input', { type: 'checkbox', checked: s.remindBlocks !== false, onChange: (e) => { s.remindBlocks = e.target.checked; commit(); } }),
+        el('span', { class: 'small' }, 'Remind me before each time block too'))),
+      field('Morning summary', el('div', { class: 'flex wrap' },
+        el('label', { class: 'flex clickable' },
+          el('input', { type: 'checkbox', checked: !!s.remindDaily, onChange: (e) => { s.remindDaily = e.target.checked ? '08:00' : ''; commit(); draw(); } }),
+          el('span', { class: 'small' }, 'What’s on today, at')),
+        el('input', { class: 'inp time-inp', type: 'time', value: s.remindDaily || '08:00', disabled: !s.remindDaily,
+          onChange: (e) => { if (e.target.value) { s.remindDaily = e.target.value; commit(); } } })),
+        'How many tasks the day holds and the first few. A day with nothing on it sends nothing.'),
+      field('Install', remind.installed
+        ? el('div', { class: 'small muted' }, 'Taskbook is installed on this device.')
+        : remind.installable
+          ? el('button', { class: 'btn ghost', onClick: () => install() }, icon('download'), 'Install Taskbook')
+          : el('div', { class: 'small muted' }, remind.ios
+            ? 'In Safari, tap Share, then Add to Home Screen.'
+            : 'Use your browser’s menu: Install Taskbook, or Add to Home Screen on a phone.'),
+        'Installed, Taskbook opens in its own window from your dock or home screen, and opens without a connection.'),
     );
   }
 

@@ -27,6 +27,7 @@ app.html → src/main.js ──→ src/store.js      state + persistence + mutat
                          ├─→ src/sync.js       optional Supabase copy
                          ├─→ src/todoist.js    optional two-way Todoist mirror
                          ├─→ src/gcal.js       optional Google Calendar sync
+                         ├─→ src/reminders.js  notifications, push, the service worker and install
                          ├─→ src/metrics.js    usage counts for /metrics (numbers only)
                          └─→ src/canvas.js, src/gmail.js → src/incoming.js   work found elsewhere, queued for a yes
 ```
@@ -278,7 +279,7 @@ hour for every user. Static assets answer first; only `/api/*` reaches it. Route
 refresh token, stored per user), `POST /api/gcal/token` (→ short-lived access token), and
 `POST /api/gcal/adopt` (takes a grant captured during Google sign-in, after checking with Google that
 it works and carries all three scopes), and `POST /api/gcal/disconnect`; `POST /api/gmail/start|token|disconnect`,
-the same flow for Gmail's separate grant; `POST /api/canvas/feed|api`, the read-only Canvas pass-through; and `POST /api/metrics`, `POST /api/metrics/forget`, `GET /api/metrics/rows`.
+the same flow for Gmail's separate grant; `POST /api/canvas/feed|api`, the read-only Canvas pass-through; `/api/push/key|subscribe|unsubscribe|schedule|test` and the every-minute cron for reminders; and `POST /api/metrics`, `POST /api/metrics/forget`, `GET /api/metrics/rows`.
 Callers authenticate with their Supabase JWT, which the Worker checks against `/auth/v1/user`.
 
 - Secrets (`npx wrangler secret put …`, never in `wrangler.jsonc`): `GOOGLE_CLIENT_SECRET`,
@@ -292,6 +293,35 @@ Callers authenticate with their Supabase JWT, which the Worker checks against `/
 - Missing secrets make every `/api/*` return 501, which the front end reads as "no server" and falls
   back to the browser flow — so a fork deploys and works without configuring any of this.
 - `worker` is in `.assetsignore`; without that the source would be served as a static file.
+
+## Reminders and install
+
+`src/reminders.js` is how Taskbook speaks up: a notification before a timed task or a time block starts
+(`settings.remindBefore` minutes, 10 by default, `null` off; a task's own `t.remind` is minutes or `false`, set from
+the Reminder row in its details), and a morning summary (`settings.remindDaily`, `'08:00'`, `''` off; an empty day
+sends nothing). Those settings sync. Whether a device shows notifications is its own (`localStorage['taskbook.remind']`:
+the off switch, what has fired, its push endpoint), because the browser's permission is.
+
+- **Nothing is stored per reminder.** `upcoming()` works them out from the tasks each time, so every writer of
+  `due` and `timeBlock` is covered. Don't add reminder calls to mutations.
+- Two ways one is shown, both tagged with the reminder's key so a double replaces itself: a 20s timer while a tab is
+  open (a toast if they are looking, a notification if not), and a **push from the Worker** when it is closed. Any
+  signed-in device uploads the coming week (`POST /api/push/schedule`, replaced whole, 100 at most) whenever it
+  changes, whether or not it shows notifications itself: the plan is made on the laptop and the phone buzzes. The
+  Worker's cron (`triggers.crons`, every minute, `sendDue`) sends what has come due to the account's devices
+  (`public.push_subs`) and deletes it (`public.reminders`); both tables are `worker/push.sql`, RLS on, no policies.
+- `worker/push.js` is Web Push in WebCrypto alone (VAPID token, aes128gcm); `node worker/push.test.mjs` checks it
+  against RFC 8291's example, so run that after touching it. Secrets `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`
+  (`node worker/vapid.mjs` makes the pair). Without them `/api/push/*` answers 501 and reminders only show while
+  Taskbook is open. A subscription's endpoint must be one of the real push services (`PUSH_HOSTS`), since the
+  Worker posts to it.
+- The first reminder a device could have earns one toast offering to turn them on, never during the guided start.
+  An iPhone only allows notifications from the Home Screen app, so Settings → Reminders says that instead.
+- **`sw.js`** (registered by `startReminders`) shows pushes and makes the app open offline. No build step means no
+  precache list: it is network first, keeping every same-origin GET (never `/api/*`), and the page sends what it
+  loaded (`warm`) so one visit is enough. Don't make it cache first: a module graph mixed from two deploys breaks.
+  `manifest.webmanifest` makes it installable (`start_url` `/app`); Settings → Reminders has the Install button
+  where the browser offers one. The privacy page describes what push stores; keep it in step.
 
 ## Usage metrics (optional)
 
