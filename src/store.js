@@ -34,6 +34,14 @@ const DEFAULT_SETTINGS = {
   onboarded: false,         // the guided start has been through (or skipped) on this account
   metrics: true,            // count which features get used (never what tasks say); off deletes what was recorded
   metricsSeen: false,       // they have been told, once, that this happens
+  activeDays: 0,            // days Taskbook has been opened on, for the one-time recommend question (nps.js)
+  lastActiveDay: null,
+  npsAsked: false,          // answered, dismissed, or shown as often as it ever will be
+  npsShown: 0,
+  npsShownDay: null,
+  remindBefore: 10,         // minutes before a timed task or a time block starts; null is off (a task's own `remind` wins)
+  remindBlocks: true,       // time blocks get a reminder too, not only tasks with a set time
+  remindDaily: '08:00',     // the morning summary of the day; '' is off
 
   todoistProjects: [],      // project ids mirrored to Todoist
   todoistUser: null,        // Todoist account the task links belong to

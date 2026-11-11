@@ -486,6 +486,11 @@ button.chip:hover{background:var(--hover);color:var(--ink-1)}
 .ask.done .ask-line .btn{margin-left:auto}
 /* what Assist kept in memory, under a reply */
 .mem{display:flex;flex-direction:column;gap:4px;margin-top:2px}
+/* "Useful?" under Assist's latest answer: quiet, so it reads as an offer rather than a demand */
+.ai-rate{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-height:26px;font-size:12px;line-height:17px;color:var(--ink-3)}
+.ai-rate-q{margin-right:4px}
+.ai-rate .iconbtn svg{width:14px;height:14px}
+.ai-rate .chip-sugg{font-size:12px}
 .mem-line{display:flex;align-items:center;gap:8px;min-height:26px;font-size:12px;line-height:17px;color:var(--ink-2)}
 .mem-line > svg{flex:none;width:13px;height:13px;color:var(--accent)}
 .mem-line.gone{color:var(--ink-3);text-decoration:line-through}
@@ -794,6 +799,16 @@ input[type=file].inp{height:auto;padding:var(--s-2)}
 .toast.nudge{flex-wrap:wrap;row-gap:0;max-width:min(620px,calc(100vw - 32px))}
 .toast.nudge .nudge-q{display:flex;align-items:center;gap:var(--s-2);margin-right:var(--s-1)}
 .toast.nudge .nudge-q svg{flex:none;width:14px;height:14px;opacity:.7}
+/* the one-time recommend question: 0 to 10 in a row, the ends named */
+.toast.nps{flex-direction:column;align-items:stretch;gap:var(--s-1);width:min(540px,calc(100vw - 32px));max-width:none;
+  padding:var(--s-2) var(--s-2) var(--s-3) var(--s-4)}
+.toast.nps .nps-top{display:flex;align-items:center;gap:var(--s-2)}
+.toast.nps .nps-top .nudge-q{flex:1;min-width:0}
+/* eleven even steps across the card, the same at any width */
+.toast.nps .nps-scale{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px;margin-right:var(--s-2)}
+.toast.nps .nps-n{min-width:0;height:32px;padding:0;border-radius:var(--r);text-decoration:none}
+.toast.nps .nps-n:hover,.toast.nps .nps-n:focus-visible{background:color-mix(in srgb,var(--canvas) 16%,transparent)}
+.toast.nps .nps-ends{display:flex;justify-content:space-between;margin-right:var(--s-2);font-size:12px;opacity:.7}
 .toast button:hover{background:color-mix(in srgb,var(--canvas) 12%,transparent);opacity:1}
 
 .shortcut-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(224px,1fr));gap:var(--s-6)}

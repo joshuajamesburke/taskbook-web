@@ -7,7 +7,7 @@
    see every item or undo the lot. Rich read-only output (the brief,
    the plan review) is rebuilt live and never stored in the thread.
    --------------------------------------------------------------- */
-import { count } from '../metrics.js';
+import { count, counting } from '../metrics.js';
 import { el, icon, clear, fmtDate, fmtDur, fmtTime, relTime, today, sortBy, sum, uid } from '../util.js';
 import {
   state, getTask, getProject, updateTask, deleteTask, toggleTask, snapshot, save, emit,
@@ -178,8 +178,31 @@ function message(m) {
     const report = live.get(m.id);
     if (report) body.append(renderReport(report));
     if (m.pick) body.append(taskPicker((id) => runCommand('/breakdown', { taskId: id }), typeof m.pick === 'string' ? m.pick : ''));
+    if (m.id === lastAnswer() && counting() && !['asking', 'pending'].includes(m.status)) body.append(rateRow(m));
   }
   return el('div', { class: 'msg bot', 'data-msg': m.id }, el('span', { class: 'mark', 'aria-hidden': 'true' }), body);
+}
+
+/* ---- was it useful? ----
+   Under the latest answer only, so the thread isn't a column of thumbs, and once rated it says thanks and goes.
+   A thumbs-down offers four reasons to tap rather than a box to write in: a count of each is what can be kept. */
+const WHY = [['wrong', 'It got something wrong'], ['missed', 'It didn’t do what I asked'], ['slow', 'It was too slow'], ['other', 'Something else']];
+function rateRow(m) {
+  const kind = m.cmd || 'ask';
+  const row = el('div', { class: 'ai-rate' });
+  const redraw = () => row.replaceWith(rateRow(m));
+  if (m.rated === 'down' && !m.why) {
+    row.append(el('span', { class: 'ai-rate-q' }, 'What was wrong with it?'),
+      ...WHY.map(([k, label]) => el('button', { type: 'button', class: 'chip-sugg', onClick: () => { m.why = k; save(); count(`fb_why_${k}`); redraw(); } }, label)),
+      el('button', { type: 'button', class: 'btn xs ghost', onClick: () => { m.why = 'skip'; save(); redraw(); } }, 'Skip'));
+    return row;
+  }
+  if (m.rated) { row.append(el('span', { class: 'ai-rate-q' }, 'Thanks for saying.')); return row; }
+  const rate = (v) => { m.rated = v; save(); count(`fb_${v}_${kind}`); redraw(); };
+  row.append(el('span', { class: 'ai-rate-q' }, 'Useful?'),
+    el('button', { type: 'button', class: 'iconbtn sm', title: 'Useful', 'aria-label': 'Useful', onClick: () => rate('up') }, icon('thumbUp')),
+    el('button', { type: 'button', class: 'iconbtn sm', title: 'Not useful', 'aria-label': 'Not useful', onClick: () => rate('down') }, icon('thumbDown')));
+  return row;
 }
 
 /* ---- the change summary card ---- */
@@ -460,7 +483,7 @@ async function runCommand(cmdName, ctx = {}) {
   if (!activeThread()) newThread();
   dropOpenQuestions();
   addMessage({ id: uid('m'), role: 'user', text: cmdName + (ctx.text ? ' ' + ctx.text : '') });
-  const msg = addMessage({ id: uid('m'), role: 'assistant', thinking: labelFor(cmdName) });
+  const msg = addMessage({ id: uid('m'), role: 'assistant', thinking: labelFor(cmdName), cmd: cmdName.slice(1) });
   draw('end');
   count(`cmd_${cmdName.slice(1)}`);
   try {

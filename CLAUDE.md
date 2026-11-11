@@ -318,6 +318,11 @@ counts add up atomically in `bump_metrics`, the snapshot keeps the latest values
   **never sent with an account**: the dashboard's funnel past "Created an account" comes from the accounts made in the
   same range, and must stay that way. GPC, Do Not Track and the privacy page's "Stop counting this browser"
   (`taskbook.nocount`) switch visit counting off. Country comes from `request.cf.country`; the IP is never stored.
+- **Asking, as numbers.** `ui/nps.js`: one question per account, how likely to recommend Taskbook (0 to 10, `nps_N`), on
+  its third day of use (`settings.activeDays`), never during the guided start or with counting off (`counting()`), ended for
+  good by an answer or a dismissal, shown three times at most if ignored. `rateRow` in aipanel.js: "Useful?" under the latest
+  answer only, counted per kind (`fb_up_ask`, `fb_down_timeblock`…; commands carry `m.cmd`), a thumbs-down then offers four
+  fixed reasons (`fb_why_*`). Both keep the numbers-only rule: no free-text box, because text is what can't be kept.
 - `/metrics` (`metrics.html`, `src/dashboard/`) is a standalone page that reads the rows and adds them up in the browser
   (`report.js`, pure, so a Worker's CPU limit never matters), organised by the decision each number informs. It must never import a store-backed module, for the landing page's reason.
 

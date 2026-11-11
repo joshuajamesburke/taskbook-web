@@ -149,8 +149,26 @@ export function buildReport(allRows, { days = 30, today = new Date().toISOString
   const speed = (keys) => { const all = keys.reduce((s, k) => s + total(k), 0); return rate(total(keys[0]), all); };
   const connecting = SERVICES.map(([k, label]) => ({ label, n: total(`conn_${k}`), of: total(`conn_${k}`) + total(`conn_${k}_fail`) })).filter((c) => c.of);
 
+  // the recommend question: each account answers it once, so the totals are the answers
+  const dist = Array.from({ length: 11 }, (_, n) => total(`nps_${n}`));
+  const answers = dist.reduce((s, x) => s + x, 0);
+  const promoters = dist[9] + dist[10], detractors = dist.slice(0, 7).reduce((s, x) => s + x, 0);
+  const nps = {
+    answers, dismissed: total('nps_dismissed'), dist,
+    score: answers ? Math.round(((promoters - detractors) / answers) * 100) : null,
+    promoters: rate(promoters, answers), passives: rate(dist[7] + dist[8], answers), detractors: rate(detractors, answers),
+  };
+  const RATED = [['ask', 'In their own words'], ...COMMANDS.map(([k, label]) => [k.slice(4), label])];
+  const kinds = RATED.map(([k, label]) => ({ label, kind: k, n: total(`fb_up_${k}`), of: total(`fb_up_${k}`) + total(`fb_down_${k}`) }));
+  const useful = {
+    overall: rate(kinds.reduce((s, k) => s + k.n, 0), kinds.reduce((s, k) => s + k.of, 0)),
+    kinds: kinds.filter((k) => k.of).sort((a, b) => a.n / a.of - b.n / b.of),
+    why: [['wrong', 'It got something wrong'], ['missed', 'It didn’t do what I asked'], ['slow', 'It was too slow'], ['other', 'Something else']]
+      .map(([k, label]) => ({ label, n: total(`fb_why_${k}`) })),
+  };
+
   const report = {
-    days, active, fresh, activeToday: daily[daily.length - 1]?.active || 0, daily,
+    days, active, fresh, activeToday: daily[daily.length - 1]?.active || 0, daily, nps, useful,
     cameBack: rate(cameBack, cameBackOf),
     firstDay: { task: rate(firstDay(['add_manual', 'add_ai', 'in_accept']), newcomers.length), assist: rate(firstDay(['ask', ...CMD_KEYS]), newcomers.length) },
     cohorts, funnel, skipped: users(['ob_skip']), assist, features, connections, audience, problems, connecting,
@@ -183,6 +201,12 @@ function readouts(r) {
   if (r.assist.undone.of >= MIN_ACCOUNTS && pct(r.assist.undone) >= 20) say('watch', `${pct(r.assist.undone)}% of the changes Assist made were undone (${r.assist.undone.n} of ${r.assist.undone.of}).`);
   if (r.assist.tasksFixed.of >= MIN_ACCOUNTS && pct(r.assist.tasksFixed) >= 30) say('watch', `People rewrote ${pct(r.assist.tasksFixed)}% of the tasks Assist made lately.`);
   if (r.assist.failed.of >= 20 && pct(r.assist.failed) >= 5) say('watch', `${pct(r.assist.failed)}% of model calls failed.`);
+  if (r.useful.overall.of >= MIN_ACCOUNTS) {
+    say(pct(r.useful.overall) < 70 ? 'watch' : 'good', `${pct(r.useful.overall)}% of the Assist answers people rated were useful (${r.useful.overall.n} of ${r.useful.overall.of}).`);
+    const weakest = r.useful.kinds.find((k) => k.of >= 3 && k.n / k.of < 0.6);
+    if (weakest) say('watch', `The least useful: ${weakest.label.toLowerCase()}, ${weakest.n} of ${weakest.of}.`);
+  }
+  if (r.nps.answers >= MIN_ACCOUNTS) say(r.nps.score < 0 ? 'watch' : 'good', `The would-recommend score is ${r.nps.score > 0 ? '+' : ''}${r.nps.score}, from ${r.nps.answers} answers.`);
   if (r.assist.limited) say('watch', `${r.assist.limited} account${r.assist.limited === 1 ? '' : 's'} hit the daily Assist limit.`);
   if (r.active >= 10) {
     const rare = r.features.filter((f) => f.n / f.of < 0.1).map((f) => f.label);

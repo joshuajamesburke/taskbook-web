@@ -59,12 +59,13 @@ const rateTile = (label, r, sub) => tile(label, r.of ? `${pct(r)}%` : '–', r.o
 const section = (title, sub, ...body) => el('section', { class: 'dash-sec' }, el('h2', { class: 'dash-h' }, title), sub ? el('p', { class: 'dash-sub' }, sub) : null, ...body);
 const tiles = (...t) => el('div', { class: 'dash-tiles' }, ...t);
 
-/** Horizontal bars with the value at the tip: a funnel, or who uses what. */
-function bars(items, value = share) {
+/** Horizontal bars with the value at the tip: a funnel, or who uses what. `rates` draws each item's own share, for
+    groups of different sizes (useful answers by kind), where one scale would make a small group's 50% look like nothing. */
+function bars(items, value = share, { rates = false } = {}) {
   const max = Math.max(1, ...items.map((i) => i.of || i.n));
   return el('div', { class: 'dash-bars' }, ...items.map((i) => el('div', { class: 'dash-bar' },
     el('span', { class: 'dash-bar-l' }, i.label),
-    el('span', { class: 'dash-bar-t' }, el('i', { style: { width: `${(i.n / max) * 100}%` } })),
+    el('span', { class: 'dash-bar-t' }, el('i', { style: { width: `${(rates ? (i.of ? i.n / i.of : 0) : i.n / max) * 100}%` } })),
     el('span', { class: 'dash-bar-v' }, value(i)))));
 }
 
@@ -178,7 +179,18 @@ function draw() {
     section('Is Assist earning its place?', 'The pitch, measured: do people use it, keep what it does, and finish what it makes?',
       tiles(rateTile('Accounts using Assist', a.users), rateTile('Changes undone', a.undone, 'lower is better'), rateTile('Assist’s tasks finished', a.tasksDone, 'last 30 days'), rateTile('Assist’s tasks rewritten', a.tasksFixed, 'lower is better'),
         rateTile('Question cards answered', a.answered), rateTile('Model calls that failed', a.failed), rateTile('Answers in under 4 seconds', g.aiFast), tile('Taskbook model calls', a.sharedPerAccountDay.toFixed(1), 'per account per active day, of 25'), tile('Accounts that hit the limit', String(a.limited))),
-      el('h3', { class: 'dash-h3' }, 'Commands, by accounts using each'), bars(a.commandUse, (c) => (c.of ? `${c.n} of ${c.of} · ${c.uses} runs` : 'none yet'))),
+      el('h3', { class: 'dash-h3' }, 'Commands, by accounts using each'), bars(a.commandUse, (c) => (c.of ? `${c.n} of ${c.of} · ${c.uses} runs` : 'none yet')),
+      el('h3', { class: 'dash-h3' }, 'Answers rated useful, least useful first'),
+      r.useful.kinds.length ? bars(r.useful.kinds, (k) => `${k.n} of ${k.of} useful · ${pct(k)}%`, { rates: true }) : el('p', { class: 'dash-empty' }, 'No answers rated yet. “Useful?” shows under Assist’s latest answer.'),
+      r.useful.why.some((w) => w.n) ? el('h3', { class: 'dash-h3' }, 'Why an answer wasn’t useful') : null,
+      r.useful.why.some((w) => w.n) ? bars(r.useful.why.map((w) => ({ ...w, of: r.useful.why.reduce((s, x) => s + x.n, 0) })), (w) => `${w.n} · ${pct(w)}%`) : null),
+
+    section('Would they recommend it?', 'Asked once per account, on its third day of use: how likely are you to recommend Taskbook to a friend, 0 to 10.',
+      r.nps.answers ? tiles(tile('Would-recommend score', `${r.nps.score > 0 ? '+' : ''}${r.nps.score}`, `from ${r.nps.answers} answer${r.nps.answers === 1 ? '' : 's'}, on a scale of −100 to 100`),
+        rateTile('Would recommend (9 or 10)', r.nps.promoters), rateTile('Lukewarm (7 or 8)', r.nps.passives), rateTile('Wouldn’t (0 to 6)', r.nps.detractors))
+        : el('p', { class: 'dash-empty' }, `No answers yet${r.nps.dismissed ? `, and ${r.nps.dismissed} declined` : ''}. It is asked on an account’s third day of use.`),
+      r.nps.answers ? bars(r.nps.dist.map((n, i) => ({ label: String(i), n, of: r.nps.answers })), (x) => `${x.n} · ${pct(x)}%`) : null,
+      r.nps.answers && r.nps.dismissed ? el('p', { class: 'dash-empty' }, `${r.nps.dismissed} declined to answer.`) : null),
 
     section('What should be built, or cut?', 'Accounts that used each at least once in this range.', bars(r.features),
       el('h3', { class: 'dash-h3' }, 'Connected'), bars(r.connections)),
@@ -186,7 +198,7 @@ function draw() {
     section('Is anything broken?', null, tableOf(['Problem', 'Times', 'Accounts'],
       r.problems.map((p) => el('tr', {}, el('td', {}, p.label), el('td', { class: 'num' }, String(p.times)), el('td', { class: 'num' }, String(p.accounts))))),
       r.connecting.length ? el('h3', { class: 'dash-h3' }, 'Connecting a service, attempts that worked') : null,
-      r.connecting.length ? bars(r.connecting, (c) => `${c.n} of ${c.of} · ${pct(c)}%`) : null),
+      r.connecting.length ? bars(r.connecting, (c) => `${c.n} of ${c.of} · ${pct(c)}%`, { rates: true }) : null),
 
     section('Who is using it?', small ? `With ${r.active} active account${r.active === 1 ? '' : 's'}, treat these as a list of people rather than shares.` : null,
       el('div', { class: 'dash-cols' }, ...[['What they said it’s for', r.audience.uses], ['Device', r.audience.device], ['Browser', r.audience.browser], ['Assistant engine', r.audience.engine], ['Open tasks', r.audience.tasks]]

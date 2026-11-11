@@ -22,6 +22,7 @@ import { startGmail, gmailConnected } from './gmail.js';
 import { showGate, hideGate } from './ui/gate.js';
 import { dragLock } from './ui/drag.js';
 import { startOnboarding, runOnboarding } from './ui/onboard.js';
+import { noteActiveDay, maybeAskRecommend } from './ui/nps.js';
 
 /* 'system' leaves the attribute off so the tokens' prefers-color-scheme block decides. */
 export function applyTheme(theme) {
@@ -162,6 +163,9 @@ function open() {
   startGmail();
   startOnboarding();
   setTimeout(autoReview, 1600);
+  // a day of use, and on the third, after they've had a moment to get going, the one recommend question
+  noteActiveDay();
+  setTimeout(maybeAskRecommend, 25000);
 }
 
 // The landing page sends Sign in and Get started to /app?signin; the gate is that screen, so the

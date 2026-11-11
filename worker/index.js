@@ -357,6 +357,10 @@ const METRIC_COUNTS = new Set([
   'task_done', 'active_min', 'detail_open', 'cmdk_open', 'quickadd_open', 'shortcut', 'undo', 'signout', 'checkin_answered',
   'load_fast', 'load_ok', 'load_slow', 'ai_fast', 'ai_ok', 'ai_slow',
   'conn_gcal', 'conn_gcal_fail', 'conn_canvas', 'conn_canvas_fail', 'conn_todoist', 'conn_todoist_fail', 'conn_gmail', 'conn_gmail_fail',
+  // the one recommend question (0 to 10), and Assist's answers rated useful or not, by kind, with a reason from a fixed four
+  ...Array.from({ length: 11 }, (_, n) => `nps_${n}`), 'nps_dismissed',
+  ...['ask', 'brief', 'breakdown', 'review', 'timeblock', 'extract', 'week'].flatMap((k) => [`fb_up_${k}`, `fb_down_${k}`]),
+  'fb_why_wrong', 'fb_why_missed', 'fb_why_slow', 'fb_why_other',
 ]);
 /* The way in (src/visit.js): browsers that haven't signed up, under a random id of their own that is never joined to
    an account. No sign-in to check, so the list is the whole defence: bounded counts of these names only. */

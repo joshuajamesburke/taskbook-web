@@ -23,6 +23,8 @@ let lastInput = 0;
 let measure = () => ({});
 
 const on = () => state.settings.metrics !== false && !quiet;
+/** Whether anything counted now would be recorded: a question whose answer goes nowhere shouldn't be asked. */
+export const counting = on;
 const schedule = (ms) => { if (!timer) timer = setTimeout(() => { timer = 0; flush(); }, ms); };
 
 /** Note that something happened. `name` must be on the Worker's list or it is ignored there. */
@@ -38,7 +40,8 @@ function putBack(counts) {
 }
 
 async function flush(leaving = false) {
-  if (!started || !on() || sending || !Object.keys(pending).length) return;
+  // a page going away doesn't wait for a batch still in flight: what came after it would be lost
+  if (!started || !on() || (sending && !leaving) || !Object.keys(pending).length) return;
   if (!sync.user) { if (!leaving) schedule(EVERY_MS); return; }
   const counts = pending;
   pending = {};
