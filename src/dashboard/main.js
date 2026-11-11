@@ -8,7 +8,7 @@
    them up (report.js) and draws the answer.
    --------------------------------------------------------------- */
 import { el } from '../util.js';
-import { buildReport, pct, MIN_ACCOUNTS } from './report.js';
+import { buildReport, buildVisitReport, pct, MIN_ACCOUNTS } from './report.js';
 
 const host = document.getElementById('dash');
 const RANGES = [7, 30, 90];
@@ -70,17 +70,17 @@ function bars(items, value = share) {
 
 const shortDay = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
-/** Active accounts per day: one series, so the title names it and hover carries the exact values. */
+/** One series per day ({day, n, text}): the section's title names it, and hover carries the exact values. */
 function dailyChart(daily) {
-  const max = Math.max(1, ...daily.map((d) => d.active));
+  const max = Math.max(1, ...daily.map((d) => d.n));
   const tip = el('div', { class: 'dash-tip', hidden: true });
   const plot = el('div', { class: 'dash-plot' }, ...daily.map((d) => el('div', {
-    class: 'dash-col', tabIndex: 0, 'aria-label': `${shortDay(d.day)}: ${d.active} active, ${d.fresh} new`, dataset: { day: d.day },
-  }, d.active ? el('i', { style: { height: `${(d.active / max) * 100}%` } }) : null)));
+    class: 'dash-col', tabIndex: 0, 'aria-label': `${shortDay(d.day)}: ${d.text}`, dataset: { day: d.day },
+  }, d.n ? el('i', { style: { height: `${(d.n / max) * 100}%` } }) : null)));
   const show = (node) => {
     const d = daily.find((x) => x.day === node?.dataset?.day);
     if (!d) { tip.hidden = true; return; }
-    tip.replaceChildren(el('b', {}, shortDay(d.day)), el('span', {}, `${d.active} active · ${d.fresh} new`));
+    tip.replaceChildren(el('b', {}, shortDay(d.day)), el('span', {}, d.text));
     tip.hidden = false;
     const p = plot.getBoundingClientRect(), n = node.getBoundingClientRect();
     tip.style.left = `${Math.max(0, Math.min(p.width - tip.offsetWidth, n.left - p.left + n.width / 2 - tip.offsetWidth / 2))}px`;
@@ -110,9 +110,40 @@ function cohortTable(cohorts) {
     cohorts.map((c) => el('tr', {}, el('td', {}, shortDay(c.week)), el('td', { class: 'num' }, String(c.size)), ...c.weeks.map(cell)))));
 }
 
+/* The way in. Visitors are counted under a random id of their own, so the steps after "Created an account" come from
+   the accounts made in the same range rather than from the same people, which the label says. */
+function visitSection(v) {
+  if (!v.visitors) {
+    return section('From visit to user', null, el('p', { class: 'dash-empty' }, 'No visits counted in this range yet. Browsers that have signed in before aren’t counted as visitors, so try a private window.'));
+  }
+  const sourceRows = v.sources.map((s) => el('tr', {}, el('td', {}, s.label), el('td', { class: 'num' }, String(s.visitors)), el('td', { class: 'num' }, String(s.signups)),
+    el('td', { class: 'num' }, s.visitors ? `${Math.round((s.signups / s.visitors) * 100)}%` : '–')));
+  const refRows = v.refs.map((s) => el('tr', {}, el('td', {}, `?ref=${s.label}`), el('td', { class: 'num' }, String(s.visitors)), el('td', { class: 'num' }, String(s.signups)),
+    el('td', { class: 'num' }, `${Math.round((s.signups / s.visitors) * 100)}%`)));
+  const s = v.signup;
+  return section('From visit to user', 'Browsers that hadn’t signed up, from their first look at the landing page to an account.',
+    tiles(tile('Visitors', String(v.visitors), `${v.pageviews} page views`), rateTile('Created an account', v.converted),
+      rateTile('Watched the demo to the end', v.demo, 'of those who saw the page'), rateTile('Came back without signing up', v.returning)),
+    dailyChart(v.daily.map((d) => ({ day: d.day, n: d.visitors, text: `${d.visitors} visitor${d.visitors === 1 ? '' : 's'} · ${d.signups} signed up` }))),
+    el('h3', { class: 'dash-h3' }, 'The funnel, as a share of everyone who visited'), bars(v.funnel),
+    el('h3', { class: 'dash-h3' }, 'How far down the landing page they get'), bars(v.sections),
+    el('h3', { class: 'dash-h3' }, 'Which button they pressed'), bars(v.buttons),
+    el('h3', { class: 'dash-h3' }, 'Where they came from, on their first visit'),
+    el('div', { class: 'dash-scroll' }, tableOf(['Source', 'Visitors', 'Signed up', 'Rate'], sourceRows)),
+    refRows.length ? el('div', { class: 'dash-scroll' }, tableOf(['Link tag', 'Visitors', 'Signed up', 'Rate'], refRows)) : el('p', { class: 'dash-empty' }, 'Add ?ref=something to a link you share (taskbook.me/?ref=class) and its visitors show up here on their own.'),
+    el('div', { class: 'dash-cols' },
+      el('div', {}, el('h3', { class: 'dash-h3' }, 'How they signed up'), bars([{ label: 'Google', n: s.google, of: s.google + s.email }, { label: 'Email link', n: s.email, of: s.google + s.email }],
+        (x) => (x.of ? `${x.n} of ${x.of}` : 'none yet')),
+      el('p', { class: 'dash-empty' }, `${s.linksAsked} email link${s.linksAsked === 1 ? '' : 's'} sent · ${s.errors} sign-in error${s.errors === 1 ? '' : 's'} · ${s.returning} sign-in${s.returning === 1 ? '' : 's'} to an existing account on a new browser`)),
+      el('div', {}, el('h3', { class: 'dash-h3' }, 'When they signed up'), bars(s.timing)),
+      ...[['Country', v.audience.country], ['Device', v.audience.device], ['Browser', v.audience.browser]].filter(([, items]) => items.length)
+        .map(([t, items]) => el('div', {}, el('h3', { class: 'dash-h3' }, t), bars(items)))));
+}
+
 /* ------------------------------ the page ------------------------------ */
 function draw() {
   const r = buildReport(rows, { days });
+  const v = buildVisitReport(rows, { days }, r);
   const range = el('div', { class: 'seg' }, ...RANGES.map((d) => el('button', {
     type: 'button', class: d === days ? 'on' : '', 'aria-pressed': String(d === days), onClick: () => { days = d; draw(); },
   }, `${d} days`)));
@@ -123,15 +154,19 @@ function draw() {
       el('p', {}, 'Your own account isn’t counted, so this fills in once someone else opens Taskbook.')));
     return;
   }
-  const a = r.assist;
+  const a = r.assist, g = r.engagement;
   const small = r.active < MIN_ACCOUNTS;
   host.replaceChildren(head,
-    el('ul', { class: 'dash-reads' }, ...r.readouts.map((x) => el('li', { class: `read-${x.level}` }, x.text))),
+    el('ul', { class: 'dash-reads' }, ...[...v.readouts, ...r.readouts].map((x) => el('li', { class: `read-${x.level}` }, x.text))),
+
+    visitSection(v),
 
     section('Do people come back?', 'Accounts that opened Taskbook, by UTC day.',
       tiles(tile('Active in this range', String(r.active)), tile('Active today', String(r.activeToday)), tile('New in this range', String(r.fresh)),
-        rateTile('Back within a week', r.cameBack)),
-      dailyChart(r.daily),
+        rateTile('Back within a week', r.cameBack),
+        tile('Active minutes', g.minutes.toFixed(1), 'per account per day they open it'), tile('Tasks finished', g.done.toFixed(1), 'per account per day they open it'),
+        rateTile('Loads under 1.5 seconds', g.loadFast), rateTile('New accounts that used Assist', r.newAssist)),
+      dailyChart(r.daily.map((d) => ({ day: d.day, n: d.active, text: `${d.active} active · ${d.fresh} new` }))),
       el('details', { class: 'dash-more' }, el('summary', {}, 'As a table'), el('div', { class: 'dash-scroll tall' },
         tableOf(['Day', 'Active', 'New'], [...r.daily].reverse().map((d) => el('tr', {}, el('td', {}, shortDay(d.day)), el('td', { class: 'num' }, String(d.active)), el('td', { class: 'num' }, String(d.fresh))))))),
       el('h3', { class: 'dash-h3' }, 'Returning, by the week they first appeared'), cohortTable(r.cohorts)),
@@ -142,14 +177,16 @@ function draw() {
 
     section('Is Assist earning its place?', 'The pitch, measured: do people use it, keep what it does, and finish what it makes?',
       tiles(rateTile('Accounts using Assist', a.users), rateTile('Changes undone', a.undone, 'lower is better'), rateTile('Assist’s tasks finished', a.tasksDone, 'last 30 days'), rateTile('Assist’s tasks rewritten', a.tasksFixed, 'lower is better'),
-        rateTile('Question cards answered', a.answered), rateTile('Model calls that failed', a.failed), tile('Taskbook model calls', a.sharedPerAccountDay.toFixed(1), 'per account per active day, of 25'), tile('Accounts that hit the limit', String(a.limited))),
+        rateTile('Question cards answered', a.answered), rateTile('Model calls that failed', a.failed), rateTile('Answers in under 4 seconds', g.aiFast), tile('Taskbook model calls', a.sharedPerAccountDay.toFixed(1), 'per account per active day, of 25'), tile('Accounts that hit the limit', String(a.limited))),
       el('h3', { class: 'dash-h3' }, 'Commands, by accounts using each'), bars(a.commandUse, (c) => (c.of ? `${c.n} of ${c.of} · ${c.uses} runs` : 'none yet'))),
 
     section('What should be built, or cut?', 'Accounts that used each at least once in this range.', bars(r.features),
       el('h3', { class: 'dash-h3' }, 'Connected'), bars(r.connections)),
 
     section('Is anything broken?', null, tableOf(['Problem', 'Times', 'Accounts'],
-      r.problems.map((p) => el('tr', {}, el('td', {}, p.label), el('td', { class: 'num' }, String(p.times)), el('td', { class: 'num' }, String(p.accounts)))))),
+      r.problems.map((p) => el('tr', {}, el('td', {}, p.label), el('td', { class: 'num' }, String(p.times)), el('td', { class: 'num' }, String(p.accounts))))),
+      r.connecting.length ? el('h3', { class: 'dash-h3' }, 'Connecting a service, attempts that worked') : null,
+      r.connecting.length ? bars(r.connecting, (c) => `${c.n} of ${c.of} · ${pct(c)}%`) : null),
 
     section('Who is using it?', small ? `With ${r.active} active account${r.active === 1 ? '' : 's'}, treat these as a list of people rather than shares.` : null,
       el('div', { class: 'dash-cols' }, ...[['What they said it’s for', r.audience.uses], ['Device', r.audience.device], ['Browser', r.audience.browser], ['Assistant engine', r.audience.engine], ['Open tasks', r.audience.tasks]]

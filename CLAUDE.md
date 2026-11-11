@@ -308,6 +308,16 @@ counts add up atomically in `bump_metrics`, the snapshot keeps the latest values
 - Without the `METRICS_SALT` secret every route answers 501 and the browser goes quiet for the session, so a fork records nothing.
 - `METRICS_ADMINS` (secret, comma-separated emails) says who can read rows. Those accounts aren't counted: with few users the owner's own testing would swamp everyone else's.
 - `settings.metrics` is the switch (Settings → General); off also deletes that account's rows (`/api/metrics/forget`). Each account is told once, after the first batch lands (`settings.metricsSeen`).
+- **Visitors** (`src/visit.js`, no store imports, so the landing loads it): a browser that hasn't signed up gets a random
+  id in `localStorage['taskbook.visit']` (with its first-visit day, `source` bucket and `?ref=` tag) and its counts go to
+  `POST /api/visit` (no sign-in; its own closed list `VISIT_COUNTS`/`VISIT_SNAPSHOT`, counts capped at 50, other sites'
+  origins and bot user agents refused) under `v.` + HMAC of the id, in the same table. `landing/track.js` counts the
+  view, sections reached, 15 seconds, the hero demo finished (`lp-hero-done` from hero.js) and which button; the gate
+  counts itself; the first signed-in open (`noteSignedIn` from main.js) counts `signup` (new if the account is under 30
+  minutes old) against the visit and sets `taskbook.member`, after which that browser's visits aren't counted. The id is
+  **never sent with an account**: the dashboard's funnel past "Created an account" comes from the accounts made in the
+  same range, and must stay that way. GPC, Do Not Track and the privacy page's "Stop counting this browser"
+  (`taskbook.nocount`) switch visit counting off. Country comes from `request.cf.country`; the IP is never stored.
 - `/metrics` (`metrics.html`, `src/dashboard/`) is a standalone page that reads the rows and adds them up in the browser
   (`report.js`, pure, so a Worker's CPU limit never matters), organised by the decision each number informs. It must never import a store-backed module, for the landing page's reason.
 
@@ -354,7 +364,8 @@ or a sign-in is coming back: new visitors meet the landing page, never the gate 
   everything is drawn finished, so no scene may end on a half-faded state. Demos are `aria-hidden` and
   `inert`.
 - Page copy has no em dashes. `privacy.html` shares `landing.css` (top bar, type, footer), and its claims
-  were checked against the code: change it when the data handling changes, and its date with it.
+  were checked against the code: change it when the data handling changes, and its date with it. It loads
+  `landing/privacy.js` for its own visit count and the "Stop counting this browser" switch.
 - `landing/og.jpg` is the share image: the headline over the hero's finished demo, rendered at 1200×630 from the
   page itself with reduced motion (top bar, eyebrow, lede and buttons hidden). `design/` (the designer's
   handoff) is local only: not committed, and kept out of a manual deploy by `.assetsignore`.

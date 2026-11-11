@@ -4,6 +4,7 @@
    Google's own button (the redirect flow behind it where the button
    can't run) or a one-time link by email. No passwords.
    --------------------------------------------------------------- */
+import { visitCount } from '../visit.js';
 import { el, logoMark } from '../util.js';
 import { renderGoogleButton, signInWithGoogle, signIn } from '../sync.js';
 import { connectGcal } from '../gcal.js';
@@ -21,11 +22,11 @@ function build() {
   const withCalendar = el('input', { type: 'checkbox' });
   const google = el('div', { class: 'gbtn' });
   const viaRedirect = () => el('button', {
-    class: 'btn gate-google', onClick: () => signInWithGoogle().catch((e) => toast(`Google sign-in failed: ${e.message || e}`)),
+    class: 'btn gate-google', onClick: () => { visitCount('gate_google'); signInWithGoogle().catch((e) => { visitCount('gate_error'); toast(`Google sign-in failed: ${e.message || e}`); }); },
   }, 'Continue with Google');
   renderGoogleButton(google, {
     dark: dark(),
-    onSignedIn: () => { if (withCalendar.checked) connectGcal().catch((e) => toast(`Calendar not connected: ${e.message}`)); },
+    onSignedIn: () => { visitCount('gate_google'); if (withCalendar.checked) connectGcal().catch((e) => toast(`Calendar not connected: ${e.message}`)); },
   }).catch(() => google.replaceWith(viaRedirect()));
 
   const email = el('input', { class: 'inp', type: 'email', placeholder: 'you@example.com', autocomplete: 'email', spellcheck: 'false', 'aria-label': 'Email address' });
@@ -34,8 +35,8 @@ function build() {
       const v = email.value.trim();
       if (!v || !email.checkValidity()) { email.focus(); return; }
       send.disabled = true;
-      try { await signIn(v); say(`Link sent to ${v}. Open it in this browser to finish signing in.`); }
-      catch (e) { say(`Couldn’t send the link: ${e.message || e}`, true); }
+      try { await signIn(v); visitCount('gate_email'); say(`Link sent to ${v}. Open it in this browser to finish signing in.`); }
+      catch (e) { visitCount('gate_error'); say(`Couldn’t send the link: ${e.message || e}`, true); }
       finally { send.disabled = false; }
     },
   }, 'Email me a link');
@@ -62,7 +63,7 @@ function say(text, bad = false) {
 
 /** Put the gate up, or update its message if it already is. */
 export function showGate({ note = '', error = '' } = {}) {
-  if (!gate) { gate = build(); document.body.append(gate); enter(gate); }
+  if (!gate) { gate = build(); document.body.append(gate); enter(gate); visitCount('gate_view'); }
   if (error) say(error, true);
   else if (note) say(note);
 }

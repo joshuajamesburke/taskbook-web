@@ -60,8 +60,8 @@ body.dash{overflow:visible;background:var(--canvas);color:var(--ink-1)}
 .dash-scroll.tall{max-height:280px;overflow-y:auto}
 .dash-table{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
 .dash-table th{padding:6px 12px;text-align:left;font-size:12px;font-weight:500;color:var(--ink-3);border-bottom:1px solid var(--line);white-space:nowrap}
-.dash-table td{padding:7px 12px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
-.dash-table td.num{text-align:left}
+.dash-table td{padding:7px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.dash-table td.num{text-align:left;font-variant-numeric:tabular-nums}
 .dash-blank{background:none}
 
 @media (max-width:760px){

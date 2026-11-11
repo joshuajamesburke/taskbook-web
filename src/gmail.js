@@ -10,6 +10,7 @@
    Incoming for a yes; an email can never change anything by itself.
    No new email means no model call, so an idle scan costs nothing.
    --------------------------------------------------------------- */
+import { count } from './metrics.js';
 import { state, save, emit } from './store.js';
 import { supabaseToken, sync } from './sync.js';
 import { addIncoming, dropIncoming } from './incoming.js';
@@ -142,6 +143,7 @@ export function startGmail() {
   const landed = new URLSearchParams(location.search).get('gmail');
   if (landed) {
     history.replaceState(null, '', location.pathname);
+    count(landed === 'connected' ? 'conn_gmail' : 'conn_gmail_fail');
     if (landed === 'connected') { writeMeta({ ...readMeta(), connected: true }); toast('Gmail connected. Taskbook will look through new email for things to do.'); }
     else toast(landed === 'denied' ? 'Gmail wasn’t connected' : 'Connecting Gmail failed');
   }

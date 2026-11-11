@@ -36,7 +36,8 @@
   <div class="lp-short">
     <p><strong>The short version.</strong> Your tasks live in your browser, with a copy in Taskbook’s database so
       your devices agree. Nothing is sold, shared or used for advertising, and there are no third-party
-      trackers. Taskbook counts which of its features get used, never what your tasks say, and you can turn that off.</p>
+      trackers. Taskbook counts which of its features get used and how visitors find it, never what your tasks say, and
+      you can turn that off.</p>
   </div>
 
   <h2>What is stored, and where</h2>
@@ -48,6 +49,7 @@
     <tr><td>Google Calendar and Gmail access, if you connect them</td><td>Supabase, readable only by Taskbook’s server</td></tr>
     <tr><td>Tasks waiting in Incoming, and the ids of emails already read</td><td>With your tasks, in your browser and your account’s copy</td></tr>
     <tr><td>Daily usage counts, unless you turn them off (see below)</td><td>Supabase, under a code rather than your account, for 13 months at most</td></tr>
+    <tr><td>A random id for this browser, if it visited before signing up</td><td>Your browser’s local storage</td></tr>
     <tr><td>API keys and links you paste in (Claude, Gemini, Todoist, Canvas)</td><td>Your browser only. They are never uploaded, even when you’re signed in</td></tr>
   </table>
   <p>You can sign in with Google, or with a one-time link sent to your email address. Either way Taskbook never sees
@@ -134,22 +136,40 @@
     not used to train models. Choose accordingly for sensitive work, or leave the assistant on-device.</p>
 
   <h2>Usage counts</h2>
-  <p>So that what to improve can be decided on evidence, Taskbook counts how much its features get used. For each
-    account it keeps at most one row per day, filed under a code made from your account’s id and a secret only
-    Taskbook’s server holds, so a row can’t be matched to you from the database alone.</p>
+  <p>So that what to improve can be decided on evidence, Taskbook counts how much its features get used and how people
+    find it. Each day gets at most one row per account, and one per browser that hasn’t signed up, filed under a code
+    made with a secret only Taskbook’s server holds, so a row can’t be matched to you from the database alone.</p>
+  <h3>Once you have an account</h3>
   <ul>
-    <li><strong>How many times things happened:</strong> opening Taskbook and its views, switching layouts, adding tasks,
-      dragging them, asking or speaking to Assist or running a command, answering or skipping its questions, undoing
-      what it changed, applying a plan fix, accepting or skipping Incoming items, reaching each step of the guided start and the kinds of use you picked there, and errors.</li>
-    <li><strong>A few general facts:</strong> phone, tablet or computer; which browser; light or dark; which assistant
-      engine; whether each connection is on; roughly how many tasks and projects you have; how many tasks you finished
-      this week; how many of the tasks Assist made lately you finished or changed; and how many notes Assist has.</li>
+    <li><strong>How many times things happened:</strong> opening Taskbook and its views, switching layouts, adding,
+      opening, dragging and finishing tasks, searching and quick add, keyboard shortcuts, undo, asking or speaking to
+      Assist or running a command, answering or skipping its questions, undoing what it changed, applying a plan fix,
+      answering a time check-in, accepting or skipping Incoming items, reaching each step of the guided start and the
+      kinds of use you picked there, connecting a service and whether that worked, signing out, and errors.</li>
+    <li><strong>How long things take, roughly:</strong> the minutes you are actively using it, how long the app took to
+      load and how long Assist took to answer, each as fast, medium or slow.</li>
+    <li><strong>A few general facts:</strong> phone, tablet or computer; which browser; the country your connection
+      comes from (Cloudflare works it out; the address itself is never kept); light or dark; which assistant engine;
+      whether each connection is on; roughly how many tasks and projects you have; how many tasks you finished this
+      week; how many of the tasks Assist made lately you finished or changed; and how many notes Assist has.</li>
   </ul>
-  <p>It never includes the words of a task, project or label, anything you say or send to Assist, anything from your
+  <p><strong>Settings → General → Usage counts</strong> turns this off, which also deletes what has been recorded for
+    your account.</p>
+  <h3>Before you sign up</h3>
+  <p>The landing page, this page and the sign-in screen count visits too, against a random id made for your browser
+    the first time it is counted and kept in it. That id is never attached to an account, even after you sign up: the
+    sign-up is counted against the visit, and from then on this browser’s visits aren’t counted at all. What is counted:
+    each page view, how far down the landing page you scroll, whether you stayed fifteen seconds or watched the demo to
+    the end, which button you pressed, reaching the sign-in screen, and whether you then made an account (with Google
+    or an email link, and how many days after your first visit), plus phone or computer, browser, country, and where
+    your first visit came from: a search engine, social media, a school site, another website, or a tag like ?ref=class
+    on the link you followed. Browsers that send Global Privacy Control or Do Not Track, and known bots, aren’t counted.</p>
+  <p class="lp-nocount"><button type="button" class="lp-btn lp-btn-line" id="nocount">Stop counting this browser</button>
+    <span id="nocount-note"></span></p>
+  <p>None of it includes the words of a task, project or label, anything you say or send to Assist, anything from your
     calendar, Gmail or Canvas beyond whether it is connected, your email address or your IP address. It is a daily
-    total, not a record of when you did what. The marketing page counts nothing. Rows are deleted after 13 months, and
-    only the person running Taskbook can read them. <strong>Settings → General → Usage counts</strong> turns this off,
-    which also deletes what has been recorded for your account.</p>
+    total, not a record of when you did what. Rows are deleted after 13 months, and only the person running Taskbook
+    can read them.</p>
 
   <h2>Voice input</h2>
   <p>If you talk to Assist or speak a task into quick add, your browser’s own speech recognition turns the
@@ -190,5 +210,6 @@
   <a href="mailto:joshjamesburke@gmail.com">Contact</a>
   <span class="lp-legal">© 2026 Taskbook</span>
 </footer>
+<script type="module" src="/src/landing/privacy.js"></script>
 </body>
 </html>

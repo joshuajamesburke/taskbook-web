@@ -2,6 +2,7 @@
    task.js — the task row: checkbox, metadata, drag handle, menu.
    Shared by the list and (in card form) the board.
    --------------------------------------------------------------- */
+import { count } from '../metrics.js';
 import { el, icon, colorOf, fmtDate, fmtDur, fmtTime, today, dayDiff, sortBy, addDays } from '../util.js';
 import {
   state, getTask, getProject, getSection, getLabel, childrenOf, toggleTask, updateTask,
@@ -170,6 +171,7 @@ export function completeTask(id, { advance = false } = {}) {
     const recurring = !!cur.due?.recurring;
     const next = advance && !recurring && state.ui.selectedTask === id ? neighbour(id) : undefined;
     snapshot('complete task');
+    count('task_done');
     flip(() => {
       toggleTask(id);
       if (next !== undefined) state.ui.selectedTask = next;

@@ -12,5 +12,6 @@ import './board.js';
 import './cal.js';
 import './sync.js';
 import './cta.js';
+import './track.js';
 
 start();

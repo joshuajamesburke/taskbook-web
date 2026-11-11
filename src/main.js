@@ -5,6 +5,7 @@ import { $, el, clamp } from './util.js';
 import { rubber, reduced } from './ui/motion.js';
 import { state, load, save, emit, subscribe } from './store.js';
 import { count, startMetrics } from './metrics.js';
+import { deviceInfo, noteSignedIn } from './visit.js';
 import { blank, demo, clearAll } from './seed.js';
 import { renderSidebar } from './ui/sidebar.js';
 import { renderMain } from './ui/views.js';
@@ -104,10 +105,6 @@ function noteView() {
 }
 
 const size = (n) => (n === 0 ? '0' : n < 10 ? '1-9' : n < 50 ? '10-49' : n < 200 ? '50-199' : '200+');
-function browserName() {
-  const ua = navigator.userAgent;
-  return /Edg\//.test(ua) ? 'edge' : /Firefox\//.test(ua) ? 'firefox' : /Chrome\//.test(ua) ? 'chrome' : /Safari\//.test(ua) ? 'safari' : 'other';
-}
 /* General facts that go with each batch. Sizes and yes/no, on the Worker's closed list: what is connected, never
    what came from it. The Assist figures are the honest test of it: do people finish what it makes, or rewrite it? */
 function usageSnapshot() {
@@ -116,8 +113,7 @@ function usageSnapshot() {
   const meta = canvasMeta();
   return {
     engine: provider() || 'device',
-    device: matchMedia('(max-width:600px)').matches ? 'phone' : matchMedia('(pointer:coarse)').matches ? 'tablet' : 'computer',
-    browser: browserName(),
+    ...deviceInfo(),
     theme: state.settings.theme || 'system',
     tasks: size(state.tasks.filter((t) => !t.completed).length),
     projects: size(state.projects.filter((p) => !p.inbox && !p.archived).length),
@@ -149,6 +145,16 @@ function open() {
   render();
   startMetrics(usageSnapshot);
   noteView();
+  // how long until there was something to use; past half a minute it was a sign-in, not the load
+  const loaded = performance.now();
+  if (loaded < 30000) count(loaded < 1500 ? 'load_fast' : loaded < 4000 ? 'load_ok' : 'load_slow');
+  // the end of the visitor funnel: this browser's first sign-in, and whether it made a new account
+  const signedIn = () => {
+    const u = sync.user;
+    if (u) noteSignedIn({ fresh: Date.now() - Date.parse(u.created_at || 0) < 30 * 60e3, provider: u.app_metadata?.provider });
+  };
+  onSyncChange(signedIn);
+  signedIn();
   installShortcuts();
   startTodoist();
   startGcal();

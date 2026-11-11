@@ -3,7 +3,7 @@
    the same blob localStorage does; this browser stays the working
    copy, so the app still runs offline and signed out.
    --------------------------------------------------------------- */
-import { count } from './metrics.js';
+import { count, flushMetrics } from './metrics.js';
 import { el } from './util.js';
 import { state, emit, save, onSave, persisted, applyPersisted, getTask, getProject } from './store.js';
 import { modal, toast } from './ui/shell.js';
@@ -253,6 +253,8 @@ export async function supabaseToken() {
 }
 
 export async function signOut() {
+  count('signout');
+  await flushMetrics();
   if (pushTimer) await push();
   const sb = await connect();
   writeMeta({});

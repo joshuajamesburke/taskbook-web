@@ -18,6 +18,7 @@
    Canvas: a moved due date moves it (unless the user moved it first),
    and a submission completes it.
    --------------------------------------------------------------- */
+import { count } from './metrics.js';
 import { ymd, pad, today, addDays } from './util.js';
 import { state, save, emit, toggleTask } from './store.js';
 import { supabaseToken, sync } from './sync.js';
@@ -266,8 +267,8 @@ export async function connectCanvas({ feed = '', base = '', token = '' }) {
     next.token = token.trim(); delete next.planner;
   }
   writeMeta(next);
-  try { return await syncCanvas({ manual: true }); }
-  catch (e) { writeMeta(prev); setStatus(prev.feed || prev.token ? 'idle' : 'off'); throw e; }
+  try { const r = await syncCanvas({ manual: true }); count('conn_canvas'); return r; }
+  catch (e) { count('conn_canvas_fail'); writeMeta(prev); setStatus(prev.feed || prev.token ? 'idle' : 'off'); throw e; }
 }
 
 export function disconnectCanvas() {

@@ -6,6 +6,7 @@
    Browser-only OAuth: an access token lasts an hour and can't be
    renewed without a click, so an expired session asks for one.
    --------------------------------------------------------------- */
+import { count } from './metrics.js';
 import { ymd, pad, parseYmd, hhmmToMin, minToHhmm } from './util.js';
 import { state, save, emit, onSave, getTask, getProject } from './store.js';
 import { toast } from './ui/shell.js';
@@ -110,7 +111,8 @@ export async function connectGcal({ prompt = '' } = {}) {
       error_callback: (e) => reject(new Error(e.type === 'popup_closed' ? 'the Google window was closed' : e.message || e.type || 'sign-in failed')),
     }).requestAccessToken({ prompt });
   });
-  if (!oauth.hasGrantedAllScopes(res, ...SCOPES)) throw new Error('both calendar permissions are needed — tick them on the Google screen');
+  if (!oauth.hasGrantedAllScopes(res, ...SCOPES)) { count('conn_gcal_fail'); throw new Error('both calendar permissions are needed — tick them on the Google screen'); }
+  count('conn_gcal');
   patchMeta({ connected: true, token: res.access_token, expiresAt: Date.now() + (Number(res.expires_in) - 60) * 1000 });
   expiredToastShown = false;
   setStatus('idle');
@@ -502,7 +504,8 @@ export async function adoptGoogleGrant(refreshToken) {
     }[r.reason] || 'Signed in, but the calendar was not connected.', { ms: 14000 });
     return;
   }
-  if (!r.ok) { toast(`Calendar not connected: ${r.data.error || 'Google refused the grant'}`, { ms: 12000 }); return; }
+  if (!r.ok) { count('conn_gcal_fail'); toast(`Calendar not connected: ${r.data.error || 'Google refused the grant'}`, { ms: 12000 }); return; }
+  if (!meta.connected) count('conn_gcal');
   patchMeta({ connected: true, server: true, adopted: fingerprint(refreshToken) });
   expiredToastShown = false;
   setStatus('idle');
@@ -528,6 +531,7 @@ export function startGcal() {
   const landed = new URLSearchParams(location.search).get('gcal');
   if (landed) {
     history.replaceState(null, '', location.pathname);
+    count(landed === 'connected' ? 'conn_gcal' : 'conn_gcal_fail');
     if (landed === 'connected') { patchMeta({ connected: true, server: true }); toast('Connected to Google Calendar'); }
     else toast(landed === 'denied' ? 'Google Calendar was not connected' : 'Connecting to Google Calendar failed');
   }

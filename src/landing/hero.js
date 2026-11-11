@@ -19,6 +19,7 @@
    --------------------------------------------------------------- */
 import { el, fmtDate, fmtTime, fmtDur, minToHhmm, addDays, startOfWeek, today } from '../util.js';
 import { scene, onResize, seg, ease, lerp, fix, settle } from './engine.js';
+import { reduced } from '../ui/motion.js';
 import {
   topbar, cursor, weekGrid, calToolbar, assistPanel, userMsg, botMsg, changeCard, actionCard, questionCard,
   drawnField, drawSlashMenu, commandChip, COMMANDS,
@@ -182,6 +183,8 @@ const pressing = (node, t, at) => node?.classList.toggle('lp-press', t >= at - 0
 let shownCard = '', shownHeads = null, menuQ = '';
 scene(hero, (p) => {
   const t = p * DUR;
+  // watched to the end (track.js counts it); drawn finished for reduced motion, which isn't watching
+  if (p >= 1 && !reduced()) hero.dispatchEvent(new Event('lp-hero-done'));
 
   /* the question card: asking, one picked and on to the next, both picked, then answered */
   const answered = t >= T.cont;

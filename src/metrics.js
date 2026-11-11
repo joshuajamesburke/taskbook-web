@@ -19,6 +19,7 @@ const EVERY_MS = 60000;
 
 let pending = {}, timer = 0, sending = false, quiet = false, started = false;
 let token = null;           // the last one seen: a page being closed has no time to ask for it
+let lastInput = 0;
 let measure = () => ({});
 
 const on = () => state.settings.metrics !== false && !quiet;
@@ -82,10 +83,18 @@ export function startMetrics(snapshot) {
   // how many, never what: an error's text can quote a task
   addEventListener('error', () => count('err_js'));
   addEventListener('unhandledrejection', () => count('err_js'));
+  // a minute counts as active when the page was in front of them and they pressed or typed something in it
+  const touched = () => { lastInput = Date.now(); };
+  addEventListener('pointerdown', touched, { capture: true, passive: true });
+  addEventListener('keydown', touched, { capture: true, passive: true });
+  setInterval(() => { if (!document.hidden && Date.now() - lastInput < 60000) count('active_min'); }, 60000);
   count('open');
   clearTimeout(timer); timer = 0;
   schedule(FIRST_MS);
 }
+
+/** Send what is waiting now, before something takes the session away (signing out). */
+export const flushMetrics = () => flush();
 
 /** The switch in Settings. Off stops the counting and deletes what has been recorded for this account. */
 export async function setMetrics(enabled) {

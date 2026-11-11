@@ -6,7 +6,9 @@
 
    Dates are UTC day numbers, as the rows are. A rate carries its
    count ({n, of}), because with few accounts "60%" hides that it is
-   three people.
+   three people. Rows whose code starts "v." are visitors who haven't
+   signed up (visit.js); buildVisitReport reads those, buildReport the
+   accounts, and the two are never joined person to person.
    --------------------------------------------------------------- */
 const dayN = (d) => Date.parse(`${d}T00:00:00Z`) / 864e5;
 const dayS = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
@@ -22,15 +24,19 @@ const FEATURES = [
   [['view_today'], 'Today'], [['view_upcoming'], 'Upcoming'], [['view_inbox'], 'Inbox'], [['view_project'], 'Projects'],
   [['view_planner'], 'Planner'], [['view_stats'], 'Insights'], [['view_completed'], 'Completed'], [['view_filter'], 'Saved filters'],
   [['view_label'], 'Labels'], [['view_incoming'], 'Incoming'], [['layout_board'], 'Switched to board'], [['layout_calendar'], 'Switched to calendar'],
-  [['fix_applied'], 'One-click plan fixes'],
+  [['fix_applied'], 'One-click plan fixes'], [['quickadd_open'], 'Quick add'], [['cmdk_open'], 'Search (⌘K)'],
+  [['shortcut'], 'Keyboard shortcuts'], [['undo'], 'Undo'], [['detail_open'], 'Opening a task'], [['checkin_answered'], 'Time check-ins'],
 ];
+const isVisit = (r) => r.pid.startsWith('v.');
+const SERVICES = [['gcal', 'Google Calendar'], ['canvas', 'Canvas'], ['gmail', 'Gmail'], ['todoist', 'Todoist']];
 /* Below this a percentage is mostly noise, so the readouts say so rather than reach for a conclusion. */
 export const MIN_ACCOUNTS = 5;
 
 export const pct = (r) => (r && r.of ? Math.round((r.n / r.of) * 100) : null);
 const rate = (n, of) => ({ n, of });
 
-export function buildReport(rows, { days = 30, today = new Date().toISOString().slice(0, 10) } = {}) {
+export function buildReport(allRows, { days = 30, today = new Date().toISOString().slice(0, 10) } = {}) {
+  const rows = allRows.filter((r) => !isVisit(r));
   const end = dayN(today), from = end - days + 1;
   const first = new Map(), seen = new Map();
   for (const r of rows) {
@@ -97,6 +103,8 @@ export function buildReport(rows, { days = 30, today = new Date().toISOString().
   // what a new account did on its first day
   const newcomers = [...first.entries()].filter(([, n]) => n >= from && n <= end).map(([pid, n]) => seen.get(pid).get(n));
   const firstDay = (keys) => newcomers.filter((r) => keys.some((k) => r.counts?.[k] > 0)).length;
+  const newPids = [...first.entries()].filter(([, n]) => n >= from && n <= end).map(([pid]) => pid);
+  const newAssist = newPids.filter((pid) => { const a = accounts.get(pid); return a && ['ask', ...CMD_KEYS].some((k) => a.counts[k] > 0); }).length;
 
   const funnelBase = users(['ob_start']);
   const funnel = FUNNEL.map(([k, label]) => ({ label, n: users([k]), of: funnelBase }));
@@ -135,13 +143,23 @@ export function buildReport(rows, { days = 30, today = new Date().toISOString().
 
   const problems = [
     ['Page errors', 'err_js'], ['Sync failures', 'err_sync'], ['Model calls that failed', 'ai_fail'], ['Assist answers that failed', 'ask_error'], ['Commands that failed', 'cmd_error'],
+    ['Slow loads, over 4 seconds', 'load_slow'], ['Slow Assist answers, over 10 seconds', 'ai_slow'],
+    ...SERVICES.map(([k, label]) => [`${label} failed to connect`, `conn_${k}_fail`]),
   ].map(([label, k]) => ({ label, times: total(k), accounts: users([k]) }));
+  const speed = (keys) => { const all = keys.reduce((s, k) => s + total(k), 0); return rate(total(keys[0]), all); };
+  const connecting = SERVICES.map(([k, label]) => ({ label, n: total(`conn_${k}`), of: total(`conn_${k}`) + total(`conn_${k}_fail`) })).filter((c) => c.of);
 
   const report = {
     days, active, fresh, activeToday: daily[daily.length - 1]?.active || 0, daily,
     cameBack: rate(cameBack, cameBackOf),
     firstDay: { task: rate(firstDay(['add_manual', 'add_ai', 'in_accept']), newcomers.length), assist: rate(firstDay(['ask', ...CMD_KEYS]), newcomers.length) },
-    cohorts, funnel, skipped: users(['ob_skip']), assist, features, connections, audience, problems,
+    cohorts, funnel, skipped: users(['ob_skip']), assist, features, connections, audience, problems, connecting,
+    newAssist: rate(newAssist, newPids.length),
+    engagement: {
+      minutes: accountDays ? total('active_min') / accountDays : 0,
+      done: accountDays ? total('task_done') / accountDays : 0,
+      loadFast: speed(['load_fast', 'load_ok', 'load_slow']), aiFast: speed(['ai_fast', 'ai_ok', 'ai_slow']),
+    },
   };
   report.readouts = readouts(report);
   return report;
@@ -173,5 +191,110 @@ function readouts(r) {
   const broken = r.problems.filter((p) => p.accounts / r.active >= 0.2);
   for (const p of broken) say('watch', `${p.label} reached ${p.accounts} of ${r.active} accounts.`);
   if (!out.length) say('good', 'Nothing in this range needs a decision yet.');
+  return out;
+}
+
+/* ------------------------------ the way in ------------------------------ */
+const CTA = ['lp_cta_top', 'lp_signin_top', 'lp_cta_hero', 'lp_cta_end'];
+const SECTIONS = [['lp_sec_assist', 'Assist'], ['lp_sec_undo', 'Undo'], ['lp_sec_quick_add', 'Quick add'], ['lp_sec_views', 'List'],
+  ['lp_sec_board', 'Board'], ['lp_sec_calendar', 'Calendar'], ['lp_sec_sync', 'Sync'], ['lp_sec_features', 'Features'],
+  ['lp_sec_privacy', 'Privacy'], ['lp_sec_faq', 'Questions'], ['lp_sec_start', 'The end of the page']];
+const SOURCE_PHRASE = { direct: 'direct visits', search: 'search engines', social: 'social media', school: 'school sites', link: 'other websites' };
+const SOURCES = { direct: 'Typed it in, or a link with no referrer', search: 'A search engine', social: 'Social media', school: 'A school site (Canvas, Classroom…)', link: 'Another website' };
+
+/** Visitors who hadn't signed up yet: how far they got, where they came from, and how many made an account. `acct`
+    is buildReport's answer for the same range, which carries on the funnel once they have an account. */
+export function buildVisitReport(allRows, { days = 30, today = new Date().toISOString().slice(0, 10) } = {}, acct = null) {
+  const end = dayN(today), from = end - days + 1;
+  const byVid = new Map();
+  for (const r of allRows) {
+    if (!isVisit(r)) continue;
+    const n = dayN(r.day);
+    if (n < from || n > end) continue;
+    const a = byVid.get(r.pid) || { counts: {}, snapshot: {}, last: -Infinity, days: new Set() };
+    a.days.add(n);
+    for (const [k, v] of Object.entries(r.counts || {})) a.counts[k] = (a.counts[k] || 0) + v;
+    if (n > a.last) { a.last = n; a.snapshot = { ...a.snapshot, ...r.snapshot }; }
+    byVid.set(r.pid, a);
+  }
+  const list = [...byVid.values()];
+  const visitors = list.length;
+  const has = (keys, among = list) => among.filter((a) => keys.some((k) => a.counts[k] > 0)).length;
+  const total = (k) => list.reduce((s, a) => s + (a.counts[k] || 0), 0);
+  const viewers = has(['lp_view']);
+  const signups = has(['signup']);
+
+  const daily = [];
+  for (let n = from; n <= end; n++) {
+    let on = 0, joined = 0;
+    for (const r of allRows) if (isVisit(r) && dayN(r.day) === n) { on++; if (r.counts?.signup) joined++; }
+    daily.push({ day: dayS(n), visitors: on, signups: joined });
+  }
+
+  const funnel = [
+    { label: 'Visited', n: visitors },
+    { label: 'Saw the landing page', n: viewers },
+    { label: 'Stayed 15 seconds', n: has(['lp_engaged']) },
+    { label: 'Pressed Get started or Sign in', n: has(CTA) },
+    { label: 'Reached the sign-in screen', n: has(['gate_view']) },
+    { label: 'Created an account', n: signups },
+  ].map((s) => ({ ...s, of: visitors }));
+  if (acct) funnel.push({ label: 'Used Assist (new accounts)', n: acct.newAssist.n, of: visitors, accounts: true });
+
+  const group = (key, labels) => {
+    const m = new Map();
+    for (const a of list) {
+      const k = a.snapshot[key];
+      if (!k) continue;
+      const g = m.get(k) || { visitors: 0, signups: 0 };
+      g.visitors++; if (a.counts.signup > 0) g.signups++;
+      m.set(k, g);
+    }
+    return [...m.entries()].map(([k, g]) => ({ key: k, label: labels ? labels[k] || k : k, ...g })).sort((a, b) => b.visitors - a.visitors);
+  };
+  const share = (key, labels) => group(key, labels).map((g) => ({ label: g.label, n: g.visitors, of: visitors }));
+  const viewing = list.filter((a) => a.counts.lp_view > 0);
+
+  const report = {
+    days, visitors, viewers, signups, pageviews: total('lp_view'), daily,
+    returning: rate(list.filter((a) => a.days.size > 1 && !(a.counts.signup > 0)).length, visitors),
+    converted: rate(signups, visitors),
+    funnel,
+    sections: SECTIONS.map(([k, label]) => ({ label, n: has([k], viewing), of: viewers })),
+    demo: rate(has(['lp_hero_done'], viewing), viewers),
+    buttons: [['lp_cta_hero', 'Get started, under the headline'], ['lp_watch', 'Watch it plan a week'], ['lp_cta_top', 'Get started, top bar'],
+      ['lp_signin_top', 'Sign in, top bar'], ['lp_cta_end', 'Get started, end of the page']].map(([k, label]) => ({ label, n: has([k], viewing), of: viewers })),
+    sources: group('source', SOURCES), refs: group('ref').slice(0, 12),
+    signup: {
+      google: total('signup_google'), email: total('signup_email'), returning: total('signin_returning'),
+      linksAsked: total('gate_email'), errors: total('gate_error'),
+      timing: [['signup_day0', 'The day they first visited'], ['signup_week', 'Within a week'], ['signup_later', 'Later than that']].map(([k, label]) => ({ label, n: total(k), of: signups })),
+    },
+    audience: {
+      device: share('device', { computer: 'Computer', phone: 'Phone', tablet: 'Tablet' }),
+      browser: share('browser', { chrome: 'Chrome', safari: 'Safari', edge: 'Edge', firefox: 'Firefox', other: 'Other' }),
+      country: share('country').slice(0, 8),
+    },
+  };
+  report.readouts = visitReadouts(report);
+  return report;
+}
+
+function visitReadouts(v) {
+  if (v.visitors < MIN_ACCOUNTS) return v.visitors ? [{ level: 'note', text: `${v.visitors} visitor${v.visitors === 1 ? '' : 's'} so far: too few for the funnel to mean much yet.` }] : [];
+  const out = [];
+  out.push({ level: pct(v.converted) < 10 ? 'watch' : 'good', text: `${v.signups} of ${v.visitors} visitors created an account (${pct(v.converted)}%).` });
+  // only the steps the same visitors took: the last is the new accounts', a different group
+  const steps = v.funnel.filter((x) => !x.accounts);
+  let worst = null;
+  for (let i = 2; i < steps.length; i++) {
+    const prev = steps[i - 1].n, lost = prev - steps[i].n;
+    if (prev >= MIN_ACCOUNTS && (!worst || lost / prev > worst.share)) worst = { share: lost / prev, label: steps[i].label, kept: steps[i].n, prev };
+  }
+  if (worst?.share >= 0.4) out.push({ level: 'watch', text: `The biggest drop on the way in is before “${worst.label}”: ${worst.kept} of ${worst.prev} carry on.` });
+  const half = v.sections.find((s) => s.of >= MIN_ACCOUNTS && s.n / s.of < 0.5);
+  if (half) out.push({ level: 'note', text: `Fewer than half of visitors scroll as far as the ${half.label} section.` });
+  const best = v.sources.filter((s) => s.visitors >= MIN_ACCOUNTS).sort((a, b) => b.signups / b.visitors - a.signups / a.visitors)[0];
+  if (best?.signups) out.push({ level: 'good', text: `Visitors from ${SOURCE_PHRASE[best.key] || best.label} sign up most often: ${best.signups} of ${best.visitors}.` });
   return out;
 }

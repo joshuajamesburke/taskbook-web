@@ -1,6 +1,7 @@
 /* ---------------------------------------------------------------
    shortcuts.js — global keyboard handling.
    --------------------------------------------------------------- */
+import { count } from '../metrics.js';
 import { el, icon, today, addDays } from '../util.js';
 import { state, getTask, updateTask, snapshot, emit, flush, undo } from '../store.js';
 import { completeTask, removeTask } from './task.js';
@@ -52,6 +53,7 @@ export function installShortcuts() {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !typing) {
       e.preventDefault();
       const label = flip(() => { const l = undo(); flush(); return l; });
+      if (label) count('undo');
       toast(label ? `Undid: ${label}` : 'Nothing to undo');
       return;
     }
@@ -104,6 +106,9 @@ export function installShortcuts() {
       case 'Backspace': case 'Delete': e.preventDefault(); removeTask(sel.id, { advance: true }); toastUndo('Deleted'); return;
     }
   });
+  // A shortcut that did something. Fields and menus handle their own keys with focus on them, so only presses with
+  // nothing focused are counted, which is what a shortcut is.
+  document.addEventListener('keydown', (e) => { if (e.defaultPrevented && e.target === document.body) count('shortcut'); });
 }
 
 function setChord(c) { chord = c; clearTimeout(chordTimer); chordTimer = setTimeout(() => { chord = null; }, 1400); }

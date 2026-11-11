@@ -44,10 +44,13 @@ export async function askJSON(opts) {
   const mem = memoryText();
   if (mem) opts = { ...opts, prompt: `${mem}\n\n${opts.prompt}` };
   count(`ai_${p}`);
+  const t0 = Date.now();
   try {
     const ask = { shared: askShared, gemini: askGemini, claude: askClaude }[p];
     let out = extractJSON(await ask(opts));
     if (state.settings.thinkMore && opts.check !== false && worthChecking(out)) out = await secondLook(ask, opts, out);
+    const took = Date.now() - t0;
+    count(took < 4000 ? 'ai_fast' : took < 10000 ? 'ai_ok' : 'ai_slow');
     llmStatus.lastError = null; llmStatus.at = Date.now(); llmStatus.provider = p;
     return out;
   } catch (e) {

@@ -354,6 +354,18 @@ const METRIC_COUNTS = new Set([
   'ob_start', 'ob_step_2', 'ob_step_3', 'ob_step_4', 'ob_step_5', 'ob_dump', 'ob_local', 'ob_planned', 'ob_done', 'ob_skip',
   'ob_use_school', 'ob_use_work', 'ob_use_side', 'ob_use_life',
   'err_js', 'err_sync',
+  'task_done', 'active_min', 'detail_open', 'cmdk_open', 'quickadd_open', 'shortcut', 'undo', 'signout', 'checkin_answered',
+  'load_fast', 'load_ok', 'load_slow', 'ai_fast', 'ai_ok', 'ai_slow',
+  'conn_gcal', 'conn_gcal_fail', 'conn_canvas', 'conn_canvas_fail', 'conn_todoist', 'conn_todoist_fail', 'conn_gmail', 'conn_gmail_fail',
+]);
+/* The way in (src/visit.js): browsers that haven't signed up, under a random id of their own that is never joined to
+   an account. No sign-in to check, so the list is the whole defence: bounded counts of these names only. */
+const VISIT_COUNTS = new Set([
+  'lp_view', 'lp_engaged', 'lp_hero_done', 'lp_watch', 'lp_cta_top', 'lp_signin_top', 'lp_cta_hero', 'lp_cta_end',
+  'lp_sec_assist', 'lp_sec_undo', 'lp_sec_quick_add', 'lp_sec_views', 'lp_sec_board', 'lp_sec_calendar', 'lp_sec_sync',
+  'lp_sec_features', 'lp_sec_privacy', 'lp_sec_faq', 'lp_sec_start', 'privacy_view',
+  'gate_view', 'gate_google', 'gate_email', 'gate_error',
+  'signup', 'signup_google', 'signup_email', 'signup_day0', 'signup_week', 'signup_later', 'signin_returning',
 ]);
 const oneOf = (...allowed) => (v) => allowed.includes(v);
 const flag = (v) => v === true || v === false;
@@ -368,14 +380,28 @@ const METRIC_SNAPSHOT = {
   gcal: flag, todoist: flag, canvas: flag, gmail: flag,
   done_7: upTo5000, ai_made_30: upTo5000, ai_done_30: upTo5000, ai_fixed_30: upTo5000, notes: upTo5000,
 };
+const VISIT_SNAPSHOT = {
+  device: METRIC_SNAPSHOT.device, browser: METRIC_SNAPSHOT.browser,
+  source: oneOf('direct', 'search', 'social', 'school', 'link'),
+  ref: (v) => typeof v === 'string' && /^[a-z0-9][a-z0-9-]{0,23}$/.test(v),
+};
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|prerender|curl|wget|python|httpclient/i;
 const METRIC_ROWS_PAGE = 1000;
 
-function cleanMetrics(body) {
+function cleanMetrics(body, names = METRIC_COUNTS, facts = METRIC_SNAPSHOT, cap = 5000) {
   const counts = {}, snapshot = {};
-  for (const [k, v] of Object.entries(body?.counts || {})) if (METRIC_COUNTS.has(k) && Number.isInteger(v) && v > 0) counts[k] = Math.min(v, 5000);
-  for (const [k, v] of Object.entries(body?.snapshot || {})) if (METRIC_SNAPSHOT[k]?.(v)) snapshot[k] = v;
+  for (const [k, v] of Object.entries(body?.counts || {})) if (names.has(k) && Number.isInteger(v) && v > 0) counts[k] = Math.min(v, cap);
+  for (const [k, v] of Object.entries(body?.snapshot || {})) if (facts[k]?.(v)) snapshot[k] = v;
   return { counts, snapshot };
 }
+/** The country a request comes from, as Cloudflare works it out. The address itself is never kept. */
+const countryOf = (request) => (/^[A-Z]{2}$/.test(request.cf?.country || '') && request.cf.country !== 'T1' ? request.cf.country : null);
+const bumpRow = (env, pid, counts, snapshot) => fetch(`${env.SUPABASE_URL}/rest/v1/rpc/bump_metrics`, {
+  method: 'POST',
+  headers: restHeaders(env),
+  body: JSON.stringify({ p_pid: pid, p_day: new Date().toISOString().slice(0, 10), p_counts: counts, p_snapshot: snapshot }),
+});
 /** The code a row is filed under: stable for an account, and no use without the secret. */
 const metricsId = async (env, user) => b64url(await hmac(env.METRICS_SALT, user.id));
 /** Whoever runs Taskbook, by email (METRICS_ADMINS, comma-separated). Their own use isn't counted: while there are few accounts it would swamp everyone else's. */
@@ -389,11 +415,28 @@ async function recordMetrics(request, env) {
   if (metricsOwner(env, user)) return json({ ok: true, owner: true });
   const { counts, snapshot } = cleanMetrics(await request.json().catch(() => ({})));
   if (!Object.keys(counts).length && !Object.keys(snapshot).length) return json({ ok: true });
-  const res = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/bump_metrics`, {
-    method: 'POST',
-    headers: restHeaders(env),
-    body: JSON.stringify({ p_pid: await metricsId(env, user), p_day: new Date().toISOString().slice(0, 10), p_counts: counts, p_snapshot: snapshot }),
-  });
+  const country = countryOf(request);
+  if (country) snapshot.country = country;
+  const res = await bumpRow(env, await metricsId(env, user), counts, snapshot);
+  if (!res.ok) return json({ error: `could not record that (${res.status})` }, 502);
+  return json({ ok: true });
+}
+
+/* A visit's row is filed under "v." and a code made from its random id, so it can't collide with an account's (whose
+   codes have no dot) and can't be turned back into the id. Anyone can call this, so it refuses other sites' pages and
+   known bots, and caps every count low: the worst a caller can do is add noise, never read or reach a row. */
+async function recordVisit(request, env, url) {
+  if (!metricsReady(env)) return json({ error: 'metrics are not configured' }, 501);
+  const origin = request.headers.get('origin');
+  if ((origin && origin !== url.origin) || request.headers.get('sec-fetch-site') === 'cross-site') return json({ error: 'not from this site' }, 403);
+  if (BOT.test(request.headers.get('user-agent') || '')) return json({ ok: true, bot: true });
+  const body = await request.json().catch(() => ({}));
+  if (!UUID.test(String(body?.vid || ''))) return json({ error: 'no visit id' }, 400);
+  const { counts, snapshot } = cleanMetrics(body, VISIT_COUNTS, VISIT_SNAPSHOT, 50);
+  if (!Object.keys(counts).length) return json({ ok: true });
+  const country = countryOf(request);
+  if (country) snapshot.country = country;
+  const res = await bumpRow(env, `v.${b64url(await hmac(env.METRICS_SALT, `visit:${body.vid}`))}`, counts, snapshot);
   if (!res.ok) return json({ error: `could not record that (${res.status})` }, 502);
   return json({ ok: true });
 }
@@ -451,6 +494,7 @@ export default {
       if (url.pathname === '/api/metrics' && request.method === 'POST') return await recordMetrics(request, env);
       if (url.pathname === '/api/metrics/forget' && request.method === 'POST') return await forgetMetrics(request, env);
       if (url.pathname === '/api/metrics/rows' && request.method === 'GET') return await metricRows(request, env, url);
+      if (url.pathname === '/api/visit' && request.method === 'POST') return await recordVisit(request, env, url);
     } catch (e) {
       return json({ error: e.message || 'server error' }, 500);
     }

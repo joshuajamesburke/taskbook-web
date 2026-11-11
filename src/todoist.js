@@ -4,6 +4,7 @@
    fingerprint of what Todoist last received, and only the difference
    is sent, batched through the v1 Sync endpoint.
    --------------------------------------------------------------- */
+import { count } from './metrics.js';
 import { ymd, pad } from './util.js';
 import {
   state, save, emit, onSave, getTask, getProject, getSection, ancestorsOf,
@@ -451,9 +452,13 @@ export async function flushTodoist() {
 
 /* ---------------- public ---------------- */
 export async function connectTodoist(token) {
-  const res = await readResources(token, ['user']);
+  let res;
+  try {
+    res = await readResources(token, ['user']);
+    if (!res.user?.id) throw new Error('Todoist did not return an account for that token');
+  } catch (e) { count('conn_todoist_fail'); throw e; }
   const user = res.user;
-  if (!user?.id) throw new Error('Todoist did not return an account for that token');
+  count('conn_todoist');
   // Links from a different Todoist account point at tasks this one can't see.
   if (state.settings.todoistUser && state.settings.todoistUser !== user.id) {
     for (const x of [...state.tasks, ...state.projects, ...state.sections]) delete x.todoist;

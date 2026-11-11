@@ -1,6 +1,7 @@
 /* ---------------------------------------------------------------
    cmdk.js — command palette (⌘K) and the quick-add modal (Q).
    --------------------------------------------------------------- */
+import { count } from '../metrics.js';
 import { el, clear, icon, colorOf, fuzzy, sortBy, fmtDate, today } from '../util.js';
 import { state, getProject, inbox, save, emit } from '../store.js';
 import { composer } from './composer.js';
@@ -12,6 +13,7 @@ import { projectModal, filterModal } from './sidebar.js';
 
 /* ---------------------------- quick add ---------------------------- */
 export function openQuickAdd(ctx = {}) {
+  count('quickadd_open');
   const opener = document.activeElement;
   const ov = el('div', { class: 'overlay' });
   const box = el('div', { class: 'cmdk quickadd', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Quick add task' });
@@ -33,6 +35,7 @@ export function openQuickAdd(ctx = {}) {
 
 /* -------------------------- command palette -------------------------- */
 export function openCmdK(initial = '') {
+  count('cmdk_open');
   const opener = document.activeElement;
   const ov = el('div', { class: 'overlay' });
   const box = el('div', { class: 'cmdk', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Command palette' });

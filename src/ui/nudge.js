@@ -10,6 +10,7 @@
    three ignored in a row pause it for a week. Those counts are kept
    per device, in localStorage.
    --------------------------------------------------------------- */
+import { count } from '../metrics.js';
 import { $, el, icon, fmtDur } from '../util.js';
 import { state, getTask, updateTask } from '../store.js';
 import { leave } from './motion.js';
@@ -58,6 +59,7 @@ export function maybeAskActual(id) {
     answered = true;
     write({ ...read(), misses: 0 });
     updateTask(t.id, { actual: mins });
+    count('checkin_answered');
     close();
     toast(mins === t.duration ? 'Right on the estimate. Noted.' : `Noted: ${fmtDur(mins)}. Assist will size estimates closer to that.`);
   };

@@ -1,6 +1,7 @@
 /* ---------------------------------------------------------------
    shell.js — UI primitives: menus, modals, toasts, pickers.
    --------------------------------------------------------------- */
+import { count } from '../metrics.js';
 import { el, $, icon, clamp, COLORS, colorOf, esc } from '../util.js';
 import { undo, canUndo, flush } from '../store.js';
 import { enter, leave, flip } from './motion.js';
@@ -29,7 +30,7 @@ export function toast(message, { action, actionLabel, ms = 4200 } = {}) {
 export function toastUndo(message) {
   if (!canUndo()) return toast(message);
   return toast(message, {
-    action: () => { const l = flip(() => { const r = undo(); flush(); return r; }); toast(l ? `Reverted: ${l}` : 'Reverted'); },
+    action: () => { const l = flip(() => { const r = undo(); flush(); return r; }); if (l) count('undo'); toast(l ? `Reverted: ${l}` : 'Reverted'); },
     actionLabel: 'Undo',
   });
 }

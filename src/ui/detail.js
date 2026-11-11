@@ -1,6 +1,7 @@
 /* ---------------------------------------------------------------
    detail.js — right-hand task detail panel.
    --------------------------------------------------------------- */
+import { count } from '../metrics.js';
 import { el, $, clear, icon, colorOf, fmtDate, fmtDur, fmtTime, relTime, sortBy, uid, keep } from '../util.js';
 import {
   state, getTask, getProject, getSection, getLabel, childrenOf, updateTask,
@@ -14,6 +15,7 @@ import { taskMenu, completeTask, isPending, sourceLink } from './task.js';
 import { enter, leave } from './motion.js';
 
 export function openDetail(id, opts = {}) {
+  if (state.ui.selectedTask !== id) count('detail_open');
   state.ui.selectedTask = id;
   state.ui.detailOpts = opts;
   emit();
