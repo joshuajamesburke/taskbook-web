@@ -405,6 +405,21 @@ or a sign-in is coming back: new visitors meet the landing page, never the gate 
   page itself with reduced motion (top bar, eyebrow, lede and buttons hidden). `design/` (the designer's
   handoff) is local only: not committed, and kept out of a manual deploy by `.assetsignore`.
 
+## The Mac app
+
+`../Taskbook_mac` is a native SwiftUI app on the same account: it signs in to the same Supabase project (PKCE,
+returning to `taskbook://auth`, which must stay in Supabase's Redirect URLs), reads and writes the same
+`taskbooks.data` blob by the same sync rules, stores Assist threads in the same message shape, and calls
+`/api/ai`. It keeps the blob as a JSON tree, so fields it doesn't model survive its saves. Three things here are
+copied there and have to be carried over when they change:
+
+- `SYSTEM` and `SCHEMA` in `ai/chat.js` → its `Prompts.swift` (generated; the script is in its `CLAUDE.md`).
+- `nlp.js` and `recur.js` → its Swift ports, checked against fixtures made by running these files
+  (`node Tests/Fixtures/generate.mjs ../Taskbook_web` there, then its tests).
+- The shape of a task, a project, a section, a thread message and an action, and the rules in `sync.js`
+  and `chat.js` (`sanitize`, `needsApproval`, `applyActions`). Changing what a field means, rather than adding
+  one, breaks the Mac app's reading of every account.
+
 ## UI conventions
 
 The look follows the v4 design handoff: warm "paper" in light, warm "night paper" in dark, lime as the
