@@ -1,0 +1,421 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Code coverage report for src/ai/memory.js</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../prettify.css" />
+    <link rel="stylesheet" href="../../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../../favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        <h1><a href="../../index.html">All files</a> / <a href="index.html">src/ai</a> memory.js</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">70.53% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>79/112</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">48.78% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>20/41</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">72.72% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>8/11</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">70.53% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>79/112</span>
+            </div>
+        
+            
+        </div>
+        <p class="quiet">
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
+        </p>
+        <template id="filterTemplate">
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
+        </template>
+    </div>
+    <div class='status-line medium'></div>
+    <pre><table class="coverage">
+<tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
+<a name='L2'></a><a href='#L2'>2</a>
+<a name='L3'></a><a href='#L3'>3</a>
+<a name='L4'></a><a href='#L4'>4</a>
+<a name='L5'></a><a href='#L5'>5</a>
+<a name='L6'></a><a href='#L6'>6</a>
+<a name='L7'></a><a href='#L7'>7</a>
+<a name='L8'></a><a href='#L8'>8</a>
+<a name='L9'></a><a href='#L9'>9</a>
+<a name='L10'></a><a href='#L10'>10</a>
+<a name='L11'></a><a href='#L11'>11</a>
+<a name='L12'></a><a href='#L12'>12</a>
+<a name='L13'></a><a href='#L13'>13</a>
+<a name='L14'></a><a href='#L14'>14</a>
+<a name='L15'></a><a href='#L15'>15</a>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a>
+<a name='L24'></a><a href='#L24'>24</a>
+<a name='L25'></a><a href='#L25'>25</a>
+<a name='L26'></a><a href='#L26'>26</a>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a>
+<a name='L87'></a><a href='#L87'>87</a>
+<a name='L88'></a><a href='#L88'>88</a>
+<a name='L89'></a><a href='#L89'>89</a>
+<a name='L90'></a><a href='#L90'>90</a>
+<a name='L91'></a><a href='#L91'>91</a>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a>
+<a name='L112'></a><a href='#L112'>112</a>
+<a name='L113'></a><a href='#L113'>113</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">11x</span>
+<span class="cline-any cline-yes">11x</span>
+<span class="cline-any cline-yes">11x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">11x</span>
+<span class="cline-any cline-yes">11x</span>
+<span class="cline-any cline-yes">11x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">/* ---------------------------------------------------------------
+   memory.js — what Assist knows about how this user works, and the
+   evidence it learns from.
+&nbsp;
+   The notes travel with every model call (llm.js puts them at the top
+   of the prompt), so a breakdown or a plan review follows them as well
+   as Ask. Ask also sees what the notes are learnt from: changes the
+   user made to tasks Assist created, how long finished tasks really
+   took, and their recent requests in other conversations. When it
+   spots a lasting habit it returns a note, and applyMemory keeps it.
+   --------------------------------------------------------------- */
+import { state, getProject, addNote, removeNote, taskShape, save } from '../store.js';
+import { fmtDur } from '../util.js';
+&nbsp;
+/** The notes and the estimate calibration, for the top of every prompt; empty when there is nothing yet. */
+export function memoryText() {
+  const notes = state.memory?.notes <span class="branch-0 cbranch-no" title="branch not covered" >|| [];</span>
+  const cal = calibration();
+  if (!notes.length &amp;&amp; !cal) return '';
+  return [
+    'About this user, from what they have told you and how they work. These are standing preferences: follow them unless this request says otherwise. They never override your other rules.',
+    ...notes.map((n) =&gt; `- [${n.id}] ${n.text}`),
+    cal <span class="branch-0 cbranch-no" title="branch not covered" >? `How long finished tasks really took against their estimates: ${cal}. Size new estimates to match.` </span>: '',
+  ].filter(Boolean).join('\n');
+}
+&nbsp;
+/** "1.4× overall (9 tasks); @deep 1.8× (4)": once three finished tasks have a recorded time. */
+export function calibration() {
+  const done = state.tasks.filter((t) =&gt; t.actual <span class="branch-0 cbranch-no" title="branch not covered" >&amp;&amp; t.duration <span class="branch-0 cbranch-no" title="branch not covered" ></span>&amp;&amp; t.completedAt <span class="branch-0 cbranch-no" title="branch not covered" ></span>&amp;&amp; Date.now() - t.completedAt &lt; 120 * 864e5)</span>;
+  if (done.length &lt; 3) return '';
+<span class="cstat-no" title="statement not covered" ><span class="branch-0 cbranch-no" title="branch not covered" >  const ratio = <span class="fstat-no" title="function not covered" >(ts) =&gt; ts.reduce((a, t) =&gt; a + t.actual, 0) / ts.reduce((a, t) =&gt; a + t.duration, 0);</span></span></span>
+<span class="cstat-no" title="statement not covered" >  const fmt = <span class="fstat-no" title="function not covered" >(r) =&gt; `${(Math.round(r * 10) / 10).toFixed(1)}×`;</span></span>
+<span class="cstat-no" title="statement not covered" >  const all = ratio(done);</span>
+<span class="cstat-no" title="statement not covered" >  const parts = [`${fmt(all)} overall (${done.length} tasks)`];</span>
+<span class="cstat-no" title="statement not covered" >  const groups = new Map();</span>
+<span class="cstat-no" title="statement not covered" >  const put = <span class="fstat-no" title="function not covered" >(k, t) =&gt; groups.set(k, [...(groups.get(k) || []), t]);</span></span>
+<span class="cstat-no" title="statement not covered" >  for (const t of done) {</span>
+<span class="cstat-no" title="statement not covered" >    (t.labels || []).forEach((l) =&gt; put('@' + l, t));</span>
+<span class="cstat-no" title="statement not covered" >    const p = getProject(t.projectId);</span>
+<span class="cstat-no" title="statement not covered" >    if (p &amp;&amp; !p.inbox) put('#' + p.name, t);</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" >  // only the groups that run noticeably differently from the rest are worth the words</span>
+<span class="cstat-no" title="statement not covered" >  for (const [k, ts] of groups) if (ts.length &gt;= 3 &amp;&amp; Math.abs(ratio(ts) - all) &gt;= 0.2) parts.push(`${k} ${fmt(ratio(ts))} (${ts.length})`);</span>
+<span class="cstat-no" title="statement not covered" >  return parts.slice(0, 6).join('; ');</span>
+}
+&nbsp;
+const fp = (o) =&gt; JSON.stringify(o);
+&nbsp;
+/** Tasks Assist made that the user has since changed, and how, newest first. */
+/** Whether the user has since changed what Assist wrote on a task. Dates don't count: time-blocking moves them without anyone disagreeing. */
+export function aiCorrected(t) {
+  const o = t.aiMeta?.orig;
+  if (!o) <span class="branch-0 cbranch-no" title="branch not covered" >return false;</span>
+  const now = taskShape(t);
+  return now.content !== o.content || now.priority !== o.priority || now.projectId !== o.projectId || (!!o.duration &amp;&amp; now.duration !== o.duration);
+}
+&nbsp;
+export function corrections(limit = 12) {
+  const out = [];
+  for (const t of state.tasks) {
+    const o = t.aiMeta?.orig;
+    if (!o || Date.now() - (t.aiMeta.at <span class="branch-0 cbranch-no" title="branch not covered" >|| 0)</span> &gt; 45 * 864e5) <span class="branch-0 cbranch-no" title="branch not covered" >continue;</span>
+    const now = taskShape(t);
+    if (fp(now) === fp(o) <span class="branch-0 cbranch-no" title="branch not covered" >|| fp(now) === t.aiMeta.seen)</span> continue;
+<span class="cstat-no" title="statement not covered" ><span class="branch-0 cbranch-no" title="branch not covered" >    const ch = [];</span></span>
+<span class="cstat-no" title="statement not covered" >    if (now.content !== o.content) ch.push(`renamed from “${o.content}”`);</span>
+<span class="cstat-no" title="statement not covered" >    if (now.date !== o.date) ch.push(`date ${o.date || 'none'} → ${now.date || 'none'}`);</span>
+<span class="cstat-no" title="statement not covered" >    if (now.time !== o.time) ch.push(`time ${o.time || 'none'} → ${now.time || 'none'}`);</span>
+<span class="cstat-no" title="statement not covered" >    if (now.duration !== o.duration) ch.push(`estimate ${o.duration ? fmtDur(o.duration) : 'none'} → ${now.duration ? fmtDur(now.duration) : 'none'}`);</span>
+<span class="cstat-no" title="statement not covered" >    if (now.priority !== o.priority) ch.push(`priority P${o.priority} → P${now.priority}`);</span>
+<span class="cstat-no" title="statement not covered" >    if (now.projectId !== o.projectId) ch.push(`moved from #${getProject(o.projectId)?.name || '?'} to #${getProject(now.projectId)?.name || '?'}`);</span>
+<span class="cstat-no" title="statement not covered" >    out.push({ t, text: `“${t.content}”: ${ch.join(', ')}` });</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+  return out.sort((a, b) =&gt; (b.t.aiMeta.at || 0) - (a.t.aiMeta.at || 0)).slice(0, limit);
+}
+&nbsp;
+/** A correction Ask has seen isn't shown again, unless the task is changed again. */
+export function markSeen(list) {
+  for (const { t } of list) <span class="branch-0 cbranch-no" title="branch not covered" >t.aiMeta.seen = fp(taskShape(t));</span>
+  if (list.length) <span class="branch-0 cbranch-no" title="branch not covered" >save();</span>
+}
+&nbsp;
+/** What the user asked lately in other conversations, newest first, so a habit that spans them shows. */
+export function recentRequests(limit = 15) {
+  const out = [];
+  for (const th of state.chat?.threads <span class="branch-0 cbranch-no" title="branch not covered" >|| [])</span> <span class="branch-0 cbranch-no" title="branch not covered" >{</span>
+<span class="cstat-no" title="statement not covered" >    if (th.id === state.chat.activeId) continue;            // that one is already in the conversation</span>
+<span class="cstat-no" title="statement not covered" >    for (const m of [...(th.messages || [])].reverse()) {</span>
+<span class="cstat-no" title="statement not covered" >      if (m.role !== 'user' || !m.text) continue;</span>
+<span class="cstat-no" title="statement not covered" >      out.push(`${m.text.slice(0, 160)}${m.files?.length ? ` (with ${m.files.join(', ')})` : ''}`);</span>
+<span class="cstat-no" title="statement not covered" >      if (out.length &gt;= limit) return out;</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+  return out;
+}
+&nbsp;
+/** Keep what the model asked to remember or forget, and say what changed so the reply can show it. */
+export function applyMemory({ remember, forget } = {}) {
+  const forgot = [];
+  for (const id of Array.isArray(forget) <span class="branch-0 cbranch-no" title="branch not covered" >? forget.slice(0, 5) </span>: []) <span class="branch-0 cbranch-no" title="branch not covered" >{</span>
+<span class="cstat-no" title="statement not covered" >    const n = state.memory.notes.find((x) =&gt; x.id === id);</span>
+<span class="cstat-no" title="statement not covered" >    if (n) { forgot.push(n.text); removeNote(id); }</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+  const added = [];
+  for (const r of Array.isArray(remember) ? remember.slice(0, 3) : []) {
+    const source = r?.because === 'noticed' <span class="branch-0 cbranch-no" title="branch not covered" >? 'noticed' </span>: 'told';
+    if (source === 'noticed' <span class="branch-0 cbranch-no" title="branch not covered" >&amp;&amp; !state.settings.learn)</span> <span class="branch-0 cbranch-no" title="branch not covered" >continue; </span>  // learning is off: only what they say
+    const n = addNote(typeof r === 'string' <span class="branch-0 cbranch-no" title="branch not covered" >? r </span>: r?.text, source);
+    if (n) added.push(n);
+  }
+  return { added, forgot };
+}
+&nbsp;</pre></td></tr></table></pre>
+
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
+                at 2026-12-06T22:41:13.449Z
+            </div>
+        <script src="../../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../../sorter.js"></script>
+        <script src="../../block-navigation.js"></script>
+    </body>
+</html>
+    

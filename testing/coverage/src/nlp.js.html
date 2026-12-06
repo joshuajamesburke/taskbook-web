@@ -1,0 +1,898 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Code coverage report for src/nlp.js</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../prettify.css" />
+    <link rel="stylesheet" href="../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        <h1><a href="../index.html">All files</a> / <a href="index.html">src</a> nlp.js</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">95.57% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>259/271</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">84.31% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>129/153</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">100% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>10/10</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">95.57% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>259/271</span>
+            </div>
+        
+            
+        </div>
+        <p class="quiet">
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
+        </p>
+        <template id="filterTemplate">
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
+        </template>
+    </div>
+    <div class='status-line high'></div>
+    <pre><table class="coverage">
+<tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
+<a name='L2'></a><a href='#L2'>2</a>
+<a name='L3'></a><a href='#L3'>3</a>
+<a name='L4'></a><a href='#L4'>4</a>
+<a name='L5'></a><a href='#L5'>5</a>
+<a name='L6'></a><a href='#L6'>6</a>
+<a name='L7'></a><a href='#L7'>7</a>
+<a name='L8'></a><a href='#L8'>8</a>
+<a name='L9'></a><a href='#L9'>9</a>
+<a name='L10'></a><a href='#L10'>10</a>
+<a name='L11'></a><a href='#L11'>11</a>
+<a name='L12'></a><a href='#L12'>12</a>
+<a name='L13'></a><a href='#L13'>13</a>
+<a name='L14'></a><a href='#L14'>14</a>
+<a name='L15'></a><a href='#L15'>15</a>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a>
+<a name='L24'></a><a href='#L24'>24</a>
+<a name='L25'></a><a href='#L25'>25</a>
+<a name='L26'></a><a href='#L26'>26</a>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a>
+<a name='L87'></a><a href='#L87'>87</a>
+<a name='L88'></a><a href='#L88'>88</a>
+<a name='L89'></a><a href='#L89'>89</a>
+<a name='L90'></a><a href='#L90'>90</a>
+<a name='L91'></a><a href='#L91'>91</a>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a>
+<a name='L112'></a><a href='#L112'>112</a>
+<a name='L113'></a><a href='#L113'>113</a>
+<a name='L114'></a><a href='#L114'>114</a>
+<a name='L115'></a><a href='#L115'>115</a>
+<a name='L116'></a><a href='#L116'>116</a>
+<a name='L117'></a><a href='#L117'>117</a>
+<a name='L118'></a><a href='#L118'>118</a>
+<a name='L119'></a><a href='#L119'>119</a>
+<a name='L120'></a><a href='#L120'>120</a>
+<a name='L121'></a><a href='#L121'>121</a>
+<a name='L122'></a><a href='#L122'>122</a>
+<a name='L123'></a><a href='#L123'>123</a>
+<a name='L124'></a><a href='#L124'>124</a>
+<a name='L125'></a><a href='#L125'>125</a>
+<a name='L126'></a><a href='#L126'>126</a>
+<a name='L127'></a><a href='#L127'>127</a>
+<a name='L128'></a><a href='#L128'>128</a>
+<a name='L129'></a><a href='#L129'>129</a>
+<a name='L130'></a><a href='#L130'>130</a>
+<a name='L131'></a><a href='#L131'>131</a>
+<a name='L132'></a><a href='#L132'>132</a>
+<a name='L133'></a><a href='#L133'>133</a>
+<a name='L134'></a><a href='#L134'>134</a>
+<a name='L135'></a><a href='#L135'>135</a>
+<a name='L136'></a><a href='#L136'>136</a>
+<a name='L137'></a><a href='#L137'>137</a>
+<a name='L138'></a><a href='#L138'>138</a>
+<a name='L139'></a><a href='#L139'>139</a>
+<a name='L140'></a><a href='#L140'>140</a>
+<a name='L141'></a><a href='#L141'>141</a>
+<a name='L142'></a><a href='#L142'>142</a>
+<a name='L143'></a><a href='#L143'>143</a>
+<a name='L144'></a><a href='#L144'>144</a>
+<a name='L145'></a><a href='#L145'>145</a>
+<a name='L146'></a><a href='#L146'>146</a>
+<a name='L147'></a><a href='#L147'>147</a>
+<a name='L148'></a><a href='#L148'>148</a>
+<a name='L149'></a><a href='#L149'>149</a>
+<a name='L150'></a><a href='#L150'>150</a>
+<a name='L151'></a><a href='#L151'>151</a>
+<a name='L152'></a><a href='#L152'>152</a>
+<a name='L153'></a><a href='#L153'>153</a>
+<a name='L154'></a><a href='#L154'>154</a>
+<a name='L155'></a><a href='#L155'>155</a>
+<a name='L156'></a><a href='#L156'>156</a>
+<a name='L157'></a><a href='#L157'>157</a>
+<a name='L158'></a><a href='#L158'>158</a>
+<a name='L159'></a><a href='#L159'>159</a>
+<a name='L160'></a><a href='#L160'>160</a>
+<a name='L161'></a><a href='#L161'>161</a>
+<a name='L162'></a><a href='#L162'>162</a>
+<a name='L163'></a><a href='#L163'>163</a>
+<a name='L164'></a><a href='#L164'>164</a>
+<a name='L165'></a><a href='#L165'>165</a>
+<a name='L166'></a><a href='#L166'>166</a>
+<a name='L167'></a><a href='#L167'>167</a>
+<a name='L168'></a><a href='#L168'>168</a>
+<a name='L169'></a><a href='#L169'>169</a>
+<a name='L170'></a><a href='#L170'>170</a>
+<a name='L171'></a><a href='#L171'>171</a>
+<a name='L172'></a><a href='#L172'>172</a>
+<a name='L173'></a><a href='#L173'>173</a>
+<a name='L174'></a><a href='#L174'>174</a>
+<a name='L175'></a><a href='#L175'>175</a>
+<a name='L176'></a><a href='#L176'>176</a>
+<a name='L177'></a><a href='#L177'>177</a>
+<a name='L178'></a><a href='#L178'>178</a>
+<a name='L179'></a><a href='#L179'>179</a>
+<a name='L180'></a><a href='#L180'>180</a>
+<a name='L181'></a><a href='#L181'>181</a>
+<a name='L182'></a><a href='#L182'>182</a>
+<a name='L183'></a><a href='#L183'>183</a>
+<a name='L184'></a><a href='#L184'>184</a>
+<a name='L185'></a><a href='#L185'>185</a>
+<a name='L186'></a><a href='#L186'>186</a>
+<a name='L187'></a><a href='#L187'>187</a>
+<a name='L188'></a><a href='#L188'>188</a>
+<a name='L189'></a><a href='#L189'>189</a>
+<a name='L190'></a><a href='#L190'>190</a>
+<a name='L191'></a><a href='#L191'>191</a>
+<a name='L192'></a><a href='#L192'>192</a>
+<a name='L193'></a><a href='#L193'>193</a>
+<a name='L194'></a><a href='#L194'>194</a>
+<a name='L195'></a><a href='#L195'>195</a>
+<a name='L196'></a><a href='#L196'>196</a>
+<a name='L197'></a><a href='#L197'>197</a>
+<a name='L198'></a><a href='#L198'>198</a>
+<a name='L199'></a><a href='#L199'>199</a>
+<a name='L200'></a><a href='#L200'>200</a>
+<a name='L201'></a><a href='#L201'>201</a>
+<a name='L202'></a><a href='#L202'>202</a>
+<a name='L203'></a><a href='#L203'>203</a>
+<a name='L204'></a><a href='#L204'>204</a>
+<a name='L205'></a><a href='#L205'>205</a>
+<a name='L206'></a><a href='#L206'>206</a>
+<a name='L207'></a><a href='#L207'>207</a>
+<a name='L208'></a><a href='#L208'>208</a>
+<a name='L209'></a><a href='#L209'>209</a>
+<a name='L210'></a><a href='#L210'>210</a>
+<a name='L211'></a><a href='#L211'>211</a>
+<a name='L212'></a><a href='#L212'>212</a>
+<a name='L213'></a><a href='#L213'>213</a>
+<a name='L214'></a><a href='#L214'>214</a>
+<a name='L215'></a><a href='#L215'>215</a>
+<a name='L216'></a><a href='#L216'>216</a>
+<a name='L217'></a><a href='#L217'>217</a>
+<a name='L218'></a><a href='#L218'>218</a>
+<a name='L219'></a><a href='#L219'>219</a>
+<a name='L220'></a><a href='#L220'>220</a>
+<a name='L221'></a><a href='#L221'>221</a>
+<a name='L222'></a><a href='#L222'>222</a>
+<a name='L223'></a><a href='#L223'>223</a>
+<a name='L224'></a><a href='#L224'>224</a>
+<a name='L225'></a><a href='#L225'>225</a>
+<a name='L226'></a><a href='#L226'>226</a>
+<a name='L227'></a><a href='#L227'>227</a>
+<a name='L228'></a><a href='#L228'>228</a>
+<a name='L229'></a><a href='#L229'>229</a>
+<a name='L230'></a><a href='#L230'>230</a>
+<a name='L231'></a><a href='#L231'>231</a>
+<a name='L232'></a><a href='#L232'>232</a>
+<a name='L233'></a><a href='#L233'>233</a>
+<a name='L234'></a><a href='#L234'>234</a>
+<a name='L235'></a><a href='#L235'>235</a>
+<a name='L236'></a><a href='#L236'>236</a>
+<a name='L237'></a><a href='#L237'>237</a>
+<a name='L238'></a><a href='#L238'>238</a>
+<a name='L239'></a><a href='#L239'>239</a>
+<a name='L240'></a><a href='#L240'>240</a>
+<a name='L241'></a><a href='#L241'>241</a>
+<a name='L242'></a><a href='#L242'>242</a>
+<a name='L243'></a><a href='#L243'>243</a>
+<a name='L244'></a><a href='#L244'>244</a>
+<a name='L245'></a><a href='#L245'>245</a>
+<a name='L246'></a><a href='#L246'>246</a>
+<a name='L247'></a><a href='#L247'>247</a>
+<a name='L248'></a><a href='#L248'>248</a>
+<a name='L249'></a><a href='#L249'>249</a>
+<a name='L250'></a><a href='#L250'>250</a>
+<a name='L251'></a><a href='#L251'>251</a>
+<a name='L252'></a><a href='#L252'>252</a>
+<a name='L253'></a><a href='#L253'>253</a>
+<a name='L254'></a><a href='#L254'>254</a>
+<a name='L255'></a><a href='#L255'>255</a>
+<a name='L256'></a><a href='#L256'>256</a>
+<a name='L257'></a><a href='#L257'>257</a>
+<a name='L258'></a><a href='#L258'>258</a>
+<a name='L259'></a><a href='#L259'>259</a>
+<a name='L260'></a><a href='#L260'>260</a>
+<a name='L261'></a><a href='#L261'>261</a>
+<a name='L262'></a><a href='#L262'>262</a>
+<a name='L263'></a><a href='#L263'>263</a>
+<a name='L264'></a><a href='#L264'>264</a>
+<a name='L265'></a><a href='#L265'>265</a>
+<a name='L266'></a><a href='#L266'>266</a>
+<a name='L267'></a><a href='#L267'>267</a>
+<a name='L268'></a><a href='#L268'>268</a>
+<a name='L269'></a><a href='#L269'>269</a>
+<a name='L270'></a><a href='#L270'>270</a>
+<a name='L271'></a><a href='#L271'>271</a>
+<a name='L272'></a><a href='#L272'>272</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">1420x</span>
+<span class="cline-any cline-yes">1420x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4394x</span>
+<span class="cline-any cline-yes">4394x</span>
+<span class="cline-any cline-yes">4392x</span>
+<span class="cline-any cline-yes">4394x</span>
+<span class="cline-any cline-yes">4394x</span>
+<span class="cline-any cline-yes">4394x</span>
+<span class="cline-any cline-yes">4394x</span>
+<span class="cline-any cline-yes">4394x</span>
+<span class="cline-any cline-yes">4394x</span>
+<span class="cline-any cline-yes">4394x</span>
+<span class="cline-any cline-yes">4394x</span>
+<span class="cline-any cline-yes">4394x</span>
+<span class="cline-any cline-yes">4394x</span>
+<span class="cline-any cline-yes">3744x</span>
+<span class="cline-any cline-yes">3744x</span>
+<span class="cline-any cline-yes">3744x</span>
+<span class="cline-any cline-yes">4394x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">3744x</span>
+<span class="cline-any cline-yes">3744x</span>
+<span class="cline-any cline-yes">4394x</span>
+<span class="cline-any cline-yes">3744x</span>
+<span class="cline-any cline-yes">3744x</span>
+<span class="cline-any cline-yes">3744x</span>
+<span class="cline-any cline-yes">4394x</span>
+<span class="cline-any cline-yes">156x</span>
+<span class="cline-any cline-yes">156x</span>
+<span class="cline-any cline-yes">156x</span>
+<span class="cline-any cline-yes">156x</span>
+<span class="cline-any cline-yes">156x</span>
+<span class="cline-any cline-yes">156x</span>
+<span class="cline-any cline-yes">3588x</span>
+<span class="cline-any cline-yes">3588x</span>
+<span class="cline-any cline-yes">4394x</span>
+<span class="cline-any cline-yes">4394x</span>
+<span class="cline-any cline-yes">393x</span>
+<span class="cline-any cline-yes">393x</span>
+<span class="cline-any cline-yes">391x</span>
+<span class="cline-any cline-yes">391x</span>
+<span class="cline-any cline-yes">391x</span>
+<span class="cline-any cline-yes">391x</span>
+<span class="cline-any cline-yes">391x</span>
+<span class="cline-any cline-yes">393x</span>
+<span class="cline-any cline-yes">3586x</span>
+<span class="cline-any cline-yes">3586x</span>
+<span class="cline-any cline-yes">4394x</span>
+<span class="cline-any cline-yes">3374x</span>
+<span class="cline-any cline-yes">4394x</span>
+<span class="cline-any cline-yes">220x</span>
+<span class="cline-any cline-yes">220x</span>
+<span class="cline-any cline-yes">220x</span>
+<span class="cline-any cline-yes">220x</span>
+<span class="cline-any cline-yes">220x</span>
+<span class="cline-any cline-yes">220x</span>
+<span class="cline-any cline-yes">220x</span>
+<span class="cline-any cline-yes">220x</span>
+<span class="cline-any cline-yes">3154x</span>
+<span class="cline-any cline-yes">4394x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">1290x</span>
+<span class="cline-any cline-yes">1290x</span>
+<span class="cline-any cline-yes">1290x</span>
+<span class="cline-any cline-yes">935x</span>
+<span class="cline-any cline-yes">1290x</span>
+<span class="cline-any cline-yes">1288x</span>
+<span class="cline-any cline-yes">1288x</span>
+<span class="cline-any cline-yes">350x</span>
+<span class="cline-any cline-yes">1290x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">33220x</span>
+<span class="cline-any cline-yes">1725x</span>
+<span class="cline-any cline-yes">1725x</span>
+<span class="cline-any cline-yes">1725x</span>
+<span class="cline-any cline-yes">1450x</span>
+<span class="cline-any cline-yes">1450x</span>
+<span class="cline-any cline-yes">33220x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">14x</span>
+<span class="cline-any cline-yes">14x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">14x</span>
+<span class="cline-any cline-yes">14x</span>
+<span class="cline-any cline-yes">14x</span>
+<span class="cline-any cline-yes">13x</span>
+<span class="cline-any cline-yes">13x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">11x</span>
+<span class="cline-any cline-yes">11x</span>
+<span class="cline-any cline-yes">11x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">367x</span>
+<span class="cline-any cline-yes">367x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">168x</span>
+<span class="cline-any cline-yes">164x</span>
+<span class="cline-any cline-yes">164x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">201x</span>
+<span class="cline-any cline-yes">201x</span>
+<span class="cline-any cline-yes">201x</span>
+<span class="cline-any cline-yes">201x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">175x</span>
+<span class="cline-any cline-yes">175x</span>
+<span class="cline-any cline-yes">175x</span>
+<span class="cline-any cline-yes">175x</span>
+<span class="cline-any cline-yes">175x</span>
+<span class="cline-any cline-yes">175x</span>
+<span class="cline-any cline-yes">175x</span>
+<span class="cline-any cline-yes">175x</span>
+<span class="cline-any cline-yes">175x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">765x</span>
+<span class="cline-any cline-yes">765x</span>
+<span class="cline-any cline-yes">765x</span>
+<span class="cline-any cline-yes">765x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">27177x</span>
+<span class="cline-any cline-yes">26545x</span>
+<span class="cline-any cline-yes">27177x</span>
+<span class="cline-any cline-yes">1510x</span>
+<span class="cline-any cline-yes">27141x</span>
+<span class="cline-any cline-yes">27177x</span>
+<span class="cline-any cline-yes">27177x</span>
+<span class="cline-any cline-yes">27177x</span>
+<span class="cline-any cline-yes">27177x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">3020x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">14x</span>
+<span class="cline-any cline-yes">14x</span>
+<span class="cline-any cline-yes">14x</span>
+<span class="cline-any cline-yes">14x</span>
+<span class="cline-any cline-yes">14x</span>
+<span class="cline-any cline-yes">14x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">/* ---------------------------------------------------------------
+   nlp.js — natural-language quick-add parser.
+   "Draft Q3 report #Marketing /Planning @writing p1 tomorrow at 2pm
+    for 90m every other friday {sep 30}"
+   --------------------------------------------------------------- */
+import { ymd, parseYmd, addDays, today, fmtDate, fmtTime, MON, pad } from './util.js';
+import { parseRecurrence } from './recur.js';
+import { state, getLabel } from './store.js';
+&nbsp;
+const DOW_MAP = { sun: 0, sunday: 0, mon: 1, monday: 1, tue: 2, tues: 2, tuesday: 2, wed: 3, weds: 3, wednesday: 3, thu: 4, thur: 4, thurs: 4, thursday: 4, fri: 5, friday: 5, sat: 6, saturday: 6 };
+&nbsp;
+/* --------------------------- date phrases --------------------------- */
+/* The date for a year, a month (0-based) and a day, or null when there is no such day. Built with new Date alone,
+   "feb 30" rolled over to March 2nd, "13/45" to 2029, and "2026-13-01" was kept as typed, a date that doesn't exist;
+   now those words simply aren't a date, and stay in the title. */
+const realDay = (y, mi, d) =&gt; {
+  const x = new Date(y, mi, d);
+  return x.getFullYear() === y &amp;&amp; x.getMonth() === mi &amp;&amp; x.getDate() === d ? ymd(x) : null;
+};
+&nbsp;
+export function parseDatePhrase(raw, base = today()) {
+  const s = raw.toLowerCase().trim().replace(/^(on|by|due)\s+/, '');
+  if (!s) return null;
+&nbsp;
+  if (/^(today|tod|tdy)$/.test(s)) return { date: base };
+  if (/^(tomorrow|tmr|tmrw|tom)$/.test(s)) return { date: addDays(base, 1) };
+  if (/^(yesterday|yest)$/.test(s)) return { date: addDays(base, -1) };
+  if (/^(eod|end of day|tonight)$/.test(s)) return { date: base, time: '20:00' };
+  if (/^(eow|end of week)$/.test(s)) <span class="branch-0 cbranch-no" title="branch not covered" >{ const d = parseYmd(base); return { date: addDays(base, (5 - d.getDay() + 7) % 7 || 7) }; }</span>
+  if (/^(eom|end of month)$/.test(s)) <span class="branch-0 cbranch-no" title="branch not covered" >{ const d = parseYmd(base); return { date: ymd(new Date(d.getFullYear(), d.getMonth() + 1, 0)) }; }</span>
+  if (/^next week$/.test(s)) <span class="branch-0 cbranch-no" title="branch not covered" >{ const d = parseYmd(base); return { date: addDays(base, (1 - d.getDay() + 7) % 7 || 7) }; }</span>
+  if (/^next month$/.test(s)) <span class="branch-0 cbranch-no" title="branch not covered" >{ const d = parseYmd(base); return { date: ymd(new Date(d.getFullYear(), d.getMonth() + 1, d.getDate())) }; }</span>
+  if (/^next year$/.test(s)) <span class="branch-0 cbranch-no" title="branch not covered" >{ const d = parseYmd(base); return { date: ymd(new Date(d.getFullYear() + 1, d.getMonth(), d.getDate())) }; }</span>
+  if (/^(this )?weekend$/.test(s)) <span class="branch-0 cbranch-no" title="branch not covered" >{ const d = parseYmd(base); return { date: addDays(base, (6 - d.getDay() + 7) % 7 || 7) }; }</span>
+&nbsp;
+  // in N days/weeks/months
+  let m = s.match(/^in\s+(a|an|\d+)\s*(day|week|month|year)s?$/);
+  if (m) <span class="branch-0 cbranch-no" title="branch not covered" >{</span>
+<span class="cstat-no" title="statement not covered" >    const n = m[1] === 'a' || m[1] === 'an' ? 1 : parseInt(m[1], 10);</span>
+<span class="cstat-no" title="statement not covered" >    const d = parseYmd(base);</span>
+<span class="cstat-no" title="statement not covered" >    if (m[2] === 'day') return { date: addDays(base, n) };</span>
+<span class="cstat-no" title="statement not covered" >    if (m[2] === 'week') return { date: addDays(base, n * 7) };</span>
+<span class="cstat-no" title="statement not covered" >    if (m[2] === 'month') return { date: ymd(new Date(d.getFullYear(), d.getMonth() + n, d.getDate())) };</span>
+<span class="cstat-no" title="statement not covered" >    return { date: ymd(new Date(d.getFullYear() + n, d.getMonth(), d.getDate())) };</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+  // N days from now
+  m = s.match(/^(\d+)\s*(day|week)s?\s+from\s+(now|today)$/);
+  if (m) <span class="branch-0 cbranch-no" title="branch not covered" >return { date: addDays(base, parseInt(m[1], 10) * (m[2] === 'week' ? 7 : 1)) };</span>
+&nbsp;
+  // (next) &lt;weekday&gt;
+  m = s.match(/^(next\s+|this\s+|coming\s+)?([a-z]{3,9})$/);
+  if (m &amp;&amp; DOW_MAP[m[2]] !== undefined) {
+    const target = DOW_MAP[m[2]], d = parseYmd(base);
+    let delta = (target - d.getDay() + 7) % 7;
+    if (delta === 0) <span class="branch-0 cbranch-no" title="branch not covered" >delta = 7;</span>
+    if (m[1]<span class="branch-0 cbranch-no" title="branch not covered" >?.trim(</span>) === 'next' <span class="branch-0 cbranch-no" title="branch not covered" >&amp;&amp; delta &lt; 7)</span> <span class="branch-0 cbranch-no" title="branch not covered" >delta += 7;</span>
+    return { date: addDays(base, delta) };
+  }
+  // Jan 5 / 5 Jan / January 5th (optional year)
+  m = s.match(/^([a-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?$/);
+  if (!m) { const r = s.match(/^(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?([a-z]{3,9})\.?(?:,?\s+(\d{4}))?$/); if (r) m = [r[0], r[2], r[1], r[3]]; }
+  if (m) {
+    const mi = MON.findIndex((x) =&gt; m[1].startsWith(x.toLowerCase()));
+    if (mi &gt;= 0) {
+      const day = parseInt(m[2], 10), yr = m[3] ? parseInt(m[3], 10) : parseYmd(base).getFullYear();
+      let cand = realDay(yr, mi, day);
+      if (!m[3] &amp;&amp; (!cand || cand &lt; base)) cand = realDay(yr + 1, mi, day);
+      if (cand) return { date: cand };
+    }
+  }
+  // 12/25 or 25/12 (day-first if &gt;12) or 2026-01-05
+  m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (m) { const cand = realDay(+m[1], +m[2] - 1, +m[3]); return cand ? { date: cand } : null; }
+  m = s.match(/^(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{2,4}))?$/);
+  if (m) {
+    let a = +m[1], b = +m[2];
+    let mo = a, dd = b;
+    if (a &gt; 12) { mo = b; dd = a; }
+    let yr = m[3] <span class="branch-0 cbranch-no" title="branch not covered" >? (+m[3] &lt; 100 ? 2000 + +m[3] : +m[3]) </span>: parseYmd(base).getFullYear();
+    let cand = realDay(yr, mo - 1, dd);
+    if (!m[3] &amp;&amp; (!cand || cand &lt; base)) cand = realDay(yr + 1, mo - 1, dd);
+    return cand ? { date: cand } : null;
+  }
+  return null;
+}
+&nbsp;
+export function parseTimePhrase(raw) {
+  const s = raw.toLowerCase().trim().replace(/^(at|@)\s*/, '');
+  let m = s.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)$/);
+  if (m) { let h = +m[1] % 12; if (m[3] === 'pm') h += 12; return `${pad(h)}:${pad(+(m[2] || 0))}`; }
+  m = s.match(/^(\d{1,2}):(\d{2})$/);
+  if (m &amp;&amp; +m[1] &lt; 24) return `${pad(+m[1])}:${pad(+m[2])}`;
+  if (/^noon$/.test(s)) return '12:00';
+  if (/^midnight$/.test(s)) return '00:00';
+  return null;
+}
+&nbsp;
+/* --------------------------- main parser --------------------------- */
+const DATE_WORDS = [
+  'today', 'tod', 'tomorrow', 'tmr', 'tmrw', 'yesterday', 'tonight', 'eod', 'eow', 'eom',
+  'next week', 'next month', 'next year', 'this weekend', 'weekend', 'end of month', 'end of week',
+  ...Object.keys(DOW_MAP), ...Object.keys(DOW_MAP).map((d) =&gt; 'next ' + d), ...Object.keys(DOW_MAP).map((d) =&gt; 'this ' + d),
+];
+&nbsp;
+/**
+ * @returns {{content,projectId,sectionId,labels,priority,due,duration,deadline,energy,tokens}}
+ */
+/** A parsed due that has a time but no day ("call mum 3pm") on `day`. The parser leaves the day out, so each place that
+    makes a task says which day it means; without this the task was saved with a time and no date and left Today. */
+export const onADay = (due, day = today()) =&gt; (due &amp;&amp; !due.date ? { ...due, date: day } : due);
+&nbsp;
+export function parseQuickAdd(input, opts = {}) {
+  let text = String(input || '');
+  const tokens = [];
+  const out = {
+    content: '', description: '', projectId: opts.projectId || null, sectionId: opts.sectionId || null,
+    labels: [], priority: 4, due: null, duration: null, deadline: null, energy: null,
+  };
+  const eat = (re, fn) =&gt; {
+    text = text.replace(re, (...args) =&gt; {
+      const matched = args[0];
+      const keep = fn(...args);
+      if (keep === false) return matched;
+      tokens.push(keep);
+      return ' ';
+    });
+  };
+&nbsp;
+  // description after " // "
+  const dm = text.match(/\s\/\/\s([\s\S]+)$/);
+  if (dm) { out.description = dm[1].trim(); text = text.slice(0, dm.index); }
+&nbsp;
+  // {deadline}
+  eat(/\{([^}]+)\}/g, (_m, inner) =&gt; {
+    const d = parseDatePhrase(inner);
+    if (!d) return false;
+    out.deadline = d.date;
+    return { type: 'deadline', text: 'deadline ' + inner.trim() };
+  });
+&nbsp;
+  // #project  (supports #"Two Words" and #Two-Words)
+  eat(/(^|\s)#("([^"]+)"|[\w-]+)/g, (_m, sp, _q, quoted) =&gt; {
+    const name = (quoted || _q).replace(/^"|"$/g, '');
+    const p = findProject(name);
+    if (p) { out.projectId = p.id; return { type: 'project', text: '#' + p.name, id: p.id }; }
+    out._newProject = name;
+    return { type: 'project-new', text: '#' + name };
+  });
+&nbsp;
+  // /section
+  eat(/(^|\s)\/("([^"]+)"|[\w-]+)/g, (_m, sp, _q, quoted) =&gt; {
+    const name = (quoted || _q).replace(/^"|"$/g, '');
+    const sec = state.sections.find((s) =&gt; s.name.toLowerCase() === name.toLowerCase() &amp;&amp; (!out.projectId || s.projectId === out.projectId));
+    if (sec) <span class="branch-0 cbranch-no" title="branch not covered" >{ out.sectionId = sec.id; return { type: 'section', text: '/' + sec.name, id: sec.id }; }</span>
+    out._newSection = name;
+    return { type: 'section-new', text: '/' + name };
+  });
+&nbsp;
+  // @label
+  eat(/(^|\s)@("([^"]+)"|[\w-]+)/g, (_m, sp, _q, quoted) =&gt; {
+    const name = (quoted || _q).replace(/^"|"$/g, '');
+    out.labels.push(name);
+    return { type: 'label', text: '@' + name, isNew: !getLabel(name) };
+  });
+&nbsp;
+  // +energy
+  eat(/(^|\s)\+(deep|focus|light|shallow|admin|creative|social)\b/gi, (_m, sp, kind) =&gt; {
+<span class="cstat-no" title="statement not covered" >    const k = kind.toLowerCase();</span>
+<span class="cstat-no" title="statement not covered" >    out.energy = ['deep', 'focus', 'creative'].includes(k) ? 'deep' : ['light', 'shallow', 'admin'].includes(k) ? 'light' : 'social';</span>
+<span class="cstat-no" title="statement not covered" >    return { type: 'energy', text: '+' + k };</span>
+  });
+&nbsp;
+  // priority: p1..p4, !!1
+  eat(/(^|\s)(?:p([1-4])|!!([1-4]))\b/gi, (_m, sp, a, b) =&gt; {
+    out.priority = parseInt(a <span class="branch-0 cbranch-no" title="branch not covered" >|| b,</span> 10);
+    return { type: 'priority', text: 'P' + out.priority };
+  });
+&nbsp;
+  // duration: "for 90m", "for 1h30", "45min", "2 hrs"
+  eat(/(^|\s)(?:for\s+)?(\d+(?:\.\d+)?)\s*(h|hr|hrs|hour|hours)(?:\s*(\d+)\s*(?:m|min|mins)?)?\b/gi, (_m, sp, h, _u, mm) =&gt; {
+<span class="cstat-no" title="statement not covered" >    out.duration = Math.round(parseFloat(h) * 60) + (mm ? parseInt(mm, 10) : 0);</span>
+<span class="cstat-no" title="statement not covered" >    return { type: 'duration', text: durLabel(out.duration) };</span>
+  });
+  eat(/(^|\s)(?:for\s+)?(\d{1,3})\s*(m|min|mins|minutes)\b/gi, (_m, sp, mm) =&gt; {
+    if (out.duration) return false;
+    out.duration = parseInt(mm, 10);
+    return { type: 'duration', text: durLabel(out.duration) };
+  });
+&nbsp;
+  // recurrence
+  eat(/(^|\s)((?:every|each)\s+(?:other\s+|\d+\s+)?[a-z0-9,&amp;\s]{2,28}?)(?=\s+(?:at|from|for|starting|#|@|p[1-4]|$)|$)/gi, (_m, sp, phrase) =&gt; {
+    const rule = parseRecurrence(phrase.trim());
+    if (!rule) return false;
+    out.due = { ...(out.due || {}), recurring: phrase.trim(), rule };
+    return { type: 'recur', text: phrase.trim() };
+  });
+&nbsp;
+  // time range "9-11am", "from 2pm to 4pm"
+  eat(/(^|\s)(?:from\s+)?(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)\s*(?:-|–|to|until)\s*(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)\b/gi, (_m, sp, a, b) =&gt; {
+    let t2 = parseTimePhrase(b);
+    if (!t2) <span class="branch-0 cbranch-no" title="branch not covered" >return false;</span>
+    let t1 = parseTimePhrase(a);
+    if (!t1 &amp;&amp; /am|pm/i.test(b)) t1 = parseTimePhrase(a + b.replace(/[\d:\s]/g, ''));
+    if (!t1) <span class="branch-0 cbranch-no" title="branch not covered" >return false;</span>
+    out.due = { ...(out.due || {}), time: t1 };
+    const mins = (+t2.split(':')[0] * 60 + +t2.split(':')[1]) - (+t1.split(':')[0] * 60 + +t1.split(':')[1]);
+    if (mins &gt; 0) out.duration = mins;
+    return { type: 'time', text: `${a.trim()}–${b.trim()}` };
+  });
+&nbsp;
+  // explicit time "at 3pm" / "3:30pm"
+  eat(/(^|\s)(?:at\s+)?(\d{1,2}(?::\d{2})?\s*(?:am|pm)|\d{1,2}:\d{2}|noon|midnight)\b/gi, (_m, sp, phrase) =&gt; {
+    const t = parseTimePhrase(phrase);
+    if (!t) return false;
+    out.due = { ...(out.due || {}), time: t };
+    return { type: 'time', text: phrase.trim() };
+  });
+&nbsp;
+  // dates — longest phrases first
+  const datePatterns = [
+    /(^|\s)(in\s+(?:a|an|\d+)\s*(?:day|week|month|year)s?)\b/i,
+    /(^|\s)(\d+\s*(?:day|week)s?\s+from\s+(?:now|today))\b/i,
+    /(^|\s)((?:next|this|coming)\s+(?:week|month|year|weekend|mon|tue|tues|wed|weds|thu|thur|thurs|fri|sat|sun|monday|tuesday|wednesday|thursday|friday|saturday|sunday))\b/i,
+    /(^|\s)((?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?)\b/i,
+    /(^|\s)(\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?(?:,?\s+\d{4})?)\b/i,
+    /(^|\s)(\d{4}-\d{1,2}-\d{1,2})\b/,
+    /(^|\s)(\d{1,2}[\/.]\d{1,2}(?:[\/.]\d{2,4})?)\b/,
+    /(^|\s)(today|tod|tomorrow|tmr|tmrw|yesterday|tonight|eod|eow|eom|weekend|end of (?:day|week|month))\b/i,
+    /(^|\s)(mon|tue|tues|wed|weds|thu|thur|thurs|fri|sat|sun|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i,
+  ];
+  for (const re of datePatterns) {
+    if (out.due?.date) break;
+    const m = text.match(re);
+    if (!m) continue;
+    const d = parseDatePhrase(m[2]);
+    if (!d) continue;
+    out.due = { ...(out.due || {}), date: d.date, ...(d.time &amp;&amp; !out.due?.time ? { time: d.time } : {}) };
+    tokens.push({ type: 'date', text: m[2].trim() });
+    text = text.replace(re, ' ');
+  }
+&nbsp;
+  // recurrence with no explicit date starts today
+  if (out.due?.recurring &amp;&amp; !out.due.date) out.due.date = today();
+&nbsp;
+  out.content = text.replace(/\s{2,}/g, ' ').trim();
+  out.tokens = tokens;
+  return out;
+}
+&nbsp;
+const durLabel = (m) =&gt; (m &gt;= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ' ' + (m % 60) + 'm' <span class="branch-0 cbranch-no" title="branch not covered" >: ''}</span>` <span class="branch-0 cbranch-no" title="branch not covered" >: `${m}m`)</span>;
+&nbsp;
+function findProject(name) {
+  const n = name.toLowerCase().replace(/-/g, ' ');
+  return state.projects.find((p) =&gt; p.name.toLowerCase() === n)
+      || state.projects.find((p) =&gt; p.name.toLowerCase().replace(/\s/g, '') === name.toLowerCase().replace(/-/g, ''))
+      || state.projects.find((p) =&gt; p.name.toLowerCase().startsWith(n));
+}
+&nbsp;
+/** Human summary for the composer pill row. */
+export function describeParse(p) {
+  const out = [];
+  if (p.due?.date) out.push({ cls: 'd', text: dateLabel(p.due) });
+  if (p.due?.recurring) <span class="branch-0 cbranch-no" title="branch not covered" >out.push({ cls: 'd', text: '↻ ' + p.due.recurring });</span>
+  if (p.priority &lt; 4) <span class="branch-0 cbranch-no" title="branch not covered" >out.push({ cls: 'p', text: 'P' + p.priority });</span>
+  if (p.duration) <span class="branch-0 cbranch-no" title="branch not covered" >out.push({ cls: '', text: durLabel(p.duration) });</span>
+  if (p.deadline) <span class="branch-0 cbranch-no" title="branch not covered" >out.push({ cls: 'p', text: '⚑ ' + fmtDate(p.deadline) });</span>
+  p.labels.forEach((l) =&gt; out.push({ cls: 'l', text: '@' + l }));
+  if (p.energy) <span class="branch-0 cbranch-no" title="branch not covered" >out.push({ cls: '', text: '+' + p.energy });</span>
+  return out;
+}
+const dateLabel = (due) =&gt; fmtDate(due.date) + (due.time ? ', ' + fmtTime(due.time) : '');
+&nbsp;</pre></td></tr></table></pre>
+
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
+                at 2026-12-06T22:41:13.449Z
+            </div>
+        <script src="../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../sorter.js"></script>
+        <script src="../block-navigation.js"></script>
+    </body>
+</html>
+    

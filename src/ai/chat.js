@@ -197,8 +197,10 @@ function sanitizeQuestions(qs) {
 }
 
 /* ---------------- what is allowed ---------------- */
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const TIME = /^\d{2}:\d{2}$/;
+// The shape alone let through dates that don't exist ("2026-02-31") and times like "25:99", which the views then rolled
+// over into another day, so a date must survive the round trip and a time must be on the clock.
+const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && ymd(parseYmd(v)) === v;
+const isTime = (v) => /^\d{2}:\d{2}$/.test(v) && Number(v.slice(0, 2)) < 24 && Number(v.slice(3)) < 60;
 const str = (v, max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : undefined);
 const prio = (v) => ([1, 2, 3, 4].includes(Number(v)) ? Number(v) : undefined);
 /** A project as the model named it: an existing one under its real name, so the card shows it and nothing is made
@@ -224,8 +226,8 @@ function sanitize(actions) {
         type: 'add', content,
         description: str(a.description, 4000),
         project: projectName(a.project),
-        due: DATE.test(a.due) ? a.due : undefined,
-        time: TIME.test(a.time) ? a.time : undefined,
+        due: isDate(a.due) ? a.due : undefined,
+        time: isTime(a.time) ? a.time : undefined,
         duration: minutes(a.duration),
         priority: prio(a.priority),
         labels: Array.isArray(a.labels) ? a.labels.map((l) => str(String(l).replace(/^@/, ''), 40)).filter(Boolean).slice(0, 8) : [],
@@ -235,8 +237,8 @@ function sanitize(actions) {
       const u = { type: 'update', id: a.id };
       if (str(a.content, 500)) u.content = str(a.content, 500);
       if ('description' in a) u.description = str(a.description, 4000) || '';
-      if ('due' in a) u.due = a.due === null ? null : DATE.test(a.due) ? a.due : undefined;
-      if ('time' in a) u.time = a.time === null ? null : TIME.test(a.time) ? a.time : undefined;
+      if ('due' in a) u.due = a.due === null ? null : isDate(a.due) ? a.due : undefined;
+      if ('time' in a) u.time = a.time === null ? null : isTime(a.time) ? a.time : undefined;
       if ('duration' in a) u.duration = a.duration === null ? null : minutes(a.duration);
       if (prio(a.priority)) u.priority = prio(a.priority);
       if (projectName(a.project)) u.project = projectName(a.project);

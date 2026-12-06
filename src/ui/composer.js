@@ -7,7 +7,7 @@ import { el, $, icon, clamp, colorOf, fuzzy, sortBy, fmtDate, fmtDur, keep } fro
 import { state, addTask, addProject, addSection, addLabel, getProject, getLabel, inbox, snapshot, flush } from '../store.js';
 import { flip } from './motion.js';
 import { voiceSupported, listen } from './voice.js';
-import { parseQuickAdd, describeParse } from '../nlp.js';
+import { parseQuickAdd, describeParse, onADay } from '../nlp.js';
 import { toast } from './shell.js';
 import { datePickerMenu, priorityMenu, labelMenu, projectMenu, durationMenu } from './pickers.js';
 
@@ -48,7 +48,7 @@ export function composer(ctx = {}) {
       projectId: parsed.projectId || draft.projectId,
       sectionId: parsed.sectionId ?? draft.sectionId,
       priority: parsed.priority !== 4 ? parsed.priority : draft.priority,
-      due: parsed.due || draft.due,
+      due: onADay(parsed.due, draft.due?.date) || draft.due,
       duration: parsed.duration || draft.duration,
       deadline: parsed.deadline || draft.deadline,
       energy: parsed.energy || draft.energy,

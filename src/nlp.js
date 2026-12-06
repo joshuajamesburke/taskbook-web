@@ -10,6 +10,14 @@ import { state, getLabel } from './store.js';
 const DOW_MAP = { sun: 0, sunday: 0, mon: 1, monday: 1, tue: 2, tues: 2, tuesday: 2, wed: 3, weds: 3, wednesday: 3, thu: 4, thur: 4, thurs: 4, thursday: 4, fri: 5, friday: 5, sat: 6, saturday: 6 };
 
 /* --------------------------- date phrases --------------------------- */
+/* The date for a year, a month (0-based) and a day, or null when there is no such day. Built with new Date alone,
+   "feb 30" rolled over to March 2nd, "13/45" to 2029, and "2026-13-01" was kept as typed, a date that doesn't exist;
+   now those words simply aren't a date, and stay in the title. */
+const realDay = (y, mi, d) => {
+  const x = new Date(y, mi, d);
+  return x.getFullYear() === y && x.getMonth() === mi && x.getDate() === d ? ymd(x) : null;
+};
+
 export function parseDatePhrase(raw, base = today()) {
   const s = raw.toLowerCase().trim().replace(/^(on|by|due)\s+/, '');
   if (!s) return null;
@@ -55,23 +63,23 @@ export function parseDatePhrase(raw, base = today()) {
     const mi = MON.findIndex((x) => m[1].startsWith(x.toLowerCase()));
     if (mi >= 0) {
       const day = parseInt(m[2], 10), yr = m[3] ? parseInt(m[3], 10) : parseYmd(base).getFullYear();
-      let cand = ymd(new Date(yr, mi, day));
-      if (!m[3] && cand < base) cand = ymd(new Date(yr + 1, mi, day));
-      return { date: cand };
+      let cand = realDay(yr, mi, day);
+      if (!m[3] && (!cand || cand < base)) cand = realDay(yr + 1, mi, day);
+      if (cand) return { date: cand };
     }
   }
   // 12/25 or 25/12 (day-first if >12) or 2026-01-05
   m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-  if (m) return { date: `${m[1]}-${pad(+m[2])}-${pad(+m[3])}` };
+  if (m) { const cand = realDay(+m[1], +m[2] - 1, +m[3]); return cand ? { date: cand } : null; }
   m = s.match(/^(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{2,4}))?$/);
   if (m) {
     let a = +m[1], b = +m[2];
     let mo = a, dd = b;
     if (a > 12) { mo = b; dd = a; }
     let yr = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : parseYmd(base).getFullYear();
-    let cand = ymd(new Date(yr, mo - 1, dd));
-    if (!m[3] && cand < base) cand = ymd(new Date(yr + 1, mo - 1, dd));
-    return { date: cand };
+    let cand = realDay(yr, mo - 1, dd);
+    if (!m[3] && (!cand || cand < base)) cand = realDay(yr + 1, mo - 1, dd);
+    return cand ? { date: cand } : null;
   }
   return null;
 }
@@ -97,6 +105,10 @@ const DATE_WORDS = [
 /**
  * @returns {{content,projectId,sectionId,labels,priority,due,duration,deadline,energy,tokens}}
  */
+/** A parsed due that has a time but no day ("call mum 3pm") on `day`. The parser leaves the day out, so each place that
+    makes a task says which day it means; without this the task was saved with a time and no date and left Today. */
+export const onADay = (due, day = today()) => (due && !due.date ? { ...due, date: day } : due);
+
 export function parseQuickAdd(input, opts = {}) {
   let text = String(input || '');
   const tokens = [];

@@ -1,0 +1,736 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Code coverage report for src/ui/detail.js</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../prettify.css" />
+    <link rel="stylesheet" href="../../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../../favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        <h1><a href="../../index.html">All files</a> / <a href="index.html">src/ui</a> detail.js</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">52.07% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>113/217</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">3.84% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>2/52</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">4.76% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>1/21</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">52.07% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>113/217</span>
+            </div>
+        
+            
+        </div>
+        <p class="quiet">
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
+        </p>
+        <template id="filterTemplate">
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
+        </template>
+    </div>
+    <div class='status-line medium'></div>
+    <pre><table class="coverage">
+<tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
+<a name='L2'></a><a href='#L2'>2</a>
+<a name='L3'></a><a href='#L3'>3</a>
+<a name='L4'></a><a href='#L4'>4</a>
+<a name='L5'></a><a href='#L5'>5</a>
+<a name='L6'></a><a href='#L6'>6</a>
+<a name='L7'></a><a href='#L7'>7</a>
+<a name='L8'></a><a href='#L8'>8</a>
+<a name='L9'></a><a href='#L9'>9</a>
+<a name='L10'></a><a href='#L10'>10</a>
+<a name='L11'></a><a href='#L11'>11</a>
+<a name='L12'></a><a href='#L12'>12</a>
+<a name='L13'></a><a href='#L13'>13</a>
+<a name='L14'></a><a href='#L14'>14</a>
+<a name='L15'></a><a href='#L15'>15</a>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a>
+<a name='L24'></a><a href='#L24'>24</a>
+<a name='L25'></a><a href='#L25'>25</a>
+<a name='L26'></a><a href='#L26'>26</a>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a>
+<a name='L87'></a><a href='#L87'>87</a>
+<a name='L88'></a><a href='#L88'>88</a>
+<a name='L89'></a><a href='#L89'>89</a>
+<a name='L90'></a><a href='#L90'>90</a>
+<a name='L91'></a><a href='#L91'>91</a>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a>
+<a name='L112'></a><a href='#L112'>112</a>
+<a name='L113'></a><a href='#L113'>113</a>
+<a name='L114'></a><a href='#L114'>114</a>
+<a name='L115'></a><a href='#L115'>115</a>
+<a name='L116'></a><a href='#L116'>116</a>
+<a name='L117'></a><a href='#L117'>117</a>
+<a name='L118'></a><a href='#L118'>118</a>
+<a name='L119'></a><a href='#L119'>119</a>
+<a name='L120'></a><a href='#L120'>120</a>
+<a name='L121'></a><a href='#L121'>121</a>
+<a name='L122'></a><a href='#L122'>122</a>
+<a name='L123'></a><a href='#L123'>123</a>
+<a name='L124'></a><a href='#L124'>124</a>
+<a name='L125'></a><a href='#L125'>125</a>
+<a name='L126'></a><a href='#L126'>126</a>
+<a name='L127'></a><a href='#L127'>127</a>
+<a name='L128'></a><a href='#L128'>128</a>
+<a name='L129'></a><a href='#L129'>129</a>
+<a name='L130'></a><a href='#L130'>130</a>
+<a name='L131'></a><a href='#L131'>131</a>
+<a name='L132'></a><a href='#L132'>132</a>
+<a name='L133'></a><a href='#L133'>133</a>
+<a name='L134'></a><a href='#L134'>134</a>
+<a name='L135'></a><a href='#L135'>135</a>
+<a name='L136'></a><a href='#L136'>136</a>
+<a name='L137'></a><a href='#L137'>137</a>
+<a name='L138'></a><a href='#L138'>138</a>
+<a name='L139'></a><a href='#L139'>139</a>
+<a name='L140'></a><a href='#L140'>140</a>
+<a name='L141'></a><a href='#L141'>141</a>
+<a name='L142'></a><a href='#L142'>142</a>
+<a name='L143'></a><a href='#L143'>143</a>
+<a name='L144'></a><a href='#L144'>144</a>
+<a name='L145'></a><a href='#L145'>145</a>
+<a name='L146'></a><a href='#L146'>146</a>
+<a name='L147'></a><a href='#L147'>147</a>
+<a name='L148'></a><a href='#L148'>148</a>
+<a name='L149'></a><a href='#L149'>149</a>
+<a name='L150'></a><a href='#L150'>150</a>
+<a name='L151'></a><a href='#L151'>151</a>
+<a name='L152'></a><a href='#L152'>152</a>
+<a name='L153'></a><a href='#L153'>153</a>
+<a name='L154'></a><a href='#L154'>154</a>
+<a name='L155'></a><a href='#L155'>155</a>
+<a name='L156'></a><a href='#L156'>156</a>
+<a name='L157'></a><a href='#L157'>157</a>
+<a name='L158'></a><a href='#L158'>158</a>
+<a name='L159'></a><a href='#L159'>159</a>
+<a name='L160'></a><a href='#L160'>160</a>
+<a name='L161'></a><a href='#L161'>161</a>
+<a name='L162'></a><a href='#L162'>162</a>
+<a name='L163'></a><a href='#L163'>163</a>
+<a name='L164'></a><a href='#L164'>164</a>
+<a name='L165'></a><a href='#L165'>165</a>
+<a name='L166'></a><a href='#L166'>166</a>
+<a name='L167'></a><a href='#L167'>167</a>
+<a name='L168'></a><a href='#L168'>168</a>
+<a name='L169'></a><a href='#L169'>169</a>
+<a name='L170'></a><a href='#L170'>170</a>
+<a name='L171'></a><a href='#L171'>171</a>
+<a name='L172'></a><a href='#L172'>172</a>
+<a name='L173'></a><a href='#L173'>173</a>
+<a name='L174'></a><a href='#L174'>174</a>
+<a name='L175'></a><a href='#L175'>175</a>
+<a name='L176'></a><a href='#L176'>176</a>
+<a name='L177'></a><a href='#L177'>177</a>
+<a name='L178'></a><a href='#L178'>178</a>
+<a name='L179'></a><a href='#L179'>179</a>
+<a name='L180'></a><a href='#L180'>180</a>
+<a name='L181'></a><a href='#L181'>181</a>
+<a name='L182'></a><a href='#L182'>182</a>
+<a name='L183'></a><a href='#L183'>183</a>
+<a name='L184'></a><a href='#L184'>184</a>
+<a name='L185'></a><a href='#L185'>185</a>
+<a name='L186'></a><a href='#L186'>186</a>
+<a name='L187'></a><a href='#L187'>187</a>
+<a name='L188'></a><a href='#L188'>188</a>
+<a name='L189'></a><a href='#L189'>189</a>
+<a name='L190'></a><a href='#L190'>190</a>
+<a name='L191'></a><a href='#L191'>191</a>
+<a name='L192'></a><a href='#L192'>192</a>
+<a name='L193'></a><a href='#L193'>193</a>
+<a name='L194'></a><a href='#L194'>194</a>
+<a name='L195'></a><a href='#L195'>195</a>
+<a name='L196'></a><a href='#L196'>196</a>
+<a name='L197'></a><a href='#L197'>197</a>
+<a name='L198'></a><a href='#L198'>198</a>
+<a name='L199'></a><a href='#L199'>199</a>
+<a name='L200'></a><a href='#L200'>200</a>
+<a name='L201'></a><a href='#L201'>201</a>
+<a name='L202'></a><a href='#L202'>202</a>
+<a name='L203'></a><a href='#L203'>203</a>
+<a name='L204'></a><a href='#L204'>204</a>
+<a name='L205'></a><a href='#L205'>205</a>
+<a name='L206'></a><a href='#L206'>206</a>
+<a name='L207'></a><a href='#L207'>207</a>
+<a name='L208'></a><a href='#L208'>208</a>
+<a name='L209'></a><a href='#L209'>209</a>
+<a name='L210'></a><a href='#L210'>210</a>
+<a name='L211'></a><a href='#L211'>211</a>
+<a name='L212'></a><a href='#L212'>212</a>
+<a name='L213'></a><a href='#L213'>213</a>
+<a name='L214'></a><a href='#L214'>214</a>
+<a name='L215'></a><a href='#L215'>215</a>
+<a name='L216'></a><a href='#L216'>216</a>
+<a name='L217'></a><a href='#L217'>217</a>
+<a name='L218'></a><a href='#L218'>218</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">/* ---------------------------------------------------------------
+   detail.js — right-hand task detail panel.
+   --------------------------------------------------------------- */
+import { count } from '../metrics.js';
+import { el, $, clear, icon, colorOf, fmtDate, fmtDur, fmtTime, relTime, sortBy, uid, keep } from '../util.js';
+import {
+  state, getTask, getProject, getSection, getLabel, childrenOf, updateTask,
+  deleteTask, dependents, snapshot, save, emit, projectPath,
+} from '../store.js';
+import { menu, toast, toastUndo, md } from './shell.js';
+import { datePickerMenu, priorityMenu, labelMenu, durationMenu, energyMenu, dependencyMenu } from './pickers.js';
+import { addRow } from './composer.js';
+import { openAI } from './aipanel.js';
+import { taskMenu, completeTask, isPending, sourceLink } from './task.js';
+import { enter, leave } from './motion.js';
+import { remind, OFFSETS, offsetLabel, offsetFor, hasTime, enableReminders } from '../reminders.js';
+&nbsp;
+export <span class="fstat-no" title="function not covered" >function openDetail(id, opts = {}) {</span>
+<span class="cstat-no" title="statement not covered" >  if (state.ui.selectedTask !== id) count('detail_open');</span>
+<span class="cstat-no" title="statement not covered" >  state.ui.selectedTask = id;</span>
+<span class="cstat-no" title="statement not covered" >  state.ui.detailOpts = opts;</span>
+<span class="cstat-no" title="statement not covered" >  emit();</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+export <span class="fstat-no" title="function not covered" >function closeDetail() { state.ui.selectedTask = null; emit(); }</span>
+&nbsp;
+/* The panel slides in from the edge it lives on and leaves the same way. The
+   exit is a transition, so opening a task while it is still going reverses it
+   from wherever it got to rather than finishing the close first. */
+let leaving = null;
+&nbsp;
+export function renderDetail(host) {
+  const t = getTask(state.ui.selectedTask);
+  const app = $('#app');
+  if (!t) {
+    if (!host.hidden <span class="branch-0 cbranch-no" title="branch not covered" >&amp;&amp; !leaving)</span> <span class="branch-0 cbranch-no" title="branch not covered" >{</span>
+<span class="cstat-no" title="statement not covered" >      const lastId = host.dataset.task;</span>
+<span class="cstat-no" title="statement not covered" >      const hadFocus = host.contains(document.activeElement);</span>
+<span class="cstat-no" title="statement not covered" >      leaving = leave(host, {</span>
+<span class="cstat-no" title="statement not covered" >        ms: 200, remove: false,</span>
+<span class="cstat-no" title="statement not covered" >        then: <span class="fstat-no" title="function not covered" >() =&gt; { leaving = null; host.hidden = true; host.classList.remove('leaving'); app.classList.remove('detail-open'); clear(host); },</span></span>
+<span class="cstat-no" title="statement not covered" >      });</span>
+<span class="cstat-no" title="statement not covered" >      // closing with the keyboard puts you back on the row you opened</span>
+<span class="cstat-no" title="statement not covered" >      if (hadFocus) document.querySelector(`.task[data-id="${lastId}"]`)?.focus({ preventScroll: true });</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+    return;
+  }
+<span class="cstat-no" title="statement not covered" ><span class="branch-0 cbranch-no" title="branch not covered" >  if (leaving) { leaving.cancel(); leaving = null; }</span></span>
+<span class="cstat-no" title="statement not covered" >  const opening = host.hidden;</span>
+<span class="cstat-no" title="statement not covered" >  host.hidden = false; app.classList.add('detail-open');</span>
+<span class="cstat-no" title="statement not covered" >  host.dataset.task = t.id;</span>
+<span class="cstat-no" title="statement not covered" >  host.dataset.scroll = 'detail:' + t.id;     // keeps its place across redraws of the same task</span>
+<span class="cstat-no" title="statement not covered" >  clear(host);</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  const proj = getProject(t.projectId), sec = getSection(t.sectionId);</span>
+<span class="cstat-no" title="statement not covered" >  const kids = sortBy(childrenOf(t.id), (x) =&gt; x.order);</span>
+<span class="cstat-no" title="statement not covered" >  const doneKids = kids.filter((k) =&gt; k.completed).length;</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* ---------------- header ---------------- */</span>
+<span class="cstat-no" title="statement not covered" >  host.append(el('div', { class: 'dt-head' },</span>
+<span class="cstat-no" title="statement not covered" >    el('button', {</span>
+      class: `check p${t.priority}` + (t.completed || isPending(t.id) <span class="branch-0 cbranch-no" title="branch not covered" >? ' on' <span class="branch-0 cbranch-no" title="branch not covered" ></span>: '')</span>, dataset: { check: t.id },
+      title: t.completed <span class="branch-0 cbranch-no" title="branch not covered" >? 'Reopen' <span class="branch-0 cbranch-no" title="branch not covered" ></span>: 'Complete',</span> 'aria-label': t.completed <span class="branch-0 cbranch-no" title="branch not covered" >? 'Reopen task' <span class="branch-0 cbranch-no" title="branch not covered" ></span>: 'Complete task',</span>
+      onClick: <span class="fstat-no" title="function not covered" >() =&gt; completeTask(t.id),</span>
+    }, icon('check')),
+    el('button', {
+      class: 'btn sm', onClick: <span class="fstat-no" title="function not covered" >() =&gt; { state.ui.view = { type: 'project', id: t.projectId }; emit(); },</span>
+    }, el('span', { class: 'dot', style: { background: colorOf(proj<span class="branch-0 cbranch-no" title="branch not covered" >?.color)</span> } }),
+      el('span', {}, projectPath(t.projectId).map((p) =&gt; p.name).join(' / ') + (sec <span class="branch-0 cbranch-no" title="branch not covered" >? ' / ' + sec.name <span class="branch-0 cbranch-no" title="branch not covered" ></span>: '')</span>)),
+    el('span', { class: 'spacer' }),
+    el('button', { class: 'iconbtn', title: 'Assist', onClick: <span class="fstat-no" title="function not covered" >(e) =&gt; aiMenu(e.currentTarget, t) </span>}, icon('assist')),
+    el('button', { class: 'iconbtn', title: 'More', onClick: <span class="fstat-no" title="function not covered" >(e) =&gt; taskMenu(e.currentTarget, t) </span>}, icon('more')),
+    el('button', { class: 'iconbtn', title: 'Close (Esc)', onClick: closeDetail }, icon('x')),
+  ));
+&nbsp;
+  const body = el('div', { class: 'dt-body' });
+  host.append(body);
+&nbsp;
+  /* ---------------- title + description ---------------- */
+  const title = keep(el('textarea', { class: 'dt-title', rows: 1, value: t.content, spellcheck: 'false', 'aria-label': 'Task name' }), 'title:' + t.id);
+  const autosize = <span class="fstat-no" title="function not covered" >(n) =&gt; { n.style.height = 'auto'; n.style.height = n.scrollHeight + 'px'; };</span>
+  title.addEventListener('input', () =&gt; autosize(title));
+  title.addEventListener('blur', () =&gt; { const v = title.value.trim(); if (v &amp;&amp; v !== t.content) { snapshot('rename task'); updateTask(t.id, { content: v }); } });
+  title.addEventListener('keydown', (e) =&gt; { if (e.key === 'Enter') { e.preventDefault(); title.blur(); } e.stopPropagation(); });
+&nbsp;
+  const desc = keep(el('textarea', { class: 'dt-desc', value: t.description <span class="branch-0 cbranch-no" title="branch not covered" >|| '',</span> placeholder: 'Add a description, acceptance criteria, links…', 'aria-label': 'Description' }), 'desc:' + t.id);
+  desc.addEventListener('blur', () =&gt; { if (desc.value !== t.description) { snapshot('edit description'); updateTask(t.id, { description: desc.value }); } });
+  desc.addEventListener('keydown', (e) =&gt; e.stopPropagation());
+  body.append(title, desc);
+  setTimeout(() =&gt; { autosize(title); if (state.ui.detailOpts?.editTitle) { title.focus(); title.select(); state.ui.detailOpts = {}; } }, 10);
+&nbsp;
+  /* ---------------- attribute rows ---------------- */
+  const row = <span class="fstat-no" title="function not covered" >(k, v) =&gt; el('div', { class: 'dt-row' }, el('span', { class: 'k' }, k), el('div', { class: 'v' }, v));</span>
+  const btn = <span class="fstat-no" title="function not covered" >(label, onClick, isSet) =&gt; el('button', { class: 'btn sm' + (isSet ? ' set' : ''), onClick }, label);</span>
+&nbsp;
+  const src = sourceLink(t);
+  body.append(el('div', { class: 'dt-fields' },
+    src <span class="branch-0 cbranch-no" title="branch not covered" >? row('From', el('a', { class: 'btn sm', href: src.href, target: '_blank', rel: 'noopener', title: src.title }, icon(src.icon), src.open)) <span class="branch-0 cbranch-no" title="branch not covered" ></span>: null,</span>
+    row('Due', btn(t.due<span class="branch-0 cbranch-no" title="branch not covered" >?.date <span class="branch-0 cbranch-no" title="branch not covered" ></span>? fmtDate(t.due.date) + (t.due.time ? ', ' + fmtTime(t.due.time) : '') + (t.due.recurring ? ` · ↻ ${t.due.recurring}` : '') <span class="branch-0 cbranch-no" title="branch not covered" ></span>: 'Set date',</span>
+      (e) =&gt; datePickerMenu(e.currentTarget, t.due, (d) =&gt; { snapshot('change date'); updateTask(t.id, { due: d }); }), t.due <span class="branch-0 cbranch-no" title="branch not covered" >? 'var(--ok)' <span class="branch-0 cbranch-no" title="branch not covered" ></span>: null)</span>),
+    hasTime(t) <span class="branch-0 cbranch-no" title="branch not covered" >&amp;&amp; remind.supported <span class="branch-0 cbranch-no" title="branch not covered" ></span>? row('Reminder', remind.on</span>
+<span class="cstat-no" title="statement not covered" >      ? btn(offsetFor(t) == null ? 'None' : offsetLabel(offsetFor(t)), (e) =&gt; reminderMenu(e.currentTarget, t))</span>
+      : btn('Turn on reminders', async () =&gt; { if (!(await enableReminders())) toast('Notifications are blocked for Taskbook in this browser.'); })) <span class="branch-0 cbranch-no" title="branch not covered" >: null,</span>
+    row('Deadline', btn(t.deadline <span class="branch-0 cbranch-no" title="branch not covered" >? fmtDate(t.deadline) <span class="branch-0 cbranch-no" title="branch not covered" ></span>: 'None',</span>
+      (e) =&gt; datePickerMenu(e.currentTarget, t.deadline ? { date: t.deadline } : null, (d) =&gt; { snapshot('set deadline'); updateTask(t.id, { deadline: d?.date || null }); }), t.deadline <span class="branch-0 cbranch-no" title="branch not covered" >? 'var(--p1)' <span class="branch-0 cbranch-no" title="branch not covered" ></span>: null)</span>),
+    row('Priority', btn('P' + t.priority, (e) =&gt; priorityMenu(e.currentTarget, t.priority, (p) =&gt; { snapshot('change priority'); updateTask(t.id, { priority: p }); }), t.priority &lt; 4 <span class="branch-0 cbranch-no" title="branch not covered" >? `var(--p${t.priority})` <span class="branch-0 cbranch-no" title="branch not covered" ></span>: null)</span>),
+    row('Estimate', el('div', { class: 'flex' },
+      btn(t.duration <span class="branch-0 cbranch-no" title="branch not covered" >? fmtDur(t.duration) <span class="branch-0 cbranch-no" title="branch not covered" ></span>: 'Add estimate',</span> (e) =&gt; durationMenu(e.currentTarget, t.duration, (d) =&gt; { snapshot('set estimate'); updateTask(t.id, { duration: d }); })),
+      !t.duration <span class="branch-0 cbranch-no" title="branch not covered" >? el('button', { class: 'btn sm assist-quiet', title: 'Let Assist estimate it',</span>
+        onClick: <span class="fstat-no" title="function not covered" >async () =&gt; { const { inferDuration } = await import('../ai/engine.js'); snapshot('estimate'); updateTask(t.id, { duration: inferDuration(t) }); toast('Estimated from the wording — adjust if it feels wrong'); } </span>}, icon('assist'), 'Infer') <span class="branch-0 cbranch-no" title="branch not covered" >: null)</span>),
+    row('Energy', btn(t.energy <span class="branch-0 cbranch-no" title="branch not covered" >|| 'Not set',</span> (e) =&gt; energyMenu(e.currentTarget, t.energy, (v) =&gt; { snapshot('set energy'); updateTask(t.id, { energy: v }); }))),
+    row('Labels', el('div', { class: 'flex wrap' },
+      ...(t.labels <span class="branch-0 cbranch-no" title="branch not covered" >|| [])</span>.map((n) =&gt; el('button', { class: 'chip lab', title: 'Remove label',
+        onClick: () =&gt; { snapshot('remove label'); updateTask(t.id, { labels: t.labels.filter((x) =&gt; x !== n) }); } }, '@' + n, ' ✕')),
+      btn('+ Add', (e) =&gt; labelMenu(e.currentTarget, t.labels, (ls) =&gt; { snapshot('change labels'); updateTask(t.id, { labels: ls }); })))),
+  ));
+&nbsp;
+  /* ---------------- time blocks ---------------- */
+  if ((t.timeBlock <span class="branch-0 cbranch-no" title="branch not covered" >|| [])</span>.length) <span class="branch-0 cbranch-no" title="branch not covered" >{</span>
+<span class="cstat-no" title="statement not covered" >    body.append(el('div', { class: 'dt-sec' },</span>
+<span class="cstat-no" title="statement not covered" >      el('h4', {}, icon('zap'), 'Time blocks', el('span', { class: 'spacer' }),</span>
+<span class="cstat-no" title="statement not covered" >        el('button', { class: 'btn sm', onClick: <span class="fstat-no" title="function not covered" >() =&gt; { snapshot('clear blocks'); updateTask(t.id, { timeBlock: [] }); } </span>}, 'Clear')),</span>
+<span class="cstat-no" title="statement not covered" >      ...t.timeBlock.map((b, i) =&gt; el('div', { class: 'act-item' },</span>
+<span class="cstat-no" title="statement not covered" >        el('span', { class: 'ad accent' }, icon('clock')),</span>
+<span class="cstat-no" title="statement not covered" >        el('span', {}, `${fmtDate(b.start.slice(0, 10))} · ${fmtTime(b.start.slice(11))}–${fmtTime(b.end.slice(11))}`),</span>
+<span class="cstat-no" title="statement not covered" >        t.timeBlock.length &gt; 1 ? el('span', { class: 'muted small' }, `session ${i + 1}/${t.timeBlock.length}`) : null))));</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* ---------------- dependencies ---------------- */</span>
+  const deps = (t.dependsOn || []).map(getTask).filter(Boolean);
+  const blocking = dependents(t.id);
+  body.append(el('div', { class: 'dt-sec' },
+    el('h4', {}, icon('link'), 'Dependencies', el('span', { class: 'spacer' }),
+      el('button', { class: 'btn sm', onClick: <span class="fstat-no" title="function not covered" >(e) =&gt; dependencyMenu(e.currentTarget, t, (ids) =&gt; { snapshot('change dependencies'); updateTask(t.id, { dependsOn: ids }); }) </span>}, '+ Waits on')),
+    deps.length <span class="branch-0 cbranch-no" title="branch not covered" >? el('div', {}, ...deps.map((d) =&gt; el('div', { class: 'act-item clickable', onClick: () =&gt; openDetail(d.id) },</span>
+<span class="cstat-no" title="statement not covered" >      el('span', { class: 'ad' + (d.completed ? '' : ' strong') }, icon(d.completed ? 'check' : 'clock')),</span>
+<span class="cstat-no" title="statement not covered" >      el('span', { class: d.completed ? 'strike' : '' }, d.content))))</span>
+<span class="branch-0 cbranch-no" title="branch not covered" >      : el('div', { class: 'muted small' }, 'Nothing blocks this task.'),</span>
+    blocking.length <span class="branch-0 cbranch-no" title="branch not covered" >? el('div', { class: 'mt-12' },</span>
+<span class="cstat-no" title="statement not covered" >      el('div', { class: 'muted small mb-4' }, `Blocks ${blocking.length}:`),</span>
+<span class="cstat-no" title="statement not covered" >      ...blocking.map((d) =&gt; el('div', { class: 'act-item clickable', onClick: () =&gt; openDetail(d.id) },</span>
+        el('span', { class: 'ad' }, icon('gitBranch')), el('span', {}, d.content)))) <span class="branch-0 cbranch-no" title="branch not covered" >: null,</span>
+  ));
+&nbsp;
+  /* ---------------- sub-tasks ---------------- */
+  const subs = el('div', { class: 'dt-sec' },
+    el('h4', {}, icon('layers'), `Sub-tasks${kids.length <span class="branch-0 cbranch-no" title="branch not covered" >? ` ${doneKids}/${kids.length}` <span class="branch-0 cbranch-no" title="branch not covered" ></span>: ''}</span>`, el('span', { class: 'spacer' }),
+      el('button', { class: 'btn sm assist', onClick: <span class="fstat-no" title="function not covered" >() =&gt; openAI('decompose', { taskId: t.id }) </span>}, icon('assist'), 'Break down')));
+  for (const k of kids) <span class="branch-0 cbranch-no" title="branch not covered" >{</span>
+<span class="cstat-no" title="statement not covered" >    subs.append(el('div', { class: 'subtask-row' },</span>
+<span class="cstat-no" title="statement not covered" >      el('button', { class: `check sm p${k.priority}` + (k.completed || isPending(k.id) ? ' on' : ''), dataset: { check: k.id },</span>
+<span class="cstat-no" title="statement not covered" >        'aria-label': k.completed ? 'Reopen sub-task' : 'Complete sub-task',</span>
+<span class="cstat-no" title="statement not covered" >        onClick: <span class="fstat-no" title="function not covered" >() =&gt; completeTask(k.id) </span>}, icon('check')),</span>
+<span class="cstat-no" title="statement not covered" >      el('span', { class: 'grow subtask-title' + (k.completed ? ' strike' : ''),</span>
+<span class="cstat-no" title="statement not covered" >        onClick: <span class="fstat-no" title="function not covered" >() =&gt; openDetail(k.id) </span>}, k.content),</span>
+<span class="cstat-no" title="statement not covered" >      k.duration ? el('span', { class: 'muted small' }, fmtDur(k.duration)) : null,</span>
+<span class="cstat-no" title="statement not covered" >      el('button', { class: 'iconbtn sm', onClick: <span class="fstat-no" title="function not covered" >() =&gt; { snapshot('delete sub-task'); deleteTask(k.id); } </span>}, icon('x'))));</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" >  subs.append(addRow({ projectId: t.projectId, parentId: t.id, sectionId: t.sectionId, where: 'detail' }, 'Add sub-task'));</span>
+<span class="cstat-no" title="statement not covered" >  body.append(subs);</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* ---------------- comments ---------------- */</span>
+  const cSec = el('div', { class: 'dt-sec' }, el('h4', {}, icon('message'), `Comments${(t.comments || []).length <span class="branch-0 cbranch-no" title="branch not covered" >? ` (${t.comments.length})` <span class="branch-0 cbranch-no" title="branch not covered" ></span>: ''}</span>`));
+  for (const c of t.comments <span class="branch-0 cbranch-no" title="branch not covered" >|| [])</span> <span class="branch-0 cbranch-no" title="branch not covered" >{</span>
+<span class="cstat-no" title="statement not covered" >    cSec.append(el('div', { class: 'cmt' },</span>
+<span class="cstat-no" title="statement not covered" >      el('div', { class: 'av' + (c.ai ? ' assist' : '') }, c.ai ? icon('assist') : 'Y'),</span>
+<span class="cstat-no" title="statement not covered" >      el('div', { class: 'cb' },</span>
+<span class="cstat-no" title="statement not covered" >        el('div', { class: 'cm' }, (c.ai ? 'Assist' : 'You') + ' · ' + relTime(c.at)),</span>
+<span class="cstat-no" title="statement not covered" >        el('div', { class: 'cx' }, md(c.text))),</span>
+<span class="cstat-no" title="statement not covered" >      el('button', { class: 'iconbtn sm', onClick: <span class="fstat-no" title="function not covered" >() =&gt; { snapshot('delete comment'); updateTask(t.id, { comments: t.comments.filter((x) =&gt; x.id !== c.id) }); } </span>}, icon('x'))));</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" >  const cIn = keep(el('textarea', { class: 'inp mt-8', rows: 2, placeholder: 'Add a comment… (⌘↵ to save)', 'aria-label': 'Add a comment' }), 'comment:' + t.id);</span>
+<span class="cstat-no" title="statement not covered" >  cIn.addEventListener('keydown', (e) =&gt; {</span>
+<span class="cstat-no" title="statement not covered" >    e.stopPropagation();</span>
+<span class="cstat-no" title="statement not covered" >    if (e.key === 'Enter' &amp;&amp; (e.metaKey || e.ctrlKey) &amp;&amp; cIn.value.trim()) {</span>
+<span class="cstat-no" title="statement not covered" >      updateTask(t.id, { comments: [...(t.comments || []), { id: uid('c'), text: cIn.value.trim(), at: Date.now() }] });</span>
+<span class="cstat-no" title="statement not covered" >      cIn.value = '';</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >  });</span>
+<span class="cstat-no" title="statement not covered" >  cSec.append(cIn);</span>
+<span class="cstat-no" title="statement not covered" >  body.append(cSec);</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* ---------------- footer meta ---------------- */</span>
+<span class="cstat-no" title="statement not covered" >  body.append(el('div', { class: 'hr' }),</span>
+    el('div', { class: 'muted small' }, `Created ${relTime(t.createdAt)}${t.completedAt ? ` · completed ${relTime(t.completedAt)}` <span class="branch-0 cbranch-no" title="branch not covered" >: ''}</span>`));
+  if (opening) <span class="branch-0 cbranch-no" title="branch not covered" >enter(host); </span>    // after the build, so the first frame painted is already the start of the slide
+}
+&nbsp;
+/* A task follows the default from Settings until it is given its own: `remind` is minutes before, or false for none. */
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function reminderMenu(anchor, t) {</span></span>
+<span class="cstat-no" title="statement not covered" >  const set = (v) =&gt; { snapshot('change reminder'); updateTask(t.id, { remind: v }); };</span>
+<span class="cstat-no" title="statement not covered" >  const def = state.settings.remindBefore, own = t.remind !== undefined &amp;&amp; t.remind !== null;</span>
+<span class="cstat-no" title="statement not covered" >  return menu(anchor, [</span>
+<span class="cstat-no" title="statement not covered" >    { header: 'Reminder' },</span>
+<span class="cstat-no" title="statement not covered" >    { label: `Default (${Number.isFinite(def) ? offsetLabel(def).toLowerCase() : 'none'})`, icon: 'bell', checked: !own, onClick: () =&gt; set(null) },</span>
+<span class="cstat-no" title="statement not covered" >    { sep: true },</span>
+<span class="cstat-no" title="statement not covered" >    ...OFFSETS.map((m) =&gt; ({ label: offsetLabel(m), icon: 'clock', checked: own &amp;&amp; t.remind === m, onClick: () =&gt; set(m) })),</span>
+<span class="cstat-no" title="statement not covered" >    { sep: true },</span>
+<span class="cstat-no" title="statement not covered" >    { label: 'No reminder', icon: 'x', checked: t.remind === false, onClick: () =&gt; set(false) },</span>
+<span class="cstat-no" title="statement not covered" >  ]);</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function aiMenu(anchor, t) {</span></span>
+<span class="cstat-no" title="statement not covered" >  return menu(anchor, [</span>
+<span class="cstat-no" title="statement not covered" >    { header: 'Assist' },</span>
+<span class="cstat-no" title="statement not covered" >    { label: 'Break into steps', icon: 'split', onClick: () =&gt; openAI('decompose', { taskId: t.id }) },</span>
+<span class="cstat-no" title="statement not covered" >    { label: 'Time-block this', icon: 'zap', onClick: () =&gt; openAI('schedule', { taskIds: [t.id] }) },</span>
+<span class="cstat-no" title="statement not covered" >    { label: 'Review the plan around it', icon: 'shield', onClick: () =&gt; openAI('critique', { projectId: t.projectId }) },</span>
+<span class="cstat-no" title="statement not covered" >    { label: 'Make it concrete', icon: 'target', onClick: async () =&gt; {</span>
+<span class="cstat-no" title="statement not covered" >      const { rewriteVague } = await import('../ai/engine.js');</span>
+<span class="cstat-no" title="statement not covered" >      const r = rewriteVague(t);</span>
+<span class="cstat-no" title="statement not covered" >      menu(anchor, [{ header: 'Suggested rewrite' },</span>
+<span class="cstat-no" title="statement not covered" >        { node: el('div', { class: 'menu-note' }, r.suggestion,</span>
+<span class="cstat-no" title="statement not covered" >          el('div', { class: 'muted small mt-8' }, r.why)) },</span>
+<span class="cstat-no" title="statement not covered" >        { label: 'Apply', icon: 'check', onClick: () =&gt; { snapshot('rewrite task'); updateTask(t.id, { content: r.suggestion }); toastUndo('Rewritten'); } }]);</span>
+<span class="cstat-no" title="statement not covered" >    } },</span>
+<span class="cstat-no" title="statement not covered" >  ]);</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;</pre></td></tr></table></pre>
+
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
+                at 2026-12-06T22:41:13.449Z
+            </div>
+        <script src="../../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../../sorter.js"></script>
+        <script src="../../block-navigation.js"></script>
+    </body>
+</html>
+    

@@ -1,0 +1,310 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Code coverage report for src/ui/nudge.js</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../prettify.css" />
+    <link rel="stylesheet" href="../../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../../favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        <h1><a href="../../index.html">All files</a> / <a href="index.html">src/ui</a> nudge.js</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">37.33% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>28/75</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">100% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>1/1</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">0% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>0/6</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">37.33% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>28/75</span>
+            </div>
+        
+            
+        </div>
+        <p class="quiet">
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
+        </p>
+        <template id="filterTemplate">
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
+        </template>
+    </div>
+    <div class='status-line low'></div>
+    <pre><table class="coverage">
+<tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
+<a name='L2'></a><a href='#L2'>2</a>
+<a name='L3'></a><a href='#L3'>3</a>
+<a name='L4'></a><a href='#L4'>4</a>
+<a name='L5'></a><a href='#L5'>5</a>
+<a name='L6'></a><a href='#L6'>6</a>
+<a name='L7'></a><a href='#L7'>7</a>
+<a name='L8'></a><a href='#L8'>8</a>
+<a name='L9'></a><a href='#L9'>9</a>
+<a name='L10'></a><a href='#L10'>10</a>
+<a name='L11'></a><a href='#L11'>11</a>
+<a name='L12'></a><a href='#L12'>12</a>
+<a name='L13'></a><a href='#L13'>13</a>
+<a name='L14'></a><a href='#L14'>14</a>
+<a name='L15'></a><a href='#L15'>15</a>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a>
+<a name='L24'></a><a href='#L24'>24</a>
+<a name='L25'></a><a href='#L25'>25</a>
+<a name='L26'></a><a href='#L26'>26</a>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">/* ---------------------------------------------------------------
+   nudge.js — now and then, after a task is finished, ask how long it
+   really took. The answer is kept on the task (`actual`, in minutes)
+   and memory.js turns those into the estimate calibration every model
+   call sees, so Assist's durations drift toward the user's real pace.
+&nbsp;
+   It sits with the toasts and offers durations to tap rather than a
+   field to fill. It must stay occasional to be welcome: at most twice
+   a day and three hours apart, only for estimated one-off tasks, and
+   three ignored in a row pause it for a week. Those counts are kept
+   per device, in localStorage.
+   --------------------------------------------------------------- */
+import { count } from '../metrics.js';
+import { $, el, icon, fmtDur } from '../util.js';
+import { state, getTask, updateTask } from '../store.js';
+import { leave } from './motion.js';
+import { toast } from './shell.js';
+import { llmReady } from '../ai/engine.js';
+&nbsp;
+const KEY = 'taskbook.nudge';
+const read = <span class="fstat-no" title="function not covered" >() =&gt; { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };</span>
+const write = <span class="fstat-no" title="function not covered" >(m) =&gt; { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch { /* private mode */ } };</span>
+const today = <span class="fstat-no" title="function not covered" >() =&gt; new Date().toDateString();</span>
+&nbsp;
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function allowed(t) {</span></span>
+<span class="cstat-no" title="statement not covered" >  if (!state.settings.askActuals || !llmReady()) return false;     // only a model makes use of the answer</span>
+<span class="cstat-no" title="statement not covered" >  if (!t || !t.duration || t.duration &lt; 15 || t.due?.recurring || t.actual) return false;</span>
+<span class="cstat-no" title="statement not covered" >  const m = read(), now = Date.now();</span>
+<span class="cstat-no" title="statement not covered" >  if (m.pauseUntil &amp;&amp; now &lt; m.pauseUntil) return false;</span>
+<span class="cstat-no" title="statement not covered" >  if (m.day === today() &amp;&amp; (m.n || 0) &gt;= 2) return false;</span>
+<span class="cstat-no" title="statement not covered" >  return !m.lastAt || now - m.lastAt &gt; 3 * 3600e3;</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+/** The planned time with the likely misses either side, rounded the way people say them. */
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function choices(est) {</span></span>
+<span class="cstat-no" title="statement not covered" >  const round = (x) =&gt; { const s = x &gt;= 60 ? 15 : 5; return Math.max(5, Math.round(x / s) * s); };</span>
+<span class="cstat-no" title="statement not covered" >  return [...new Set([round(est * 0.5), est, round(est * 1.5), round(est * 2)])];</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+export <span class="fstat-no" title="function not covered" >function maybeAskActual(id) {</span>
+<span class="cstat-no" title="statement not covered" >  const t = getTask(id);</span>
+<span class="cstat-no" title="statement not covered" >  if (!allowed(t)) return;</span>
+<span class="cstat-no" title="statement not covered" >  const m = read();</span>
+<span class="cstat-no" title="statement not covered" >  write({ ...m, day: today(), n: (m.day === today() ? m.n || 0 : 0) + 1, lastAt: Date.now() });</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  const host = $('#toasts');</span>
+<span class="cstat-no" title="statement not covered" >  const name = t.content.length &gt; 36 ? t.content.slice(0, 35) + '…' : t.content;</span>
+<span class="cstat-no" title="statement not covered" >  const node = el('div', { class: 'toast nudge', role: 'status' });</span>
+<span class="cstat-no" title="statement not covered" >  let timer = null, answered = false;</span>
+<span class="cstat-no" title="statement not covered" >  const close = () =&gt; {</span>
+<span class="cstat-no" title="statement not covered" >    clearTimeout(timer);</span>
+<span class="cstat-no" title="statement not covered" >    if (!answered) {                                   // ignored or dismissed: three in a row and it rests a week</span>
+<span class="cstat-no" title="statement not covered" >      const cur = read(), misses = (cur.misses || 0) + 1;</span>
+<span class="cstat-no" title="statement not covered" >      write(misses &gt;= 3 ? { ...cur, misses: 0, pauseUntil: Date.now() + 7 * 864e5 } : { ...cur, misses });</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >    if (!node.classList.contains('leaving')) leave(node, { ms: 170, reflow: true });</span>
+<span class="cstat-no" title="statement not covered" >  };</span>
+<span class="cstat-no" title="statement not covered" >  const pick = (mins) =&gt; {</span>
+<span class="cstat-no" title="statement not covered" >    answered = true;</span>
+<span class="cstat-no" title="statement not covered" >    write({ ...read(), misses: 0 });</span>
+<span class="cstat-no" title="statement not covered" >    updateTask(t.id, { actual: mins });</span>
+<span class="cstat-no" title="statement not covered" >    count('checkin_answered');</span>
+<span class="cstat-no" title="statement not covered" >    close();</span>
+<span class="cstat-no" title="statement not covered" >    toast(mins === t.duration ? 'Right on the estimate. Noted.' : `Noted: ${fmtDur(mins)}. Assist will size estimates closer to that.`);</span>
+<span class="cstat-no" title="statement not covered" >  };</span>
+<span class="cstat-no" title="statement not covered" >  node.append(</span>
+<span class="cstat-no" title="statement not covered" >    el('span', { class: 'nudge-q' }, icon('clock'), `How long did “${name}” really take?`),</span>
+<span class="cstat-no" title="statement not covered" >    ...choices(t.duration).map((mins) =&gt; el('button', { class: 'toast-action', onClick: () =&gt; pick(mins) },</span>
+<span class="cstat-no" title="statement not covered" >      mins === t.duration ? `${fmtDur(mins)}, as planned` : fmtDur(mins))),</span>
+<span class="cstat-no" title="statement not covered" >    el('button', { class: 'toast-dismiss', onClick: close, title: 'Not now', 'aria-label': 'Not now' }, icon('x')));</span>
+<span class="cstat-no" title="statement not covered" >  host.append(node);</span>
+<span class="cstat-no" title="statement not covered" >  timer = setTimeout(close, 15000);</span>
+<span class="cstat-no" title="statement not covered" >  node.addEventListener('mouseenter', () =&gt; clearTimeout(timer));</span>
+<span class="cstat-no" title="statement not covered" >  node.addEventListener('mouseleave', () =&gt; { clearTimeout(timer); timer = setTimeout(close, 4000); });</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;</pre></td></tr></table></pre>
+
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
+                at 2026-12-06T22:41:13.449Z
+            </div>
+        <script src="../../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../../sorter.js"></script>
+        <script src="../../block-navigation.js"></script>
+    </body>
+</html>
+    

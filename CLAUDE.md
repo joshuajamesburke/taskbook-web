@@ -12,7 +12,27 @@ npm start          # node serve.mjs → http://localhost:4173 (landing) and /app
 ```
 
 `serve.mjs` is a ~30-line static file server for local preview only. It is not used in production and is
-excluded from the deploy. There are no tests, no linter and no typechecker; verify changes in the browser.
+excluded from the deploy. There is no linter and no typechecker; verify UI changes in the browser.
+
+## Tests
+
+```bash
+npm test           # every test, with Node's own runner (node:test); about 20 seconds
+npm run coverage   # the same under c8 (fetched by npx), then rebuilds testing/
+```
+
+No dependencies, in keeping with the rest. `tests/unit`, `tests/adversarial` (hostile model output, prompt injection
+from a document, 9,000 fuzzed inputs, attacks on the Worker's routes), `tests/subsystem` (Assist from request to tasks)
+and `tests/integration` (the landing page through the guided start to a planned week, in headless Chrome over the
+DevTools protocol; skipped where Chrome isn't installed). `tests/setup.mjs` pins the clock to Thursday 12 November 2026,
+09:00 in Los Angeles, and stands in for the browser's globals; `tests/model.mjs` fakes the model at `fetch`, so the
+app's own llm.js and chat.js run untouched. The browser test hands its coverage to c8, so code that only runs in a page
+counts too.
+
+`testing/` is generated and committed, and served at <https://taskbook.me/testing/> (the course's coverage report):
+`index.html` from `tests/report.mjs`, the line-by-line `coverage/` (src only; the Worker's source isn't published) and
+`results.xml`. Each kind of test's example on that page is cut from its file between `// #region <kind>` and
+`// #endregion`, so keep those markers. A bug fix gets a regression test that fails without it.
 
 ## Architecture
 

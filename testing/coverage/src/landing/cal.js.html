@@ -1,0 +1,445 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Code coverage report for src/landing/cal.js</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../prettify.css" />
+    <link rel="stylesheet" href="../../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../../favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        <h1><a href="../../index.html">All files</a> / <a href="index.html">src/landing</a> cal.js</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">95% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>114/120</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">51.61% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>16/31</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">100% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>6/6</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">95% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>114/120</span>
+            </div>
+        
+            
+        </div>
+        <p class="quiet">
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
+        </p>
+        <template id="filterTemplate">
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
+        </template>
+    </div>
+    <div class='status-line high'></div>
+    <pre><table class="coverage">
+<tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
+<a name='L2'></a><a href='#L2'>2</a>
+<a name='L3'></a><a href='#L3'>3</a>
+<a name='L4'></a><a href='#L4'>4</a>
+<a name='L5'></a><a href='#L5'>5</a>
+<a name='L6'></a><a href='#L6'>6</a>
+<a name='L7'></a><a href='#L7'>7</a>
+<a name='L8'></a><a href='#L8'>8</a>
+<a name='L9'></a><a href='#L9'>9</a>
+<a name='L10'></a><a href='#L10'>10</a>
+<a name='L11'></a><a href='#L11'>11</a>
+<a name='L12'></a><a href='#L12'>12</a>
+<a name='L13'></a><a href='#L13'>13</a>
+<a name='L14'></a><a href='#L14'>14</a>
+<a name='L15'></a><a href='#L15'>15</a>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a>
+<a name='L24'></a><a href='#L24'>24</a>
+<a name='L25'></a><a href='#L25'>25</a>
+<a name='L26'></a><a href='#L26'>26</a>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a>
+<a name='L87'></a><a href='#L87'>87</a>
+<a name='L88'></a><a href='#L88'>88</a>
+<a name='L89'></a><a href='#L89'>89</a>
+<a name='L90'></a><a href='#L90'>90</a>
+<a name='L91'></a><a href='#L91'>91</a>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a>
+<a name='L112'></a><a href='#L112'>112</a>
+<a name='L113'></a><a href='#L113'>113</a>
+<a name='L114'></a><a href='#L114'>114</a>
+<a name='L115'></a><a href='#L115'>115</a>
+<a name='L116'></a><a href='#L116'>116</a>
+<a name='L117'></a><a href='#L117'>117</a>
+<a name='L118'></a><a href='#L118'>118</a>
+<a name='L119'></a><a href='#L119'>119</a>
+<a name='L120'></a><a href='#L120'>120</a>
+<a name='L121'></a><a href='#L121'>121</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">14x</span>
+<span class="cline-any cline-yes">14x</span>
+<span class="cline-any cline-yes">14x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">/* ---------------------------------------------------------------
+   landing/cal.js — 04 Calendar: the week view, with a time block
+   moved to another day and then made longer, as calendar.js does it.
+&nbsp;
+   The block follows the pointer 1:1 (across days too) while its label
+   shows the 15-minute slot it will land in; let go and it settles there
+   with the app's little overshoot, the day totals change and the toast
+   says what happened. Then the bottom edge is pulled down the same way.
+   Busy blocks are what Google Calendar's free/busy shows: times only.
+   The week is the visitor's next working week, so every day is ahead.
+   --------------------------------------------------------------- */
+import { el, fmtDate, fmtTime, fmtDur, minToHhmm, addDays, startOfWeek, today } from '../util.js';
+import { scene, onResize, seg, ease, lerp, fix, settle } from './engine.js';
+import { topbar, toast, cursor, weekGrid, calToolbar } from './kit.js';
+&nbsp;
+const sec = document.getElementById('calendar');
+const stage = sec.querySelector('.lp-demo');
+&nbsp;
+const H0 = 8, H1 = 17;
+const MON0 = addDays(startOfWeek(today(), 1), 7);
+const DAYS = Array.from({ length: 7 }, (_, i) =&gt; addDays(MON0, i));
+const TUE = 1, WED = 2, THU = 3, FRI = 4;
+const hm = (h, m = 0) =&gt; h * 60 + m;
+const snap = (m) =&gt; Math.round(m / 15) * 15;
+&nbsp;
+// [day, start, end, title, priority, sessions label]
+const BLOCKS = [
+  [0, hm(9), hm(10, 30), 'Finish the onboarding API endpoints', 1, ''],
+  [WED, hm(10, 15), hm(12), 'Build all the onboarding screens', 1, ' (1/2)'],
+  [FRI, hm(9), hm(11), 'Build all the onboarding screens', 1, ' (2/2)'],
+];
+const BUSY = [[0, hm(11), hm(12)], [WED, hm(9), hm(10)], [FRI, hm(12), hm(13, 30)]];
+const MOVE = { from: THU, to: TUE, s: hm(12), len: 90, grow: 30 };
+&nbsp;
+/* ------------------------------ build ------------------------------ */
+const wk = weekGrid({ days: DAYS, h0: H0, h1: H1 });
+const { grid, layers, y, PX } = wk;
+const label = (s, e) =&gt; wk.span(s, e);
+for (const [d, s, e, title, p, extra] of BLOCKS) layers[d].append(wk.block(s, e, title, p, extra));
+for (const [d, s, e] of BUSY) layers[d].append(wk.busy(s, e));
+const moving = wk.block(MOVE.s, MOVE.s + MOVE.len, 'Write onboarding copy', 2);
+layers[MOVE.from].append(moving);
+const bm = moving.querySelector('.bm');
+const page = el('div', { class: 'cal page wide lp-calpage' }, calToolbar(DAYS), grid);
+const pointer = cursor();
+const moved = toast(`Moved to ${fmtDate(DAYS[MOVE.to])}, ${fmtTime(minToHhmm(hm(9)))}`);
+const grown = toast(label(hm(9), hm(11)));
+const app = el('div', { class: 'lp-app' }, topbar({ name: 'Atlas Launch', color: 'tomato', pct: 29, layout: 'calendar' }), page);
+const frame = el('div', { class: 'lp-window lp-crop lp-appframe' }, app, moved, grown);
+stage.append(frame);
+grid.append(pointer);
+&nbsp;
+/* ------------------------------ geometry ------------------------------
+   Day layers sit over their columns from measured cell positions, exactly as
+   placeBlocks() does; everything below is in grid-local pixels. */
+let geo = null;
+onResize(() =&gt; {
+  const wide = innerWidth &gt; 900;
+  // Monday to Friday in view, with the weekend running off the edge as on a real screen
+  const z = Math.max(0.5, Math.min(1.1, (frame.clientWidth - 2) / (wide ? 860 <span class="branch-0 cbranch-no" title="branch not covered" >: 560)</span>));
+  app.style.zoom = z;
+  geo = wk.measure();
+  frame.style.height = wide ? innerHeight - 212 + 'px' <span class="branch-0 cbranch-no" title="branch not covered" >: '';</span>
+});
+&nbsp;
+const loads = (p) =&gt; {
+  const movedIn = p &gt;= 0.5, grownIn = p &gt;= 0.82;
+  return DAYS.map((d, i) =&gt; {
+    let m = BLOCKS.filter((b) =&gt; b[0] === i).reduce((n, b) =&gt; n + b[2] - b[1], 0);
+    const wob = movedIn <span class="branch-0 cbranch-no" title="branch not covered" >? (i === MOVE.to ? MOVE.len + (grownIn ? MOVE.grow : 0) : 0) </span>: (i === MOVE.from ? MOVE.len : 0);
+    return m + wob;
+  });
+};
+scene(sec, (p) =&gt; {
+  wk.drawHeads(loads(p));
+  if (!geo) <span class="branch-0 cbranch-no" title="branch not covered" >return;</span>
+  const { cols } = geo;
+  const dx = cols[MOVE.to].x - cols[MOVE.from].x;
+  const grab = { x: cols[MOVE.from].x + 46, y: y(MOVE.s) + 18 };
+&nbsp;
+  // 0.04–0.12 arrive · 0.14–0.5 move (1:1) · 0.5–0.56 settle · 0.56–0.6 to the bottom edge
+  // · 0.62–0.82 pull it down · 0.82–0.88 settle
+  const mv = ease(seg(p, 0.14, 0.5));
+  const rawShift = lerp(0, y(hm(9)) - y(MOVE.s) + 7, mv);          // let go a few pixels off the slot
+  const rawX = lerp(0, dx, mv);
+  const st = settle(seg(p, 0.5, 0.56));
+  const top0 = y(MOVE.s);
+  let top = top0 + rawShift, shiftX = rawX;
+  if (p &gt;= 0.5) <span class="branch-0 cbranch-no" title="branch not covered" >{ top = lerp(top0 + y(hm(9)) - y(MOVE.s) + 7, y(hm(9)), st); shiftX = dx; }</span>
+  const startMin = p &gt;= 0.5 <span class="branch-0 cbranch-no" title="branch not covered" >? hm(9) </span>: snap(MOVE.s + rawShift / PX);
+&nbsp;
+  const gr = ease(seg(p, 0.62, 0.82));
+  const rawLen = MOVE.len + lerp(0, MOVE.grow + 4, gr);              // pulled a little past the slot
+  const len = p &gt;= 0.82 <span class="branch-0 cbranch-no" title="branch not covered" >? lerp(MOVE.len + MOVE.grow + 4, MOVE.len + MOVE.grow, settle(seg(p, 0.82, 0.88))) </span>: rawLen;
+  const shownLen = p &gt;= 0.82 <span class="branch-0 cbranch-no" title="branch not covered" >? MOVE.len + MOVE.grow </span>: snap(MOVE.len + lerp(0, MOVE.grow + 4, gr));
+&nbsp;
+  moving.style.transform = shiftX <span class="branch-0 cbranch-no" title="branch not covered" >? `translateX(${fix(shiftX, 1)}px)` </span>: '';
+  moving.style.top = fix(top, 1) + 'px';
+  moving.style.height = fix(Math.max(15, len * PX - 2), 1) + 'px';
+  bm.textContent = label(startMin, startMin + shownLen);
+  moving.classList.toggle('dragging', (p &gt;= 0.14 <span class="branch-0 cbranch-no" title="branch not covered" >&amp;&amp; p &lt; 0.5)</span> || (p &gt;= 0.62 <span class="branch-0 cbranch-no" title="branch not covered" >&amp;&amp; p &lt; 0.82)</span>);
+  moving.classList.toggle('lp-hover', p &gt;= 0.56 <span class="branch-0 cbranch-no" title="branch not covered" >&amp;&amp; p &lt; 0.62)</span>;
+&nbsp;
+  // the pointer rides along: on the body for the move, on the bottom edge for the resize
+  let px, py;
+  if (p &lt; 0.14) { const a = ease(seg(p, 0.04, 0.12)); px = lerp(grab.x + 220, grab.x, a); py = lerp(grab.y + 160, grab.y, a); }
+<span class="cstat-no" title="statement not covered" ><span class="branch-0 cbranch-no" title="branch not covered" >  else if (p &lt; 0.56) { px = grab.x + rawX; py = grab.y + (p &gt;= 0.5 ? y(hm(9)) - y(MOVE.s) + 7 : rawShift); }</span></span>
+<span class="cstat-no" title="statement not covered" >  else {</span>
+<span class="cstat-no" title="statement not covered" >    const edge = { x: cols[MOVE.to].x + 70, y: y(hm(9)) + len * PX - 6 };</span>
+<span class="cstat-no" title="statement not covered" >    const a = ease(seg(p, 0.56, 0.6));</span>
+<span class="cstat-no" title="statement not covered" >    px = lerp(grab.x + dx, edge.x, a); py = lerp(grab.y + y(hm(9)) - y(MOVE.s) + 7, edge.y, a);</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+  pointer.kind(p &gt;= 0.58 <span class="branch-0 cbranch-no" title="branch not covered" >&amp;&amp; p &lt; 0.86 <span class="branch-0 cbranch-no" title="branch not covered" ></span>? 'resize' </span>: 'arrow');
+  pointer.style.transform = `translate(${fix(px - 4, 1)}px, ${fix(geo.top + py - 4, 1)}px)`;   // layers start below the day headers
+  pointer.style.opacity = fix(seg(p, 0.02, 0.08) * (1 - seg(p, 0.88, 0.94)));
+&nbsp;
+  const show = (n, a, b, c, d) =&gt; { const o = seg(p, a, b) * (1 - seg(p, c, d)); n.style.opacity = fix(o); n.style.transform = `translate(-50%, ${fix((1 - seg(p, a, b)) * 8)}px)`; };
+  show(moved, 0.51, 0.55, 0.66, 0.7);
+  show(grown, 0.83, 0.87, 0.94, 0.98);                       // gone before the end, where reduced motion holds it
+}, { dur: 5200 });
+&nbsp;</pre></td></tr></table></pre>
+
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
+                at 2026-12-06T22:41:13.449Z
+            </div>
+        <script src="../../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../../sorter.js"></script>
+        <script src="../../block-navigation.js"></script>
+    </body>
+</html>
+    

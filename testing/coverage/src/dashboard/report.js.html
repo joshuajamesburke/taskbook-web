@@ -1,0 +1,1060 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Code coverage report for src/dashboard/report.js</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../prettify.css" />
+    <link rel="stylesheet" href="../../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../../favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        <h1><a href="../../index.html">All files</a> / <a href="index.html">src/dashboard</a> report.js</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">89.53% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>291/325</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">89.41% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>152/170</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">95.23% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>20/21</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">89.53% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>291/325</span>
+            </div>
+        
+            
+        </div>
+        <p class="quiet">
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
+        </p>
+        <template id="filterTemplate">
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
+        </template>
+    </div>
+    <div class='status-line high'></div>
+    <pre><table class="coverage">
+<tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
+<a name='L2'></a><a href='#L2'>2</a>
+<a name='L3'></a><a href='#L3'>3</a>
+<a name='L4'></a><a href='#L4'>4</a>
+<a name='L5'></a><a href='#L5'>5</a>
+<a name='L6'></a><a href='#L6'>6</a>
+<a name='L7'></a><a href='#L7'>7</a>
+<a name='L8'></a><a href='#L8'>8</a>
+<a name='L9'></a><a href='#L9'>9</a>
+<a name='L10'></a><a href='#L10'>10</a>
+<a name='L11'></a><a href='#L11'>11</a>
+<a name='L12'></a><a href='#L12'>12</a>
+<a name='L13'></a><a href='#L13'>13</a>
+<a name='L14'></a><a href='#L14'>14</a>
+<a name='L15'></a><a href='#L15'>15</a>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a>
+<a name='L24'></a><a href='#L24'>24</a>
+<a name='L25'></a><a href='#L25'>25</a>
+<a name='L26'></a><a href='#L26'>26</a>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a>
+<a name='L87'></a><a href='#L87'>87</a>
+<a name='L88'></a><a href='#L88'>88</a>
+<a name='L89'></a><a href='#L89'>89</a>
+<a name='L90'></a><a href='#L90'>90</a>
+<a name='L91'></a><a href='#L91'>91</a>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a>
+<a name='L112'></a><a href='#L112'>112</a>
+<a name='L113'></a><a href='#L113'>113</a>
+<a name='L114'></a><a href='#L114'>114</a>
+<a name='L115'></a><a href='#L115'>115</a>
+<a name='L116'></a><a href='#L116'>116</a>
+<a name='L117'></a><a href='#L117'>117</a>
+<a name='L118'></a><a href='#L118'>118</a>
+<a name='L119'></a><a href='#L119'>119</a>
+<a name='L120'></a><a href='#L120'>120</a>
+<a name='L121'></a><a href='#L121'>121</a>
+<a name='L122'></a><a href='#L122'>122</a>
+<a name='L123'></a><a href='#L123'>123</a>
+<a name='L124'></a><a href='#L124'>124</a>
+<a name='L125'></a><a href='#L125'>125</a>
+<a name='L126'></a><a href='#L126'>126</a>
+<a name='L127'></a><a href='#L127'>127</a>
+<a name='L128'></a><a href='#L128'>128</a>
+<a name='L129'></a><a href='#L129'>129</a>
+<a name='L130'></a><a href='#L130'>130</a>
+<a name='L131'></a><a href='#L131'>131</a>
+<a name='L132'></a><a href='#L132'>132</a>
+<a name='L133'></a><a href='#L133'>133</a>
+<a name='L134'></a><a href='#L134'>134</a>
+<a name='L135'></a><a href='#L135'>135</a>
+<a name='L136'></a><a href='#L136'>136</a>
+<a name='L137'></a><a href='#L137'>137</a>
+<a name='L138'></a><a href='#L138'>138</a>
+<a name='L139'></a><a href='#L139'>139</a>
+<a name='L140'></a><a href='#L140'>140</a>
+<a name='L141'></a><a href='#L141'>141</a>
+<a name='L142'></a><a href='#L142'>142</a>
+<a name='L143'></a><a href='#L143'>143</a>
+<a name='L144'></a><a href='#L144'>144</a>
+<a name='L145'></a><a href='#L145'>145</a>
+<a name='L146'></a><a href='#L146'>146</a>
+<a name='L147'></a><a href='#L147'>147</a>
+<a name='L148'></a><a href='#L148'>148</a>
+<a name='L149'></a><a href='#L149'>149</a>
+<a name='L150'></a><a href='#L150'>150</a>
+<a name='L151'></a><a href='#L151'>151</a>
+<a name='L152'></a><a href='#L152'>152</a>
+<a name='L153'></a><a href='#L153'>153</a>
+<a name='L154'></a><a href='#L154'>154</a>
+<a name='L155'></a><a href='#L155'>155</a>
+<a name='L156'></a><a href='#L156'>156</a>
+<a name='L157'></a><a href='#L157'>157</a>
+<a name='L158'></a><a href='#L158'>158</a>
+<a name='L159'></a><a href='#L159'>159</a>
+<a name='L160'></a><a href='#L160'>160</a>
+<a name='L161'></a><a href='#L161'>161</a>
+<a name='L162'></a><a href='#L162'>162</a>
+<a name='L163'></a><a href='#L163'>163</a>
+<a name='L164'></a><a href='#L164'>164</a>
+<a name='L165'></a><a href='#L165'>165</a>
+<a name='L166'></a><a href='#L166'>166</a>
+<a name='L167'></a><a href='#L167'>167</a>
+<a name='L168'></a><a href='#L168'>168</a>
+<a name='L169'></a><a href='#L169'>169</a>
+<a name='L170'></a><a href='#L170'>170</a>
+<a name='L171'></a><a href='#L171'>171</a>
+<a name='L172'></a><a href='#L172'>172</a>
+<a name='L173'></a><a href='#L173'>173</a>
+<a name='L174'></a><a href='#L174'>174</a>
+<a name='L175'></a><a href='#L175'>175</a>
+<a name='L176'></a><a href='#L176'>176</a>
+<a name='L177'></a><a href='#L177'>177</a>
+<a name='L178'></a><a href='#L178'>178</a>
+<a name='L179'></a><a href='#L179'>179</a>
+<a name='L180'></a><a href='#L180'>180</a>
+<a name='L181'></a><a href='#L181'>181</a>
+<a name='L182'></a><a href='#L182'>182</a>
+<a name='L183'></a><a href='#L183'>183</a>
+<a name='L184'></a><a href='#L184'>184</a>
+<a name='L185'></a><a href='#L185'>185</a>
+<a name='L186'></a><a href='#L186'>186</a>
+<a name='L187'></a><a href='#L187'>187</a>
+<a name='L188'></a><a href='#L188'>188</a>
+<a name='L189'></a><a href='#L189'>189</a>
+<a name='L190'></a><a href='#L190'>190</a>
+<a name='L191'></a><a href='#L191'>191</a>
+<a name='L192'></a><a href='#L192'>192</a>
+<a name='L193'></a><a href='#L193'>193</a>
+<a name='L194'></a><a href='#L194'>194</a>
+<a name='L195'></a><a href='#L195'>195</a>
+<a name='L196'></a><a href='#L196'>196</a>
+<a name='L197'></a><a href='#L197'>197</a>
+<a name='L198'></a><a href='#L198'>198</a>
+<a name='L199'></a><a href='#L199'>199</a>
+<a name='L200'></a><a href='#L200'>200</a>
+<a name='L201'></a><a href='#L201'>201</a>
+<a name='L202'></a><a href='#L202'>202</a>
+<a name='L203'></a><a href='#L203'>203</a>
+<a name='L204'></a><a href='#L204'>204</a>
+<a name='L205'></a><a href='#L205'>205</a>
+<a name='L206'></a><a href='#L206'>206</a>
+<a name='L207'></a><a href='#L207'>207</a>
+<a name='L208'></a><a href='#L208'>208</a>
+<a name='L209'></a><a href='#L209'>209</a>
+<a name='L210'></a><a href='#L210'>210</a>
+<a name='L211'></a><a href='#L211'>211</a>
+<a name='L212'></a><a href='#L212'>212</a>
+<a name='L213'></a><a href='#L213'>213</a>
+<a name='L214'></a><a href='#L214'>214</a>
+<a name='L215'></a><a href='#L215'>215</a>
+<a name='L216'></a><a href='#L216'>216</a>
+<a name='L217'></a><a href='#L217'>217</a>
+<a name='L218'></a><a href='#L218'>218</a>
+<a name='L219'></a><a href='#L219'>219</a>
+<a name='L220'></a><a href='#L220'>220</a>
+<a name='L221'></a><a href='#L221'>221</a>
+<a name='L222'></a><a href='#L222'>222</a>
+<a name='L223'></a><a href='#L223'>223</a>
+<a name='L224'></a><a href='#L224'>224</a>
+<a name='L225'></a><a href='#L225'>225</a>
+<a name='L226'></a><a href='#L226'>226</a>
+<a name='L227'></a><a href='#L227'>227</a>
+<a name='L228'></a><a href='#L228'>228</a>
+<a name='L229'></a><a href='#L229'>229</a>
+<a name='L230'></a><a href='#L230'>230</a>
+<a name='L231'></a><a href='#L231'>231</a>
+<a name='L232'></a><a href='#L232'>232</a>
+<a name='L233'></a><a href='#L233'>233</a>
+<a name='L234'></a><a href='#L234'>234</a>
+<a name='L235'></a><a href='#L235'>235</a>
+<a name='L236'></a><a href='#L236'>236</a>
+<a name='L237'></a><a href='#L237'>237</a>
+<a name='L238'></a><a href='#L238'>238</a>
+<a name='L239'></a><a href='#L239'>239</a>
+<a name='L240'></a><a href='#L240'>240</a>
+<a name='L241'></a><a href='#L241'>241</a>
+<a name='L242'></a><a href='#L242'>242</a>
+<a name='L243'></a><a href='#L243'>243</a>
+<a name='L244'></a><a href='#L244'>244</a>
+<a name='L245'></a><a href='#L245'>245</a>
+<a name='L246'></a><a href='#L246'>246</a>
+<a name='L247'></a><a href='#L247'>247</a>
+<a name='L248'></a><a href='#L248'>248</a>
+<a name='L249'></a><a href='#L249'>249</a>
+<a name='L250'></a><a href='#L250'>250</a>
+<a name='L251'></a><a href='#L251'>251</a>
+<a name='L252'></a><a href='#L252'>252</a>
+<a name='L253'></a><a href='#L253'>253</a>
+<a name='L254'></a><a href='#L254'>254</a>
+<a name='L255'></a><a href='#L255'>255</a>
+<a name='L256'></a><a href='#L256'>256</a>
+<a name='L257'></a><a href='#L257'>257</a>
+<a name='L258'></a><a href='#L258'>258</a>
+<a name='L259'></a><a href='#L259'>259</a>
+<a name='L260'></a><a href='#L260'>260</a>
+<a name='L261'></a><a href='#L261'>261</a>
+<a name='L262'></a><a href='#L262'>262</a>
+<a name='L263'></a><a href='#L263'>263</a>
+<a name='L264'></a><a href='#L264'>264</a>
+<a name='L265'></a><a href='#L265'>265</a>
+<a name='L266'></a><a href='#L266'>266</a>
+<a name='L267'></a><a href='#L267'>267</a>
+<a name='L268'></a><a href='#L268'>268</a>
+<a name='L269'></a><a href='#L269'>269</a>
+<a name='L270'></a><a href='#L270'>270</a>
+<a name='L271'></a><a href='#L271'>271</a>
+<a name='L272'></a><a href='#L272'>272</a>
+<a name='L273'></a><a href='#L273'>273</a>
+<a name='L274'></a><a href='#L274'>274</a>
+<a name='L275'></a><a href='#L275'>275</a>
+<a name='L276'></a><a href='#L276'>276</a>
+<a name='L277'></a><a href='#L277'>277</a>
+<a name='L278'></a><a href='#L278'>278</a>
+<a name='L279'></a><a href='#L279'>279</a>
+<a name='L280'></a><a href='#L280'>280</a>
+<a name='L281'></a><a href='#L281'>281</a>
+<a name='L282'></a><a href='#L282'>282</a>
+<a name='L283'></a><a href='#L283'>283</a>
+<a name='L284'></a><a href='#L284'>284</a>
+<a name='L285'></a><a href='#L285'>285</a>
+<a name='L286'></a><a href='#L286'>286</a>
+<a name='L287'></a><a href='#L287'>287</a>
+<a name='L288'></a><a href='#L288'>288</a>
+<a name='L289'></a><a href='#L289'>289</a>
+<a name='L290'></a><a href='#L290'>290</a>
+<a name='L291'></a><a href='#L291'>291</a>
+<a name='L292'></a><a href='#L292'>292</a>
+<a name='L293'></a><a href='#L293'>293</a>
+<a name='L294'></a><a href='#L294'>294</a>
+<a name='L295'></a><a href='#L295'>295</a>
+<a name='L296'></a><a href='#L296'>296</a>
+<a name='L297'></a><a href='#L297'>297</a>
+<a name='L298'></a><a href='#L298'>298</a>
+<a name='L299'></a><a href='#L299'>299</a>
+<a name='L300'></a><a href='#L300'>300</a>
+<a name='L301'></a><a href='#L301'>301</a>
+<a name='L302'></a><a href='#L302'>302</a>
+<a name='L303'></a><a href='#L303'>303</a>
+<a name='L304'></a><a href='#L304'>304</a>
+<a name='L305'></a><a href='#L305'>305</a>
+<a name='L306'></a><a href='#L306'>306</a>
+<a name='L307'></a><a href='#L307'>307</a>
+<a name='L308'></a><a href='#L308'>308</a>
+<a name='L309'></a><a href='#L309'>309</a>
+<a name='L310'></a><a href='#L310'>310</a>
+<a name='L311'></a><a href='#L311'>311</a>
+<a name='L312'></a><a href='#L312'>312</a>
+<a name='L313'></a><a href='#L313'>313</a>
+<a name='L314'></a><a href='#L314'>314</a>
+<a name='L315'></a><a href='#L315'>315</a>
+<a name='L316'></a><a href='#L316'>316</a>
+<a name='L317'></a><a href='#L317'>317</a>
+<a name='L318'></a><a href='#L318'>318</a>
+<a name='L319'></a><a href='#L319'>319</a>
+<a name='L320'></a><a href='#L320'>320</a>
+<a name='L321'></a><a href='#L321'>321</a>
+<a name='L322'></a><a href='#L322'>322</a>
+<a name='L323'></a><a href='#L323'>323</a>
+<a name='L324'></a><a href='#L324'>324</a>
+<a name='L325'></a><a href='#L325'>325</a>
+<a name='L326'></a><a href='#L326'>326</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">56x</span>
+<span class="cline-any cline-yes">56x</span>
+<span class="cline-any cline-yes">56x</span>
+<span class="cline-any cline-yes">56x</span>
+<span class="cline-any cline-yes">56x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">56x</span>
+<span class="cline-any cline-yes">56x</span>
+<span class="cline-any cline-yes">56x</span>
+<span class="cline-any cline-yes">56x</span>
+<span class="cline-any cline-yes">56x</span>
+<span class="cline-any cline-yes">45x</span>
+<span class="cline-any cline-yes">45x</span>
+<span class="cline-any cline-yes">45x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">217x</span>
+<span class="cline-any cline-yes">217x</span>
+<span class="cline-any cline-yes">217x</span>
+<span class="cline-any cline-yes">217x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">35x</span>
+<span class="cline-any cline-yes">20x</span>
+<span class="cline-any cline-yes">35x</span>
+<span class="cline-any cline-yes">35x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">35x</span>
+<span class="cline-any cline-yes">35x</span>
+<span class="cline-any cline-yes">35x</span>
+<span class="cline-any cline-yes">35x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">28x</span>
+<span class="cline-any cline-yes">28x</span>
+<span class="cline-any cline-yes">112x</span>
+<span class="cline-any cline-yes">112x</span>
+<span class="cline-any cline-yes">140x</span>
+<span class="cline-any cline-yes">140x</span>
+<span class="cline-any cline-yes">42x</span>
+<span class="cline-any cline-yes">140x</span>
+<span class="cline-any cline-yes">140x</span>
+<span class="cline-any cline-yes">112x</span>
+<span class="cline-any cline-yes">28x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">/* ---------------------------------------------------------------
+   dashboard/report.js — turns the daily rows into answers to the
+   questions worth deciding on: do people come back, does the guided
+   start work, is Assist earning its place, what to build or cut, and
+   what is broken. No DOM and no store, so it can be run on its own.
+&nbsp;
+   Dates are UTC day numbers, as the rows are. A rate carries its
+   count ({n, of}), because with few accounts "60%" hides that it is
+   three people. Rows whose code starts "v." are visitors who haven't
+   signed up (visit.js); buildVisitReport reads those, buildReport the
+   accounts, and the two are never joined person to person.
+   --------------------------------------------------------------- */
+const dayN = (d) =&gt; Date.parse(`${d}T00:00:00Z`) / 864e5;
+const dayS = (n) =&gt; new Date(n * 864e5).toISOString().slice(0, 10);
+const COMMANDS = [['cmd_brief', '/brief'], ['cmd_breakdown', '/breakdown'], ['cmd_review', '/review'], ['cmd_timeblock', '/timeblock'], ['cmd_extract', '/extract'], ['cmd_week', '/week']];
+const CMD_KEYS = COMMANDS.map(([k]) =&gt; k);
+const FUNNEL = [
+  ['ob_start', 'Started'], ['ob_step_2', 'Reached hours'], ['ob_step_3', 'Reached connections'],
+  ['ob_step_4', 'Reached the brain dump'], ['ob_dump', 'Wrote a brain dump'], ['ob_planned', 'Added Assist’s plan'],
+];
+const FEATURES = [
+  [['ask', ...CMD_KEYS], 'Assist, any use'], [['ask'], 'Assist, in their own words'], [CMD_KEYS, 'Assist, / commands'],
+  [['ask_voice', 'voice_quick'], 'Voice'], [['add_manual'], 'Adding tasks by hand'], [['drag'], 'Dragging tasks'],
+  [['view_today'], 'Today'], [['view_upcoming'], 'Upcoming'], [['view_inbox'], 'Inbox'], [['view_project'], 'Projects'],
+  [['view_planner'], 'Planner'], [['view_stats'], 'Insights'], [['view_completed'], 'Completed'], [['view_filter'], 'Saved filters'],
+  [['view_label'], 'Labels'], [['view_incoming'], 'Incoming'], [['layout_board'], 'Switched to board'], [['layout_calendar'], 'Switched to calendar'],
+  [['fix_applied'], 'One-click plan fixes'], [['quickadd_open'], 'Quick add'], [['cmdk_open'], 'Search (⌘K)'],
+  [['shortcut'], 'Keyboard shortcuts'], [['undo'], 'Undo'], [['detail_open'], 'Opening a task'], [['checkin_answered'], 'Time check-ins'],
+];
+const isVisit = (r) =&gt; r.pid.startsWith('v.');
+const SERVICES = [['gcal', 'Google Calendar'], ['canvas', 'Canvas'], ['gmail', 'Gmail'], ['todoist', 'Todoist']];
+/* Below this a percentage is mostly noise, so the readouts say so rather than reach for a conclusion. */
+export const MIN_ACCOUNTS = 5;
+&nbsp;
+export const pct = (r) =&gt; (r &amp;&amp; r.of ? Math.round((r.n / r.of) * 100) : null);
+const rate = (n, of) =&gt; ({ n, of });
+&nbsp;
+export function buildReport(allRows, { days = 30, today = new Date().toISOString().slice(0, 10) } = {}) {
+  const rows = allRows.filter((r) =&gt; !isVisit(r));
+  const end = dayN(today), from = end - days + 1;
+  const first = new Map(), seen = new Map();
+  for (const r of rows) {
+    const n = dayN(r.day);
+    if (!first.has(r.pid) || n &lt; first.get(r.pid)) first.set(r.pid, n);
+    if (!seen.has(r.pid)) seen.set(r.pid, new Map());
+    seen.get(r.pid).set(n, r);
+  }
+&nbsp;
+  // each account's activity in the range: counts added up, the latest snapshot
+  const accounts = new Map();
+  for (const r of rows) {
+    const n = dayN(r.day);
+    if (n &lt; from || n &gt; end) continue;
+    const a = accounts.get(r.pid) || { counts: {}, snapshot: {}, last: -Infinity, days: 0 };
+    a.days++;
+    for (const [k, v] of Object.entries(r.counts <span class="branch-0 cbranch-no" title="branch not covered" >|| {})</span>) a.counts[k] = (a.counts[k] || 0) + v;
+    if (n &gt; a.last) { a.last = n; a.snapshot = { ...a.snapshot, ...r.snapshot }; }
+    accounts.set(r.pid, a);
+  }
+  const list = [...accounts.values()];
+  const active = list.length, accountDays = list.reduce((s, a) =&gt; s + a.days, 0);
+  const total = (k) =&gt; list.reduce((s, a) =&gt; s + (a.counts[k] || 0), 0);
+  const users = (keys) =&gt; list.filter((a) =&gt; keys.some((k) =&gt; a.counts[k] &gt; 0)).length;
+  const sumSnap = (k) =&gt; list.reduce((s, a) =&gt; s + (a.snapshot[k] || 0), 0);
+&nbsp;
+  const daily = [];
+  for (let n = from; n &lt;= end; n++) {
+    let on = 0, fresh = 0;
+    for (const [pid, m] of seen) if (m.has(n)) { on++; if (first.get(pid) === n) fresh++; }
+    daily.push({ day: dayS(n), active: on, fresh });
+  }
+  const fresh = [...first.values()].filter((n) =&gt; n &gt;= from &amp;&amp; n &lt;= end).length;
+&nbsp;
+  // came back: of accounts old enough to have had the chance
+  let cameBackOf = 0, cameBack = 0;
+  for (const [pid, f] of first) {
+    if (f &gt; end - 7 || f &lt; from - 7) continue;
+    cameBackOf++;
+    if ([...seen.get(pid).keys()].some((n) =&gt; n &gt; f &amp;&amp; n &lt;= f + 7)) cameBack++;
+  }
+&nbsp;
+  // signup weeks (Monday, UTC), last eight; a week still in progress is left blank rather than read as a drop
+  const weeks = new Map();
+  for (const [pid, f] of first) {
+    const monday = f - ((((new Date(f * 864e5).getUTCDay() + 6) % 7)));
+    if (!weeks.has(monday)) weeks.set(monday, []);
+    weeks.get(monday).push(pid);
+  }
+  const cohorts = [...weeks.entries()].sort((a, b) =&gt; b[0] - a[0]).slice(0, 8).map(([monday, pids]) =&gt; ({
+    week: dayS(monday), size: pids.length,
+    weeks: [1, 2, 3, 4].map((k) =&gt; {
+      let of = 0, n = 0;
+      for (const pid of pids) {
+        const f = first.get(pid);
+        if (f + 7 * k + 6 &gt; end) continue;
+        of++;
+        if ([...seen.get(pid).keys()].some((d) =&gt; d &gt;= f + 7 * k &amp;&amp; d &lt;= f + 7 * k + 6)) n++;
+      }
+      return of ? rate(n, of) : null;
+    }),
+  }));
+&nbsp;
+  // what a new account did on its first day
+  const newcomers = [...first.entries()].filter(([, n]) =&gt; n &gt;= from &amp;&amp; n &lt;= end).map(([pid, n]) =&gt; seen.get(pid).get(n));
+  const firstDay = (keys) =&gt; newcomers.filter((r) =&gt; keys.some((k) =&gt; r.counts?.[k] &gt; 0)).length;
+  const newPids = [...first.entries()].filter(([, n]) =&gt; n &gt;= from &amp;&amp; n &lt;= end).map(([pid]) =&gt; pid);
+  const newAssist = newPids.filter((pid) =&gt; { const a = accounts.get(pid); return a &amp;&amp; ['ask', ...CMD_KEYS].some((k) =&gt; a.counts[k] &gt; 0); }).length;
+&nbsp;
+  const funnelBase = users(['ob_start']);
+  const funnel = FUNNEL.map(([k, label]) =&gt; ({ label, n: users([k]), of: funnelBase }));
+&nbsp;
+  const changes = total('ask_applied') + total('cmd_change');
+  const undone = total('ask_undone') + total('cmd_undone');
+  const calls = total('ai_shared') + total('ai_claude') + total('ai_gemini');
+  const asked = total('q_answered') + total('q_skipped');
+  const assistUsers = users(['ask', ...CMD_KEYS]);
+  const madeByAI = sumSnap('ai_made_30');
+  const assist = {
+    users: rate(assistUsers, active),
+    questions: total('ask'), commands: CMD_KEYS.reduce((s, k) =&gt; s + total(k), 0),
+    changes, undone: rate(undone, changes),
+    answered: rate(total('q_answered'), asked),
+    tasksDone: rate(sumSnap('ai_done_30'), madeByAI), tasksFixed: rate(sumSnap('ai_fixed_30'), madeByAI),
+    failed: rate(total('ai_fail'), calls), calls,
+    sharedPerAccountDay: accountDays ? total('ai_shared') / accountDays : 0,
+    limited: users(['ai_limit']),
+    commandUse: COMMANDS.map(([k, label]) =&gt; ({ label, n: users([k]), of: active, uses: total(k) })).sort((a, b) =&gt; b.n - a.n),
+  };
+&nbsp;
+  const features = FEATURES.map(([keys, label]) =&gt; ({ label, n: users(keys), of: active })).sort((a, b) =&gt; b.n - a.n);
+  const connected = (k) =&gt; list.filter((a) =&gt; a.snapshot[k] === true).length;
+  const connections = [['gcal', 'Google Calendar'], ['canvas', 'Canvas'], ['gmail', 'Gmail'], ['todoist', 'Todoist']]
+    .map(([k, label]) =&gt; ({ label, n: connected(k), of: active })).sort((a, b) =&gt; b.n - a.n);
+&nbsp;
+  const breakdown = (k, labels) =&gt; Object.entries(labels).map(([v, label]) =&gt; ({ label, n: list.filter((a) =&gt; a.snapshot[k] === v).length, of: active })).filter((x) =&gt; x.n).sort((a, b) =&gt; b.n - a.n);
+  const audience = {
+    uses: [['ob_use_school', 'School'], ['ob_use_work', 'Work'], ['ob_use_side', 'A side project'], ['ob_use_life', 'Life admin']].map(([k, label]) =&gt; ({ label, n: users([k]), of: funnelBase })).sort((a, b) =&gt; b.n - a.n),
+    device: breakdown('device', { computer: 'Computer', phone: 'Phone', tablet: 'Tablet' }),
+    browser: breakdown('browser', { chrome: 'Chrome', safari: 'Safari', edge: 'Edge', firefox: 'Firefox', other: 'Other' }),
+    engine: breakdown('engine', { shared: 'Taskbook’s model', claude: 'Their own Claude key', gemini: 'Their own Gemini key', device: 'On-device' }),
+    tasks: breakdown('tasks', { '0': 'No open tasks', '1-9': '1 to 9', '10-49': '10 to 49', '50-199': '50 to 199', '200+': '200 or more' }),
+  };
+&nbsp;
+  const problems = [
+    ['Page errors', 'err_js'], ['Sync failures', 'err_sync'], ['Model calls that failed', 'ai_fail'], ['Assist answers that failed', 'ask_error'], ['Commands that failed', 'cmd_error'],
+    ['Slow loads, over 4 seconds', 'load_slow'], ['Slow Assist answers, over 10 seconds', 'ai_slow'],
+    ...SERVICES.map(([k, label]) =&gt; [`${label} failed to connect`, `conn_${k}_fail`]),
+  ].map(([label, k]) =&gt; ({ label, times: total(k), accounts: users([k]) }));
+  const speed = (keys) =&gt; { const all = keys.reduce((s, k) =&gt; s + total(k), 0); return rate(total(keys[0]), all); };
+  const connecting = SERVICES.map(([k, label]) =&gt; ({ label, n: total(`conn_${k}`), of: total(`conn_${k}`) + total(`conn_${k}_fail`) })).filter((c) =&gt; c.of);
+&nbsp;
+  // the recommend question: each account answers it once, so the totals are the answers
+  const dist = Array.from({ length: 11 }, (_, n) =&gt; total(`nps_${n}`));
+  const answers = dist.reduce((s, x) =&gt; s + x, 0);
+  const promoters = dist[9] + dist[10], detractors = dist.slice(0, 7).reduce((s, x) =&gt; s + x, 0);
+  const nps = {
+    answers, dismissed: total('nps_dismissed'), dist,
+    score: answers <span class="branch-0 cbranch-no" title="branch not covered" >? Math.round(((promoters - detractors) / answers) * 100) </span>: null,
+    promoters: rate(promoters, answers), passives: rate(dist[7] + dist[8], answers), detractors: rate(detractors, answers),
+  };
+  const RATED = [['ask', 'In their own words'], ...COMMANDS.map(([k, label]) =&gt; [k.slice(4), label])];
+  const kinds = RATED.map(([k, label]) =&gt; ({ label, kind: k, n: total(`fb_up_${k}`), of: total(`fb_up_${k}`) + total(`fb_down_${k}`) }));
+  const useful = {
+    overall: rate(kinds.reduce((s, k) =&gt; s + k.n, 0), kinds.reduce((s, k) =&gt; s + k.of, 0)),
+    kinds: kinds.filter((k) =&gt; k.of).sort((a, b) =&gt; a.n / a.of - b.n / b.of),
+    why: [['wrong', 'It got something wrong'], ['missed', 'It didn’t do what I asked'], ['slow', 'It was too slow'], ['other', 'Something else']]
+      .map(([k, label]) =&gt; ({ label, n: total(`fb_why_${k}`) })),
+  };
+&nbsp;
+  const report = {
+    days, active, fresh, activeToday: daily[daily.length - 1]?.active || 0, daily, nps, useful,
+    cameBack: rate(cameBack, cameBackOf),
+    firstDay: { task: rate(firstDay(['add_manual', 'add_ai', 'in_accept']), newcomers.length), assist: rate(firstDay(['ask', ...CMD_KEYS]), newcomers.length) },
+    cohorts, funnel, skipped: users(['ob_skip']), assist, features, connections, audience, problems, connecting,
+    newAssist: rate(newAssist, newPids.length),
+    engagement: {
+      minutes: accountDays ? total('active_min') / accountDays : 0,
+      done: accountDays ? total('task_done') / accountDays : 0,
+      loadFast: speed(['load_fast', 'load_ok', 'load_slow']), aiFast: speed(['ai_fast', 'ai_ok', 'ai_slow']),
+    },
+  };
+  report.readouts = readouts(report);
+  return report;
+}
+&nbsp;
+/** The few things in the numbers that suggest doing something. Each one holds back until there are enough accounts to mean it. */
+function readouts(r) {
+  const out = [];
+  if (r.active &lt; MIN_ACCOUNTS) return [{ level: 'note', text: `Only ${r.active} active account${r.active === 1 <span class="branch-0 cbranch-no" title="branch not covered" >? '' </span>: 's'} in this range. Read the counts, not the percentages, until there are at least ${MIN_ACCOUNTS}.` }];
+<span class="cstat-no" title="statement not covered" ><span class="branch-0 cbranch-no" title="branch not covered" >  const say = <span class="fstat-no" title="function not covered" >(level, text) =&gt; out.push({ level, text });</span></span></span>
+<span class="cstat-no" title="statement not covered" >  const back = pct(r.cameBack);</span>
+<span class="cstat-no" title="statement not covered" >  if (r.cameBack.of &gt;= MIN_ACCOUNTS) say(back &lt; 40 ? 'watch' : 'good', `${r.cameBack.n} of ${r.cameBack.of} new accounts came back within a week (${back}%).`);</span>
+<span class="cstat-no" title="statement not covered" >  if (r.funnel[0].of &gt;= MIN_ACCOUNTS) {</span>
+<span class="cstat-no" title="statement not covered" >    let worst = null;</span>
+<span class="cstat-no" title="statement not covered" >    for (let i = 1; i &lt; r.funnel.length; i++) {</span>
+<span class="cstat-no" title="statement not covered" >      const prev = r.funnel[i - 1].n, lost = prev - r.funnel[i].n;</span>
+<span class="cstat-no" title="statement not covered" >      if (prev &amp;&amp; (!worst || lost / prev &gt; worst.share)) worst = { share: lost / prev, label: r.funnel[i].label, kept: r.funnel[i].n, prev };</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >    if (worst?.share &gt;= 0.25) say('watch', `The guided start loses the most people before “${worst.label}”: ${worst.kept} of ${worst.prev} carry on.`);</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+  if (r.assist.undone.of &gt;= MIN_ACCOUNTS &amp;&amp; pct(r.assist.undone) &gt;= 20) <span class="branch-0 cbranch-no" title="branch not covered" >say('watch', `${pct(r.assist.undone)}% of the changes Assist made were undone (${r.assist.undone.n} of ${r.assist.undone.of}).`);</span>
+  if (r.assist.tasksFixed.of &gt;= MIN_ACCOUNTS &amp;&amp; pct(r.assist.tasksFixed) &gt;= 30) <span class="branch-0 cbranch-no" title="branch not covered" >say('watch', `People rewrote ${pct(r.assist.tasksFixed)}% of the tasks Assist made lately.`);</span>
+  if (r.assist.failed.of &gt;= 20 &amp;&amp; pct(r.assist.failed) &gt;= 5) <span class="branch-0 cbranch-no" title="branch not covered" >say('watch', `${pct(r.assist.failed)}% of model calls failed.`);</span>
+<span class="cstat-no" title="statement not covered" >  if (r.useful.overall.of &gt;= MIN_ACCOUNTS) {</span>
+<span class="cstat-no" title="statement not covered" >    say(pct(r.useful.overall) &lt; 70 ? 'watch' : 'good', `${pct(r.useful.overall)}% of the Assist answers people rated were useful (${r.useful.overall.n} of ${r.useful.overall.of}).`);</span>
+<span class="cstat-no" title="statement not covered" >    const weakest = r.useful.kinds.find((k) =&gt; k.of &gt;= 3 &amp;&amp; k.n / k.of &lt; 0.6);</span>
+<span class="cstat-no" title="statement not covered" >    if (weakest) say('watch', `The least useful: ${weakest.label.toLowerCase()}, ${weakest.n} of ${weakest.of}.`);</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" >  if (r.nps.answers &gt;= MIN_ACCOUNTS) say(r.nps.score &lt; 0 ? 'watch' : 'good', `The would-recommend score is ${r.nps.score &gt; 0 ? '+' : ''}${r.nps.score}, from ${r.nps.answers} answers.`);</span>
+<span class="cstat-no" title="statement not covered" >  if (r.assist.limited) say('watch', `${r.assist.limited} account${r.assist.limited === 1 ? '' : 's'} hit the daily Assist limit.`);</span>
+<span class="cstat-no" title="statement not covered" >  if (r.active &gt;= 10) {</span>
+<span class="cstat-no" title="statement not covered" >    const rare = r.features.filter((f) =&gt; f.n / f.of &lt; 0.1).map((f) =&gt; f.label);</span>
+<span class="cstat-no" title="statement not covered" >    if (rare.length) say('note', `Used by under 10% of accounts: ${rare.slice(0, 5).join(', ')}.`);</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" >  const broken = r.problems.filter((p) =&gt; p.accounts / r.active &gt;= 0.2);</span>
+<span class="cstat-no" title="statement not covered" >  for (const p of broken) say('watch', `${p.label} reached ${p.accounts} of ${r.active} accounts.`);</span>
+<span class="cstat-no" title="statement not covered" >  if (!out.length) say('good', 'Nothing in this range needs a decision yet.');</span>
+<span class="cstat-no" title="statement not covered" >  return out;</span>
+}
+&nbsp;
+/* ------------------------------ the way in ------------------------------ */
+const CTA = ['lp_cta_top', 'lp_signin_top', 'lp_cta_hero', 'lp_cta_end'];
+const SECTIONS = [['lp_sec_assist', 'Assist'], ['lp_sec_undo', 'Undo'], ['lp_sec_quick_add', 'Quick add'], ['lp_sec_views', 'List'],
+  ['lp_sec_board', 'Board'], ['lp_sec_calendar', 'Calendar'], ['lp_sec_sync', 'Sync'], ['lp_sec_features', 'Features'],
+  ['lp_sec_privacy', 'Privacy'], ['lp_sec_faq', 'Questions'], ['lp_sec_start', 'The end of the page']];
+const SOURCE_PHRASE = { direct: 'direct visits', search: 'search engines', social: 'social media', school: 'school sites', link: 'other websites' };
+const SOURCES = { direct: 'Typed it in, or a link with no referrer', search: 'A search engine', social: 'Social media', school: 'A school site (Canvas, Classroom…)', link: 'Another website' };
+&nbsp;
+/** Visitors who hadn't signed up yet: how far they got, where they came from, and how many made an account. `acct`
+    is buildReport's answer for the same range, which carries on the funnel once they have an account. */
+export function buildVisitReport(allRows, { days = 30, today = new Date().toISOString().slice(0, 10) } = {}, acct = null) {
+  const end = dayN(today), from = end - days + 1;
+  const byVid = new Map();
+  for (const r of allRows) {
+    if (!isVisit(r)) continue;
+    const n = dayN(r.day);
+    if (n &lt; from || n &gt; end) <span class="branch-0 cbranch-no" title="branch not covered" >continue;</span>
+    const a = byVid.get(r.pid) || { counts: {}, snapshot: {}, last: -Infinity, days: new Set() };
+    a.days.add(n);
+    for (const [k, v] of Object.entries(r.counts <span class="branch-0 cbranch-no" title="branch not covered" >|| {})</span>) a.counts[k] = (a.counts[k] || 0) + v;
+    if (n &gt; a.last) { a.last = n; a.snapshot = { ...a.snapshot, ...r.snapshot }; }
+    byVid.set(r.pid, a);
+  }
+  // a row holding nothing but a returning sign-in is an existing user's browser, not a visitor
+  const list = [...byVid.values()].filter((a) =&gt; Object.keys(a.counts).some((k) =&gt; k !== 'signin_returning'));
+  const visitors = list.length;
+  const has = (keys, among = list) =&gt; among.filter((a) =&gt; keys.some((k) =&gt; a.counts[k] &gt; 0)).length;
+  const total = (k) =&gt; list.reduce((s, a) =&gt; s + (a.counts[k] || 0), 0);
+  const viewers = has(['lp_view']);
+  const signups = has(['signup']);
+&nbsp;
+  const daily = [];
+  for (let n = from; n &lt;= end; n++) {
+    let on = 0, joined = 0;
+    for (const r of allRows) if (isVisit(r) &amp;&amp; dayN(r.day) === n &amp;&amp; Object.keys(r.counts <span class="branch-0 cbranch-no" title="branch not covered" >|| {})</span>.some((k) =&gt; k !== 'signin_returning')) { on++; if (r.counts?.signup) joined++; }
+    daily.push({ day: dayS(n), visitors: on, signups: joined });
+  }
+&nbsp;
+  const funnel = [
+    { label: 'Visited', n: visitors },
+    { label: 'Saw the landing page', n: viewers },
+    { label: 'Stayed 15 seconds', n: has(['lp_engaged']) },
+    { label: 'Pressed Get started or Sign in', n: has(CTA) },
+    { label: 'Reached the sign-in screen', n: has(['gate_view']) },
+    { label: 'Created an account', n: signups },
+  ].map((s) =&gt; ({ ...s, of: visitors }));
+  if (acct) funnel.push({ label: 'Used Assist (new accounts)', n: acct.newAssist.n, of: visitors, accounts: true });
+&nbsp;
+  const group = (key, labels) =&gt; {
+    const m = new Map();
+    for (const a of list) {
+      const k = a.snapshot[key];
+      if (!k) continue;
+      const g = m.get(k) || { visitors: 0, signups: 0 };
+      g.visitors++; if (a.counts.signup &gt; 0) g.signups++;
+      m.set(k, g);
+    }
+    return [...m.entries()].map(([k, g]) =&gt; ({ key: k, label: labels ? labels[k] <span class="branch-0 cbranch-no" title="branch not covered" >|| k </span>: k, ...g })).sort((a, b) =&gt; b.visitors - a.visitors);
+  };
+  const share = (key, labels) =&gt; group(key, labels).map((g) =&gt; ({ label: g.label, n: g.visitors, of: visitors }));
+  const viewing = list.filter((a) =&gt; a.counts.lp_view &gt; 0);
+&nbsp;
+  const report = {
+    days, visitors, viewers, signups, pageviews: total('lp_view'), daily,
+    returning: rate(list.filter((a) =&gt; a.days.size &gt; 1 &amp;&amp; !(a.counts.signup &gt; 0)).length, visitors),
+    converted: rate(signups, visitors),
+    funnel,
+    sections: SECTIONS.map(([k, label]) =&gt; ({ label, n: has([k], viewing), of: viewers })),
+    demo: rate(has(['lp_hero_done'], viewing), viewers),
+    buttons: [['lp_cta_hero', 'Get started, under the headline'], ['lp_watch', 'Watch it plan a week'], ['lp_cta_top', 'Get started, top bar'],
+      ['lp_signin_top', 'Sign in, top bar'], ['lp_cta_end', 'Get started, end of the page']].map(([k, label]) =&gt; ({ label, n: has([k], viewing), of: viewers })),
+    sources: group('source', SOURCES), refs: group('ref').slice(0, 12),
+    signup: {
+      google: total('signup_google'), email: total('signup_email'), returning: total('signin_returning'),
+      linksAsked: total('gate_email'), errors: total('gate_error'),
+      timing: [['signup_day0', 'The day they first visited'], ['signup_week', 'Within a week'], ['signup_later', 'Later than that']].map(([k, label]) =&gt; ({ label, n: total(k), of: signups })),
+    },
+    audience: {
+      device: share('device', { computer: 'Computer', phone: 'Phone', tablet: 'Tablet' }),
+      browser: share('browser', { chrome: 'Chrome', safari: 'Safari', edge: 'Edge', firefox: 'Firefox', other: 'Other' }),
+      country: share('country').slice(0, 8),
+    },
+  };
+  report.readouts = visitReadouts(report);
+  return report;
+}
+&nbsp;
+function visitReadouts(v) {
+  if (v.visitors &lt; MIN_ACCOUNTS) return v.visitors ? [{ level: 'note', text: `${v.visitors} visitor${v.visitors === 1 <span class="branch-0 cbranch-no" title="branch not covered" >? '' </span>: 's'} so far: too few for the funnel to mean much yet.` }] <span class="branch-0 cbranch-no" title="branch not covered" >: [];</span>
+<span class="cstat-no" title="statement not covered" ><span class="branch-0 cbranch-no" title="branch not covered" >  const out = [];</span></span>
+  out.push({ level: pct(v.converted) &lt; 10 ? 'watch' <span class="branch-0 cbranch-no" title="branch not covered" >: 'good',</span> text: `${v.signups} of ${v.visitors} visitors created an account (${pct(v.converted)}%).` });
+  // only the steps the same visitors took: the last is the new accounts', a different group
+  const steps = v.funnel.filter((x) =&gt; !x.accounts);
+  let worst = null;
+  for (let i = 2; i &lt; steps.length; i++) <span class="branch-0 cbranch-no" title="branch not covered" >{</span>
+<span class="cstat-no" title="statement not covered" >    const prev = steps[i - 1].n, lost = prev - steps[i].n;</span>
+<span class="cstat-no" title="statement not covered" >    if (prev &gt;= MIN_ACCOUNTS &amp;&amp; (!worst || lost / prev &gt; worst.share)) worst = { share: lost / prev, label: steps[i].label, kept: steps[i].n, prev };</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+  if (worst?.share &gt;= 0.4) <span class="branch-0 cbranch-no" title="branch not covered" >out.push({ level: 'watch', text: `The biggest drop on the way in is before “${worst.label}”: ${worst.kept} of ${worst.prev} carry on.` });</span>
+<span class="cstat-no" title="statement not covered" >  const half = v.sections.find((s) =&gt; s.of &gt;= MIN_ACCOUNTS &amp;&amp; s.n / s.of &lt; 0.5);</span>
+<span class="cstat-no" title="statement not covered" >  if (half) out.push({ level: 'note', text: `Fewer than half of visitors scroll as far as the ${half.label} section.` });</span>
+<span class="cstat-no" title="statement not covered" >  const best = v.sources.filter((s) =&gt; s.visitors &gt;= MIN_ACCOUNTS).sort((a, b) =&gt; b.signups / b.visitors - a.signups / a.visitors)[0];</span>
+  if (best?.signups) <span class="branch-0 cbranch-no" title="branch not covered" >out.push({ level: 'good', text: `Visitors from ${SOURCE_PHRASE[best.key] || best.label} sign up most often: ${best.signups} of ${best.visitors}.` });</span>
+<span class="cstat-no" title="statement not covered" >  return out;</span>
+}
+&nbsp;</pre></td></tr></table></pre>
+
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
+                at 2026-12-06T22:41:13.449Z
+            </div>
+        <script src="../../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../../sorter.js"></script>
+        <script src="../../block-navigation.js"></script>
+    </body>
+</html>
+    

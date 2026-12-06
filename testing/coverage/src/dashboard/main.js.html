@@ -1,0 +1,709 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Code coverage report for src/dashboard/main.js</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../prettify.css" />
+    <link rel="stylesheet" href="../../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../../favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        <h1><a href="../../index.html">All files</a> / <a href="index.html">src/dashboard</a> main.js</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">0% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>0/208</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">0% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>0/1</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">0% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>0/1</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">0% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>0/208</span>
+            </div>
+        
+            
+        </div>
+        <p class="quiet">
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
+        </p>
+        <template id="filterTemplate">
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
+        </template>
+    </div>
+    <div class='status-line low'></div>
+    <pre><table class="coverage">
+<tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
+<a name='L2'></a><a href='#L2'>2</a>
+<a name='L3'></a><a href='#L3'>3</a>
+<a name='L4'></a><a href='#L4'>4</a>
+<a name='L5'></a><a href='#L5'>5</a>
+<a name='L6'></a><a href='#L6'>6</a>
+<a name='L7'></a><a href='#L7'>7</a>
+<a name='L8'></a><a href='#L8'>8</a>
+<a name='L9'></a><a href='#L9'>9</a>
+<a name='L10'></a><a href='#L10'>10</a>
+<a name='L11'></a><a href='#L11'>11</a>
+<a name='L12'></a><a href='#L12'>12</a>
+<a name='L13'></a><a href='#L13'>13</a>
+<a name='L14'></a><a href='#L14'>14</a>
+<a name='L15'></a><a href='#L15'>15</a>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a>
+<a name='L24'></a><a href='#L24'>24</a>
+<a name='L25'></a><a href='#L25'>25</a>
+<a name='L26'></a><a href='#L26'>26</a>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a>
+<a name='L87'></a><a href='#L87'>87</a>
+<a name='L88'></a><a href='#L88'>88</a>
+<a name='L89'></a><a href='#L89'>89</a>
+<a name='L90'></a><a href='#L90'>90</a>
+<a name='L91'></a><a href='#L91'>91</a>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a>
+<a name='L112'></a><a href='#L112'>112</a>
+<a name='L113'></a><a href='#L113'>113</a>
+<a name='L114'></a><a href='#L114'>114</a>
+<a name='L115'></a><a href='#L115'>115</a>
+<a name='L116'></a><a href='#L116'>116</a>
+<a name='L117'></a><a href='#L117'>117</a>
+<a name='L118'></a><a href='#L118'>118</a>
+<a name='L119'></a><a href='#L119'>119</a>
+<a name='L120'></a><a href='#L120'>120</a>
+<a name='L121'></a><a href='#L121'>121</a>
+<a name='L122'></a><a href='#L122'>122</a>
+<a name='L123'></a><a href='#L123'>123</a>
+<a name='L124'></a><a href='#L124'>124</a>
+<a name='L125'></a><a href='#L125'>125</a>
+<a name='L126'></a><a href='#L126'>126</a>
+<a name='L127'></a><a href='#L127'>127</a>
+<a name='L128'></a><a href='#L128'>128</a>
+<a name='L129'></a><a href='#L129'>129</a>
+<a name='L130'></a><a href='#L130'>130</a>
+<a name='L131'></a><a href='#L131'>131</a>
+<a name='L132'></a><a href='#L132'>132</a>
+<a name='L133'></a><a href='#L133'>133</a>
+<a name='L134'></a><a href='#L134'>134</a>
+<a name='L135'></a><a href='#L135'>135</a>
+<a name='L136'></a><a href='#L136'>136</a>
+<a name='L137'></a><a href='#L137'>137</a>
+<a name='L138'></a><a href='#L138'>138</a>
+<a name='L139'></a><a href='#L139'>139</a>
+<a name='L140'></a><a href='#L140'>140</a>
+<a name='L141'></a><a href='#L141'>141</a>
+<a name='L142'></a><a href='#L142'>142</a>
+<a name='L143'></a><a href='#L143'>143</a>
+<a name='L144'></a><a href='#L144'>144</a>
+<a name='L145'></a><a href='#L145'>145</a>
+<a name='L146'></a><a href='#L146'>146</a>
+<a name='L147'></a><a href='#L147'>147</a>
+<a name='L148'></a><a href='#L148'>148</a>
+<a name='L149'></a><a href='#L149'>149</a>
+<a name='L150'></a><a href='#L150'>150</a>
+<a name='L151'></a><a href='#L151'>151</a>
+<a name='L152'></a><a href='#L152'>152</a>
+<a name='L153'></a><a href='#L153'>153</a>
+<a name='L154'></a><a href='#L154'>154</a>
+<a name='L155'></a><a href='#L155'>155</a>
+<a name='L156'></a><a href='#L156'>156</a>
+<a name='L157'></a><a href='#L157'>157</a>
+<a name='L158'></a><a href='#L158'>158</a>
+<a name='L159'></a><a href='#L159'>159</a>
+<a name='L160'></a><a href='#L160'>160</a>
+<a name='L161'></a><a href='#L161'>161</a>
+<a name='L162'></a><a href='#L162'>162</a>
+<a name='L163'></a><a href='#L163'>163</a>
+<a name='L164'></a><a href='#L164'>164</a>
+<a name='L165'></a><a href='#L165'>165</a>
+<a name='L166'></a><a href='#L166'>166</a>
+<a name='L167'></a><a href='#L167'>167</a>
+<a name='L168'></a><a href='#L168'>168</a>
+<a name='L169'></a><a href='#L169'>169</a>
+<a name='L170'></a><a href='#L170'>170</a>
+<a name='L171'></a><a href='#L171'>171</a>
+<a name='L172'></a><a href='#L172'>172</a>
+<a name='L173'></a><a href='#L173'>173</a>
+<a name='L174'></a><a href='#L174'>174</a>
+<a name='L175'></a><a href='#L175'>175</a>
+<a name='L176'></a><a href='#L176'>176</a>
+<a name='L177'></a><a href='#L177'>177</a>
+<a name='L178'></a><a href='#L178'>178</a>
+<a name='L179'></a><a href='#L179'>179</a>
+<a name='L180'></a><a href='#L180'>180</a>
+<a name='L181'></a><a href='#L181'>181</a>
+<a name='L182'></a><a href='#L182'>182</a>
+<a name='L183'></a><a href='#L183'>183</a>
+<a name='L184'></a><a href='#L184'>184</a>
+<a name='L185'></a><a href='#L185'>185</a>
+<a name='L186'></a><a href='#L186'>186</a>
+<a name='L187'></a><a href='#L187'>187</a>
+<a name='L188'></a><a href='#L188'>188</a>
+<a name='L189'></a><a href='#L189'>189</a>
+<a name='L190'></a><a href='#L190'>190</a>
+<a name='L191'></a><a href='#L191'>191</a>
+<a name='L192'></a><a href='#L192'>192</a>
+<a name='L193'></a><a href='#L193'>193</a>
+<a name='L194'></a><a href='#L194'>194</a>
+<a name='L195'></a><a href='#L195'>195</a>
+<a name='L196'></a><a href='#L196'>196</a>
+<a name='L197'></a><a href='#L197'>197</a>
+<a name='L198'></a><a href='#L198'>198</a>
+<a name='L199'></a><a href='#L199'>199</a>
+<a name='L200'></a><a href='#L200'>200</a>
+<a name='L201'></a><a href='#L201'>201</a>
+<a name='L202'></a><a href='#L202'>202</a>
+<a name='L203'></a><a href='#L203'>203</a>
+<a name='L204'></a><a href='#L204'>204</a>
+<a name='L205'></a><a href='#L205'>205</a>
+<a name='L206'></a><a href='#L206'>206</a>
+<a name='L207'></a><a href='#L207'>207</a>
+<a name='L208'></a><a href='#L208'>208</a>
+<a name='L209'></a><a href='#L209'>209</a></td><td class="line-coverage quiet"><span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js"><span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" ><span class="branch-0 cbranch-no" title="branch not covered" >/* ---------------------------------------------------------------</span></span></span>
+<span class="cstat-no" title="statement not covered" >   dashboard/main.js — /metrics, the owner's view of usage counts.</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >   A page of its own rather than part of the app, and for the same</span>
+<span class="cstat-no" title="statement not covered" >   reason as the landing page it must never import a store-backed</span>
+<span class="cstat-no" title="statement not covered" >   module: loading one would run save() in the browser it is opened</span>
+<span class="cstat-no" title="statement not covered" >   in. The Worker decides who may read the rows; this page only adds</span>
+<span class="cstat-no" title="statement not covered" >   them up (report.js) and draws the answer.</span>
+<span class="cstat-no" title="statement not covered" >   --------------------------------------------------------------- */</span>
+<span class="cstat-no" title="statement not covered" >import { el } from '../util.js';</span>
+<span class="cstat-no" title="statement not covered" >import { buildReport, buildVisitReport, pct, MIN_ACCOUNTS } from './report.js';</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >const host = document.getElementById('dash');</span>
+<span class="cstat-no" title="statement not covered" >const RANGES = [7, 30, 90];</span>
+<span class="cstat-no" title="statement not covered" >let rows = [], days = 30;</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >function message(title, body, link) {</span>
+<span class="cstat-no" title="statement not covered" >  host.replaceChildren(el('section', { class: 'dash-msg' }, el('h1', { class: 'dash-title' }, title), el('p', {}, body),</span>
+<span class="cstat-no" title="statement not covered" >    link ? el('a', { class: 'btn', href: link.href }, link.label) : null));</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >/* The app keeps the session fresh; this page only reads it, because refreshing here would use up the</span>
+<span class="cstat-no" title="statement not covered" >   refresh token and sign the app out. */</span>
+<span class="cstat-no" title="statement not covered" >function session() {</span>
+<span class="cstat-no" title="statement not covered" >  try {</span>
+<span class="cstat-no" title="statement not covered" >    const key = Object.keys(localStorage).find((k) =&gt; /^sb-.+-auth-token$/.test(k));</span>
+<span class="cstat-no" title="statement not covered" >    const s = key &amp;&amp; JSON.parse(localStorage.getItem(key));</span>
+<span class="cstat-no" title="statement not covered" >    return s?.access_token ? s : null;</span>
+<span class="cstat-no" title="statement not covered" >  } catch { return null; }</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >async function load() {</span>
+<span class="cstat-no" title="statement not covered" >  const s = session();</span>
+<span class="cstat-no" title="statement not covered" >  if (!s) return message('Sign in first', 'This page reads your Taskbook sign-in from this browser.', { href: '/app?signin', label: 'Sign in' });</span>
+<span class="cstat-no" title="statement not covered" >  if (s.expires_at &amp;&amp; s.expires_at * 1000 &lt; Date.now()) return message('Your sign-in has expired', 'Open Taskbook once to renew it, then come back to this page.', { href: '/app', label: 'Open Taskbook' });</span>
+<span class="cstat-no" title="statement not covered" >  message('Adding it up', 'Reading the usage counts.');</span>
+<span class="cstat-no" title="statement not covered" >  const all = [];</span>
+<span class="cstat-no" title="statement not covered" >  for (let offset = 0; ;) {</span>
+<span class="cstat-no" title="statement not covered" >    let res, data;</span>
+<span class="cstat-no" title="statement not covered" >    try {</span>
+<span class="cstat-no" title="statement not covered" >      res = await fetch(`/api/metrics/rows?offset=${offset}`, { headers: { authorization: `Bearer ${s.access_token}` } });</span>
+<span class="cstat-no" title="statement not covered" >      data = await res.json();</span>
+<span class="cstat-no" title="statement not covered" >    } catch { return message('Couldn’t reach the server', 'Check the connection and reload.'); }</span>
+<span class="cstat-no" title="statement not covered" >    if (res.status === 501) return message('Metrics aren’t switched on', 'The Worker has no METRICS_SALT secret yet, so nothing is being recorded.');</span>
+<span class="cstat-no" title="statement not covered" >    if (res.status === 403) return message('Not this account', 'Only the accounts listed in METRICS_ADMINS can read this page.');</span>
+<span class="cstat-no" title="statement not covered" >    if (!res.ok) return message('Couldn’t read the metrics', data?.error || `The server answered ${res.status}.`);</span>
+<span class="cstat-no" title="statement not covered" >    all.push(...data.rows);</span>
+<span class="cstat-no" title="statement not covered" >    if (!data.more) break;</span>
+<span class="cstat-no" title="statement not covered" >    offset += data.rows.length;</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" >  rows = all;</span>
+<span class="cstat-no" title="statement not covered" >  draw();</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >/* ------------------------------ pieces ------------------------------ */</span>
+<span class="cstat-no" title="statement not covered" >const share = (r) =&gt; (r.of ? `${r.n} of ${r.of} · ${pct(r)}%` : 'none yet');</span>
+<span class="cstat-no" title="statement not covered" >const tile = (label, value, sub) =&gt; el('div', { class: 'dash-tile' }, el('div', { class: 'dash-tile-k' }, label), el('div', { class: 'dash-tile-v' }, value), sub ? el('div', { class: 'dash-tile-s' }, sub) : null);</span>
+<span class="cstat-no" title="statement not covered" >const rateTile = (label, r, sub) =&gt; tile(label, r.of ? `${pct(r)}%` : '–', r.of ? [`${r.n} of ${r.of}`, sub].filter(Boolean).join(' · ') : sub || 'none yet');</span>
+<span class="cstat-no" title="statement not covered" >const section = (title, sub, ...body) =&gt; el('section', { class: 'dash-sec' }, el('h2', { class: 'dash-h' }, title), sub ? el('p', { class: 'dash-sub' }, sub) : null, ...body);</span>
+<span class="cstat-no" title="statement not covered" >const tiles = (...t) =&gt; el('div', { class: 'dash-tiles' }, ...t);</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >/** Horizontal bars with the value at the tip: a funnel, or who uses what. `rates` draws each item's own share, for</span>
+<span class="cstat-no" title="statement not covered" >    groups of different sizes (useful answers by kind), where one scale would make a small group's 50% look like nothing. */</span>
+<span class="cstat-no" title="statement not covered" >function bars(items, value = share, { rates = false } = {}) {</span>
+<span class="cstat-no" title="statement not covered" >  const max = Math.max(1, ...items.map((i) =&gt; i.of || i.n));</span>
+<span class="cstat-no" title="statement not covered" >  return el('div', { class: 'dash-bars' }, ...items.map((i) =&gt; el('div', { class: 'dash-bar' },</span>
+<span class="cstat-no" title="statement not covered" >    el('span', { class: 'dash-bar-l' }, i.label),</span>
+<span class="cstat-no" title="statement not covered" >    el('span', { class: 'dash-bar-t' }, el('i', { style: { width: `${(rates ? (i.of ? i.n / i.of : 0) : i.n / max) * 100}%` } })),</span>
+<span class="cstat-no" title="statement not covered" >    el('span', { class: 'dash-bar-v' }, value(i)))));</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >const shortDay = (d) =&gt; new Date(`${d}T00:00:00Z`).toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >/** One series per day ({day, n, text}): the section's title names it, and hover carries the exact values. */</span>
+<span class="cstat-no" title="statement not covered" >function dailyChart(daily) {</span>
+<span class="cstat-no" title="statement not covered" >  const max = Math.max(1, ...daily.map((d) =&gt; d.n));</span>
+<span class="cstat-no" title="statement not covered" >  const tip = el('div', { class: 'dash-tip', hidden: true });</span>
+<span class="cstat-no" title="statement not covered" >  const plot = el('div', { class: 'dash-plot' }, ...daily.map((d) =&gt; el('div', {</span>
+<span class="cstat-no" title="statement not covered" >    class: 'dash-col', tabIndex: 0, 'aria-label': `${shortDay(d.day)}: ${d.text}`, dataset: { day: d.day },</span>
+<span class="cstat-no" title="statement not covered" >  }, d.n ? el('i', { style: { height: `${(d.n / max) * 100}%` } }) : null)));</span>
+<span class="cstat-no" title="statement not covered" >  const show = (node) =&gt; {</span>
+<span class="cstat-no" title="statement not covered" >    const d = daily.find((x) =&gt; x.day === node?.dataset?.day);</span>
+<span class="cstat-no" title="statement not covered" >    if (!d) { tip.hidden = true; return; }</span>
+<span class="cstat-no" title="statement not covered" >    tip.replaceChildren(el('b', {}, shortDay(d.day)), el('span', {}, d.text));</span>
+<span class="cstat-no" title="statement not covered" >    tip.hidden = false;</span>
+<span class="cstat-no" title="statement not covered" >    const p = plot.getBoundingClientRect(), n = node.getBoundingClientRect();</span>
+<span class="cstat-no" title="statement not covered" >    tip.style.left = `${Math.max(0, Math.min(p.width - tip.offsetWidth, n.left - p.left + n.width / 2 - tip.offsetWidth / 2))}px`;</span>
+<span class="cstat-no" title="statement not covered" >  };</span>
+<span class="cstat-no" title="statement not covered" >  plot.addEventListener('pointerover', (e) =&gt; show(e.target.closest('.dash-col')));</span>
+<span class="cstat-no" title="statement not covered" >  plot.addEventListener('pointerleave', () =&gt; { tip.hidden = true; });</span>
+<span class="cstat-no" title="statement not covered" >  plot.addEventListener('focusin', (e) =&gt; show(e.target.closest('.dash-col')));</span>
+<span class="cstat-no" title="statement not covered" >  plot.addEventListener('focusout', () =&gt; { tip.hidden = true; });</span>
+<span class="cstat-no" title="statement not covered" >  return el('div', { class: 'dash-chart' },</span>
+<span class="cstat-no" title="statement not covered" >    el('div', { class: 'dash-axis' }, el('span', {}, String(max)), el('span', {}, '0')),</span>
+<span class="cstat-no" title="statement not covered" >    el('div', { class: 'dash-area' }, tip, plot,</span>
+<span class="cstat-no" title="statement not covered" >      el('div', { class: 'dash-x' }, el('span', {}, shortDay(daily[0].day)), el('span', {}, shortDay(daily[daily.length - 1].day)))));</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >function tableOf(head, body) {</span>
+<span class="cstat-no" title="statement not covered" >  return el('table', { class: 'dash-table' }, el('thead', {}, el('tr', {}, ...head.map((h) =&gt; el('th', {}, h)))), el('tbody', {}, ...body));</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >function cohortTable(cohorts) {</span>
+<span class="cstat-no" title="statement not covered" >  if (!cohorts.length) return el('p', { class: 'dash-empty' }, 'No accounts yet.');</span>
+<span class="cstat-no" title="statement not covered" >  // one hue from paper to ink, kept light enough that the figure on top stays readable in both themes</span>
+<span class="cstat-no" title="statement not covered" >  const cell = (r) =&gt; {</span>
+<span class="cstat-no" title="statement not covered" >    if (!r) return el('td', { class: 'dash-blank' }, '');</span>
+<span class="cstat-no" title="statement not covered" >    return el('td', { style: { background: `color-mix(in srgb,var(--ink-1) ${Math.round((pct(r) / 100) * 35)}%,transparent)` }, title: `${r.n} of ${r.of}` }, `${pct(r)}%`);</span>
+<span class="cstat-no" title="statement not covered" >  };</span>
+<span class="cstat-no" title="statement not covered" >  return el('div', { class: 'dash-scroll' }, tableOf(['First seen, week of', 'Accounts', 'Week 1', 'Week 2', 'Week 3', 'Week 4'],</span>
+<span class="cstat-no" title="statement not covered" >    cohorts.map((c) =&gt; el('tr', {}, el('td', {}, shortDay(c.week)), el('td', { class: 'num' }, String(c.size)), ...c.weeks.map(cell)))));</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >/* The way in. Visitors are counted under a random id of their own, so the steps after "Created an account" come from</span>
+<span class="cstat-no" title="statement not covered" >   the accounts made in the same range rather than from the same people, which the label says. */</span>
+<span class="cstat-no" title="statement not covered" >function visitSection(v) {</span>
+<span class="cstat-no" title="statement not covered" >  if (!v.visitors) {</span>
+<span class="cstat-no" title="statement not covered" >    return section('From visit to user', null, el('p', { class: 'dash-empty' }, 'No visits counted in this range yet. Browsers that have signed in before aren’t counted as visitors, so try a private window.'));</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" >  const sourceRows = v.sources.map((s) =&gt; el('tr', {}, el('td', {}, s.label), el('td', { class: 'num' }, String(s.visitors)), el('td', { class: 'num' }, String(s.signups)),</span>
+<span class="cstat-no" title="statement not covered" >    el('td', { class: 'num' }, s.visitors ? `${Math.round((s.signups / s.visitors) * 100)}%` : '–')));</span>
+<span class="cstat-no" title="statement not covered" >  const refRows = v.refs.map((s) =&gt; el('tr', {}, el('td', {}, `?ref=${s.label}`), el('td', { class: 'num' }, String(s.visitors)), el('td', { class: 'num' }, String(s.signups)),</span>
+<span class="cstat-no" title="statement not covered" >    el('td', { class: 'num' }, `${Math.round((s.signups / s.visitors) * 100)}%`)));</span>
+<span class="cstat-no" title="statement not covered" >  const s = v.signup;</span>
+<span class="cstat-no" title="statement not covered" >  return section('From visit to user', 'Browsers that hadn’t signed up, from their first look at the landing page to an account.',</span>
+<span class="cstat-no" title="statement not covered" >    tiles(tile('Visitors', String(v.visitors), `${v.pageviews} page views`), rateTile('Created an account', v.converted),</span>
+<span class="cstat-no" title="statement not covered" >      rateTile('Watched the demo to the end', v.demo, 'of those who saw the page'), rateTile('Came back without signing up', v.returning)),</span>
+<span class="cstat-no" title="statement not covered" >    dailyChart(v.daily.map((d) =&gt; ({ day: d.day, n: d.visitors, text: `${d.visitors} visitor${d.visitors === 1 ? '' : 's'} · ${d.signups} signed up` }))),</span>
+<span class="cstat-no" title="statement not covered" >    el('h3', { class: 'dash-h3' }, 'The funnel, as a share of everyone who visited'), bars(v.funnel),</span>
+<span class="cstat-no" title="statement not covered" >    el('h3', { class: 'dash-h3' }, 'How far down the landing page they get'), bars(v.sections),</span>
+<span class="cstat-no" title="statement not covered" >    el('h3', { class: 'dash-h3' }, 'Which button they pressed'), bars(v.buttons),</span>
+<span class="cstat-no" title="statement not covered" >    el('h3', { class: 'dash-h3' }, 'Where they came from, on their first visit'),</span>
+<span class="cstat-no" title="statement not covered" >    el('div', { class: 'dash-scroll' }, tableOf(['Source', 'Visitors', 'Signed up', 'Rate'], sourceRows)),</span>
+<span class="cstat-no" title="statement not covered" >    refRows.length ? el('div', { class: 'dash-scroll' }, tableOf(['Link tag', 'Visitors', 'Signed up', 'Rate'], refRows)) : el('p', { class: 'dash-empty' }, 'Add ?ref=something to a link you share (taskbook.me/?ref=class) and its visitors show up here on their own.'),</span>
+<span class="cstat-no" title="statement not covered" >    el('div', { class: 'dash-cols' },</span>
+<span class="cstat-no" title="statement not covered" >      el('div', {}, el('h3', { class: 'dash-h3' }, 'How they signed up'), bars([{ label: 'Google', n: s.google, of: s.google + s.email }, { label: 'Email link', n: s.email, of: s.google + s.email }],</span>
+<span class="cstat-no" title="statement not covered" >        (x) =&gt; (x.of ? `${x.n} of ${x.of}` : 'none yet')),</span>
+<span class="cstat-no" title="statement not covered" >      el('p', { class: 'dash-empty' }, `${s.linksAsked} email link${s.linksAsked === 1 ? '' : 's'} sent · ${s.errors} sign-in error${s.errors === 1 ? '' : 's'} · ${s.returning} sign-in${s.returning === 1 ? '' : 's'} to an existing account on a new browser`)),</span>
+<span class="cstat-no" title="statement not covered" >      el('div', {}, el('h3', { class: 'dash-h3' }, 'When they signed up'), bars(s.timing)),</span>
+<span class="cstat-no" title="statement not covered" >      ...[['Country', v.audience.country], ['Device', v.audience.device], ['Browser', v.audience.browser]].filter(([, items]) =&gt; items.length)</span>
+<span class="cstat-no" title="statement not covered" >        .map(([t, items]) =&gt; el('div', {}, el('h3', { class: 'dash-h3' }, t), bars(items)))));</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >/* ------------------------------ the page ------------------------------ */</span>
+<span class="cstat-no" title="statement not covered" >function draw() {</span>
+<span class="cstat-no" title="statement not covered" >  const r = buildReport(rows, { days });</span>
+<span class="cstat-no" title="statement not covered" >  const v = buildVisitReport(rows, { days }, r);</span>
+<span class="cstat-no" title="statement not covered" >  const range = el('div', { class: 'seg' }, ...RANGES.map((d) =&gt; el('button', {</span>
+<span class="cstat-no" title="statement not covered" >    type: 'button', class: d === days ? 'on' : '', 'aria-pressed': String(d === days), onClick: () =&gt; { days = d; draw(); },</span>
+<span class="cstat-no" title="statement not covered" >  }, `${d} days`)));</span>
+<span class="cstat-no" title="statement not covered" >  const head = el('header', { class: 'dash-head' }, el('h1', { class: 'dash-title' }, 'Metrics'), el('span', { class: 'grow' }), range);</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  if (!rows.length) {</span>
+<span class="cstat-no" title="statement not covered" >    host.replaceChildren(head, el('section', { class: 'dash-msg' }, el('h2', { class: 'dash-h' }, 'Nothing recorded yet'),</span>
+<span class="cstat-no" title="statement not covered" >      el('p', {}, 'Your own account isn’t counted, so this fills in once someone else opens Taskbook.')));</span>
+<span class="cstat-no" title="statement not covered" >    return;</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" >  const a = r.assist, g = r.engagement;</span>
+<span class="cstat-no" title="statement not covered" >  const small = r.active &lt; MIN_ACCOUNTS;</span>
+<span class="cstat-no" title="statement not covered" >  host.replaceChildren(head,</span>
+<span class="cstat-no" title="statement not covered" >    el('ul', { class: 'dash-reads' }, ...[...v.readouts, ...r.readouts].map((x) =&gt; el('li', { class: `read-${x.level}` }, x.text))),</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >    visitSection(v),</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >    section('Do people come back?', 'Accounts that opened Taskbook, by UTC day.',</span>
+<span class="cstat-no" title="statement not covered" >      tiles(tile('Active in this range', String(r.active)), tile('Active today', String(r.activeToday)), tile('New in this range', String(r.fresh)),</span>
+<span class="cstat-no" title="statement not covered" >        rateTile('Back within a week', r.cameBack),</span>
+<span class="cstat-no" title="statement not covered" >        tile('Active minutes', g.minutes.toFixed(1), 'per account per day they open it'), tile('Tasks finished', g.done.toFixed(1), 'per account per day they open it'),</span>
+<span class="cstat-no" title="statement not covered" >        rateTile('Loads under 1.5 seconds', g.loadFast), rateTile('New accounts that used Assist', r.newAssist)),</span>
+<span class="cstat-no" title="statement not covered" >      dailyChart(r.daily.map((d) =&gt; ({ day: d.day, n: d.active, text: `${d.active} active · ${d.fresh} new` }))),</span>
+<span class="cstat-no" title="statement not covered" >      el('details', { class: 'dash-more' }, el('summary', {}, 'As a table'), el('div', { class: 'dash-scroll tall' },</span>
+<span class="cstat-no" title="statement not covered" >        tableOf(['Day', 'Active', 'New'], [...r.daily].reverse().map((d) =&gt; el('tr', {}, el('td', {}, shortDay(d.day)), el('td', { class: 'num' }, String(d.active)), el('td', { class: 'num' }, String(d.fresh))))))),</span>
+<span class="cstat-no" title="statement not covered" >      el('h3', { class: 'dash-h3' }, 'Returning, by the week they first appeared'), cohortTable(r.cohorts)),</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >    section('Do new accounts get to the good part?', null,</span>
+<span class="cstat-no" title="statement not covered" >      tiles(rateTile('Added a task on day one', r.firstDay.task), rateTile('Used Assist on day one', r.firstDay.assist), tile('Skipped the guided start', String(r.skipped))),</span>
+<span class="cstat-no" title="statement not covered" >      el('h3', { class: 'dash-h3' }, 'The guided start'), r.funnel[0].of ? bars(r.funnel) : el('p', { class: 'dash-empty' }, 'No one has started it in this range.')),</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >    section('Is Assist earning its place?', 'The pitch, measured: do people use it, keep what it does, and finish what it makes?',</span>
+<span class="cstat-no" title="statement not covered" >      tiles(rateTile('Accounts using Assist', a.users), rateTile('Changes undone', a.undone, 'lower is better'), rateTile('Assist’s tasks finished', a.tasksDone, 'last 30 days'), rateTile('Assist’s tasks rewritten', a.tasksFixed, 'lower is better'),</span>
+<span class="cstat-no" title="statement not covered" >        rateTile('Question cards answered', a.answered), rateTile('Model calls that failed', a.failed), rateTile('Answers in under 4 seconds', g.aiFast), tile('Taskbook model calls', a.sharedPerAccountDay.toFixed(1), 'per account per active day, of 25'), tile('Accounts that hit the limit', String(a.limited))),</span>
+<span class="cstat-no" title="statement not covered" >      el('h3', { class: 'dash-h3' }, 'Commands, by accounts using each'), bars(a.commandUse, (c) =&gt; (c.of ? `${c.n} of ${c.of} · ${c.uses} runs` : 'none yet')),</span>
+<span class="cstat-no" title="statement not covered" >      el('h3', { class: 'dash-h3' }, 'Answers rated useful, least useful first'),</span>
+<span class="cstat-no" title="statement not covered" >      r.useful.kinds.length ? bars(r.useful.kinds, (k) =&gt; `${k.n} of ${k.of} useful · ${pct(k)}%`, { rates: true }) : el('p', { class: 'dash-empty' }, 'No answers rated yet. “Useful?” shows under Assist’s latest answer.'),</span>
+<span class="cstat-no" title="statement not covered" >      r.useful.why.some((w) =&gt; w.n) ? el('h3', { class: 'dash-h3' }, 'Why an answer wasn’t useful') : null,</span>
+<span class="cstat-no" title="statement not covered" >      r.useful.why.some((w) =&gt; w.n) ? bars(r.useful.why.map((w) =&gt; ({ ...w, of: r.useful.why.reduce((s, x) =&gt; s + x.n, 0) })), (w) =&gt; `${w.n} · ${pct(w)}%`) : null),</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >    section('Would they recommend it?', 'Asked once per account, on its third day of use: how likely are you to recommend Taskbook to a friend, 0 to 10.',</span>
+<span class="cstat-no" title="statement not covered" >      r.nps.answers ? tiles(tile('Would-recommend score', `${r.nps.score &gt; 0 ? '+' : ''}${r.nps.score}`, `from ${r.nps.answers} answer${r.nps.answers === 1 ? '' : 's'}, on a scale of −100 to 100`),</span>
+<span class="cstat-no" title="statement not covered" >        rateTile('Would recommend (9 or 10)', r.nps.promoters), rateTile('Lukewarm (7 or 8)', r.nps.passives), rateTile('Wouldn’t (0 to 6)', r.nps.detractors))</span>
+<span class="cstat-no" title="statement not covered" >        : el('p', { class: 'dash-empty' }, `No answers yet${r.nps.dismissed ? `, and ${r.nps.dismissed} declined` : ''}. It is asked on an account’s third day of use.`),</span>
+<span class="cstat-no" title="statement not covered" >      r.nps.answers ? bars(r.nps.dist.map((n, i) =&gt; ({ label: String(i), n, of: r.nps.answers })), (x) =&gt; `${x.n} · ${pct(x)}%`) : null,</span>
+<span class="cstat-no" title="statement not covered" >      r.nps.answers &amp;&amp; r.nps.dismissed ? el('p', { class: 'dash-empty' }, `${r.nps.dismissed} declined to answer.`) : null),</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >    section('What should be built, or cut?', 'Accounts that used each at least once in this range.', bars(r.features),</span>
+<span class="cstat-no" title="statement not covered" >      el('h3', { class: 'dash-h3' }, 'Connected'), bars(r.connections)),</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >    section('Is anything broken?', null, tableOf(['Problem', 'Times', 'Accounts'],</span>
+<span class="cstat-no" title="statement not covered" >      r.problems.map((p) =&gt; el('tr', {}, el('td', {}, p.label), el('td', { class: 'num' }, String(p.times)), el('td', { class: 'num' }, String(p.accounts))))),</span>
+<span class="cstat-no" title="statement not covered" >      r.connecting.length ? el('h3', { class: 'dash-h3' }, 'Connecting a service, attempts that worked') : null,</span>
+<span class="cstat-no" title="statement not covered" >      r.connecting.length ? bars(r.connecting, (c) =&gt; `${c.n} of ${c.of} · ${pct(c)}%`, { rates: true }) : null),</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >    section('Who is using it?', small ? `With ${r.active} active account${r.active === 1 ? '' : 's'}, treat these as a list of people rather than shares.` : null,</span>
+<span class="cstat-no" title="statement not covered" >      el('div', { class: 'dash-cols' }, ...[['What they said it’s for', r.audience.uses], ['Device', r.audience.device], ['Browser', r.audience.browser], ['Assistant engine', r.audience.engine], ['Open tasks', r.audience.tasks]]</span>
+<span class="cstat-no" title="statement not covered" >        .filter(([, items]) =&gt; items.length).map(([t, items]) =&gt; el('div', {}, el('h3', { class: 'dash-h3' }, t), bars(items))))));</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >load();</span>
+&nbsp;</pre></td></tr></table></pre>
+
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
+                at 2026-12-06T22:41:13.449Z
+            </div>
+        <script src="../../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../../sorter.js"></script>
+        <script src="../../block-navigation.js"></script>
+    </body>
+</html>
+    

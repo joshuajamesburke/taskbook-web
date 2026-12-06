@@ -1,0 +1,1807 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Code coverage report for src/ai/critique.js</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../prettify.css" />
+    <link rel="stylesheet" href="../../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../../favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        <h1><a href="../../index.html">All files</a> / <a href="index.html">src/ai</a> critique.js</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">22.29% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>128/574</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">100% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>1/1</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">0% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>0/15</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">22.29% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>128/574</span>
+            </div>
+        
+            
+        </div>
+        <p class="quiet">
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
+        </p>
+        <template id="filterTemplate">
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
+        </template>
+    </div>
+    <div class='status-line low'></div>
+    <pre><table class="coverage">
+<tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
+<a name='L2'></a><a href='#L2'>2</a>
+<a name='L3'></a><a href='#L3'>3</a>
+<a name='L4'></a><a href='#L4'>4</a>
+<a name='L5'></a><a href='#L5'>5</a>
+<a name='L6'></a><a href='#L6'>6</a>
+<a name='L7'></a><a href='#L7'>7</a>
+<a name='L8'></a><a href='#L8'>8</a>
+<a name='L9'></a><a href='#L9'>9</a>
+<a name='L10'></a><a href='#L10'>10</a>
+<a name='L11'></a><a href='#L11'>11</a>
+<a name='L12'></a><a href='#L12'>12</a>
+<a name='L13'></a><a href='#L13'>13</a>
+<a name='L14'></a><a href='#L14'>14</a>
+<a name='L15'></a><a href='#L15'>15</a>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a>
+<a name='L24'></a><a href='#L24'>24</a>
+<a name='L25'></a><a href='#L25'>25</a>
+<a name='L26'></a><a href='#L26'>26</a>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a>
+<a name='L87'></a><a href='#L87'>87</a>
+<a name='L88'></a><a href='#L88'>88</a>
+<a name='L89'></a><a href='#L89'>89</a>
+<a name='L90'></a><a href='#L90'>90</a>
+<a name='L91'></a><a href='#L91'>91</a>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a>
+<a name='L112'></a><a href='#L112'>112</a>
+<a name='L113'></a><a href='#L113'>113</a>
+<a name='L114'></a><a href='#L114'>114</a>
+<a name='L115'></a><a href='#L115'>115</a>
+<a name='L116'></a><a href='#L116'>116</a>
+<a name='L117'></a><a href='#L117'>117</a>
+<a name='L118'></a><a href='#L118'>118</a>
+<a name='L119'></a><a href='#L119'>119</a>
+<a name='L120'></a><a href='#L120'>120</a>
+<a name='L121'></a><a href='#L121'>121</a>
+<a name='L122'></a><a href='#L122'>122</a>
+<a name='L123'></a><a href='#L123'>123</a>
+<a name='L124'></a><a href='#L124'>124</a>
+<a name='L125'></a><a href='#L125'>125</a>
+<a name='L126'></a><a href='#L126'>126</a>
+<a name='L127'></a><a href='#L127'>127</a>
+<a name='L128'></a><a href='#L128'>128</a>
+<a name='L129'></a><a href='#L129'>129</a>
+<a name='L130'></a><a href='#L130'>130</a>
+<a name='L131'></a><a href='#L131'>131</a>
+<a name='L132'></a><a href='#L132'>132</a>
+<a name='L133'></a><a href='#L133'>133</a>
+<a name='L134'></a><a href='#L134'>134</a>
+<a name='L135'></a><a href='#L135'>135</a>
+<a name='L136'></a><a href='#L136'>136</a>
+<a name='L137'></a><a href='#L137'>137</a>
+<a name='L138'></a><a href='#L138'>138</a>
+<a name='L139'></a><a href='#L139'>139</a>
+<a name='L140'></a><a href='#L140'>140</a>
+<a name='L141'></a><a href='#L141'>141</a>
+<a name='L142'></a><a href='#L142'>142</a>
+<a name='L143'></a><a href='#L143'>143</a>
+<a name='L144'></a><a href='#L144'>144</a>
+<a name='L145'></a><a href='#L145'>145</a>
+<a name='L146'></a><a href='#L146'>146</a>
+<a name='L147'></a><a href='#L147'>147</a>
+<a name='L148'></a><a href='#L148'>148</a>
+<a name='L149'></a><a href='#L149'>149</a>
+<a name='L150'></a><a href='#L150'>150</a>
+<a name='L151'></a><a href='#L151'>151</a>
+<a name='L152'></a><a href='#L152'>152</a>
+<a name='L153'></a><a href='#L153'>153</a>
+<a name='L154'></a><a href='#L154'>154</a>
+<a name='L155'></a><a href='#L155'>155</a>
+<a name='L156'></a><a href='#L156'>156</a>
+<a name='L157'></a><a href='#L157'>157</a>
+<a name='L158'></a><a href='#L158'>158</a>
+<a name='L159'></a><a href='#L159'>159</a>
+<a name='L160'></a><a href='#L160'>160</a>
+<a name='L161'></a><a href='#L161'>161</a>
+<a name='L162'></a><a href='#L162'>162</a>
+<a name='L163'></a><a href='#L163'>163</a>
+<a name='L164'></a><a href='#L164'>164</a>
+<a name='L165'></a><a href='#L165'>165</a>
+<a name='L166'></a><a href='#L166'>166</a>
+<a name='L167'></a><a href='#L167'>167</a>
+<a name='L168'></a><a href='#L168'>168</a>
+<a name='L169'></a><a href='#L169'>169</a>
+<a name='L170'></a><a href='#L170'>170</a>
+<a name='L171'></a><a href='#L171'>171</a>
+<a name='L172'></a><a href='#L172'>172</a>
+<a name='L173'></a><a href='#L173'>173</a>
+<a name='L174'></a><a href='#L174'>174</a>
+<a name='L175'></a><a href='#L175'>175</a>
+<a name='L176'></a><a href='#L176'>176</a>
+<a name='L177'></a><a href='#L177'>177</a>
+<a name='L178'></a><a href='#L178'>178</a>
+<a name='L179'></a><a href='#L179'>179</a>
+<a name='L180'></a><a href='#L180'>180</a>
+<a name='L181'></a><a href='#L181'>181</a>
+<a name='L182'></a><a href='#L182'>182</a>
+<a name='L183'></a><a href='#L183'>183</a>
+<a name='L184'></a><a href='#L184'>184</a>
+<a name='L185'></a><a href='#L185'>185</a>
+<a name='L186'></a><a href='#L186'>186</a>
+<a name='L187'></a><a href='#L187'>187</a>
+<a name='L188'></a><a href='#L188'>188</a>
+<a name='L189'></a><a href='#L189'>189</a>
+<a name='L190'></a><a href='#L190'>190</a>
+<a name='L191'></a><a href='#L191'>191</a>
+<a name='L192'></a><a href='#L192'>192</a>
+<a name='L193'></a><a href='#L193'>193</a>
+<a name='L194'></a><a href='#L194'>194</a>
+<a name='L195'></a><a href='#L195'>195</a>
+<a name='L196'></a><a href='#L196'>196</a>
+<a name='L197'></a><a href='#L197'>197</a>
+<a name='L198'></a><a href='#L198'>198</a>
+<a name='L199'></a><a href='#L199'>199</a>
+<a name='L200'></a><a href='#L200'>200</a>
+<a name='L201'></a><a href='#L201'>201</a>
+<a name='L202'></a><a href='#L202'>202</a>
+<a name='L203'></a><a href='#L203'>203</a>
+<a name='L204'></a><a href='#L204'>204</a>
+<a name='L205'></a><a href='#L205'>205</a>
+<a name='L206'></a><a href='#L206'>206</a>
+<a name='L207'></a><a href='#L207'>207</a>
+<a name='L208'></a><a href='#L208'>208</a>
+<a name='L209'></a><a href='#L209'>209</a>
+<a name='L210'></a><a href='#L210'>210</a>
+<a name='L211'></a><a href='#L211'>211</a>
+<a name='L212'></a><a href='#L212'>212</a>
+<a name='L213'></a><a href='#L213'>213</a>
+<a name='L214'></a><a href='#L214'>214</a>
+<a name='L215'></a><a href='#L215'>215</a>
+<a name='L216'></a><a href='#L216'>216</a>
+<a name='L217'></a><a href='#L217'>217</a>
+<a name='L218'></a><a href='#L218'>218</a>
+<a name='L219'></a><a href='#L219'>219</a>
+<a name='L220'></a><a href='#L220'>220</a>
+<a name='L221'></a><a href='#L221'>221</a>
+<a name='L222'></a><a href='#L222'>222</a>
+<a name='L223'></a><a href='#L223'>223</a>
+<a name='L224'></a><a href='#L224'>224</a>
+<a name='L225'></a><a href='#L225'>225</a>
+<a name='L226'></a><a href='#L226'>226</a>
+<a name='L227'></a><a href='#L227'>227</a>
+<a name='L228'></a><a href='#L228'>228</a>
+<a name='L229'></a><a href='#L229'>229</a>
+<a name='L230'></a><a href='#L230'>230</a>
+<a name='L231'></a><a href='#L231'>231</a>
+<a name='L232'></a><a href='#L232'>232</a>
+<a name='L233'></a><a href='#L233'>233</a>
+<a name='L234'></a><a href='#L234'>234</a>
+<a name='L235'></a><a href='#L235'>235</a>
+<a name='L236'></a><a href='#L236'>236</a>
+<a name='L237'></a><a href='#L237'>237</a>
+<a name='L238'></a><a href='#L238'>238</a>
+<a name='L239'></a><a href='#L239'>239</a>
+<a name='L240'></a><a href='#L240'>240</a>
+<a name='L241'></a><a href='#L241'>241</a>
+<a name='L242'></a><a href='#L242'>242</a>
+<a name='L243'></a><a href='#L243'>243</a>
+<a name='L244'></a><a href='#L244'>244</a>
+<a name='L245'></a><a href='#L245'>245</a>
+<a name='L246'></a><a href='#L246'>246</a>
+<a name='L247'></a><a href='#L247'>247</a>
+<a name='L248'></a><a href='#L248'>248</a>
+<a name='L249'></a><a href='#L249'>249</a>
+<a name='L250'></a><a href='#L250'>250</a>
+<a name='L251'></a><a href='#L251'>251</a>
+<a name='L252'></a><a href='#L252'>252</a>
+<a name='L253'></a><a href='#L253'>253</a>
+<a name='L254'></a><a href='#L254'>254</a>
+<a name='L255'></a><a href='#L255'>255</a>
+<a name='L256'></a><a href='#L256'>256</a>
+<a name='L257'></a><a href='#L257'>257</a>
+<a name='L258'></a><a href='#L258'>258</a>
+<a name='L259'></a><a href='#L259'>259</a>
+<a name='L260'></a><a href='#L260'>260</a>
+<a name='L261'></a><a href='#L261'>261</a>
+<a name='L262'></a><a href='#L262'>262</a>
+<a name='L263'></a><a href='#L263'>263</a>
+<a name='L264'></a><a href='#L264'>264</a>
+<a name='L265'></a><a href='#L265'>265</a>
+<a name='L266'></a><a href='#L266'>266</a>
+<a name='L267'></a><a href='#L267'>267</a>
+<a name='L268'></a><a href='#L268'>268</a>
+<a name='L269'></a><a href='#L269'>269</a>
+<a name='L270'></a><a href='#L270'>270</a>
+<a name='L271'></a><a href='#L271'>271</a>
+<a name='L272'></a><a href='#L272'>272</a>
+<a name='L273'></a><a href='#L273'>273</a>
+<a name='L274'></a><a href='#L274'>274</a>
+<a name='L275'></a><a href='#L275'>275</a>
+<a name='L276'></a><a href='#L276'>276</a>
+<a name='L277'></a><a href='#L277'>277</a>
+<a name='L278'></a><a href='#L278'>278</a>
+<a name='L279'></a><a href='#L279'>279</a>
+<a name='L280'></a><a href='#L280'>280</a>
+<a name='L281'></a><a href='#L281'>281</a>
+<a name='L282'></a><a href='#L282'>282</a>
+<a name='L283'></a><a href='#L283'>283</a>
+<a name='L284'></a><a href='#L284'>284</a>
+<a name='L285'></a><a href='#L285'>285</a>
+<a name='L286'></a><a href='#L286'>286</a>
+<a name='L287'></a><a href='#L287'>287</a>
+<a name='L288'></a><a href='#L288'>288</a>
+<a name='L289'></a><a href='#L289'>289</a>
+<a name='L290'></a><a href='#L290'>290</a>
+<a name='L291'></a><a href='#L291'>291</a>
+<a name='L292'></a><a href='#L292'>292</a>
+<a name='L293'></a><a href='#L293'>293</a>
+<a name='L294'></a><a href='#L294'>294</a>
+<a name='L295'></a><a href='#L295'>295</a>
+<a name='L296'></a><a href='#L296'>296</a>
+<a name='L297'></a><a href='#L297'>297</a>
+<a name='L298'></a><a href='#L298'>298</a>
+<a name='L299'></a><a href='#L299'>299</a>
+<a name='L300'></a><a href='#L300'>300</a>
+<a name='L301'></a><a href='#L301'>301</a>
+<a name='L302'></a><a href='#L302'>302</a>
+<a name='L303'></a><a href='#L303'>303</a>
+<a name='L304'></a><a href='#L304'>304</a>
+<a name='L305'></a><a href='#L305'>305</a>
+<a name='L306'></a><a href='#L306'>306</a>
+<a name='L307'></a><a href='#L307'>307</a>
+<a name='L308'></a><a href='#L308'>308</a>
+<a name='L309'></a><a href='#L309'>309</a>
+<a name='L310'></a><a href='#L310'>310</a>
+<a name='L311'></a><a href='#L311'>311</a>
+<a name='L312'></a><a href='#L312'>312</a>
+<a name='L313'></a><a href='#L313'>313</a>
+<a name='L314'></a><a href='#L314'>314</a>
+<a name='L315'></a><a href='#L315'>315</a>
+<a name='L316'></a><a href='#L316'>316</a>
+<a name='L317'></a><a href='#L317'>317</a>
+<a name='L318'></a><a href='#L318'>318</a>
+<a name='L319'></a><a href='#L319'>319</a>
+<a name='L320'></a><a href='#L320'>320</a>
+<a name='L321'></a><a href='#L321'>321</a>
+<a name='L322'></a><a href='#L322'>322</a>
+<a name='L323'></a><a href='#L323'>323</a>
+<a name='L324'></a><a href='#L324'>324</a>
+<a name='L325'></a><a href='#L325'>325</a>
+<a name='L326'></a><a href='#L326'>326</a>
+<a name='L327'></a><a href='#L327'>327</a>
+<a name='L328'></a><a href='#L328'>328</a>
+<a name='L329'></a><a href='#L329'>329</a>
+<a name='L330'></a><a href='#L330'>330</a>
+<a name='L331'></a><a href='#L331'>331</a>
+<a name='L332'></a><a href='#L332'>332</a>
+<a name='L333'></a><a href='#L333'>333</a>
+<a name='L334'></a><a href='#L334'>334</a>
+<a name='L335'></a><a href='#L335'>335</a>
+<a name='L336'></a><a href='#L336'>336</a>
+<a name='L337'></a><a href='#L337'>337</a>
+<a name='L338'></a><a href='#L338'>338</a>
+<a name='L339'></a><a href='#L339'>339</a>
+<a name='L340'></a><a href='#L340'>340</a>
+<a name='L341'></a><a href='#L341'>341</a>
+<a name='L342'></a><a href='#L342'>342</a>
+<a name='L343'></a><a href='#L343'>343</a>
+<a name='L344'></a><a href='#L344'>344</a>
+<a name='L345'></a><a href='#L345'>345</a>
+<a name='L346'></a><a href='#L346'>346</a>
+<a name='L347'></a><a href='#L347'>347</a>
+<a name='L348'></a><a href='#L348'>348</a>
+<a name='L349'></a><a href='#L349'>349</a>
+<a name='L350'></a><a href='#L350'>350</a>
+<a name='L351'></a><a href='#L351'>351</a>
+<a name='L352'></a><a href='#L352'>352</a>
+<a name='L353'></a><a href='#L353'>353</a>
+<a name='L354'></a><a href='#L354'>354</a>
+<a name='L355'></a><a href='#L355'>355</a>
+<a name='L356'></a><a href='#L356'>356</a>
+<a name='L357'></a><a href='#L357'>357</a>
+<a name='L358'></a><a href='#L358'>358</a>
+<a name='L359'></a><a href='#L359'>359</a>
+<a name='L360'></a><a href='#L360'>360</a>
+<a name='L361'></a><a href='#L361'>361</a>
+<a name='L362'></a><a href='#L362'>362</a>
+<a name='L363'></a><a href='#L363'>363</a>
+<a name='L364'></a><a href='#L364'>364</a>
+<a name='L365'></a><a href='#L365'>365</a>
+<a name='L366'></a><a href='#L366'>366</a>
+<a name='L367'></a><a href='#L367'>367</a>
+<a name='L368'></a><a href='#L368'>368</a>
+<a name='L369'></a><a href='#L369'>369</a>
+<a name='L370'></a><a href='#L370'>370</a>
+<a name='L371'></a><a href='#L371'>371</a>
+<a name='L372'></a><a href='#L372'>372</a>
+<a name='L373'></a><a href='#L373'>373</a>
+<a name='L374'></a><a href='#L374'>374</a>
+<a name='L375'></a><a href='#L375'>375</a>
+<a name='L376'></a><a href='#L376'>376</a>
+<a name='L377'></a><a href='#L377'>377</a>
+<a name='L378'></a><a href='#L378'>378</a>
+<a name='L379'></a><a href='#L379'>379</a>
+<a name='L380'></a><a href='#L380'>380</a>
+<a name='L381'></a><a href='#L381'>381</a>
+<a name='L382'></a><a href='#L382'>382</a>
+<a name='L383'></a><a href='#L383'>383</a>
+<a name='L384'></a><a href='#L384'>384</a>
+<a name='L385'></a><a href='#L385'>385</a>
+<a name='L386'></a><a href='#L386'>386</a>
+<a name='L387'></a><a href='#L387'>387</a>
+<a name='L388'></a><a href='#L388'>388</a>
+<a name='L389'></a><a href='#L389'>389</a>
+<a name='L390'></a><a href='#L390'>390</a>
+<a name='L391'></a><a href='#L391'>391</a>
+<a name='L392'></a><a href='#L392'>392</a>
+<a name='L393'></a><a href='#L393'>393</a>
+<a name='L394'></a><a href='#L394'>394</a>
+<a name='L395'></a><a href='#L395'>395</a>
+<a name='L396'></a><a href='#L396'>396</a>
+<a name='L397'></a><a href='#L397'>397</a>
+<a name='L398'></a><a href='#L398'>398</a>
+<a name='L399'></a><a href='#L399'>399</a>
+<a name='L400'></a><a href='#L400'>400</a>
+<a name='L401'></a><a href='#L401'>401</a>
+<a name='L402'></a><a href='#L402'>402</a>
+<a name='L403'></a><a href='#L403'>403</a>
+<a name='L404'></a><a href='#L404'>404</a>
+<a name='L405'></a><a href='#L405'>405</a>
+<a name='L406'></a><a href='#L406'>406</a>
+<a name='L407'></a><a href='#L407'>407</a>
+<a name='L408'></a><a href='#L408'>408</a>
+<a name='L409'></a><a href='#L409'>409</a>
+<a name='L410'></a><a href='#L410'>410</a>
+<a name='L411'></a><a href='#L411'>411</a>
+<a name='L412'></a><a href='#L412'>412</a>
+<a name='L413'></a><a href='#L413'>413</a>
+<a name='L414'></a><a href='#L414'>414</a>
+<a name='L415'></a><a href='#L415'>415</a>
+<a name='L416'></a><a href='#L416'>416</a>
+<a name='L417'></a><a href='#L417'>417</a>
+<a name='L418'></a><a href='#L418'>418</a>
+<a name='L419'></a><a href='#L419'>419</a>
+<a name='L420'></a><a href='#L420'>420</a>
+<a name='L421'></a><a href='#L421'>421</a>
+<a name='L422'></a><a href='#L422'>422</a>
+<a name='L423'></a><a href='#L423'>423</a>
+<a name='L424'></a><a href='#L424'>424</a>
+<a name='L425'></a><a href='#L425'>425</a>
+<a name='L426'></a><a href='#L426'>426</a>
+<a name='L427'></a><a href='#L427'>427</a>
+<a name='L428'></a><a href='#L428'>428</a>
+<a name='L429'></a><a href='#L429'>429</a>
+<a name='L430'></a><a href='#L430'>430</a>
+<a name='L431'></a><a href='#L431'>431</a>
+<a name='L432'></a><a href='#L432'>432</a>
+<a name='L433'></a><a href='#L433'>433</a>
+<a name='L434'></a><a href='#L434'>434</a>
+<a name='L435'></a><a href='#L435'>435</a>
+<a name='L436'></a><a href='#L436'>436</a>
+<a name='L437'></a><a href='#L437'>437</a>
+<a name='L438'></a><a href='#L438'>438</a>
+<a name='L439'></a><a href='#L439'>439</a>
+<a name='L440'></a><a href='#L440'>440</a>
+<a name='L441'></a><a href='#L441'>441</a>
+<a name='L442'></a><a href='#L442'>442</a>
+<a name='L443'></a><a href='#L443'>443</a>
+<a name='L444'></a><a href='#L444'>444</a>
+<a name='L445'></a><a href='#L445'>445</a>
+<a name='L446'></a><a href='#L446'>446</a>
+<a name='L447'></a><a href='#L447'>447</a>
+<a name='L448'></a><a href='#L448'>448</a>
+<a name='L449'></a><a href='#L449'>449</a>
+<a name='L450'></a><a href='#L450'>450</a>
+<a name='L451'></a><a href='#L451'>451</a>
+<a name='L452'></a><a href='#L452'>452</a>
+<a name='L453'></a><a href='#L453'>453</a>
+<a name='L454'></a><a href='#L454'>454</a>
+<a name='L455'></a><a href='#L455'>455</a>
+<a name='L456'></a><a href='#L456'>456</a>
+<a name='L457'></a><a href='#L457'>457</a>
+<a name='L458'></a><a href='#L458'>458</a>
+<a name='L459'></a><a href='#L459'>459</a>
+<a name='L460'></a><a href='#L460'>460</a>
+<a name='L461'></a><a href='#L461'>461</a>
+<a name='L462'></a><a href='#L462'>462</a>
+<a name='L463'></a><a href='#L463'>463</a>
+<a name='L464'></a><a href='#L464'>464</a>
+<a name='L465'></a><a href='#L465'>465</a>
+<a name='L466'></a><a href='#L466'>466</a>
+<a name='L467'></a><a href='#L467'>467</a>
+<a name='L468'></a><a href='#L468'>468</a>
+<a name='L469'></a><a href='#L469'>469</a>
+<a name='L470'></a><a href='#L470'>470</a>
+<a name='L471'></a><a href='#L471'>471</a>
+<a name='L472'></a><a href='#L472'>472</a>
+<a name='L473'></a><a href='#L473'>473</a>
+<a name='L474'></a><a href='#L474'>474</a>
+<a name='L475'></a><a href='#L475'>475</a>
+<a name='L476'></a><a href='#L476'>476</a>
+<a name='L477'></a><a href='#L477'>477</a>
+<a name='L478'></a><a href='#L478'>478</a>
+<a name='L479'></a><a href='#L479'>479</a>
+<a name='L480'></a><a href='#L480'>480</a>
+<a name='L481'></a><a href='#L481'>481</a>
+<a name='L482'></a><a href='#L482'>482</a>
+<a name='L483'></a><a href='#L483'>483</a>
+<a name='L484'></a><a href='#L484'>484</a>
+<a name='L485'></a><a href='#L485'>485</a>
+<a name='L486'></a><a href='#L486'>486</a>
+<a name='L487'></a><a href='#L487'>487</a>
+<a name='L488'></a><a href='#L488'>488</a>
+<a name='L489'></a><a href='#L489'>489</a>
+<a name='L490'></a><a href='#L490'>490</a>
+<a name='L491'></a><a href='#L491'>491</a>
+<a name='L492'></a><a href='#L492'>492</a>
+<a name='L493'></a><a href='#L493'>493</a>
+<a name='L494'></a><a href='#L494'>494</a>
+<a name='L495'></a><a href='#L495'>495</a>
+<a name='L496'></a><a href='#L496'>496</a>
+<a name='L497'></a><a href='#L497'>497</a>
+<a name='L498'></a><a href='#L498'>498</a>
+<a name='L499'></a><a href='#L499'>499</a>
+<a name='L500'></a><a href='#L500'>500</a>
+<a name='L501'></a><a href='#L501'>501</a>
+<a name='L502'></a><a href='#L502'>502</a>
+<a name='L503'></a><a href='#L503'>503</a>
+<a name='L504'></a><a href='#L504'>504</a>
+<a name='L505'></a><a href='#L505'>505</a>
+<a name='L506'></a><a href='#L506'>506</a>
+<a name='L507'></a><a href='#L507'>507</a>
+<a name='L508'></a><a href='#L508'>508</a>
+<a name='L509'></a><a href='#L509'>509</a>
+<a name='L510'></a><a href='#L510'>510</a>
+<a name='L511'></a><a href='#L511'>511</a>
+<a name='L512'></a><a href='#L512'>512</a>
+<a name='L513'></a><a href='#L513'>513</a>
+<a name='L514'></a><a href='#L514'>514</a>
+<a name='L515'></a><a href='#L515'>515</a>
+<a name='L516'></a><a href='#L516'>516</a>
+<a name='L517'></a><a href='#L517'>517</a>
+<a name='L518'></a><a href='#L518'>518</a>
+<a name='L519'></a><a href='#L519'>519</a>
+<a name='L520'></a><a href='#L520'>520</a>
+<a name='L521'></a><a href='#L521'>521</a>
+<a name='L522'></a><a href='#L522'>522</a>
+<a name='L523'></a><a href='#L523'>523</a>
+<a name='L524'></a><a href='#L524'>524</a>
+<a name='L525'></a><a href='#L525'>525</a>
+<a name='L526'></a><a href='#L526'>526</a>
+<a name='L527'></a><a href='#L527'>527</a>
+<a name='L528'></a><a href='#L528'>528</a>
+<a name='L529'></a><a href='#L529'>529</a>
+<a name='L530'></a><a href='#L530'>530</a>
+<a name='L531'></a><a href='#L531'>531</a>
+<a name='L532'></a><a href='#L532'>532</a>
+<a name='L533'></a><a href='#L533'>533</a>
+<a name='L534'></a><a href='#L534'>534</a>
+<a name='L535'></a><a href='#L535'>535</a>
+<a name='L536'></a><a href='#L536'>536</a>
+<a name='L537'></a><a href='#L537'>537</a>
+<a name='L538'></a><a href='#L538'>538</a>
+<a name='L539'></a><a href='#L539'>539</a>
+<a name='L540'></a><a href='#L540'>540</a>
+<a name='L541'></a><a href='#L541'>541</a>
+<a name='L542'></a><a href='#L542'>542</a>
+<a name='L543'></a><a href='#L543'>543</a>
+<a name='L544'></a><a href='#L544'>544</a>
+<a name='L545'></a><a href='#L545'>545</a>
+<a name='L546'></a><a href='#L546'>546</a>
+<a name='L547'></a><a href='#L547'>547</a>
+<a name='L548'></a><a href='#L548'>548</a>
+<a name='L549'></a><a href='#L549'>549</a>
+<a name='L550'></a><a href='#L550'>550</a>
+<a name='L551'></a><a href='#L551'>551</a>
+<a name='L552'></a><a href='#L552'>552</a>
+<a name='L553'></a><a href='#L553'>553</a>
+<a name='L554'></a><a href='#L554'>554</a>
+<a name='L555'></a><a href='#L555'>555</a>
+<a name='L556'></a><a href='#L556'>556</a>
+<a name='L557'></a><a href='#L557'>557</a>
+<a name='L558'></a><a href='#L558'>558</a>
+<a name='L559'></a><a href='#L559'>559</a>
+<a name='L560'></a><a href='#L560'>560</a>
+<a name='L561'></a><a href='#L561'>561</a>
+<a name='L562'></a><a href='#L562'>562</a>
+<a name='L563'></a><a href='#L563'>563</a>
+<a name='L564'></a><a href='#L564'>564</a>
+<a name='L565'></a><a href='#L565'>565</a>
+<a name='L566'></a><a href='#L566'>566</a>
+<a name='L567'></a><a href='#L567'>567</a>
+<a name='L568'></a><a href='#L568'>568</a>
+<a name='L569'></a><a href='#L569'>569</a>
+<a name='L570'></a><a href='#L570'>570</a>
+<a name='L571'></a><a href='#L571'>571</a>
+<a name='L572'></a><a href='#L572'>572</a>
+<a name='L573'></a><a href='#L573'>573</a>
+<a name='L574'></a><a href='#L574'>574</a>
+<a name='L575'></a><a href='#L575'>575</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">/* ---------------------------------------------------------------
+   critique.js — plan review.
+&nbsp;
+   Two independent passes:
+     A. STRUCTURAL   — arithmetic and graph properties of the plan
+                       (capacity, dependencies, slack, coverage).
+     B. REASONING    — informal fallacies and cognitive biases in the
+                       prose of goals, task titles and descriptions.
+&nbsp;
+   Every finding carries evidence and, where possible, a one-click fix
+   descriptor that applyFix() knows how to execute.
+   --------------------------------------------------------------- */
+import { state, getTask, childrenOf, blockers, dependents, findCycles, projectFamilyTasks, capacityForDay } from '../store.js';
+import { today, addDays, dayDiff, parseYmd, sum, uniq, groupBy, fmtDate, fmtDur } from '../util.js';
+import { llmReady, provider, askJSON, serializeTasks } from './llm.js';
+import { sanitizeActions } from './chat.js';
+import { estimateMinutes, detectArchetype } from './decompose.js';
+&nbsp;
+let seq = 0;
+const F = <span class="fstat-no" title="function not covered" >(o) =&gt; ({ id: 'f' + (++seq), severity: 'med', category: 'structure', evidence: [], fix: null, ...o });</span>
+&nbsp;
+/* ================================================================
+   A. STRUCTURAL PASS
+   ================================================================ */
+export <span class="fstat-no" title="function not covered" >function structuralPass(tasks, scope = {}) {</span>
+<span class="cstat-no" title="statement not covered" >  const out = [];</span>
+<span class="cstat-no" title="statement not covered" >  const active = tasks.filter((t) =&gt; !t.completed);</span>
+<span class="cstat-no" title="statement not covered" >  if (!active.length) return out;</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  const project = scope.project || null;</span>
+<span class="cstat-no" title="statement not covered" >  const deadline = project?.deadline || null;</span>
+<span class="cstat-no" title="statement not covered" >  const est = (t) =&gt; t.duration || estimateMinutes(t.content, detectArchetype(t.content));</span>
+<span class="cstat-no" title="statement not covered" >  const leaf = (t) =&gt; childrenOf(t.id).length === 0;</span>
+<span class="cstat-no" title="statement not covered" >  const leaves = active.filter(leaf);</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* ---- 1. Planning fallacy: demand vs. capacity before the deadline ---- */</span>
+<span class="cstat-no" title="statement not covered" >  const horizon = deadline || active.filter((t) =&gt; t.due?.date).map((t) =&gt; t.due.date).sort().pop();</span>
+<span class="cstat-no" title="statement not covered" >  if (horizon &amp;&amp; horizon &gt;= today()) {</span>
+<span class="cstat-no" title="statement not covered" >    const demand = sum(leaves.map(est));</span>
+<span class="cstat-no" title="statement not covered" >    let capacity = 0;</span>
+<span class="cstat-no" title="statement not covered" >    for (let d = today(); d &lt;= horizon; d = addDays(d, 1)) capacity += capacityForDay(d);</span>
+<span class="cstat-no" title="statement not covered" >    if (capacity &gt; 0 &amp;&amp; demand &gt; capacity) {</span>
+<span class="cstat-no" title="statement not covered" >      const over = Math.round(((demand - capacity) / capacity) * 100);</span>
+<span class="cstat-no" title="statement not covered" >      out.push(F({</span>
+<span class="cstat-no" title="statement not covered" >        severity: over &gt; 60 ? 'high' : 'med', category: 'estimate',</span>
+<span class="cstat-no" title="statement not covered" >        code: 'planning-fallacy',</span>
+<span class="cstat-no" title="statement not covered" >        title: `The plan needs ${fmtDur(demand)} but only ${fmtDur(capacity)} exists before ${fmtDate(horizon)}`,</span>
+<span class="cstat-no" title="statement not covered" >        why: `Estimated work exceeds available working time by ${over}%. This is the planning fallacy in its plainest form: each task looks feasible in isolation, and the total is never checked. Note also that your estimates are themselves likely optimistic — the usual correction is +30%, which would make the gap wider, not smaller.`,</span>
+<span class="cstat-no" title="statement not covered" >        detail: `Demand ${fmtDur(demand)} across ${leaves.length} tasks · Capacity ${fmtDur(capacity)} over ${dayDiff(horizon, today()) + 1} days`,</span>
+<span class="cstat-no" title="statement not covered" >        evidence: leaves.filter((t) =&gt; est(t) &gt;= 120).slice(0, 4).map((t) =&gt; ({ taskId: t.id, text: `${t.content} — ${fmtDur(est(t))}` })),</span>
+<span class="cstat-no" title="statement not covered" >        fix: { kind: 'triage', label: 'Show what to cut or move', payload: { taskIds: leaves.map((t) =&gt; t.id), overBy: demand - capacity } },</span>
+<span class="cstat-no" title="statement not covered" >      }));</span>
+<span class="cstat-no" title="statement not covered" >    } else if (capacity &gt; 0 &amp;&amp; demand &gt; capacity * 0.85) {</span>
+<span class="cstat-no" title="statement not covered" >      out.push(F({</span>
+<span class="cstat-no" title="statement not covered" >        severity: 'low', category: 'estimate', code: 'no-slack',</span>
+<span class="cstat-no" title="statement not covered" >        title: 'The plan consumes almost all available time',</span>
+<span class="cstat-no" title="statement not covered" >        why: `Work fills ${Math.round((demand / capacity) * 100)}% of capacity before ${fmtDate(horizon)}. There is no room for the illness, the interruption, or the task that turns out to be twice as hard — and one of those always happens.`,</span>
+<span class="cstat-no" title="statement not covered" >        // freeing back to 85% of capacity is the slack the rule asks for</span>
+<span class="cstat-no" title="statement not covered" >        fix: { kind: 'triage', label: 'Show what could move', payload: { taskIds: leaves.map((t) =&gt; t.id), overBy: Math.round(demand - capacity * 0.85) } },</span>
+<span class="cstat-no" title="statement not covered" >      }));</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* ---- 2. Missing estimates ---- */</span>
+<span class="cstat-no" title="statement not covered" >  const noEst = leaves.filter((t) =&gt; !t.duration);</span>
+<span class="cstat-no" title="statement not covered" >  if (leaves.length &gt;= 4 &amp;&amp; noEst.length / leaves.length &gt; 0.4) {</span>
+<span class="cstat-no" title="statement not covered" >    out.push(F({</span>
+<span class="cstat-no" title="statement not covered" >      severity: 'med', category: 'estimate', code: 'no-estimates',</span>
+<span class="cstat-no" title="statement not covered" >      title: `${noEst.length} of ${leaves.length} tasks have no time estimate`,</span>
+<span class="cstat-no" title="statement not covered" >      why: 'A plan without estimates cannot be checked against a calendar, so overcommitment stays invisible until the deadline arrives. Estimates do not need to be right — they need to exist so the total can be compared to reality.',</span>
+<span class="cstat-no" title="statement not covered" >      evidence: noEst.slice(0, 5).map((t) =&gt; ({ taskId: t.id, text: t.content })),</span>
+<span class="cstat-no" title="statement not covered" >      fix: { kind: 'estimateAll', label: 'Fill in inferred estimates', payload: { taskIds: noEst.map((t) =&gt; t.id) } },</span>
+<span class="cstat-no" title="statement not covered" >    }));</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* ---- 3. Big rocks with no breakdown ---- */</span>
+<span class="cstat-no" title="statement not covered" >  const bigRocks = leaves.filter((t) =&gt; est(t) &gt;= 180);</span>
+<span class="cstat-no" title="statement not covered" >  for (const t of bigRocks.slice(0, 4)) {</span>
+<span class="cstat-no" title="statement not covered" >    out.push(F({</span>
+<span class="cstat-no" title="statement not covered" >      severity: est(t) &gt;= 360 ? 'high' : 'med', category: 'structure', code: 'big-rock',</span>
+<span class="cstat-no" title="statement not covered" >      title: `“${trim(t.content)}” is a ${fmtDur(est(t))} block with no sub-steps`,</span>
+<span class="cstat-no" title="statement not covered" >      why: 'Tasks longer than about three hours get deferred rather than started, because there is no obvious first move. They also hide their own risk: you cannot tell a task is going badly until you are deep inside it.',</span>
+<span class="cstat-no" title="statement not covered" >      evidence: [{ taskId: t.id, text: t.content }],</span>
+<span class="cstat-no" title="statement not covered" >      fix: { kind: 'decompose', label: 'Break it down', payload: { taskId: t.id } },</span>
+<span class="cstat-no" title="statement not covered" >    }));</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* ---- 4. Vague / non-actionable wording ---- */</span>
+<span class="cstat-no" title="statement not covered" >  const VAGUE = /^(?:think about|look (?:at|into)|consider|explore|touch base|circle back|deal with|handle|sort out|work on|revisit|follow up on)\b|^(?:misc|stuff|things|notes|admin)$|\b(?:etc\.?|and more|and so on)\b/i;</span>
+<span class="cstat-no" title="statement not covered" >  const NOVERB = (s) =&gt; !/^\s*(?:[a-z]+ed|[a-z]+)\b/i.test(s) || /^(?:[A-Z][a-z]+ )?(?:report|doc|meeting|email|update|thing)s?$/i.test(s.trim());</span>
+<span class="cstat-no" title="statement not covered" >  const vague = leaves.filter((t) =&gt; VAGUE.test(t.content) || (t.content.split(/\s+/).length &lt;= 2 &amp;&amp; NOVERB(t.content)));</span>
+<span class="cstat-no" title="statement not covered" >  if (vague.length) {</span>
+<span class="cstat-no" title="statement not covered" >    out.push(F({</span>
+<span class="cstat-no" title="statement not covered" >      severity: 'med', category: 'scope', code: 'vague-task',</span>
+<span class="cstat-no" title="statement not covered" >      title: `${vague.length} task${vague.length &gt; 1 ? 's are' : ' is'} not a next action`,</span>
+<span class="cstat-no" title="statement not covered" >      why: 'These describe a topic, not a movement. “Work on the deck” cannot be finished, so it survives every review and quietly blocks whatever depends on it. Rewrite each as a verb plus a visible artefact.',</span>
+<span class="cstat-no" title="statement not covered" >      evidence: vague.slice(0, 5).map((t) =&gt; ({ taskId: t.id, text: t.content })),</span>
+<span class="cstat-no" title="statement not covered" >      fix: { kind: 'rewriteVague', label: 'Suggest concrete rewrites', payload: { taskIds: vague.map((t) =&gt; t.id) } },</span>
+<span class="cstat-no" title="statement not covered" >    }));</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* ---- 5. Unbounded scope ---- */</span>
+<span class="cstat-no" title="statement not covered" >  const UNBOUND = /\b(all|every|everything|entire|fully|complete(?:ly)?|perfect|polish|optimi[sz]e|improve|clean ?up|as needed|ongoing|maintain|whatever)\b/i;</span>
+<span class="cstat-no" title="statement not covered" >  const unbounded = leaves.filter((t) =&gt; UNBOUND.test(t.content) &amp;&amp; !t.duration);</span>
+<span class="cstat-no" title="statement not covered" >  if (unbounded.length &gt;= 2) {</span>
+<span class="cstat-no" title="statement not covered" >    out.push(F({</span>
+<span class="cstat-no" title="statement not covered" >      severity: 'med', category: 'scope', code: 'unbounded-scope',</span>
+<span class="cstat-no" title="statement not covered" >      title: `${unbounded.length} tasks have no stopping condition`,</span>
+<span class="cstat-no" title="statement not covered" >      why: 'Words like “all”, “fully”, “optimise” and “improve” describe a direction, not a destination. Work like this expands to fill whatever time remains, and it is usually the first thing to blow the schedule.',</span>
+<span class="cstat-no" title="statement not covered" >      evidence: unbounded.slice(0, 5).map((t) =&gt; ({ taskId: t.id, text: t.content })),</span>
+<span class="cstat-no" title="statement not covered" >      fix: { kind: 'boundScope', label: 'Add stopping conditions', payload: { taskIds: unbounded.map((t) =&gt; t.id) } },</span>
+<span class="cstat-no" title="statement not covered" >    }));</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* ---- 6. Circular dependencies ---- */</span>
+<span class="cstat-no" title="statement not covered" >  const cycles = findCycles().filter((c) =&gt; c.some((id) =&gt; tasks.some((t) =&gt; t.id === id)));</span>
+<span class="cstat-no" title="statement not covered" >  for (const c of cycles.slice(0, 3)) {</span>
+<span class="cstat-no" title="statement not covered" >    out.push(F({</span>
+<span class="cstat-no" title="statement not covered" >      severity: 'high', category: 'dependency', code: 'cycle',</span>
+<span class="cstat-no" title="statement not covered" >      title: 'Circular dependency — nothing in this loop can start',</span>
+<span class="cstat-no" title="statement not covered" >      why: 'Each of these tasks waits on the next, so the chain has no entry point. One of the links is wrong, or one task needs splitting into the part that can go first and the part that genuinely waits.',</span>
+<span class="cstat-no" title="statement not covered" >      evidence: c.slice(0, 5).map((id) =&gt; ({ taskId: id, text: getTask(id)?.content || id })),</span>
+<span class="cstat-no" title="statement not covered" >      detail: c.map((id) =&gt; getTask(id)?.content || '?').join(' → '),</span>
+<span class="cstat-no" title="statement not covered" >      fix: { kind: 'breakCycle', label: 'Drop the weakest link', payload: { cycle: c } },</span>
+<span class="cstat-no" title="statement not covered" >    }));</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* ---- 7. Deadline inversion: a blocker due after the task it blocks ---- */</span>
+<span class="cstat-no" title="statement not covered" >  for (const t of active) {</span>
+<span class="cstat-no" title="statement not covered" >    for (const b of blockers(t)) {</span>
+<span class="cstat-no" title="statement not covered" >      if (b.due?.date &amp;&amp; t.due?.date &amp;&amp; b.due.date &gt; t.due.date) {</span>
+<span class="cstat-no" title="statement not covered" >        out.push(F({</span>
+<span class="cstat-no" title="statement not covered" >          severity: 'high', category: 'dependency', code: 'deadline-inversion',</span>
+<span class="cstat-no" title="statement not covered" >          title: `“${trim(t.content)}” is due before the task it depends on`,</span>
+<span class="cstat-no" title="statement not covered" >          why: `It is scheduled for ${fmtDate(t.due.date)}, but “${trim(b.content)}” — which must finish first — is not due until ${fmtDate(b.due.date)}. One of these two dates is fiction.`,</span>
+<span class="cstat-no" title="statement not covered" >          evidence: [{ taskId: t.id, text: t.content }, { taskId: b.id, text: `blocked by: ${b.content}` }],</span>
+<span class="cstat-no" title="statement not covered" >          fix: { kind: 'setDue', label: `Move to ${fmtDate(addDays(b.due.date, 1))}`, payload: { taskId: t.id, date: addDays(b.due.date, 1) } },</span>
+<span class="cstat-no" title="statement not covered" >        }));</span>
+<span class="cstat-no" title="statement not covered" >      }</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* ---- 8. Scheduled work sitting behind an unscheduled blocker ---- */</span>
+<span class="cstat-no" title="statement not covered" >  const ghostBlocked = active.filter((t) =&gt; t.due?.date &amp;&amp; dayDiff(t.due.date, today()) &lt;= 7 &amp;&amp; blockers(t).some((b) =&gt; !b.due?.date));</span>
+<span class="cstat-no" title="statement not covered" >  if (ghostBlocked.length) {</span>
+<span class="cstat-no" title="statement not covered" >    const t = ghostBlocked[0], b = blockers(t).find((x) =&gt; !x.due?.date);</span>
+<span class="cstat-no" title="statement not covered" >    out.push(F({</span>
+<span class="cstat-no" title="statement not covered" >      severity: 'high', category: 'dependency', code: 'ghost-blocker',</span>
+<span class="cstat-no" title="statement not covered" >      title: `${ghostBlocked.length} scheduled task${ghostBlocked.length &gt; 1 ? 's depend' : ' depends'} on unscheduled work`,</span>
+<span class="cstat-no" title="statement not covered" >      why: `“${trim(t.content)}” is due ${fmtDate(t.due.date)}, but its blocker “${trim(b.content)}” has no date at all. The commitment is real; the thing it rests on is not on anyone's calendar.`,</span>
+<span class="cstat-no" title="statement not covered" >      evidence: ghostBlocked.slice(0, 4).map((x) =&gt; ({ taskId: x.id, text: `${x.content} ← ${blockers(x).filter((y) =&gt; !y.due?.date).map((y) =&gt; y.content).join(', ')}` })),</span>
+<span class="cstat-no" title="statement not covered" >      fix: { kind: 'scheduleBlockers', label: 'Schedule the blockers first', payload: { taskIds: uniq(ghostBlocked.flatMap((x) =&gt; blockers(x).filter((y) =&gt; !y.due?.date).map((y) =&gt; y.id))) } },</span>
+<span class="cstat-no" title="statement not covered" >    }));</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* ---- 9. Critical path vs. time remaining ---- */</span>
+<span class="cstat-no" title="statement not covered" >  if (horizon) {</span>
+<span class="cstat-no" title="statement not covered" >    const cp = criticalPath(active, est);</span>
+<span class="cstat-no" title="statement not covered" >    const daysLeft = Math.max(0, dayDiff(horizon, today()) + 1);</span>
+<span class="cstat-no" title="statement not covered" >    const cpDays = Math.ceil(cp.minutes / Math.max(60, state.settings.dailyCapMin));</span>
+<span class="cstat-no" title="statement not covered" >    if (cp.chain.length &gt;= 3 &amp;&amp; cpDays &gt; daysLeft) {</span>
+<span class="cstat-no" title="statement not covered" >      out.push(F({</span>
+<span class="cstat-no" title="statement not covered" >        severity: 'high', category: 'dependency', code: 'critical-path',</span>
+<span class="cstat-no" title="statement not covered" >        title: `The dependency chain alone needs ${cpDays} days; ${daysLeft} remain`,</span>
+<span class="cstat-no" title="statement not covered" >        why: 'These tasks are strictly sequential — no amount of parallel effort shortens them. Even with unlimited help, the deadline cannot be met without cutting a link out of this chain or overlapping two of its steps.',</span>
+<span class="cstat-no" title="statement not covered" >        detail: cp.chain.map((t) =&gt; t.content).join(' → '),</span>
+<span class="cstat-no" title="statement not covered" >        evidence: cp.chain.slice(0, 5).map((t) =&gt; ({ taskId: t.id, text: `${t.content} — ${fmtDur(est(t))}` })),</span>
+<span class="cstat-no" title="statement not covered" >        fix: { kind: 'decompose', label: 'Split the longest link', payload: { taskId: cp.chain.slice().sort((a, b) =&gt; est(b) - est(a))[0].id } },</span>
+<span class="cstat-no" title="statement not covered" >      }));</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* ---- 10. Overloaded days ---- */</span>
+<span class="cstat-no" title="statement not covered" >  const byDay = groupBy(active.filter((t) =&gt; t.due?.date &amp;&amp; t.due.date &gt;= today() &amp;&amp; leaf(t)), (t) =&gt; t.due.date);</span>
+<span class="cstat-no" title="statement not covered" >  const overloaded = Object.entries(byDay)</span>
+<span class="cstat-no" title="statement not covered" >    .map(([d, ts]) =&gt; ({ d, mins: sum(ts.map(est)), cap: capacityForDay(d), ts }))</span>
+<span class="cstat-no" title="statement not covered" >    .filter((x) =&gt; x.cap &gt; 0 ? x.mins &gt; x.cap * 1.15 : x.mins &gt; 0)</span>
+<span class="cstat-no" title="statement not covered" >    .sort((a, b) =&gt; b.mins - a.mins);</span>
+<span class="cstat-no" title="statement not covered" >  if (overloaded.length) {</span>
+<span class="cstat-no" title="statement not covered" >    const worst = overloaded[0];</span>
+<span class="cstat-no" title="statement not covered" >    out.push(F({</span>
+<span class="cstat-no" title="statement not covered" >      severity: worst.cap === 0 || worst.mins &gt; worst.cap * 1.8 ? 'high' : 'med', category: 'estimate', code: 'overloaded-day',</span>
+<span class="cstat-no" title="statement not covered" >      title: worst.cap === 0</span>
+<span class="cstat-no" title="statement not covered" >        ? `${worst.ts.length} tasks land on ${fmtDate(worst.d)} — a non-working day`</span>
+<span class="cstat-no" title="statement not covered" >        : `${fmtDate(worst.d)} holds ${fmtDur(worst.mins)} of work against a ${fmtDur(worst.cap)} day`,</span>
+<span class="cstat-no" title="statement not covered" >      why: overloaded.length &gt; 1</span>
+<span class="cstat-no" title="statement not covered" >        ? `${overloaded.length} days are over capacity. Days like this do not compress — they overflow into the next day and push everything behind them, which is how a one-day slip becomes a one-week slip.`</span>
+<span class="cstat-no" title="statement not covered" >        : 'A day this far over capacity will overflow, and the overflow lands on work that was already scheduled.',</span>
+<span class="cstat-no" title="statement not covered" >      evidence: worst.ts.slice(0, 5).map((t) =&gt; ({ taskId: t.id, text: `${t.content} — ${fmtDur(est(t))}` })),</span>
+<span class="cstat-no" title="statement not covered" >      fix: { kind: 'rebalance', label: 'Spread across nearby days', payload: { days: overloaded.map((x) =&gt; x.d) } },</span>
+<span class="cstat-no" title="statement not covered" >    }));</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* ---- 11. No buffer before the deadline ---- */</span>
+<span class="cstat-no" title="statement not covered" >  if (deadline &amp;&amp; deadline &gt;= today()) {</span>
+<span class="cstat-no" title="statement not covered" >    const onOrAfter = active.filter((t) =&gt; t.due?.date &amp;&amp; t.due.date &gt;= addDays(deadline, -1));</span>
+<span class="cstat-no" title="statement not covered" >    if (onOrAfter.length &gt;= 2) {</span>
+<span class="cstat-no" title="statement not covered" >      out.push(F({</span>
+<span class="cstat-no" title="statement not covered" >        severity: 'med', category: 'risk', code: 'no-buffer',</span>
+<span class="cstat-no" title="statement not covered" >        title: `${onOrAfter.length} tasks finish on or after the deadline itself`,</span>
+<span class="cstat-no" title="statement not covered" >        why: `Nothing sits between the last piece of work and ${fmtDate(deadline)}. Any single delay becomes a missed deadline, and the tasks scheduled last are usually review and polish — the ones that reveal problems.`,</span>
+<span class="cstat-no" title="statement not covered" >        evidence: onOrAfter.slice(0, 4).map((t) =&gt; ({ taskId: t.id, text: `${t.content} — ${fmtDate(t.due.date)}` })),</span>
+<span class="cstat-no" title="statement not covered" >        fix: { kind: 'pullForward', label: 'Pull work 2 days earlier', payload: { taskIds: onOrAfter.map((t) =&gt; t.id), days: 2 } },</span>
+<span class="cstat-no" title="statement not covered" >      }));</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* ---- 12. Missing phases for the detected archetype ---- */</span>
+<span class="cstat-no" title="statement not covered" >  const blob = active.map((t) =&gt; t.content + ' ' + (t.description || '')).join(' ').toLowerCase();</span>
+<span class="cstat-no" title="statement not covered" >  const arch = detectArchetype(`${project?.name || ''} ${project?.goal || ''} ${blob.slice(0, 400)}`);</span>
+<span class="cstat-no" title="statement not covered" >  const gaps = [];</span>
+<span class="cstat-no" title="statement not covered" >  /* A phase is a task, so look only at titles — "signup, verify, profile"</span>
+<span class="cstat-no" title="statement not covered" >     buried in a description is an endpoint list, not a verification step. */</span>
+<span class="cstat-no" title="statement not covered" >  const titles = active.map((t) =&gt; t.content).join(' · ').toLowerCase();</span>
+<span class="cstat-no" title="statement not covered" >  const has = (re) =&gt; re.test(titles);</span>
+<span class="cstat-no" title="statement not covered" >  if (active.length &gt;= 4) {</span>
+<span class="cstat-no" title="statement not covered" >    if (['build', 'migrate', 'launch', 'design'].includes(arch) &amp;&amp; !has(/\b(tests?|testing|qa|verif\w+|validat\w+|review\w*|proofread|sign ?off|acceptance|check that)\b/)) gaps.push({ what: 'verification', why: 'No task tests or reviews the result. Defects found after delivery cost several times more than the same defect found before it.' });</span>
+<span class="cstat-no" title="statement not covered" >    if (arch === 'launch' &amp;&amp; !has(/\b(roll ?back|revert|contingen\w+|fallback|kill switch|backup plan)\b/)) gaps.push({ what: 'a rollback plan', why: 'The plan assumes the launch goes well. Decide in advance who can call it off and how, while nobody is panicking.' });</span>
+<span class="cstat-no" title="statement not covered" >    if (['build', 'launch', 'migrate', 'plan', 'design'].includes(arch) &amp;&amp; !has(/\b(criteria|definition of done|success|metrics?|acceptance|goals?)\b/) &amp;&amp; !project?.goal) gaps.push({ what: 'a definition of done', why: 'Nothing in the plan states what success looks like, so there is no way to know when to stop — or to tell afterwards whether it worked.' });</span>
+<span class="cstat-no" title="statement not covered" >    if (['launch', 'migrate'].includes(arch) &amp;&amp; !has(/\b(announc\w+|comms|communicat\w+|notify|tell |email|documentation|docs|changelog|release notes)\b/)) gaps.push({ what: 'communication', why: 'Nobody is told. Work that ships without an announcement often gets rebuilt by someone who did not know it existed.' });</span>
+<span class="cstat-no" title="statement not covered" >    if (['event', 'launch'].includes(arch) &amp;&amp; !has(/\b(dry run|rehears\w+|practice|dress|walk ?through|staging)\b/)) gaps.push({ what: 'a rehearsal', why: 'Failures in this kind of work are almost always logistical, and only a rehearsal surfaces them.' });</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" >  for (const g of gaps.slice(0, 3)) {</span>
+<span class="cstat-no" title="statement not covered" >    out.push(F({</span>
+<span class="cstat-no" title="statement not covered" >      severity: 'med', category: 'structure', code: 'missing-phase',</span>
+<span class="cstat-no" title="statement not covered" >      title: `The plan has no step for ${g.what}`,</span>
+<span class="cstat-no" title="statement not covered" >      why: g.why,</span>
+<span class="cstat-no" title="statement not covered" >      fix: { kind: 'addTasks', label: `Add ${g.what} step`, payload: { projectId: project?.id, tasks: phaseTasks(g.what, project) } },</span>
+<span class="cstat-no" title="statement not covered" >    }));</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* ---- 13. Deadline set, but the work isn't dated ---- */</span>
+<span class="cstat-no" title="statement not covered" >  if (deadline) {</span>
+<span class="cstat-no" title="statement not covered" >    const undated = leaves.filter((t) =&gt; !t.due?.date);</span>
+<span class="cstat-no" title="statement not covered" >    if (undated.length &amp;&amp; undated.length / leaves.length &gt; 0.5) {</span>
+<span class="cstat-no" title="statement not covered" >      out.push(F({</span>
+<span class="cstat-no" title="statement not covered" >        severity: 'med', category: 'structure', code: 'undated-work',</span>
+<span class="cstat-no" title="statement not covered" >        title: `The project has a deadline but ${undated.length} of ${leaves.length} tasks have no date`,</span>
+<span class="cstat-no" title="statement not covered" >        why: 'A deadline on the container with none on the contents is a wish, not a schedule. Undated work has no moment at which it becomes late, so it stays invisible until the deadline is already gone.',</span>
+<span class="cstat-no" title="statement not covered" >        evidence: undated.slice(0, 5).map((t) =&gt; ({ taskId: t.id, text: t.content })),</span>
+<span class="cstat-no" title="statement not covered" >        fix: { kind: 'autoSchedule', label: 'Time-block the whole project', payload: { projectId: project?.id } },</span>
+<span class="cstat-no" title="statement not covered" >      }));</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* ---- 14. Priority inflation ---- */</span>
+<span class="cstat-no" title="statement not covered" >  const p1 = active.filter((t) =&gt; t.priority === 1);</span>
+<span class="cstat-no" title="statement not covered" >  if (active.length &gt;= 6 &amp;&amp; p1.length / active.length &gt; 0.4) {</span>
+<span class="cstat-no" title="statement not covered" >    out.push(F({</span>
+<span class="cstat-no" title="statement not covered" >      severity: 'low', category: 'scope', code: 'priority-inflation',</span>
+<span class="cstat-no" title="statement not covered" >      title: `${p1.length} of ${active.length} tasks are marked P1`,</span>
+<span class="cstat-no" title="statement not covered" >      why: 'When most things are urgent, the marking stops carrying information and you fall back on whatever is loudest. Priority is a ranking, not a rating — it only works if most tasks are not at the top.',</span>
+<span class="cstat-no" title="statement not covered" >      evidence: p1.slice(0, 5).map((t) =&gt; ({ taskId: t.id, text: t.content })),</span>
+<span class="cstat-no" title="statement not covered" >      fix: { kind: 'demote', label: 'Keep the top 3, demote the rest', payload: { taskIds: p1.slice(3).map((t) =&gt; t.id) } },</span>
+<span class="cstat-no" title="statement not covered" >    }));</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* ---- 15. Single point of failure ---- */</span>
+<span class="cstat-no" title="statement not covered" >  for (const t of active) {</span>
+<span class="cstat-no" title="statement not covered" >    const deps = dependents(t.id).filter((d) =&gt; tasks.includes(d));</span>
+<span class="cstat-no" title="statement not covered" >    if (deps.length &gt;= 3 &amp;&amp; !t.due?.date) {</span>
+<span class="cstat-no" title="statement not covered" >      out.push(F({</span>
+<span class="cstat-no" title="statement not covered" >        severity: 'high', category: 'dependency', code: 'spof',</span>
+<span class="cstat-no" title="statement not covered" >        title: `“${trim(t.content)}” blocks ${deps.length} tasks and has no date`,</span>
+<span class="cstat-no" title="statement not covered" >        why: 'This is the highest-leverage item in the plan and the only one without a commitment attached. Everything downstream inherits its delay, so it should be the most scheduled task here, not the least.',</span>
+<span class="cstat-no" title="statement not covered" >        evidence: deps.slice(0, 5).map((d) =&gt; ({ taskId: d.id, text: `blocks: ${d.content}` })),</span>
+<span class="cstat-no" title="statement not covered" >        fix: { kind: 'setDue', label: 'Schedule it for tomorrow', payload: { taskId: t.id, date: addDays(today(), 1) } },</span>
+<span class="cstat-no" title="statement not covered" >      }));</span>
+<span class="cstat-no" title="statement not covered" >      break;</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* ---- 16. Stale / repeatedly deferred ---- */</span>
+<span class="cstat-no" title="statement not covered" >  const stale = active.filter((t) =&gt; Date.now() - t.createdAt &gt; 21 * 864e5 &amp;&amp; !t.due?.date &amp;&amp; leaf(t));</span>
+<span class="cstat-no" title="statement not covered" >  if (stale.length &gt;= 3) {</span>
+<span class="cstat-no" title="statement not covered" >    out.push(F({</span>
+<span class="cstat-no" title="statement not covered" >      severity: 'low', category: 'scope', code: 'stale',</span>
+<span class="cstat-no" title="statement not covered" >      title: `${stale.length} tasks have sat untouched for over three weeks`,</span>
+<span class="cstat-no" title="statement not covered" >      why: 'Undated work that survives a month has usually been decided against without anyone saying so. Keeping it costs attention at every review. Either give it a date or delete it — the middle state is the expensive one.',</span>
+<span class="cstat-no" title="statement not covered" >      evidence: stale.slice(0, 5).map((t) =&gt; ({ taskId: t.id, text: t.content })),</span>
+<span class="cstat-no" title="statement not covered" >      fix: { kind: 'review', label: 'Review them now', payload: { taskIds: stale.map((t) =&gt; t.id) } },</span>
+<span class="cstat-no" title="statement not covered" >    }));</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* ---- 17. Near-duplicate tasks ---- */</span>
+<span class="cstat-no" title="statement not covered" >  const dups = findDuplicates(leaves);</span>
+<span class="cstat-no" title="statement not covered" >  if (dups.length) {</span>
+<span class="cstat-no" title="statement not covered" >    out.push(F({</span>
+<span class="cstat-no" title="statement not covered" >      severity: 'low', category: 'structure', code: 'duplicates',</span>
+<span class="cstat-no" title="statement not covered" >      title: `${dups.length} pair${dups.length &gt; 1 ? 's' : ''} of near-identical tasks`,</span>
+<span class="cstat-no" title="statement not covered" >      why: 'Duplicates double-count effort in the estimate and split the work so neither copy is ever finished. Merge them or make the difference explicit in the wording.',</span>
+<span class="cstat-no" title="statement not covered" >      evidence: dups.slice(0, 4).map(([a, b]) =&gt; ({ taskId: a.id, text: `“${trim(a.content)}” ≈ “${trim(b.content)}”` })),</span>
+<span class="cstat-no" title="statement not covered" >      fix: { kind: 'merge', label: dups.length &gt; 1 ? 'Merge each pair' : 'Merge them', payload: { pairs: dups.map(([a, b]) =&gt; [a.id, b.id]) } },</span>
+<span class="cstat-no" title="statement not covered" >    }));</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* ---- 18. Work scheduled on non-working days ---- */</span>
+<span class="cstat-no" title="statement not covered" >  const offDay = active.filter((t) =&gt; t.due?.date &amp;&amp; t.due.date &gt;= today() &amp;&amp; !state.settings.workDays.includes(parseYmd(t.due.date).getDay()));</span>
+<span class="cstat-no" title="statement not covered" >  if (offDay.length &gt;= 3) {</span>
+<span class="cstat-no" title="statement not covered" >    out.push(F({</span>
+<span class="cstat-no" title="statement not covered" >      severity: 'low', category: 'risk', code: 'offday',</span>
+<span class="cstat-no" title="statement not covered" >      title: `${offDay.length} tasks fall on days you don't work`,</span>
+<span class="cstat-no" title="statement not covered" >      why: 'Your working days are set to exclude these dates. Either the schedule quietly assumes weekend work, or these dates need moving — both are worth deciding on purpose.',</span>
+<span class="cstat-no" title="statement not covered" >      evidence: offDay.slice(0, 4).map((t) =&gt; ({ taskId: t.id, text: `${t.content} — ${fmtDate(t.due.date)}` })),</span>
+<span class="cstat-no" title="statement not covered" >      fix: { kind: 'rebalance', label: 'Move to working days', payload: { days: uniq(offDay.map((t) =&gt; t.due.date)) } },</span>
+<span class="cstat-no" title="statement not covered" >    }));</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  return out;</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+/* ================================================================
+   B. REASONING PASS — informal fallacies &amp; cognitive biases
+   ================================================================ */
+const FALLACIES = [
+  { code: 'sunk-cost', name: 'Sunk cost fallacy', sev: 'high',
+    re: /\b(?:already (?:spent|invested|put|sunk)|too far (?:in|along)|can'?t (?:waste|throw away)|we'?ve invested|after all (?:this|the) work|would be a waste)\b/i,
+    why: 'Effort already spent is gone whichever way you decide. It is evidence about the past, not about whether continuing is the best use of the next month. Ask instead: if this were offered today, at today\'s remaining cost, would you start it?' },
+  { code: 'false-dilemma', name: 'False dilemma', sev: 'med',
+    re: /\b(?:either\s+\w[\w\s]{0,40}\s+or\b|only two (?:options|choices)|it'?s (?:this|that) or|if we don'?t\s+\w[\w\s]{0,30},?\s*(?:we|then)\b|no (?:other )?(?:choice|alternative))\b/i,
+    why: 'The plan presents two options as exhaustive. Almost always there is a third: a smaller version, a delay, a partial rollout, or doing nothing and revisiting. Naming the missing option is usually enough to break the bind.' },
+  { code: 'hasty-generalization', name: 'Hasty generalisation', sev: 'med',
+    re: /\b(?:users (?:all|always|never)|everyone (?:wants|hates|needs|says)|no ?one (?:wants|uses|likes)|customers always|people never|all (?:our )?(?:users|customers) )\b/i,
+    why: 'A universal claim about users is being carried by a small or unstated sample. It is the kind of premise that survives unexamined into a roadmap. Attach the actual number of people it came from, and the claim either firms up or dissolves.' },
+  { code: 'appeal-authority', name: 'Appeal to authority', sev: 'low',
+    re: /\b(?:because (?:the )?(?:ceo|cto|boss|manager|client|founder|vp)\s+(?:said|wants|asked)|per (?:the )?(?:ceo|leadership|management)|industry (?:standard|best practice) says|experts? (?:say|agree))\b/i,
+    why: 'Who asked for something is a fact about priority, not about whether it will work. Both matter, but they are different questions and the plan is currently answering only one of them.' },
+  { code: 'post-hoc', name: 'Post hoc / false cause', sev: 'med',
+    re: /\b(?:since we (?:launched|shipped|added|changed)[\w\s,]{0,50}(?:sales|revenue|users|engagement|traffic|churn)|(?:caused|drove|led to) (?:the )?(?:increase|decrease|drop|spike|growth)|because we (?:added|removed|changed)[\w\s]{0,30}(?:it|they|we) (?:grew|dropped|improved))\b/i,
+    why: 'A sequence is being read as a cause. Something else changed in the same window — season, a campaign, a competitor, or simple regression to the mean. Without a control or a holdout, the causal claim is not yet supported.' },
+  { code: 'bandwagon', name: 'Bandwagon', sev: 'low',
+    re: /\b(?:everyone is (?:doing|using|moving)|all (?:our )?competitors|industry is moving|the standard now is|everybody uses)\b/i,
+    why: 'Adoption elsewhere is weak evidence for fit here — their constraints are not yours, and you cannot see the ones who tried it and stopped. Worth doing anyway, sometimes; just not for this reason alone.' },
+  { code: 'circular', name: 'Circular reasoning', sev: 'med',
+    re: /\b(?:because it'?s (?:important|critical|a priority|necessary|needed)|it'?s (?:critical|essential) because|we need (?:it|this) because we need|obviously (?:we|it) (?:need|should|must))\b/i,
+    why: 'The justification restates the conclusion. "It matters because it is important" gives a reviewer nothing to push against, which means the reason has never actually been tested. State the consequence of not doing it instead.' },
+  { code: 'slippery-slope', name: 'Slippery slope', sev: 'low',
+    re: /\b(?:will (?:inevitably )?lead to|opens the (?:floodgates|door to)|before (?:you|we) know it|ends? up with everything|spiral)\b/i,
+    why: 'A chain of consequences is asserted without a mechanism for each link. Some chains are real; this one has not shown its steps, so it cannot be argued with or planned around.' },
+  { code: 'overconfidence', name: 'Overconfidence / absolutes', sev: 'med',
+    re: /\b(?:definitely|guaranteed|certainly will|no risk|zero risk|100%|nothing (?:can|will) go wrong|straightforward|trivial|no ?brainer|can'?t fail|foolproof)\b/i,
+    why: 'Absolute language is doing the work that a risk assessment should be doing. The plan has no failure branch, which usually means the failure modes have not been listed rather than that they do not exist.' },
+  { code: 'just-fallacy', name: 'The “just” fallacy', sev: 'med',
+    re: /\b(?:we (?:just|simply|only) need to|just (?:add|change|swap|hook up|plug in|wire)|simply (?:add|update|change)|it'?s (?:just|only) a (?:matter of|question of|small)|quick(?:ly)? (?:add|change|fix|swap))\b/i,
+    why: '"Just" is the most reliable marker of an unexamined estimate — it signals that the speaker has pictured the happy path and nothing else. The word almost never survives contact with the integration, the migration, or the review.' },
+  { code: 'unfalsifiable', name: 'Unfalsifiable goal', sev: 'med',
+    re: /\b(?:improve (?:quality|engagement|experience|performance|things)|make it better|increase (?:satisfaction|quality)|be more (?:efficient|productive|innovative)|world.class|best.in.class|delight users)\b/i,
+    why: 'This goal cannot come out false, which means it also cannot come out true. Attach a number and a date — even a rough one — or the project has no condition under which it is finished.' },
+  { code: 'scope-creep', name: 'Scope creep marker', sev: 'med',
+    re: /\b(?:and also|while we'?re (?:at it|in there)|might as well|why not also|it would be (?:nice|good) to also|as a bonus|throw in)\b/i,
+    why: 'An addition is being attached to work already underway, where it escapes the scrutiny a new request would get. Each of these is individually cheap and collectively how deadlines are lost. Log it separately and let it compete on its own merits.' },
+  { code: 'anchoring', name: 'Anchoring on a single estimate', sev: 'low',
+    re: /\b(?:should (?:only )?take (?:about )?(?:a|an|one|two|\d+)\s*(?:hour|day|week|month)|about (?:a|an|\d+)\s*(?:day|week)s? of work|roughly (?:a|\d+) (?:day|week))\b/i,
+    why: 'A single point estimate with no range invites everyone to plan against the optimistic number. A range — best case, likely, bad case — costs nothing extra and makes the uncertainty negotiable.' },
+  { code: 'survivorship', name: 'Survivorship bias', sev: 'low',
+    re: /\b(?:successful (?:companies|people|teams) (?:do|all)|the best (?:teams|companies) (?:do|use)|top performers (?:do|always))\b/i,
+    why: 'You can see the ones the strategy worked for; the ones it sank are not around to be counted. Without the failure base rate, the pattern is not yet evidence.' },
+  { code: 'assumption-as-fact', name: 'Assumption stated as fact', sev: 'low',
+    re: /\b(?:obviously|clearly|of course|needless to say|everyone knows|it goes without saying|as we all know)\b/i,
+    why: 'These words mark the places where a premise is being waved through without support. They are also where plans most often turn out to be wrong, precisely because nobody felt entitled to question them.' },
+  { code: 'appeal-novelty', name: 'Appeal to novelty', sev: 'low',
+    re: /\b(?:because it'?s (?:new|modern|the latest)|cutting.edge|state.of.the.art|the future of|next.gen(?:eration)?)\b/i,
+    why: 'Newness is being used as the argument. New technology carries unknown failure modes and thin documentation — real costs that need to be set against the benefit rather than assumed away.' },
+  { code: 'correlation-causation', name: 'Correlation treated as causation', sev: 'med',
+    re: /\b(?:correlate[sd]? with|linked to|associated with)\b[\w\s,]{0,40}\b(?:so|therefore|which means|so we should)\b/i,
+    why: 'A correlation is carrying a causal conclusion. If the direction runs the other way, or a third factor drives both, the intervention built on top of it does nothing.' },
+  { code: 'moving-goalposts', name: 'Moving goalposts', sev: 'low',
+    re: /\b(?:once (?:we|that)[\w\s]{0,30}then we(?:'ll| will)|after (?:that|this) we can finally|when [\w\s]{0,25} is done,? then)\b/i,
+    why: 'The finish line moves forward each time it is approached. If the condition for "done" has been restated more than once, the real blocker is probably a decision nobody has made rather than the work itself.' },
+];
+&nbsp;
+export <span class="fstat-no" title="function not covered" >function reasoningPass(texts) {</span>
+<span class="cstat-no" title="statement not covered" >  const out = [];</span>
+<span class="cstat-no" title="statement not covered" >  const seen = new Set();</span>
+<span class="cstat-no" title="statement not covered" >  for (const f of FALLACIES) {</span>
+<span class="cstat-no" title="statement not covered" >    const hits = [];</span>
+<span class="cstat-no" title="statement not covered" >    for (const { text, taskId, projectId, source } of texts) {</span>
+<span class="cstat-no" title="statement not covered" >      if (!text) continue;</span>
+<span class="cstat-no" title="statement not covered" >      const m = String(text).match(f.re);</span>
+<span class="cstat-no" title="statement not covered" >      if (m) hits.push({ taskId, projectId, text: highlight(text, m[0]), source, phrase: m[0] });</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >    if (!hits.length || seen.has(f.code)) continue;</span>
+<span class="cstat-no" title="statement not covered" >    seen.add(f.code);</span>
+<span class="cstat-no" title="statement not covered" >    out.push(F({</span>
+<span class="cstat-no" title="statement not covered" >      severity: f.sev, category: 'reasoning', code: f.code,</span>
+<span class="cstat-no" title="statement not covered" >      title: f.name,</span>
+<span class="cstat-no" title="statement not covered" >      why: f.why,</span>
+<span class="cstat-no" title="statement not covered" >      detail: `Triggered by: “${hits[0].phrase.trim()}”`,</span>
+<span class="cstat-no" title="statement not covered" >      evidence: hits.slice(0, 4),</span>
+<span class="cstat-no" title="statement not covered" >      // the wording is the user's to change, so the fix is to open it where it can be reworded</span>
+<span class="cstat-no" title="statement not covered" >      fix: hits[0].taskId ? { kind: 'openTask', label: 'Reword the task', payload: { taskId: hits[0].taskId } }</span>
+<span class="cstat-no" title="statement not covered" >        : hits[0].projectId ? { kind: 'editProject', label: hits[0].source === 'project name' ? 'Rename the project' : 'Reword the goal', payload: { projectId: hits[0].projectId } }</span>
+<span class="cstat-no" title="statement not covered" >        : null,</span>
+<span class="cstat-no" title="statement not covered" >    }));</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" >  return out;</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+const highlight = <span class="fstat-no" title="function not covered" >(text, phrase) =&gt; {</span>
+<span class="cstat-no" title="statement not covered" >  const i = text.toLowerCase().indexOf(phrase.toLowerCase());</span>
+<span class="cstat-no" title="statement not covered" >  const from = Math.max(0, i - 45), to = Math.min(text.length, i + phrase.length + 45);</span>
+<span class="cstat-no" title="statement not covered" >  return (from ? '…' : '') + text.slice(from, to).trim() + (to &lt; text.length ? '…' : '');</span>
+};
+&nbsp;
+/* ================================================================
+   Orchestration
+   ================================================================ */
+/**
+ * @param {{project?:object, tasks?:array}} scope
+ * @returns {Promise&lt;{findings:array, score:number, summary:string, source:string}&gt;}
+ */
+export <span class="fstat-no" title="function not covered" >async function critique(scope = {}) {</span>
+<span class="cstat-no" title="statement not covered" >  seq = 0;</span>
+<span class="cstat-no" title="statement not covered" >  const project = scope.project || null;</span>
+<span class="cstat-no" title="statement not covered" >  const tasks = scope.tasks || (project ? projectFamilyTasks(project.id) : state.tasks.filter((t) =&gt; !t.completed));</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  const structural = structuralPass(tasks, { project });</span>
+<span class="cstat-no" title="statement not covered" >  const texts = [</span>
+<span class="cstat-no" title="statement not covered" >    ...(project?.goal ? [{ text: project.goal, source: 'project goal', projectId: project.id }] : []),</span>
+<span class="cstat-no" title="statement not covered" >    ...(project?.name ? [{ text: project.name, source: 'project name', projectId: project.id }] : []),</span>
+<span class="cstat-no" title="statement not covered" >    ...tasks.flatMap((t) =&gt; [</span>
+<span class="cstat-no" title="statement not covered" >      { text: t.content, taskId: t.id, source: 'task' },</span>
+<span class="cstat-no" title="statement not covered" >      ...(t.description ? [{ text: t.description, taskId: t.id, source: 'description' }] : []),</span>
+<span class="cstat-no" title="statement not covered" >      ...(t.comments || []).map((c) =&gt; ({ text: c.text, taskId: t.id, source: 'comment' })),</span>
+<span class="cstat-no" title="statement not covered" >    ]),</span>
+<span class="cstat-no" title="statement not covered" >  ];</span>
+<span class="cstat-no" title="statement not covered" >  const reasoning = reasoningPass(texts);</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  let findings = [...structural, ...reasoning];</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  if (llmReady()) {</span>
+<span class="cstat-no" title="statement not covered" >    try {</span>
+<span class="cstat-no" title="statement not covered" >      const extra = await critiqueViaLLM(project, tasks, findings);</span>
+<span class="cstat-no" title="statement not covered" >      findings = dedupe([...findings, ...extra]);</span>
+<span class="cstat-no" title="statement not covered" >    } catch (e) { console.warn('LLM critique failed', e); }</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  const rank = { high: 0, med: 1, low: 2 };</span>
+<span class="cstat-no" title="statement not covered" >  findings.sort((a, b) =&gt; rank[a.severity] - rank[b.severity]);</span>
+<span class="cstat-no" title="statement not covered" >  const score = healthScore(findings, tasks);</span>
+<span class="cstat-no" title="statement not covered" >  return { findings, score, summary: summarize(findings, score, tasks, project), source: provider() || 'local' };</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+/**
+ * 0-100, saturating rather than linear: the tenth problem should not cost
+ * as much as the first, or every messy plan collapses to the same number.
+ */
+export <span class="fstat-no" title="function not covered" >function healthScore(findings, tasks) {</span>
+<span class="cstat-no" title="statement not covered" >  if (!tasks.length) return 100;</span>
+<span class="cstat-no" title="statement not covered" >  const penalty = sum(findings.map((f) =&gt; ({ high: 22, med: 9, low: 3.5 }[f.severity] ?? 6)));</span>
+<span class="cstat-no" title="statement not covered" >  const base = 100 / (1 + penalty / 60);</span>
+<span class="cstat-no" title="statement not covered" >  const dated = tasks.filter((t) =&gt; t.due?.date).length / tasks.length;</span>
+<span class="cstat-no" title="statement not covered" >  const estd = tasks.filter((t) =&gt; t.duration).length / tasks.length;</span>
+<span class="cstat-no" title="statement not covered" >  const coverage = 0.88 + 0.12 * ((dated + estd) / 2);       // small credit for a plan that is at least specified</span>
+<span class="cstat-no" title="statement not covered" >  return Math.max(3, Math.min(100, Math.round(base * coverage)));</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function summarize(findings, score, tasks, project) {</span></span>
+<span class="cstat-no" title="statement not covered" >  const hi = findings.filter((f) =&gt; f.severity === 'high').length;</span>
+<span class="cstat-no" title="statement not covered" >  const me = findings.filter((f) =&gt; f.severity === 'med').length;</span>
+<span class="cstat-no" title="statement not covered" >  const name = project ? `**${project.name}**` : 'this plan';</span>
+<span class="cstat-no" title="statement not covered" >  if (!findings.length) return `${cap(name)} looks structurally sound — ${tasks.length} open tasks, no capacity conflicts, no dependency problems, and nothing in the wording that suggests an untested assumption.`;</span>
+<span class="cstat-no" title="statement not covered" >  const parts = [];</span>
+<span class="cstat-no" title="statement not covered" >  const topics = uniq(findings.filter((f) =&gt; f.severity === 'high').map((f) =&gt; CODE_NAMES[f.code] || f.code.replace(/-/g, ' '))).slice(0, 2);</span>
+<span class="cstat-no" title="statement not covered" >  if (hi) parts.push(`**${hi} issue${hi &gt; 1 ? 's' : ''} that will bite**${topics.length ? ` — ${topics.join(' and ')}` : ''}`);</span>
+<span class="cstat-no" title="statement not covered" >  if (me) parts.push(`${me} worth fixing this week`);</span>
+<span class="cstat-no" title="statement not covered" >  const reasoning = findings.filter((f) =&gt; f.category === 'reasoning');</span>
+<span class="cstat-no" title="statement not covered" >  const tail = reasoning.length ? ` The wording also shows ${reasoning.length} reasoning pattern${reasoning.length &gt; 1 ? 's' : ''} worth a second look — ${reasoning.slice(0, 2).map((f) =&gt; f.title.toLowerCase()).join(', ')}.` : '';</span>
+<span class="cstat-no" title="statement not covered" >  return `${cap(name)} scores **${score}/100**. ${parts.join(', ')}.${tail}`;</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+const CODE_NAMES = {
+  'planning-fallacy': 'more work than time', 'big-rock': 'tasks too large to start',
+  'cycle': 'a circular dependency', 'deadline-inversion': 'dates that contradict their dependencies',
+  'ghost-blocker': 'commitments resting on unscheduled work', 'critical-path': 'a critical path that does not fit',
+  'overloaded-day': 'days over capacity', 'spof': 'an unscheduled bottleneck', 'no-buffer': 'no buffer before the deadline',
+  'undated-work': 'undated work under a deadline', 'missing-phase': 'a missing phase',
+  'vague-task': 'tasks that are not next actions', 'unbounded-scope': 'work with no stopping condition',
+  claude: 'a judgement call worth reading',
+};
+const cap = <span class="fstat-no" title="function not covered" >(s) =&gt; s.charAt(0).toUpperCase() + s.slice(1);</span>
+const trim = <span class="fstat-no" title="function not covered" >(s, n = 46) =&gt; (String(s).length &gt; n ? String(s).slice(0, n - 1) + '…' : String(s));</span>
+&nbsp;
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function dedupe(list) {</span></span>
+<span class="cstat-no" title="statement not covered" >  const seen = new Set(); const out = [];</span>
+<span class="cstat-no" title="statement not covered" >  for (const f of list) { const k = f.code + '|' + (f.evidence?.[0]?.taskId || f.title); if (seen.has(k)) continue; seen.add(k); out.push(f); }</span>
+<span class="cstat-no" title="statement not covered" >  return out;</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+/** Longest chain of dependent tasks, weighted by estimate. */
+export <span class="fstat-no" title="function not covered" >function criticalPath(tasks, est) {</span>
+<span class="cstat-no" title="statement not covered" >  const byId = Object.fromEntries(tasks.map((t) =&gt; [t.id, t]));</span>
+<span class="cstat-no" title="statement not covered" >  const memo = {};</span>
+<span class="cstat-no" title="statement not covered" >  const walk = (t) =&gt; {</span>
+<span class="cstat-no" title="statement not covered" >    if (memo[t.id]) return memo[t.id];</span>
+<span class="cstat-no" title="statement not covered" >    memo[t.id] = { minutes: est(t), chain: [t] };            // guard against cycles</span>
+<span class="cstat-no" title="statement not covered" >    let best = { minutes: 0, chain: [] };</span>
+<span class="cstat-no" title="statement not covered" >    for (const d of t.dependsOn || []) {</span>
+<span class="cstat-no" title="statement not covered" >      const dep = byId[d]; if (!dep) continue;</span>
+<span class="cstat-no" title="statement not covered" >      const r = walk(dep);</span>
+<span class="cstat-no" title="statement not covered" >      if (r.minutes &gt; best.minutes) best = r;</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >    memo[t.id] = { minutes: best.minutes + est(t), chain: [...best.chain, t] };</span>
+<span class="cstat-no" title="statement not covered" >    return memo[t.id];</span>
+<span class="cstat-no" title="statement not covered" >  };</span>
+<span class="cstat-no" title="statement not covered" >  let best = { minutes: 0, chain: [] };</span>
+<span class="cstat-no" title="statement not covered" >  for (const t of tasks) { const r = walk(t); if (r.minutes &gt; best.minutes) best = r; }</span>
+<span class="cstat-no" title="statement not covered" >  return best;</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function findDuplicates(tasks) {</span></span>
+<span class="cstat-no" title="statement not covered" >  const out = [];</span>
+<span class="cstat-no" title="statement not covered" >  const norm = (s) =&gt; s.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(/\s+/).filter((w) =&gt; w.length &gt; 2);</span>
+<span class="cstat-no" title="statement not covered" >  for (let i = 0; i &lt; tasks.length; i++) for (let j = i + 1; j &lt; tasks.length; j++) {</span>
+<span class="cstat-no" title="statement not covered" >    const a = new Set(norm(tasks[i].content)), b = new Set(norm(tasks[j].content));</span>
+<span class="cstat-no" title="statement not covered" >    if (a.size &lt; 2 || b.size &lt; 2) continue;</span>
+<span class="cstat-no" title="statement not covered" >    const inter = [...a].filter((w) =&gt; b.has(w)).length;</span>
+<span class="cstat-no" title="statement not covered" >    if (inter / Math.min(a.size, b.size) &gt;= 0.8) out.push([tasks[i], tasks[j]]);</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" >  return out;</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function phaseTasks(what, project) {</span></span>
+<span class="cstat-no" title="statement not covered" >  const n = project?.name || 'the project';</span>
+<span class="cstat-no" title="statement not covered" >  return ({</span>
+<span class="cstat-no" title="statement not covered" >    'verification': [{ content: `Test and review ${n} against its acceptance criteria`, duration: 90, energy: 'deep' }],</span>
+<span class="cstat-no" title="statement not covered" >    'a rollback plan': [{ content: `Write the rollback plan for ${n} — trigger, owner, steps`, duration: 45, energy: 'deep' }],</span>
+<span class="cstat-no" title="statement not covered" >    'a definition of done': [{ content: `Write the definition of done for ${n}`, duration: 30, energy: 'deep' }],</span>
+<span class="cstat-no" title="statement not covered" >    'communication': [{ content: `Announce ${n} and update the docs`, duration: 45, energy: 'social' }],</span>
+<span class="cstat-no" title="statement not covered" >    'a rehearsal': [{ content: `Run a full dry run of ${n}`, duration: 90, energy: 'deep' }],</span>
+<span class="cstat-no" title="statement not covered" >  })[what] || [{ content: `Add ${what} for ${n}`, duration: 45, energy: 'deep' }];</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+/* ---------------------- LLM augmentation ---------------------- */
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >async function critiqueViaLLM(project, tasks, already) {</span></span>
+<span class="cstat-no" title="statement not covered" >  const res = await askJSON({</span>
+<span class="cstat-no" title="statement not covered" >    system: `You are a sceptical project reviewer. You find flaws in plans: unstated assumptions, missing steps, optimistic estimates, dependency problems, and informal fallacies or cognitive biases in how the plan is argued. You are specific and you cite the exact task or phrase. You never pad with generic advice, and you never repeat a finding that has already been made.`,</span>
+<span class="cstat-no" title="statement not covered" >    prompt: [</span>
+<span class="cstat-no" title="statement not covered" >      project ? `Project: ${project.name}${project.goal ? `\nStated goal: ${project.goal}` : ''}${project.deadline ? `\nDeadline: ${project.deadline}` : ''}` : 'A set of tasks with no parent project.',</span>
+<span class="cstat-no" title="statement not covered" >      `Today is ${today()}.`,</span>
+<span class="cstat-no" title="statement not covered" >      `Working days: ${state.settings.workDays.join(',')} · about ${Math.round(state.settings.dailyCapMin / 60)}h/day of real capacity.`,</span>
+<span class="cstat-no" title="statement not covered" >      '',</span>
+<span class="cstat-no" title="statement not covered" >      'Tasks (id | title | attributes):',</span>
+<span class="cstat-no" title="statement not covered" >      serializeTasks(tasks),</span>
+<span class="cstat-no" title="statement not covered" >      '',</span>
+<span class="cstat-no" title="statement not covered" >      already.length ? `Findings already reported — do NOT repeat these:\n${already.map((f) =&gt; '- ' + f.title).join('\n')}` : '',</span>
+<span class="cstat-no" title="statement not covered" >      '',</span>
+<span class="cstat-no" title="statement not covered" >      'Report up to 5 further flaws that a careful reviewer would raise and the list above misses. Judgement about domain reality is welcome: a step that is missing because of how this kind of work actually goes, an ordering that will not survive contact, an assumption the plan depends on but never states.',</span>
+<span class="cstat-no" title="statement not covered" >      'For each finding, add "fix" when a concrete change to the task list would resolve it: a button label of a few words saying what it does ("Add a testing step", "Move the launch to Friday") and the actions that do it. Only add, update or complete tasks, using the ids above; never delete. Leave "fix" out when only the user can judge it.',</span>
+<span class="cstat-no" title="statement not covered" >    ].filter(Boolean).join('\n'),</span>
+<span class="cstat-no" title="statement not covered" >    schemaHint: '{"findings":[{"title":string,"why":string,"severity":"high"|"med"|"low","category":"structure"|"estimate"|"dependency"|"scope"|"reasoning"|"risk","taskIds":string[],'</span>
+<span class="cstat-no" title="statement not covered" >      + '"fix"?:{"label":string,"actions":[{"type":"add","content":string,"due"?:"YYYY-MM-DD","duration"?:minutes,"priority"?:1|2|3|4,"parentId"?:string}'</span>
+<span class="cstat-no" title="statement not covered" >      + '|{"type":"update","id":string,"content"?:string,"due"?:"YYYY-MM-DD"|null,"duration"?:minutes,"priority"?:1|2|3|4}|{"type":"complete","id":string}]}}]}',</span>
+<span class="cstat-no" title="statement not covered" >    maxTokens: 3200, temperature: 0.5,</span>
+<span class="cstat-no" title="statement not covered" >  });</span>
+<span class="cstat-no" title="statement not covered" >  return (res.findings || []).map((f) =&gt; F({</span>
+<span class="cstat-no" title="statement not covered" >    severity: ['high', 'med', 'low'].includes(f.severity) ? f.severity : 'med',</span>
+<span class="cstat-no" title="statement not covered" >    category: f.category || 'structure', code: provider() || 'llm',</span>
+<span class="cstat-no" title="statement not covered" >    title: String(f.title || '').slice(0, 160), why: String(f.why || ''),</span>
+<span class="cstat-no" title="statement not covered" >    evidence: (f.taskIds || []).map((id) =&gt; getTask(id)).filter(Boolean).slice(0, 4).map((t) =&gt; ({ taskId: t.id, text: t.content })),</span>
+<span class="cstat-no" title="statement not covered" >    fromLLM: true,</span>
+<span class="cstat-no" title="statement not covered" >    fix: llmFix(f, project),</span>
+<span class="cstat-no" title="statement not covered" >  }));</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+/** The reviewer's suggested fix, held to what Ask may do (no deletions) and checked against real ids. */
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function llmFix(f, project) {</span></span>
+<span class="cstat-no" title="statement not covered" >  const actions = sanitizeActions(f.fix?.actions).filter((a) =&gt; a.type !== 'delete');</span>
+<span class="cstat-no" title="statement not covered" >  if (actions.length) {</span>
+<span class="cstat-no" title="statement not covered" >    const label = typeof f.fix.label === 'string' &amp;&amp; f.fix.label.trim() ? f.fix.label.trim().slice(0, 40) : 'Apply the fix';</span>
+<span class="cstat-no" title="statement not covered" >    return { kind: 'actions', label, payload: { actions, projectName: project?.name } };</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" >  return (f.taskIds || []).length === 1 &amp;&amp; getTask(f.taskIds[0]) ? { kind: 'openTask', label: 'Open the task', payload: { taskId: f.taskIds[0] } } : null;</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+export { FALLACIES };
+&nbsp;</pre></td></tr></table></pre>
+
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
+                at 2026-12-06T22:41:13.449Z
+            </div>
+        <script src="../../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../../sorter.js"></script>
+        <script src="../../block-navigation.js"></script>
+    </body>
+</html>
+    

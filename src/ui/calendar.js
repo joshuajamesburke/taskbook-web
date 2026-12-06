@@ -101,6 +101,20 @@ function renderTimeGrid(host, opts, days) {
   /* overlay the blocks absolutely on top of each day column */
   const layers = [];                                   // { day, node } — filled below, read during drags
   const pxPerMin = (ROW + 1) / 60;
+  /* Each layer sits over its column, measured. Measured once, a column that moved afterwards left its blocks behind:
+     finishing the guided start opens Assist as the calendar first draws, and the page was still sliding over to make
+     room, so a new user's Thursday showed under Saturday. So they are measured again whenever the grid's width changes. */
+  const align = () => {
+    const cells = [...grid.querySelectorAll('.cal-cell')];
+    const gridRect = grid.getBoundingClientRect();
+    layers.forEach(({ node }, di) => {
+      const r = cells[di]?.getBoundingClientRect();
+      if (r) Object.assign(node.style, { left: (r.left - gridRect.left) + 'px', top: (r.top - gridRect.top) + 'px', width: r.width + 'px' });
+    });
+  };
+  const follow = typeof ResizeObserver === 'function'
+    ? new ResizeObserver(() => { if (!grid.isConnected) { follow.disconnect(); return; } align(); })
+    : null;
   // Blocks are positioned from measured cell geometry, so wait for layout. A
   // hidden or throttled tab may never service rAF, hence the timer alongside it.
   let placed = false;
@@ -153,6 +167,7 @@ function renderTimeGrid(host, opts, days) {
       grid.style.position = 'relative';
       grid.append(layer);
     });
+    follow?.observe(grid);
     land(grid);
   };
   requestAnimationFrame(placeBlocks);

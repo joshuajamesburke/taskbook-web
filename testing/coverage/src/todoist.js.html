@@ -1,0 +1,1588 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Code coverage report for src/todoist.js</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../prettify.css" />
+    <link rel="stylesheet" href="../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        <h1><a href="../index.html">All files</a> / <a href="index.html">src</a> todoist.js</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">18.76% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>94/501</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">63.63% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>7/11</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">15.38% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>4/26</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">18.76% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>94/501</span>
+            </div>
+        
+            
+        </div>
+        <p class="quiet">
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
+        </p>
+        <template id="filterTemplate">
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
+        </template>
+    </div>
+    <div class='status-line low'></div>
+    <pre><table class="coverage">
+<tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
+<a name='L2'></a><a href='#L2'>2</a>
+<a name='L3'></a><a href='#L3'>3</a>
+<a name='L4'></a><a href='#L4'>4</a>
+<a name='L5'></a><a href='#L5'>5</a>
+<a name='L6'></a><a href='#L6'>6</a>
+<a name='L7'></a><a href='#L7'>7</a>
+<a name='L8'></a><a href='#L8'>8</a>
+<a name='L9'></a><a href='#L9'>9</a>
+<a name='L10'></a><a href='#L10'>10</a>
+<a name='L11'></a><a href='#L11'>11</a>
+<a name='L12'></a><a href='#L12'>12</a>
+<a name='L13'></a><a href='#L13'>13</a>
+<a name='L14'></a><a href='#L14'>14</a>
+<a name='L15'></a><a href='#L15'>15</a>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a>
+<a name='L24'></a><a href='#L24'>24</a>
+<a name='L25'></a><a href='#L25'>25</a>
+<a name='L26'></a><a href='#L26'>26</a>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a>
+<a name='L87'></a><a href='#L87'>87</a>
+<a name='L88'></a><a href='#L88'>88</a>
+<a name='L89'></a><a href='#L89'>89</a>
+<a name='L90'></a><a href='#L90'>90</a>
+<a name='L91'></a><a href='#L91'>91</a>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a>
+<a name='L112'></a><a href='#L112'>112</a>
+<a name='L113'></a><a href='#L113'>113</a>
+<a name='L114'></a><a href='#L114'>114</a>
+<a name='L115'></a><a href='#L115'>115</a>
+<a name='L116'></a><a href='#L116'>116</a>
+<a name='L117'></a><a href='#L117'>117</a>
+<a name='L118'></a><a href='#L118'>118</a>
+<a name='L119'></a><a href='#L119'>119</a>
+<a name='L120'></a><a href='#L120'>120</a>
+<a name='L121'></a><a href='#L121'>121</a>
+<a name='L122'></a><a href='#L122'>122</a>
+<a name='L123'></a><a href='#L123'>123</a>
+<a name='L124'></a><a href='#L124'>124</a>
+<a name='L125'></a><a href='#L125'>125</a>
+<a name='L126'></a><a href='#L126'>126</a>
+<a name='L127'></a><a href='#L127'>127</a>
+<a name='L128'></a><a href='#L128'>128</a>
+<a name='L129'></a><a href='#L129'>129</a>
+<a name='L130'></a><a href='#L130'>130</a>
+<a name='L131'></a><a href='#L131'>131</a>
+<a name='L132'></a><a href='#L132'>132</a>
+<a name='L133'></a><a href='#L133'>133</a>
+<a name='L134'></a><a href='#L134'>134</a>
+<a name='L135'></a><a href='#L135'>135</a>
+<a name='L136'></a><a href='#L136'>136</a>
+<a name='L137'></a><a href='#L137'>137</a>
+<a name='L138'></a><a href='#L138'>138</a>
+<a name='L139'></a><a href='#L139'>139</a>
+<a name='L140'></a><a href='#L140'>140</a>
+<a name='L141'></a><a href='#L141'>141</a>
+<a name='L142'></a><a href='#L142'>142</a>
+<a name='L143'></a><a href='#L143'>143</a>
+<a name='L144'></a><a href='#L144'>144</a>
+<a name='L145'></a><a href='#L145'>145</a>
+<a name='L146'></a><a href='#L146'>146</a>
+<a name='L147'></a><a href='#L147'>147</a>
+<a name='L148'></a><a href='#L148'>148</a>
+<a name='L149'></a><a href='#L149'>149</a>
+<a name='L150'></a><a href='#L150'>150</a>
+<a name='L151'></a><a href='#L151'>151</a>
+<a name='L152'></a><a href='#L152'>152</a>
+<a name='L153'></a><a href='#L153'>153</a>
+<a name='L154'></a><a href='#L154'>154</a>
+<a name='L155'></a><a href='#L155'>155</a>
+<a name='L156'></a><a href='#L156'>156</a>
+<a name='L157'></a><a href='#L157'>157</a>
+<a name='L158'></a><a href='#L158'>158</a>
+<a name='L159'></a><a href='#L159'>159</a>
+<a name='L160'></a><a href='#L160'>160</a>
+<a name='L161'></a><a href='#L161'>161</a>
+<a name='L162'></a><a href='#L162'>162</a>
+<a name='L163'></a><a href='#L163'>163</a>
+<a name='L164'></a><a href='#L164'>164</a>
+<a name='L165'></a><a href='#L165'>165</a>
+<a name='L166'></a><a href='#L166'>166</a>
+<a name='L167'></a><a href='#L167'>167</a>
+<a name='L168'></a><a href='#L168'>168</a>
+<a name='L169'></a><a href='#L169'>169</a>
+<a name='L170'></a><a href='#L170'>170</a>
+<a name='L171'></a><a href='#L171'>171</a>
+<a name='L172'></a><a href='#L172'>172</a>
+<a name='L173'></a><a href='#L173'>173</a>
+<a name='L174'></a><a href='#L174'>174</a>
+<a name='L175'></a><a href='#L175'>175</a>
+<a name='L176'></a><a href='#L176'>176</a>
+<a name='L177'></a><a href='#L177'>177</a>
+<a name='L178'></a><a href='#L178'>178</a>
+<a name='L179'></a><a href='#L179'>179</a>
+<a name='L180'></a><a href='#L180'>180</a>
+<a name='L181'></a><a href='#L181'>181</a>
+<a name='L182'></a><a href='#L182'>182</a>
+<a name='L183'></a><a href='#L183'>183</a>
+<a name='L184'></a><a href='#L184'>184</a>
+<a name='L185'></a><a href='#L185'>185</a>
+<a name='L186'></a><a href='#L186'>186</a>
+<a name='L187'></a><a href='#L187'>187</a>
+<a name='L188'></a><a href='#L188'>188</a>
+<a name='L189'></a><a href='#L189'>189</a>
+<a name='L190'></a><a href='#L190'>190</a>
+<a name='L191'></a><a href='#L191'>191</a>
+<a name='L192'></a><a href='#L192'>192</a>
+<a name='L193'></a><a href='#L193'>193</a>
+<a name='L194'></a><a href='#L194'>194</a>
+<a name='L195'></a><a href='#L195'>195</a>
+<a name='L196'></a><a href='#L196'>196</a>
+<a name='L197'></a><a href='#L197'>197</a>
+<a name='L198'></a><a href='#L198'>198</a>
+<a name='L199'></a><a href='#L199'>199</a>
+<a name='L200'></a><a href='#L200'>200</a>
+<a name='L201'></a><a href='#L201'>201</a>
+<a name='L202'></a><a href='#L202'>202</a>
+<a name='L203'></a><a href='#L203'>203</a>
+<a name='L204'></a><a href='#L204'>204</a>
+<a name='L205'></a><a href='#L205'>205</a>
+<a name='L206'></a><a href='#L206'>206</a>
+<a name='L207'></a><a href='#L207'>207</a>
+<a name='L208'></a><a href='#L208'>208</a>
+<a name='L209'></a><a href='#L209'>209</a>
+<a name='L210'></a><a href='#L210'>210</a>
+<a name='L211'></a><a href='#L211'>211</a>
+<a name='L212'></a><a href='#L212'>212</a>
+<a name='L213'></a><a href='#L213'>213</a>
+<a name='L214'></a><a href='#L214'>214</a>
+<a name='L215'></a><a href='#L215'>215</a>
+<a name='L216'></a><a href='#L216'>216</a>
+<a name='L217'></a><a href='#L217'>217</a>
+<a name='L218'></a><a href='#L218'>218</a>
+<a name='L219'></a><a href='#L219'>219</a>
+<a name='L220'></a><a href='#L220'>220</a>
+<a name='L221'></a><a href='#L221'>221</a>
+<a name='L222'></a><a href='#L222'>222</a>
+<a name='L223'></a><a href='#L223'>223</a>
+<a name='L224'></a><a href='#L224'>224</a>
+<a name='L225'></a><a href='#L225'>225</a>
+<a name='L226'></a><a href='#L226'>226</a>
+<a name='L227'></a><a href='#L227'>227</a>
+<a name='L228'></a><a href='#L228'>228</a>
+<a name='L229'></a><a href='#L229'>229</a>
+<a name='L230'></a><a href='#L230'>230</a>
+<a name='L231'></a><a href='#L231'>231</a>
+<a name='L232'></a><a href='#L232'>232</a>
+<a name='L233'></a><a href='#L233'>233</a>
+<a name='L234'></a><a href='#L234'>234</a>
+<a name='L235'></a><a href='#L235'>235</a>
+<a name='L236'></a><a href='#L236'>236</a>
+<a name='L237'></a><a href='#L237'>237</a>
+<a name='L238'></a><a href='#L238'>238</a>
+<a name='L239'></a><a href='#L239'>239</a>
+<a name='L240'></a><a href='#L240'>240</a>
+<a name='L241'></a><a href='#L241'>241</a>
+<a name='L242'></a><a href='#L242'>242</a>
+<a name='L243'></a><a href='#L243'>243</a>
+<a name='L244'></a><a href='#L244'>244</a>
+<a name='L245'></a><a href='#L245'>245</a>
+<a name='L246'></a><a href='#L246'>246</a>
+<a name='L247'></a><a href='#L247'>247</a>
+<a name='L248'></a><a href='#L248'>248</a>
+<a name='L249'></a><a href='#L249'>249</a>
+<a name='L250'></a><a href='#L250'>250</a>
+<a name='L251'></a><a href='#L251'>251</a>
+<a name='L252'></a><a href='#L252'>252</a>
+<a name='L253'></a><a href='#L253'>253</a>
+<a name='L254'></a><a href='#L254'>254</a>
+<a name='L255'></a><a href='#L255'>255</a>
+<a name='L256'></a><a href='#L256'>256</a>
+<a name='L257'></a><a href='#L257'>257</a>
+<a name='L258'></a><a href='#L258'>258</a>
+<a name='L259'></a><a href='#L259'>259</a>
+<a name='L260'></a><a href='#L260'>260</a>
+<a name='L261'></a><a href='#L261'>261</a>
+<a name='L262'></a><a href='#L262'>262</a>
+<a name='L263'></a><a href='#L263'>263</a>
+<a name='L264'></a><a href='#L264'>264</a>
+<a name='L265'></a><a href='#L265'>265</a>
+<a name='L266'></a><a href='#L266'>266</a>
+<a name='L267'></a><a href='#L267'>267</a>
+<a name='L268'></a><a href='#L268'>268</a>
+<a name='L269'></a><a href='#L269'>269</a>
+<a name='L270'></a><a href='#L270'>270</a>
+<a name='L271'></a><a href='#L271'>271</a>
+<a name='L272'></a><a href='#L272'>272</a>
+<a name='L273'></a><a href='#L273'>273</a>
+<a name='L274'></a><a href='#L274'>274</a>
+<a name='L275'></a><a href='#L275'>275</a>
+<a name='L276'></a><a href='#L276'>276</a>
+<a name='L277'></a><a href='#L277'>277</a>
+<a name='L278'></a><a href='#L278'>278</a>
+<a name='L279'></a><a href='#L279'>279</a>
+<a name='L280'></a><a href='#L280'>280</a>
+<a name='L281'></a><a href='#L281'>281</a>
+<a name='L282'></a><a href='#L282'>282</a>
+<a name='L283'></a><a href='#L283'>283</a>
+<a name='L284'></a><a href='#L284'>284</a>
+<a name='L285'></a><a href='#L285'>285</a>
+<a name='L286'></a><a href='#L286'>286</a>
+<a name='L287'></a><a href='#L287'>287</a>
+<a name='L288'></a><a href='#L288'>288</a>
+<a name='L289'></a><a href='#L289'>289</a>
+<a name='L290'></a><a href='#L290'>290</a>
+<a name='L291'></a><a href='#L291'>291</a>
+<a name='L292'></a><a href='#L292'>292</a>
+<a name='L293'></a><a href='#L293'>293</a>
+<a name='L294'></a><a href='#L294'>294</a>
+<a name='L295'></a><a href='#L295'>295</a>
+<a name='L296'></a><a href='#L296'>296</a>
+<a name='L297'></a><a href='#L297'>297</a>
+<a name='L298'></a><a href='#L298'>298</a>
+<a name='L299'></a><a href='#L299'>299</a>
+<a name='L300'></a><a href='#L300'>300</a>
+<a name='L301'></a><a href='#L301'>301</a>
+<a name='L302'></a><a href='#L302'>302</a>
+<a name='L303'></a><a href='#L303'>303</a>
+<a name='L304'></a><a href='#L304'>304</a>
+<a name='L305'></a><a href='#L305'>305</a>
+<a name='L306'></a><a href='#L306'>306</a>
+<a name='L307'></a><a href='#L307'>307</a>
+<a name='L308'></a><a href='#L308'>308</a>
+<a name='L309'></a><a href='#L309'>309</a>
+<a name='L310'></a><a href='#L310'>310</a>
+<a name='L311'></a><a href='#L311'>311</a>
+<a name='L312'></a><a href='#L312'>312</a>
+<a name='L313'></a><a href='#L313'>313</a>
+<a name='L314'></a><a href='#L314'>314</a>
+<a name='L315'></a><a href='#L315'>315</a>
+<a name='L316'></a><a href='#L316'>316</a>
+<a name='L317'></a><a href='#L317'>317</a>
+<a name='L318'></a><a href='#L318'>318</a>
+<a name='L319'></a><a href='#L319'>319</a>
+<a name='L320'></a><a href='#L320'>320</a>
+<a name='L321'></a><a href='#L321'>321</a>
+<a name='L322'></a><a href='#L322'>322</a>
+<a name='L323'></a><a href='#L323'>323</a>
+<a name='L324'></a><a href='#L324'>324</a>
+<a name='L325'></a><a href='#L325'>325</a>
+<a name='L326'></a><a href='#L326'>326</a>
+<a name='L327'></a><a href='#L327'>327</a>
+<a name='L328'></a><a href='#L328'>328</a>
+<a name='L329'></a><a href='#L329'>329</a>
+<a name='L330'></a><a href='#L330'>330</a>
+<a name='L331'></a><a href='#L331'>331</a>
+<a name='L332'></a><a href='#L332'>332</a>
+<a name='L333'></a><a href='#L333'>333</a>
+<a name='L334'></a><a href='#L334'>334</a>
+<a name='L335'></a><a href='#L335'>335</a>
+<a name='L336'></a><a href='#L336'>336</a>
+<a name='L337'></a><a href='#L337'>337</a>
+<a name='L338'></a><a href='#L338'>338</a>
+<a name='L339'></a><a href='#L339'>339</a>
+<a name='L340'></a><a href='#L340'>340</a>
+<a name='L341'></a><a href='#L341'>341</a>
+<a name='L342'></a><a href='#L342'>342</a>
+<a name='L343'></a><a href='#L343'>343</a>
+<a name='L344'></a><a href='#L344'>344</a>
+<a name='L345'></a><a href='#L345'>345</a>
+<a name='L346'></a><a href='#L346'>346</a>
+<a name='L347'></a><a href='#L347'>347</a>
+<a name='L348'></a><a href='#L348'>348</a>
+<a name='L349'></a><a href='#L349'>349</a>
+<a name='L350'></a><a href='#L350'>350</a>
+<a name='L351'></a><a href='#L351'>351</a>
+<a name='L352'></a><a href='#L352'>352</a>
+<a name='L353'></a><a href='#L353'>353</a>
+<a name='L354'></a><a href='#L354'>354</a>
+<a name='L355'></a><a href='#L355'>355</a>
+<a name='L356'></a><a href='#L356'>356</a>
+<a name='L357'></a><a href='#L357'>357</a>
+<a name='L358'></a><a href='#L358'>358</a>
+<a name='L359'></a><a href='#L359'>359</a>
+<a name='L360'></a><a href='#L360'>360</a>
+<a name='L361'></a><a href='#L361'>361</a>
+<a name='L362'></a><a href='#L362'>362</a>
+<a name='L363'></a><a href='#L363'>363</a>
+<a name='L364'></a><a href='#L364'>364</a>
+<a name='L365'></a><a href='#L365'>365</a>
+<a name='L366'></a><a href='#L366'>366</a>
+<a name='L367'></a><a href='#L367'>367</a>
+<a name='L368'></a><a href='#L368'>368</a>
+<a name='L369'></a><a href='#L369'>369</a>
+<a name='L370'></a><a href='#L370'>370</a>
+<a name='L371'></a><a href='#L371'>371</a>
+<a name='L372'></a><a href='#L372'>372</a>
+<a name='L373'></a><a href='#L373'>373</a>
+<a name='L374'></a><a href='#L374'>374</a>
+<a name='L375'></a><a href='#L375'>375</a>
+<a name='L376'></a><a href='#L376'>376</a>
+<a name='L377'></a><a href='#L377'>377</a>
+<a name='L378'></a><a href='#L378'>378</a>
+<a name='L379'></a><a href='#L379'>379</a>
+<a name='L380'></a><a href='#L380'>380</a>
+<a name='L381'></a><a href='#L381'>381</a>
+<a name='L382'></a><a href='#L382'>382</a>
+<a name='L383'></a><a href='#L383'>383</a>
+<a name='L384'></a><a href='#L384'>384</a>
+<a name='L385'></a><a href='#L385'>385</a>
+<a name='L386'></a><a href='#L386'>386</a>
+<a name='L387'></a><a href='#L387'>387</a>
+<a name='L388'></a><a href='#L388'>388</a>
+<a name='L389'></a><a href='#L389'>389</a>
+<a name='L390'></a><a href='#L390'>390</a>
+<a name='L391'></a><a href='#L391'>391</a>
+<a name='L392'></a><a href='#L392'>392</a>
+<a name='L393'></a><a href='#L393'>393</a>
+<a name='L394'></a><a href='#L394'>394</a>
+<a name='L395'></a><a href='#L395'>395</a>
+<a name='L396'></a><a href='#L396'>396</a>
+<a name='L397'></a><a href='#L397'>397</a>
+<a name='L398'></a><a href='#L398'>398</a>
+<a name='L399'></a><a href='#L399'>399</a>
+<a name='L400'></a><a href='#L400'>400</a>
+<a name='L401'></a><a href='#L401'>401</a>
+<a name='L402'></a><a href='#L402'>402</a>
+<a name='L403'></a><a href='#L403'>403</a>
+<a name='L404'></a><a href='#L404'>404</a>
+<a name='L405'></a><a href='#L405'>405</a>
+<a name='L406'></a><a href='#L406'>406</a>
+<a name='L407'></a><a href='#L407'>407</a>
+<a name='L408'></a><a href='#L408'>408</a>
+<a name='L409'></a><a href='#L409'>409</a>
+<a name='L410'></a><a href='#L410'>410</a>
+<a name='L411'></a><a href='#L411'>411</a>
+<a name='L412'></a><a href='#L412'>412</a>
+<a name='L413'></a><a href='#L413'>413</a>
+<a name='L414'></a><a href='#L414'>414</a>
+<a name='L415'></a><a href='#L415'>415</a>
+<a name='L416'></a><a href='#L416'>416</a>
+<a name='L417'></a><a href='#L417'>417</a>
+<a name='L418'></a><a href='#L418'>418</a>
+<a name='L419'></a><a href='#L419'>419</a>
+<a name='L420'></a><a href='#L420'>420</a>
+<a name='L421'></a><a href='#L421'>421</a>
+<a name='L422'></a><a href='#L422'>422</a>
+<a name='L423'></a><a href='#L423'>423</a>
+<a name='L424'></a><a href='#L424'>424</a>
+<a name='L425'></a><a href='#L425'>425</a>
+<a name='L426'></a><a href='#L426'>426</a>
+<a name='L427'></a><a href='#L427'>427</a>
+<a name='L428'></a><a href='#L428'>428</a>
+<a name='L429'></a><a href='#L429'>429</a>
+<a name='L430'></a><a href='#L430'>430</a>
+<a name='L431'></a><a href='#L431'>431</a>
+<a name='L432'></a><a href='#L432'>432</a>
+<a name='L433'></a><a href='#L433'>433</a>
+<a name='L434'></a><a href='#L434'>434</a>
+<a name='L435'></a><a href='#L435'>435</a>
+<a name='L436'></a><a href='#L436'>436</a>
+<a name='L437'></a><a href='#L437'>437</a>
+<a name='L438'></a><a href='#L438'>438</a>
+<a name='L439'></a><a href='#L439'>439</a>
+<a name='L440'></a><a href='#L440'>440</a>
+<a name='L441'></a><a href='#L441'>441</a>
+<a name='L442'></a><a href='#L442'>442</a>
+<a name='L443'></a><a href='#L443'>443</a>
+<a name='L444'></a><a href='#L444'>444</a>
+<a name='L445'></a><a href='#L445'>445</a>
+<a name='L446'></a><a href='#L446'>446</a>
+<a name='L447'></a><a href='#L447'>447</a>
+<a name='L448'></a><a href='#L448'>448</a>
+<a name='L449'></a><a href='#L449'>449</a>
+<a name='L450'></a><a href='#L450'>450</a>
+<a name='L451'></a><a href='#L451'>451</a>
+<a name='L452'></a><a href='#L452'>452</a>
+<a name='L453'></a><a href='#L453'>453</a>
+<a name='L454'></a><a href='#L454'>454</a>
+<a name='L455'></a><a href='#L455'>455</a>
+<a name='L456'></a><a href='#L456'>456</a>
+<a name='L457'></a><a href='#L457'>457</a>
+<a name='L458'></a><a href='#L458'>458</a>
+<a name='L459'></a><a href='#L459'>459</a>
+<a name='L460'></a><a href='#L460'>460</a>
+<a name='L461'></a><a href='#L461'>461</a>
+<a name='L462'></a><a href='#L462'>462</a>
+<a name='L463'></a><a href='#L463'>463</a>
+<a name='L464'></a><a href='#L464'>464</a>
+<a name='L465'></a><a href='#L465'>465</a>
+<a name='L466'></a><a href='#L466'>466</a>
+<a name='L467'></a><a href='#L467'>467</a>
+<a name='L468'></a><a href='#L468'>468</a>
+<a name='L469'></a><a href='#L469'>469</a>
+<a name='L470'></a><a href='#L470'>470</a>
+<a name='L471'></a><a href='#L471'>471</a>
+<a name='L472'></a><a href='#L472'>472</a>
+<a name='L473'></a><a href='#L473'>473</a>
+<a name='L474'></a><a href='#L474'>474</a>
+<a name='L475'></a><a href='#L475'>475</a>
+<a name='L476'></a><a href='#L476'>476</a>
+<a name='L477'></a><a href='#L477'>477</a>
+<a name='L478'></a><a href='#L478'>478</a>
+<a name='L479'></a><a href='#L479'>479</a>
+<a name='L480'></a><a href='#L480'>480</a>
+<a name='L481'></a><a href='#L481'>481</a>
+<a name='L482'></a><a href='#L482'>482</a>
+<a name='L483'></a><a href='#L483'>483</a>
+<a name='L484'></a><a href='#L484'>484</a>
+<a name='L485'></a><a href='#L485'>485</a>
+<a name='L486'></a><a href='#L486'>486</a>
+<a name='L487'></a><a href='#L487'>487</a>
+<a name='L488'></a><a href='#L488'>488</a>
+<a name='L489'></a><a href='#L489'>489</a>
+<a name='L490'></a><a href='#L490'>490</a>
+<a name='L491'></a><a href='#L491'>491</a>
+<a name='L492'></a><a href='#L492'>492</a>
+<a name='L493'></a><a href='#L493'>493</a>
+<a name='L494'></a><a href='#L494'>494</a>
+<a name='L495'></a><a href='#L495'>495</a>
+<a name='L496'></a><a href='#L496'>496</a>
+<a name='L497'></a><a href='#L497'>497</a>
+<a name='L498'></a><a href='#L498'>498</a>
+<a name='L499'></a><a href='#L499'>499</a>
+<a name='L500'></a><a href='#L500'>500</a>
+<a name='L501'></a><a href='#L501'>501</a>
+<a name='L502'></a><a href='#L502'>502</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">15x</span>
+<span class="cline-any cline-yes">15x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">15x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">/* ---------------------------------------------------------------
+   todoist.js — one-way mirror of chosen projects into Todoist.
+   Taskbook stays the source of truth. Each save is diffed against a
+   fingerprint of what Todoist last received, and only the difference
+   is sent, batched through the v1 Sync endpoint.
+   --------------------------------------------------------------- */
+import { count } from './metrics.js';
+import { ymd, pad } from './util.js';
+import {
+  state, save, emit, onSave, getTask, getProject, getSection, ancestorsOf,
+  addTask, deleteTask, addSection, deleteSection, addLabel, snapshot, logActivity, karmaFor,
+} from './store.js';
+import { parseRecurrence } from './recur.js';
+import { confirmDialog, toast, toastUndo } from './ui/shell.js';
+import { sync } from './sync.js';
+&nbsp;
+const ENDPOINT = 'https://api.todoist.com/api/v1/sync';
+const META = 'taskbook.todoist';   // { token, user, inboxId, known } — this browser only, never uploaded
+const DELAY = 2000;
+const MAX_COMMANDS = 100;          // the API's per-request ceiling
+const BULK_DELETE = 3;             // deleting more than this in one pass asks first
+&nbsp;
+const COLOR = {
+  tomato: 'red', orange: 'orange', amber: 'yellow', lime: 'lime_green', green: 'green', teal: 'teal', sky: 'sky_blue',
+  blue: 'blue', indigo: 'grape', violet: 'violet', pink: 'magenta', rose: 'salmon', mocha: 'taupe', charcoal: 'charcoal',
+};
+&nbsp;
+/** status: 'off' | 'idle' | 'syncing' | 'error' */
+export const todoist = { status: 'off', user: null, lastAt: null, error: null };
+&nbsp;
+const listeners = new Set();
+export const onTodoistChange = (fn) =&gt; { listeners.add(fn); return () =&gt; listeners.delete(fn); };
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function setStatus(s, error = null) {</span></span>
+<span class="cstat-no" title="statement not covered" >  if (s === 'error' &amp;&amp; todoist.status !== 'error') toast(`Todoist: ${error}`);</span>
+<span class="cstat-no" title="statement not covered" >  todoist.status = s;</span>
+<span class="cstat-no" title="statement not covered" >  todoist.error = error;</span>
+<span class="cstat-no" title="statement not covered" >  listeners.forEach((f) =&gt; f());</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+const readMeta = () =&gt; { try { return JSON.parse(localStorage.getItem(META)) || {}; } <span class="branch-0 cbranch-no" title="branch not covered" >catch { return {}; } </span>};
+const writeMeta = <span class="fstat-no" title="function not covered" >(m) =&gt; { try { localStorage.setItem(META, JSON.stringify(m)); } catch { /* private mode */ } };</span>
+&nbsp;
+/* ---------------- api ---------------- */
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >async function call(token, body) {</span></span>
+<span class="cstat-no" title="statement not covered" >  const res = await fetch(ENDPOINT, {</span>
+<span class="cstat-no" title="statement not covered" >    method: 'POST',</span>
+<span class="cstat-no" title="statement not covered" >    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/x-www-form-urlencoded' },</span>
+<span class="cstat-no" title="statement not covered" >    body: new URLSearchParams(Object.entries(body).map(([k, v]) =&gt; [k, typeof v === 'string' ? v : JSON.stringify(v)])),</span>
+<span class="cstat-no" title="statement not covered" >  });</span>
+<span class="cstat-no" title="statement not covered" >  const data = await res.json().catch(() =&gt; ({}));</span>
+<span class="cstat-no" title="statement not covered" >  if (res.status === 401 || res.status === 403) throw new Error('the API token was rejected');</span>
+<span class="cstat-no" title="statement not covered" >  if (!res.ok) throw new Error(data.error || `request failed (HTTP ${res.status})`);</span>
+<span class="cstat-no" title="statement not covered" >  return data;</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+const readResources = <span class="fstat-no" title="function not covered" >(token, types) =&gt; call(token, { sync_token: '*', resource_types: types });</span>
+&nbsp;
+/* ---------------- mapping ---------------- */
+const clean = <span class="fstat-no" title="function not covered" >(o) =&gt; Object.fromEntries(Object.entries(o).filter(([, v]) =&gt; v !== null &amp;&amp; v !== undefined));</span>
+&nbsp;
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function hash(v) {</span></span>
+<span class="cstat-no" title="statement not covered" >  const s = JSON.stringify(v);</span>
+<span class="cstat-no" title="statement not covered" >  let h = 2166136261;</span>
+<span class="cstat-no" title="statement not covered" >  for (let i = 0; i &lt; s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }</span>
+<span class="cstat-no" title="statement not covered" >  return (h &gt;&gt;&gt; 0).toString(36);</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function dueOf(d) {</span></span>
+<span class="cstat-no" title="statement not covered" >  if (d?.recurring) {</span>
+<span class="cstat-no" title="statement not covered" >    const phrase = /^(every|each)\b/i.test(d.recurring) ? d.recurring : `every ${d.recurring}`;</span>
+<span class="cstat-no" title="statement not covered" >    return { string: phrase + (d.time ? ` at ${d.time}` : ''), lang: 'en' };</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" >  if (!d?.date) return null;</span>
+<span class="cstat-no" title="statement not covered" >  return { date: d.time ? `${d.date}T${d.time}:00` : d.date };   // floating time, as Todoist's own apps create</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function fieldsOf(t) {</span></span>
+<span class="cstat-no" title="statement not covered" >  return {</span>
+<span class="cstat-no" title="statement not covered" >    content: t.content || '(untitled)',</span>
+<span class="cstat-no" title="statement not covered" >    description: t.description || '',</span>
+<span class="cstat-no" title="statement not covered" >    priority: 5 - (t.priority || 4),                 // Taskbook p1 is Todoist's 4</span>
+<span class="cstat-no" title="statement not covered" >    labels: t.labels || [],</span>
+<span class="cstat-no" title="statement not covered" >    due: dueOf(t.due),</span>
+<span class="cstat-no" title="statement not covered" >    deadline: t.deadline ? { date: t.deadline } : null,</span>
+<span class="cstat-no" title="statement not covered" >    // Todoist only shows a duration on a task with a time, so an untimed one would be invisible there</span>
+<span class="cstat-no" title="statement not covered" >    duration: t.duration &amp;&amp; t.due?.time ? { amount: t.duration, unit: 'minute' } : null,</span>
+<span class="cstat-no" title="statement not covered" >  };</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+const isNotFound = <span class="fstat-no" title="function not covered" >(err) =&gt; /NOT_FOUND/i.test(err?.error_tag || '') || /not found/i.test(err?.error || '');</span>
+&nbsp;
+/** Where a task sits, in the form both directions compare. */
+const locOf = <span class="fstat-no" title="function not covered" >(t, parentLinked) =&gt; `${t.projectId}|${parentLinked ? 'p:' + t.parentId : t.sectionId ? 's:' + t.sectionId : ''}`;</span>
+const parentLinkOf = <span class="fstat-no" title="function not covered" >(t) =&gt; {</span>
+<span class="cstat-no" title="statement not covered" >  const p = t.parentId ? getTask(t.parentId) : null;</span>
+<span class="cstat-no" title="statement not covered" >  return !!(p &amp;&amp; p.projectId === t.projectId &amp;&amp; p.todoist?.id);</span>
+};
+&nbsp;
+/* ---------------- mapping back ---------------- */
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function dueFromItem(d) {</span></span>
+<span class="cstat-no" title="statement not covered" >  if (!d?.date) return null;</span>
+<span class="cstat-no" title="statement not covered" >  let date = d.date, time = null;</span>
+<span class="cstat-no" title="statement not covered" >  if (date.length &gt; 10) {</span>
+<span class="cstat-no" title="statement not covered" >    if (date.endsWith('Z')) { const local = new Date(date); date = ymd(local); time = `${pad(local.getHours())}:${pad(local.getMinutes())}`; }</span>
+<span class="cstat-no" title="statement not covered" >    else { time = date.slice(11, 16); date = date.slice(0, 10); }</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" >  const out = { date };</span>
+<span class="cstat-no" title="statement not covered" >  if (time) out.time = time;</span>
+<span class="cstat-no" title="statement not covered" >  if (d.is_recurring &amp;&amp; d.string) {</span>
+<span class="cstat-no" title="statement not covered" >    // Taskbook keeps the time separately, so "every friday at 09:00" becomes "every friday" + 09:00</span>
+<span class="cstat-no" title="statement not covered" >    out.recurring = time ? d.string.replace(/\s+at\s+\d{1,2}(:\d{2})?\s*(am|pm)?$/i, '') : d.string;</span>
+<span class="cstat-no" title="statement not covered" >    const rule = parseRecurrence(out.recurring);</span>
+<span class="cstat-no" title="statement not covered" >    if (rule) out.rule = rule;</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" >  return out;</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+const minutesOf = <span class="fstat-no" title="function not covered" >(d) =&gt; (d ? (d.unit === 'day' ? d.amount * 1440 : d.amount) : null);</span>
+&nbsp;
+/** The same shape fieldsOf() produces, built from a Todoist item, so the two can be compared. */
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function fieldsFromItem(it) {</span></span>
+<span class="cstat-no" title="statement not covered" >  const due = dueFromItem(it.due);</span>
+<span class="cstat-no" title="statement not covered" >  return {</span>
+<span class="cstat-no" title="statement not covered" >    content: it.content || '',</span>
+<span class="cstat-no" title="statement not covered" >    description: it.description || '',</span>
+<span class="cstat-no" title="statement not covered" >    priority: it.priority || 1,</span>
+<span class="cstat-no" title="statement not covered" >    labels: it.labels || [],</span>
+<span class="cstat-no" title="statement not covered" >    due: dueOf(due),</span>
+<span class="cstat-no" title="statement not covered" >    deadline: it.deadline?.date ? { date: it.deadline.date } : null,</span>
+<span class="cstat-no" title="statement not covered" >    duration: it.duration &amp;&amp; due?.time ? { amount: minutesOf(it.duration), unit: 'minute' } : null,</span>
+<span class="cstat-no" title="statement not covered" >  };</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function applyFields(t, it) {</span></span>
+<span class="cstat-no" title="statement not covered" >  t.content = it.content ?? t.content;</span>
+<span class="cstat-no" title="statement not covered" >  t.description = it.description || '';</span>
+<span class="cstat-no" title="statement not covered" >  t.priority = 5 - (it.priority || 1);</span>
+<span class="cstat-no" title="statement not covered" >  t.labels = [...(it.labels || [])];</span>
+<span class="cstat-no" title="statement not covered" >  t.labels.forEach((name) =&gt; addLabel(name));</span>
+<span class="cstat-no" title="statement not covered" >  t.due = dueFromItem(it.due);</span>
+<span class="cstat-no" title="statement not covered" >  t.deadline = it.deadline?.date || null;</span>
+<span class="cstat-no" title="statement not covered" >  t.duration = minutesOf(it.duration) ?? t.duration;   // Todoist drops durations on untimed tasks; keep ours rather than wiping it</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+/* ---------------- one pass ---------------- */
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >async function pushChanges(meta) {</span></span>
+<span class="cstat-no" title="statement not covered" >  const scope = new Set(state.settings.todoistProjects || []);</span>
+<span class="cstat-no" title="statement not covered" >  const ops = [];                  // { type, args, temp?, ok?(id), fail?(err) }</span>
+<span class="cstat-no" title="statement not covered" >  const temps = new Map();         // Taskbook id → temp id for anything created in this pass</span>
+<span class="cstat-no" title="statement not covered" >  const ref = (obj) =&gt; obj?.todoist?.id || temps.get(obj?.id) || null;</span>
+<span class="cstat-no" title="statement not covered" >  const newTemp = (id) =&gt; { const t = crypto.randomUUID(); temps.set(id, t); return t; };</span>
+<span class="cstat-no" title="statement not covered" >  let linked = false;              // links made without a command still need saving</span>
+<span class="cstat-no" title="statement not covered" >  let remote = null;</span>
+<span class="cstat-no" title="statement not covered" >  const lookup = async () =&gt; (remote ||= await readResources(meta.token, ['projects', 'sections']));</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* projects, parents first */</span>
+<span class="cstat-no" title="statement not covered" >  const depth = (p) =&gt; { let n = 0; while (p?.parentId) { p = getProject(p.parentId); n++; } return n; };</span>
+<span class="cstat-no" title="statement not covered" >  const projects = [...scope].map(getProject).filter(Boolean).sort((a, b) =&gt; depth(a) - depth(b));</span>
+<span class="cstat-no" title="statement not covered" >  for (const p of projects) {</span>
+<span class="cstat-no" title="statement not covered" >    if (p.inbox) {</span>
+<span class="cstat-no" title="statement not covered" >      if (p.todoist?.id !== meta.inboxId) { p.todoist = { id: meta.inboxId, name: p.name }; linked = true; }</span>
+<span class="cstat-no" title="statement not covered" >      continue;</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >    if (p.todoist?.id) {</span>
+<span class="cstat-no" title="statement not covered" >      if (p.todoist.name !== p.name) ops.push({ type: 'project_update', args: { id: p.todoist.id, name: p.name }, ok: () =&gt; { p.todoist.name = p.name; } });</span>
+<span class="cstat-no" title="statement not covered" >      continue;</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >    const parent = p.parentId &amp;&amp; scope.has(p.parentId) ? getProject(p.parentId) : null;</span>
+<span class="cstat-no" title="statement not covered" >    // Adopt a same-named Todoist project instead of creating a duplicate beside it.</span>
+<span class="cstat-no" title="statement not covered" >    if (!parent || parent.todoist?.id) {</span>
+<span class="cstat-no" title="statement not covered" >      const match = ((await lookup()).projects || []).find((r) =&gt; !r.is_deleted &amp;&amp; !r.is_archived &amp;&amp; !r.inbox_project</span>
+<span class="cstat-no" title="statement not covered" >        &amp;&amp; r.name === p.name &amp;&amp; (r.parent_id || null) === (parent?.todoist?.id || null));</span>
+<span class="cstat-no" title="statement not covered" >      if (match) { p.todoist = { id: match.id, name: p.name }; linked = true; continue; }</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >    ops.push({</span>
+<span class="cstat-no" title="statement not covered" >      type: 'project_add', temp: newTemp(p.id),</span>
+<span class="cstat-no" title="statement not covered" >      args: clean({ name: p.name, parent_id: parent ? ref(parent) : null, color: COLOR[p.color] }),</span>
+<span class="cstat-no" title="statement not covered" >      ok: (id) =&gt; { p.todoist = { id, name: p.name }; },</span>
+<span class="cstat-no" title="statement not covered" >    });</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* sections */</span>
+<span class="cstat-no" title="statement not covered" >  for (const s of state.sections.filter((x) =&gt; scope.has(x.projectId))) {</span>
+<span class="cstat-no" title="statement not covered" >    const p = getProject(s.projectId);</span>
+<span class="cstat-no" title="statement not covered" >    if (s.todoist?.id) {</span>
+<span class="cstat-no" title="statement not covered" >      if (s.todoist.name !== s.name) ops.push({ type: 'section_update', args: { id: s.todoist.id, name: s.name }, ok: () =&gt; { s.todoist.name = s.name; } });</span>
+<span class="cstat-no" title="statement not covered" >      continue;</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >    if (p?.todoist?.id) {</span>
+<span class="cstat-no" title="statement not covered" >      const match = ((await lookup()).sections || []).find((r) =&gt; !r.is_deleted &amp;&amp; !r.is_archived &amp;&amp; r.project_id === p.todoist.id &amp;&amp; r.name === s.name);</span>
+<span class="cstat-no" title="statement not covered" >      if (match) { s.todoist = { id: match.id, name: s.name }; linked = true; continue; }</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >    ops.push({ type: 'section_add', temp: newTemp(s.id), args: { name: s.name, project_id: ref(p) }, ok: (id) =&gt; { s.todoist = { id, name: s.name }; } });</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* tasks, parents first so a subtask can point at its parent's temp id */</span>
+<span class="cstat-no" title="statement not covered" >  const tasks = state.tasks.filter((t) =&gt; scope.has(t.projectId) &amp;&amp; !t.todoist?.gone)</span>
+<span class="cstat-no" title="statement not covered" >    .map((t) =&gt; [t, ancestorsOf(t.id).length]).sort((a, b) =&gt; a[1] - b[1]).map(([t]) =&gt; t);</span>
+<span class="cstat-no" title="statement not covered" >  const closing = new Set();</span>
+<span class="cstat-no" title="statement not covered" >  // A recurring task never stays completed here — it jumps to its next date — so the activity log is the only record.</span>
+<span class="cstat-no" title="statement not covered" >  const lastDone = (t) =&gt; state.activity.reduce((m, a) =&gt; (a.type === 'complete' &amp;&amp; a.taskId === t.id &amp;&amp; a.at &gt; m ? a.at : m), 0);</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  for (const t of tasks) {</span>
+<span class="cstat-no" title="statement not covered" >    const f = fieldsOf(t), h = hash(f), hd = hash(f.due);</span>
+<span class="cstat-no" title="statement not covered" >    const parent = t.parentId ? getTask(t.parentId) : null;</span>
+<span class="cstat-no" title="statement not covered" >    const parentRef = parent &amp;&amp; parent.projectId === t.projectId ? ref(parent) : null;</span>
+<span class="cstat-no" title="statement not covered" >    const section = !parentRef &amp;&amp; t.sectionId ? getSection(t.sectionId) : null;</span>
+<span class="cstat-no" title="statement not covered" >    const where = parentRef ? { parent_id: parentRef } : section ? { section_id: ref(section) } : { project_id: ref(getProject(t.projectId)) };</span>
+<span class="cstat-no" title="statement not covered" >    const loc = locOf(t, !!parentRef);</span>
+<span class="cstat-no" title="statement not covered" >    const link = t.todoist;</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >    if (!link?.id) {</span>
+<span class="cstat-no" title="statement not covered" >      if (t.completed || link?.failed === h) continue;   // a rejected add waits for the task to change</span>
+<span class="cstat-no" title="statement not covered" >      ops.push({</span>
+<span class="cstat-no" title="statement not covered" >        type: 'item_add', temp: newTemp(t.id),</span>
+<span class="cstat-no" title="statement not covered" >        args: clean({ ...f, project_id: ref(getProject(t.projectId)), ...where }),</span>
+<span class="cstat-no" title="statement not covered" >        ok: (id) =&gt; { t.todoist = { id, h, hd, loc, done: false, at: lastDone(t) }; },</span>
+<span class="cstat-no" title="statement not covered" >        fail: () =&gt; { t.todoist = { failed: h }; },</span>
+<span class="cstat-no" title="statement not covered" >      });</span>
+<span class="cstat-no" title="statement not covered" >      continue;</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >    // Deleted in Todoist: stop tracking. Anything else rejected: accept it so the same command isn't retried forever.</span>
+<span class="cstat-no" title="statement not covered" >    const fail = (err) =&gt; { if (isNotFound(err)) t.todoist = { gone: true }; else Object.assign(link, { h, hd, loc, done: t.completed, at: lastDone(t) }); };</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >    if (link.loc !== loc) ops.push({ type: 'item_move', args: { id: link.id, ...where }, ok: () =&gt; { link.loc = loc; }, fail });</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >    // Resending an unchanged due would make Todoist re-parse a recurrence and could reset its next date.</span>
+<span class="cstat-no" title="statement not covered" >    if (link.h !== h) ops.push({ type: 'item_update', args: { id: link.id, ...f, due: link.hd === hd ? undefined : f.due }, ok: () =&gt; { Object.assign(link, { h, hd }); }, fail });</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >    if (t.due?.recurring) {</span>
+<span class="cstat-no" title="statement not covered" >      // Taskbook already moved to the next date; closing in Todoist moves its copy the same way.</span>
+<span class="cstat-no" title="statement not covered" >      const done = lastDone(t);</span>
+<span class="cstat-no" title="statement not covered" >      if (done &gt; (link.at || 0)) ops.push({ type: 'item_close', args: { id: link.id }, ok: () =&gt; { link.at = done; }, fail });</span>
+<span class="cstat-no" title="statement not covered" >    } else if (t.completed !== !!link.done) {</span>
+<span class="cstat-no" title="statement not covered" >      if (!t.completed) ops.push({ type: 'item_uncomplete', args: { id: link.id }, ok: () =&gt; { link.done = false; }, fail });</span>
+<span class="cstat-no" title="statement not covered" >      else {</span>
+<span class="cstat-no" title="statement not covered" >        closing.add(t.id);</span>
+<span class="cstat-no" title="statement not covered" >        // Todoist closes subtasks along with their parent.</span>
+<span class="cstat-no" title="statement not covered" >        if (parent &amp;&amp; closing.has(parent.id)) { link.done = true; linked = true; }</span>
+<span class="cstat-no" title="statement not covered" >        else ops.push({ type: 'item_close', args: { id: link.id }, ok: () =&gt; { link.done = true; }, fail });</span>
+<span class="cstat-no" title="statement not covered" >      }</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* deletions: tasks Todoist has that no longer exist here */</span>
+<span class="cstat-no" title="statement not covered" >  const known = meta.known || {};</span>
+<span class="cstat-no" title="statement not covered" >  const missing = Object.entries(known).filter(([id, k]) =&gt; !getTask(id) &amp;&amp; scope.has(k.project));</span>
+<span class="cstat-no" title="statement not covered" >  const missingIds = new Set(missing.map(([id]) =&gt; id));</span>
+<span class="cstat-no" title="statement not covered" >  let doomed = missing.filter(([, k]) =&gt; !missingIds.has(k.parent));   // Todoist deletes subtasks with their parent</span>
+<span class="cstat-no" title="statement not covered" >  if (doomed.length &gt; BULK_DELETE) {</span>
+<span class="cstat-no" title="statement not covered" >    const ok = await confirmDialog({</span>
+<span class="cstat-no" title="statement not covered" >      title: `Delete ${doomed.length} tasks from Todoist?`,</span>
+<span class="cstat-no" title="statement not covered" >      message: `${doomed.length} tasks that were sent to Todoist are no longer in Taskbook — deleted here, or replaced by an import or your account copy. Cancel keeps them in Todoist.`,</span>
+<span class="cstat-no" title="statement not covered" >      confirmLabel: 'Delete from Todoist', danger: true,</span>
+<span class="cstat-no" title="statement not covered" >    });</span>
+<span class="cstat-no" title="statement not covered" >    if (!ok) doomed = [];</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" >  const pendingDeletes = new Map(doomed);</span>
+<span class="cstat-no" title="statement not covered" >  for (const [id, k] of doomed) {</span>
+<span class="cstat-no" title="statement not covered" >    const settle = () =&gt; pendingDeletes.delete(id);</span>
+<span class="cstat-no" title="statement not covered" >    ops.push({ type: 'item_delete', args: { id: k.id }, ok: settle, fail: settle });</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  /* send */</span>
+<span class="cstat-no" title="statement not covered" >  const rejected = [];</span>
+<span class="cstat-no" title="statement not covered" >  const realIds = new Map();</span>
+<span class="cstat-no" title="statement not covered" >  const resolve = (v) =&gt; (typeof v === 'string' &amp;&amp; realIds.has(v) ? realIds.get(v) : v);</span>
+<span class="cstat-no" title="statement not covered" >  try {</span>
+<span class="cstat-no" title="statement not covered" >    for (let i = 0; i &lt; ops.length; i += MAX_COMMANDS) {</span>
+<span class="cstat-no" title="statement not covered" >      const chunk = ops.slice(i, i + MAX_COMMANDS).map((op) =&gt; ({</span>
+<span class="cstat-no" title="statement not covered" >        op,</span>
+<span class="cstat-no" title="statement not covered" >        cmd: clean({ type: op.type, uuid: crypto.randomUUID(), temp_id: op.temp, args: Object.fromEntries(Object.entries(op.args).map(([k, v]) =&gt; [k, resolve(v)])) }),</span>
+<span class="cstat-no" title="statement not covered" >      }));</span>
+<span class="cstat-no" title="statement not covered" >      const res = await call(meta.token, { commands: chunk.map((c) =&gt; c.cmd) });</span>
+<span class="cstat-no" title="statement not covered" >      for (const [temp, id] of Object.entries(res.temp_id_mapping || {})) realIds.set(temp, id);</span>
+<span class="cstat-no" title="statement not covered" >      for (const { op, cmd } of chunk) {</span>
+<span class="cstat-no" title="statement not covered" >        const st = res.sync_status?.[cmd.uuid];</span>
+<span class="cstat-no" title="statement not covered" >        if (st === 'ok') op.ok?.(op.temp ? realIds.get(op.temp) : undefined);</span>
+<span class="cstat-no" title="statement not covered" >        else { rejected.push(st?.error || 'unknown error'); op.fail?.(st); }</span>
+<span class="cstat-no" title="statement not covered" >      }</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >  } finally {</span>
+<span class="cstat-no" title="statement not covered" >    // Persist whatever landed, even if a later request failed, so nothing is created twice.</span>
+<span class="cstat-no" title="statement not covered" >    if (ops.length || linked) {</span>
+<span class="cstat-no" title="statement not covered" >      const next = Object.fromEntries(pendingDeletes);</span>
+<span class="cstat-no" title="statement not covered" >      for (const t of state.tasks) if (t.todoist?.id) next[t.id] = { id: t.todoist.id, project: t.projectId, parent: t.parentId || null };</span>
+<span class="cstat-no" title="statement not covered" >      writeMeta({ ...readMeta(), known: next });</span>
+<span class="cstat-no" title="statement not covered" >      writing = true;</span>
+<span class="cstat-no" title="statement not covered" >      try { save(); } finally { writing = false; }</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" >  return rejected;</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+/* ---------------- the other direction ---------------- */
+/**
+ * Ask Todoist what changed since the last pass and apply it here.
+ * Rules: a Taskbook edit that hasn't been sent yet wins; anything Todoist
+ * reports that matches our fingerprint is our own change coming back.
+ */
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >async function pullChanges(meta) {</span></span>
+<span class="cstat-no" title="statement not covered" >  const res = await call(meta.token, { sync_token: meta.syncToken || '*', resource_types: ['items', 'sections', 'projects'] });</span>
+<span class="cstat-no" title="statement not covered" >  writeMeta({ ...readMeta(), syncToken: res.sync_token });</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  const scope = new Set(state.settings.todoistProjects || []);</span>
+<span class="cstat-no" title="statement not covered" >  const taskById = new Map(state.tasks.filter((t) =&gt; t.todoist?.id).map((t) =&gt; [t.todoist.id, t]));</span>
+<span class="cstat-no" title="statement not covered" >  const projById = new Map(state.projects.filter((p) =&gt; p.todoist?.id).map((p) =&gt; [p.todoist.id, p]));</span>
+<span class="cstat-no" title="statement not covered" >  const secById = new Map(state.sections.filter((s) =&gt; s.todoist?.id).map((s) =&gt; [s.todoist.id, s]));</span>
+<span class="cstat-no" title="statement not covered" >  const since = meta.since ? Date.parse(meta.since) : Date.now();</span>
+<span class="cstat-no" title="statement not covered" >  const removed = [];</span>
+<span class="cstat-no" title="statement not covered" >  let changed = false, created = 0, updated = 0;</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  for (const rp of res.projects || []) {</span>
+<span class="cstat-no" title="statement not covered" >    const p = projById.get(rp.id);</span>
+<span class="cstat-no" title="statement not covered" >    if (!p) continue;</span>
+<span class="cstat-no" title="statement not covered" >    if (rp.is_deleted) { delete p.todoist; changed = true; }          // the project stays here, just untracked</span>
+<span class="cstat-no" title="statement not covered" >    else if (rp.name !== p.name) { p.name = rp.name; p.todoist.name = rp.name; changed = true; }</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  for (const rs of res.sections || []) {</span>
+<span class="cstat-no" title="statement not covered" >    const s = secById.get(rs.id);</span>
+<span class="cstat-no" title="statement not covered" >    if (rs.is_deleted) { if (s) { deleteSection(s.id); changed = true; } continue; }</span>
+<span class="cstat-no" title="statement not covered" >    if (s) { if (rs.name !== s.name) { s.name = rs.name; s.todoist.name = rs.name; changed = true; } continue; }</span>
+<span class="cstat-no" title="statement not covered" >    const p = projById.get(rs.project_id);</span>
+<span class="cstat-no" title="statement not covered" >    if (p &amp;&amp; scope.has(p.id)) {</span>
+<span class="cstat-no" title="statement not covered" >      const ns = addSection(p.id, rs.name);</span>
+<span class="cstat-no" title="statement not covered" >      ns.todoist = { id: rs.id, name: rs.name };</span>
+<span class="cstat-no" title="statement not covered" >      secById.set(rs.id, ns);</span>
+<span class="cstat-no" title="statement not covered" >      changed = true;</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  for (const it of res.items || []) {</span>
+<span class="cstat-no" title="statement not covered" >    let t = taskById.get(it.id);</span>
+<span class="cstat-no" title="statement not covered" >    if (it.is_deleted) { if (t) removed.push(t); continue; }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >    const project = projById.get(it.project_id);</span>
+<span class="cstat-no" title="statement not covered" >    if (!t) {</span>
+<span class="cstat-no" title="statement not covered" >      // Tasks that predate the mirror are left alone; only ones added to a mirrored project since then come over.</span>
+<span class="cstat-no" title="statement not covered" >      if (!project || !scope.has(project.id) || it.checked) continue;</span>
+<span class="cstat-no" title="statement not covered" >      if (Date.parse(it.added_at || 0) &lt; since) continue;</span>
+<span class="cstat-no" title="statement not covered" >      const parent = it.parent_id ? taskById.get(it.parent_id) : null;</span>
+<span class="cstat-no" title="statement not covered" >      const section = it.section_id ? secById.get(it.section_id) : null;</span>
+<span class="cstat-no" title="statement not covered" >      t = addTask({</span>
+<span class="cstat-no" title="statement not covered" >        projectId: project.id,</span>
+<span class="cstat-no" title="statement not covered" >        parentId: parent &amp;&amp; parent.projectId === project.id ? parent.id : null,</span>
+<span class="cstat-no" title="statement not covered" >        sectionId: section?.projectId === project.id ? section.id : null,</span>
+<span class="cstat-no" title="statement not covered" >      }, { silent: true });</span>
+<span class="cstat-no" title="statement not covered" >      applyFields(t, it);</span>
+<span class="cstat-no" title="statement not covered" >      taskById.set(it.id, t);</span>
+<span class="cstat-no" title="statement not covered" >      created++;</span>
+<span class="cstat-no" title="statement not covered" >      changed = true;</span>
+<span class="cstat-no" title="statement not covered" >    } else {</span>
+<span class="cstat-no" title="statement not covered" >      if (!project || !scope.has(project.id)) { delete t.todoist; changed = true; continue; }   // moved somewhere we don't mirror</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >      const link = t.todoist;</span>
+<span class="cstat-no" title="statement not covered" >      // An edit of ours Todoist hasn't received yet wins — leave everything alone and let the push below send it.</span>
+<span class="cstat-no" title="statement not covered" >      if (hash(fieldsOf(t)) !== link.h) continue;</span>
+<span class="cstat-no" title="statement not covered" >      const remote = fieldsFromItem(it);</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >      // A recurring task completed in Todoist arrives as a jump to its next date, not as a completion.</span>
+<span class="cstat-no" title="statement not covered" >      const advanced = t.due?.recurring &amp;&amp; it.due?.is_recurring &amp;&amp; it.due.date?.slice(0, 10) &gt; (t.due.date || '');</span>
+<span class="cstat-no" title="statement not covered" >      if (advanced) {</span>
+<span class="cstat-no" title="statement not covered" >        logActivity('complete', `Completed “${t.content}” in Todoist`, { taskId: t.id, karma: karmaFor(t) });</span>
+<span class="cstat-no" title="statement not covered" >        link.at = state.activity[state.activity.length - 1].at;      // already handled, so don't close it again</span>
+<span class="cstat-no" title="statement not covered" >        changed = true;</span>
+<span class="cstat-no" title="statement not covered" >      }</span>
+<span class="cstat-no" title="statement not covered" >      if (hash(remote) !== link.h) { applyFields(t, it); updated++; changed = true; }</span>
+<span class="cstat-no" title="statement not covered" >      else if (advanced) { t.due = { ...t.due, date: it.due.date.slice(0, 10) }; }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >      if (!t.due?.recurring &amp;&amp; !!it.checked !== !!t.completed) {</span>
+<span class="cstat-no" title="statement not covered" >        t.completed = !!it.checked;</span>
+<span class="cstat-no" title="statement not covered" >        t.completedAt = it.checked ? Date.parse(it.completed_at || Date.now()) : null;</span>
+<span class="cstat-no" title="statement not covered" >        if (it.checked) logActivity('complete', `Completed “${t.content}” in Todoist`, { taskId: t.id, karma: karmaFor(t) });</span>
+<span class="cstat-no" title="statement not covered" >        link.done = !!it.checked;</span>
+<span class="cstat-no" title="statement not covered" >        changed = true;</span>
+<span class="cstat-no" title="statement not covered" >      }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >      const parent = it.parent_id ? taskById.get(it.parent_id) : null;</span>
+<span class="cstat-no" title="statement not covered" >      const section = it.section_id ? secById.get(it.section_id) : null;</span>
+<span class="cstat-no" title="statement not covered" >      const want = {</span>
+<span class="cstat-no" title="statement not covered" >        projectId: project.id,</span>
+<span class="cstat-no" title="statement not covered" >        parentId: parent &amp;&amp; parent.projectId === project.id ? parent.id : null,</span>
+<span class="cstat-no" title="statement not covered" >        sectionId: !parent &amp;&amp; section?.projectId === project.id ? section.id : null,</span>
+<span class="cstat-no" title="statement not covered" >      };</span>
+<span class="cstat-no" title="statement not covered" >      if (t.projectId !== want.projectId || (t.parentId || null) !== want.parentId || (t.sectionId || null) !== want.sectionId) {</span>
+<span class="cstat-no" title="statement not covered" >        Object.assign(t, want);</span>
+<span class="cstat-no" title="statement not covered" >        changed = true;</span>
+<span class="cstat-no" title="statement not covered" >      }</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >    // Record what we now believe Todoist holds, so this doesn't bounce straight back.</span>
+<span class="cstat-no" title="statement not covered" >    const f = fieldsOf(t);</span>
+<span class="cstat-no" title="statement not covered" >    Object.assign(t.todoist ||= {}, { id: it.id, h: hash(f), hd: hash(f.due), loc: locOf(t, parentLinkOf(t)), done: !!it.checked });</span>
+<span class="cstat-no" title="statement not covered" >    t.todoist.at ??= 0;</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  if (removed.length) {</span>
+<span class="cstat-no" title="statement not covered" >    snapshot('Todoist deletions');</span>
+<span class="cstat-no" title="statement not covered" >    const ok = removed.length &lt;= BULK_DELETE || await confirmDialog({</span>
+<span class="cstat-no" title="statement not covered" >      title: `Delete ${removed.length} tasks here too?`,</span>
+<span class="cstat-no" title="statement not covered" >      message: `${removed.length} tasks were deleted in Todoist. Cancel keeps them in Taskbook and stops syncing them.`,</span>
+<span class="cstat-no" title="statement not covered" >      confirmLabel: 'Delete here', danger: true,</span>
+<span class="cstat-no" title="statement not covered" >    });</span>
+<span class="cstat-no" title="statement not covered" >    if (ok) {</span>
+<span class="cstat-no" title="statement not covered" >      const m = readMeta();</span>
+<span class="cstat-no" title="statement not covered" >      removed.forEach((t) =&gt; { deleteTask(t.id); delete m.known?.[t.id]; });   // Todoist already dropped them; don't delete them again</span>
+<span class="cstat-no" title="statement not covered" >      writeMeta(m);</span>
+<span class="cstat-no" title="statement not covered" >      toastUndo(`${removed.length} task${removed.length &gt; 1 ? 's' : ''} deleted in Todoist`);</span>
+<span class="cstat-no" title="statement not covered" >    } else {</span>
+<span class="cstat-no" title="statement not covered" >      removed.forEach((t) =&gt; { delete t.todoist; });</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >    changed = true;</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >  if (changed) { writing = true; try { save(); } finally { writing = false; } emit(); }</span>
+<span class="cstat-no" title="statement not covered" >  if (created || updated) toast(`Todoist: ${[created &amp;&amp; `${created} new`, updated &amp;&amp; `${updated} updated`].filter(Boolean).join(', ')}`);</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+/* ---------------- scheduling ---------------- */
+let timer = null, busy = false, again = false, writing = false;
+&nbsp;
+function schedule(ms = DELAY) {
+  if (writing || !readMeta().token <span class="branch-0 cbranch-no" title="branch not covered" >|| !(state.settings.todoistProjects || []).length)</span> return;
+<span class="cstat-no" title="statement not covered" ><span class="branch-0 cbranch-no" title="branch not covered" >  clearTimeout(timer);</span></span>
+<span class="cstat-no" title="statement not covered" >  timer = setTimeout(flushTodoist, ms);</span>
+}
+&nbsp;
+export <span class="fstat-no" title="function not covered" >async function flushTodoist() {</span>
+<span class="cstat-no" title="statement not covered" >  clearTimeout(timer); timer = null;</span>
+<span class="cstat-no" title="statement not covered" >  const meta = readMeta();</span>
+<span class="cstat-no" title="statement not covered" >  if (!meta.token) return;</span>
+<span class="cstat-no" title="statement not covered" >  if (busy) { again = true; return; }</span>
+<span class="cstat-no" title="statement not covered" >  // Let the account copy arrive first, so links made on another device are known before anything is created.</span>
+<span class="cstat-no" title="statement not covered" >  if (!sync.ready || sync.status === 'syncing') { schedule(); return; }</span>
+<span class="cstat-no" title="statement not covered" >  busy = true; again = false;</span>
+<span class="cstat-no" title="statement not covered" >  setStatus('syncing');</span>
+<span class="cstat-no" title="statement not covered" >  try {</span>
+<span class="cstat-no" title="statement not covered" >    // Pull first: Todoist's changes land before ours go out, so a push never overwrites something unseen.</span>
+<span class="cstat-no" title="statement not covered" >    try { await pullChanges(meta); }</span>
+<span class="cstat-no" title="statement not covered" >    catch (e) { if (/token was rejected/.test(e.message)) throw e; console.warn('todoist pull failed', e); }</span>
+<span class="cstat-no" title="statement not covered" >    const rejected = await pushChanges(readMeta());</span>
+<span class="cstat-no" title="statement not covered" >    todoist.lastAt = Date.now();</span>
+<span class="cstat-no" title="statement not covered" >    if (rejected.length) toast(`Todoist rejected ${rejected.length} change${rejected.length &gt; 1 ? 's' : ''}: ${rejected[0]}`);</span>
+<span class="cstat-no" title="statement not covered" >    setStatus('idle', rejected.length ? `${rejected.length} change${rejected.length &gt; 1 ? 's' : ''} rejected: ${rejected[0]}` : null);</span>
+<span class="cstat-no" title="statement not covered" >  } catch (e) {</span>
+<span class="cstat-no" title="statement not covered" >    setStatus('error', e.message || String(e));</span>
+<span class="cstat-no" title="statement not covered" >  } finally {</span>
+<span class="cstat-no" title="statement not covered" >    busy = false;</span>
+<span class="cstat-no" title="statement not covered" >    if (again) schedule();</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+/* ---------------- public ---------------- */
+export <span class="fstat-no" title="function not covered" >async function connectTodoist(token) {</span>
+<span class="cstat-no" title="statement not covered" >  let res;</span>
+<span class="cstat-no" title="statement not covered" >  try {</span>
+<span class="cstat-no" title="statement not covered" >    res = await readResources(token, ['user']);</span>
+<span class="cstat-no" title="statement not covered" >    if (!res.user?.id) throw new Error('Todoist did not return an account for that token');</span>
+<span class="cstat-no" title="statement not covered" >  } catch (e) { count('conn_todoist_fail'); throw e; }</span>
+<span class="cstat-no" title="statement not covered" >  const user = res.user;</span>
+<span class="cstat-no" title="statement not covered" >  count('conn_todoist');</span>
+<span class="cstat-no" title="statement not covered" >  // Links from a different Todoist account point at tasks this one can't see.</span>
+<span class="cstat-no" title="statement not covered" >  if (state.settings.todoistUser &amp;&amp; state.settings.todoistUser !== user.id) {</span>
+<span class="cstat-no" title="statement not covered" >    for (const x of [...state.tasks, ...state.projects, ...state.sections]) delete x.todoist;</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" >  state.settings.todoistUser = user.id;</span>
+<span class="cstat-no" title="statement not covered" >  const profile = { id: user.id, name: user.full_name, email: user.email };</span>
+<span class="cstat-no" title="statement not covered" >  // since: the mirror's starting line — Todoist tasks older than this are left where they are</span>
+<span class="cstat-no" title="statement not covered" >  writeMeta({ token, user: profile, inboxId: user.inbox_project_id, known: {}, syncToken: res.sync_token, since: new Date().toISOString() });</span>
+<span class="cstat-no" title="statement not covered" >  todoist.user = profile;</span>
+<span class="cstat-no" title="statement not covered" >  setStatus('idle');</span>
+<span class="cstat-no" title="statement not covered" >  save();</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+export <span class="fstat-no" title="function not covered" >function disconnectTodoist() {</span>
+<span class="cstat-no" title="statement not covered" >  clearTimeout(timer); timer = null;</span>
+<span class="cstat-no" title="statement not covered" >  try { localStorage.removeItem(META); } catch { /* private mode */ }</span>
+<span class="cstat-no" title="statement not covered" >  todoist.user = null; todoist.lastAt = null;</span>
+<span class="cstat-no" title="statement not covered" >  setStatus('off');   // links on tasks stay, so reconnecting the same account carries on without duplicates</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+export <span class="fstat-no" title="function not covered" >function setTodoistProject(projectId, on) {</span>
+<span class="cstat-no" title="statement not covered" >  const cur = new Set(state.settings.todoistProjects || []);</span>
+<span class="cstat-no" title="statement not covered" >  if (on) cur.add(projectId); else cur.delete(projectId);</span>
+<span class="cstat-no" title="statement not covered" >  state.settings.todoistProjects = [...cur];</span>
+<span class="cstat-no" title="statement not covered" >  save();</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+export function startTodoist() {
+  onSave(() =&gt; schedule());
+  window.addEventListener('online', () =&gt; schedule(0));
+  // Check Todoist while the app is open and on returning to the tab; anything missed arrives on the next open.
+  const poll = <span class="fstat-no" title="function not covered" >() =&gt; { if (document.visibilityState === 'visible') schedule(0); };</span>
+  document.addEventListener('visibilitychange', poll);
+  setInterval(poll, 30000);
+  const meta = readMeta();
+  if (!meta.token) return;
+<span class="cstat-no" title="statement not covered" ><span class="branch-0 cbranch-no" title="branch not covered" >  todoist.user = meta.user;</span></span>
+<span class="cstat-no" title="statement not covered" >  todoist.status = 'idle';</span>
+<span class="cstat-no" title="statement not covered" >  schedule(3000);   // catch up on edits made while offline or closed</span>
+}
+&nbsp;</pre></td></tr></table></pre>
+
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
+                at 2026-12-06T22:41:13.449Z
+            </div>
+        <script src="../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../sorter.js"></script>
+        <script src="../block-navigation.js"></script>
+    </body>
+</html>
+    

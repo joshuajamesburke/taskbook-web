@@ -36,7 +36,7 @@ import { gmailConnected, connectGmail, onGmailChange } from '../gmail.js';
 import { todoist, connectTodoist, onTodoistChange } from '../todoist.js';
 import { voiceSupported, listen } from './voice.js';
 import { llmReady, askAssistant, applyActions, applyMemory, describe, turnText, planSchedule, applyPlan } from '../ai/engine.js';
-import { parseQuickAdd } from '../nlp.js';
+import { parseQuickAdd, onADay } from '../nlp.js';
 import { before } from './commands.js';
 
 const KEY = 'taskbook.onboard';
@@ -415,6 +415,7 @@ function byLine(run, why = null) {
   for (const line of run.dump.split('\n').map((x) => x.trim()).filter(Boolean)) {
     const q = parseQuickAdd(line);
     if (!q.content.trim()) continue;
+    q.due = onADay(q.due);
     actions.push({
       type: 'add', content: q.content, project: q._newProject || (q.projectId ? getProject(q.projectId)?.name : undefined),
       due: q.due?.date, time: q.due?.time, duration: q.duration || undefined, priority: q.priority, labels: q.labels, q,

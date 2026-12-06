@@ -64,12 +64,14 @@ export function compileFilter(query) {
   }
   function parseUnary() {
     if (eat('!')) { const inner = parseUnary(); return (t, ctx) => !inner(t, ctx); }
-    if (eat('(')) { const e = parseOr(); eat(')'); return e; }
+    if (eat('(')) { const e = parseOr(); if (!eat(')')) throw new Error('A “(” is never closed'); return e; }
     const a = eat('atom');
-    if (!a) { pos++; return () => true; }
+    // Skipping what doesn't parse used to leave a filter that matched every task, so "((((" listed everything
+    if (!a) throw new Error(peek() ? `Something is missing before “${peek().t}”` : 'The filter stops before it finishes');
     return atom(a.v);
   }
   const fn = toks.length ? parseOr() : () => true;
+  if (pos < toks.length) throw new Error(`“${toks[pos].v || toks[pos].t}” doesn’t belong there`);
   return (t, ctx = {}) => { try { return !!fn(t, ctx); } catch { return false; } };
 }
 
@@ -176,8 +178,10 @@ function findProj(name) {
 }
 
 /** Run a query against non-completed tasks (unless the query asks for completed). */
+/** The tasks a filter matches. A saved filter that no longer parses matches nothing rather than breaking the page. */
 export function runFilter(query) {
-  const fn = compileFilter(query);
+  let fn;
+  try { fn = compileFilter(query); } catch { return []; }
   const wantsDone = /\b(completed|done)\b/i.test(query || '');
   return state.tasks.filter((t) => (wantsDone || !t.completed) && fn(t));
 }

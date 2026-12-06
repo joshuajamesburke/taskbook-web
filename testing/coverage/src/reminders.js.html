@@ -1,0 +1,1015 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Code coverage report for src/reminders.js</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../prettify.css" />
+    <link rel="stylesheet" href="../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        <h1><a href="../index.html">All files</a> / <a href="index.html">src</a> reminders.js</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">63.87% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>198/310</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">59% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>59/100</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">57.14% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>20/35</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">63.87% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>198/310</span>
+            </div>
+        
+            
+        </div>
+        <p class="quiet">
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
+        </p>
+        <template id="filterTemplate">
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
+        </template>
+    </div>
+    <div class='status-line medium'></div>
+    <pre><table class="coverage">
+<tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
+<a name='L2'></a><a href='#L2'>2</a>
+<a name='L3'></a><a href='#L3'>3</a>
+<a name='L4'></a><a href='#L4'>4</a>
+<a name='L5'></a><a href='#L5'>5</a>
+<a name='L6'></a><a href='#L6'>6</a>
+<a name='L7'></a><a href='#L7'>7</a>
+<a name='L8'></a><a href='#L8'>8</a>
+<a name='L9'></a><a href='#L9'>9</a>
+<a name='L10'></a><a href='#L10'>10</a>
+<a name='L11'></a><a href='#L11'>11</a>
+<a name='L12'></a><a href='#L12'>12</a>
+<a name='L13'></a><a href='#L13'>13</a>
+<a name='L14'></a><a href='#L14'>14</a>
+<a name='L15'></a><a href='#L15'>15</a>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a>
+<a name='L24'></a><a href='#L24'>24</a>
+<a name='L25'></a><a href='#L25'>25</a>
+<a name='L26'></a><a href='#L26'>26</a>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a>
+<a name='L87'></a><a href='#L87'>87</a>
+<a name='L88'></a><a href='#L88'>88</a>
+<a name='L89'></a><a href='#L89'>89</a>
+<a name='L90'></a><a href='#L90'>90</a>
+<a name='L91'></a><a href='#L91'>91</a>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a>
+<a name='L112'></a><a href='#L112'>112</a>
+<a name='L113'></a><a href='#L113'>113</a>
+<a name='L114'></a><a href='#L114'>114</a>
+<a name='L115'></a><a href='#L115'>115</a>
+<a name='L116'></a><a href='#L116'>116</a>
+<a name='L117'></a><a href='#L117'>117</a>
+<a name='L118'></a><a href='#L118'>118</a>
+<a name='L119'></a><a href='#L119'>119</a>
+<a name='L120'></a><a href='#L120'>120</a>
+<a name='L121'></a><a href='#L121'>121</a>
+<a name='L122'></a><a href='#L122'>122</a>
+<a name='L123'></a><a href='#L123'>123</a>
+<a name='L124'></a><a href='#L124'>124</a>
+<a name='L125'></a><a href='#L125'>125</a>
+<a name='L126'></a><a href='#L126'>126</a>
+<a name='L127'></a><a href='#L127'>127</a>
+<a name='L128'></a><a href='#L128'>128</a>
+<a name='L129'></a><a href='#L129'>129</a>
+<a name='L130'></a><a href='#L130'>130</a>
+<a name='L131'></a><a href='#L131'>131</a>
+<a name='L132'></a><a href='#L132'>132</a>
+<a name='L133'></a><a href='#L133'>133</a>
+<a name='L134'></a><a href='#L134'>134</a>
+<a name='L135'></a><a href='#L135'>135</a>
+<a name='L136'></a><a href='#L136'>136</a>
+<a name='L137'></a><a href='#L137'>137</a>
+<a name='L138'></a><a href='#L138'>138</a>
+<a name='L139'></a><a href='#L139'>139</a>
+<a name='L140'></a><a href='#L140'>140</a>
+<a name='L141'></a><a href='#L141'>141</a>
+<a name='L142'></a><a href='#L142'>142</a>
+<a name='L143'></a><a href='#L143'>143</a>
+<a name='L144'></a><a href='#L144'>144</a>
+<a name='L145'></a><a href='#L145'>145</a>
+<a name='L146'></a><a href='#L146'>146</a>
+<a name='L147'></a><a href='#L147'>147</a>
+<a name='L148'></a><a href='#L148'>148</a>
+<a name='L149'></a><a href='#L149'>149</a>
+<a name='L150'></a><a href='#L150'>150</a>
+<a name='L151'></a><a href='#L151'>151</a>
+<a name='L152'></a><a href='#L152'>152</a>
+<a name='L153'></a><a href='#L153'>153</a>
+<a name='L154'></a><a href='#L154'>154</a>
+<a name='L155'></a><a href='#L155'>155</a>
+<a name='L156'></a><a href='#L156'>156</a>
+<a name='L157'></a><a href='#L157'>157</a>
+<a name='L158'></a><a href='#L158'>158</a>
+<a name='L159'></a><a href='#L159'>159</a>
+<a name='L160'></a><a href='#L160'>160</a>
+<a name='L161'></a><a href='#L161'>161</a>
+<a name='L162'></a><a href='#L162'>162</a>
+<a name='L163'></a><a href='#L163'>163</a>
+<a name='L164'></a><a href='#L164'>164</a>
+<a name='L165'></a><a href='#L165'>165</a>
+<a name='L166'></a><a href='#L166'>166</a>
+<a name='L167'></a><a href='#L167'>167</a>
+<a name='L168'></a><a href='#L168'>168</a>
+<a name='L169'></a><a href='#L169'>169</a>
+<a name='L170'></a><a href='#L170'>170</a>
+<a name='L171'></a><a href='#L171'>171</a>
+<a name='L172'></a><a href='#L172'>172</a>
+<a name='L173'></a><a href='#L173'>173</a>
+<a name='L174'></a><a href='#L174'>174</a>
+<a name='L175'></a><a href='#L175'>175</a>
+<a name='L176'></a><a href='#L176'>176</a>
+<a name='L177'></a><a href='#L177'>177</a>
+<a name='L178'></a><a href='#L178'>178</a>
+<a name='L179'></a><a href='#L179'>179</a>
+<a name='L180'></a><a href='#L180'>180</a>
+<a name='L181'></a><a href='#L181'>181</a>
+<a name='L182'></a><a href='#L182'>182</a>
+<a name='L183'></a><a href='#L183'>183</a>
+<a name='L184'></a><a href='#L184'>184</a>
+<a name='L185'></a><a href='#L185'>185</a>
+<a name='L186'></a><a href='#L186'>186</a>
+<a name='L187'></a><a href='#L187'>187</a>
+<a name='L188'></a><a href='#L188'>188</a>
+<a name='L189'></a><a href='#L189'>189</a>
+<a name='L190'></a><a href='#L190'>190</a>
+<a name='L191'></a><a href='#L191'>191</a>
+<a name='L192'></a><a href='#L192'>192</a>
+<a name='L193'></a><a href='#L193'>193</a>
+<a name='L194'></a><a href='#L194'>194</a>
+<a name='L195'></a><a href='#L195'>195</a>
+<a name='L196'></a><a href='#L196'>196</a>
+<a name='L197'></a><a href='#L197'>197</a>
+<a name='L198'></a><a href='#L198'>198</a>
+<a name='L199'></a><a href='#L199'>199</a>
+<a name='L200'></a><a href='#L200'>200</a>
+<a name='L201'></a><a href='#L201'>201</a>
+<a name='L202'></a><a href='#L202'>202</a>
+<a name='L203'></a><a href='#L203'>203</a>
+<a name='L204'></a><a href='#L204'>204</a>
+<a name='L205'></a><a href='#L205'>205</a>
+<a name='L206'></a><a href='#L206'>206</a>
+<a name='L207'></a><a href='#L207'>207</a>
+<a name='L208'></a><a href='#L208'>208</a>
+<a name='L209'></a><a href='#L209'>209</a>
+<a name='L210'></a><a href='#L210'>210</a>
+<a name='L211'></a><a href='#L211'>211</a>
+<a name='L212'></a><a href='#L212'>212</a>
+<a name='L213'></a><a href='#L213'>213</a>
+<a name='L214'></a><a href='#L214'>214</a>
+<a name='L215'></a><a href='#L215'>215</a>
+<a name='L216'></a><a href='#L216'>216</a>
+<a name='L217'></a><a href='#L217'>217</a>
+<a name='L218'></a><a href='#L218'>218</a>
+<a name='L219'></a><a href='#L219'>219</a>
+<a name='L220'></a><a href='#L220'>220</a>
+<a name='L221'></a><a href='#L221'>221</a>
+<a name='L222'></a><a href='#L222'>222</a>
+<a name='L223'></a><a href='#L223'>223</a>
+<a name='L224'></a><a href='#L224'>224</a>
+<a name='L225'></a><a href='#L225'>225</a>
+<a name='L226'></a><a href='#L226'>226</a>
+<a name='L227'></a><a href='#L227'>227</a>
+<a name='L228'></a><a href='#L228'>228</a>
+<a name='L229'></a><a href='#L229'>229</a>
+<a name='L230'></a><a href='#L230'>230</a>
+<a name='L231'></a><a href='#L231'>231</a>
+<a name='L232'></a><a href='#L232'>232</a>
+<a name='L233'></a><a href='#L233'>233</a>
+<a name='L234'></a><a href='#L234'>234</a>
+<a name='L235'></a><a href='#L235'>235</a>
+<a name='L236'></a><a href='#L236'>236</a>
+<a name='L237'></a><a href='#L237'>237</a>
+<a name='L238'></a><a href='#L238'>238</a>
+<a name='L239'></a><a href='#L239'>239</a>
+<a name='L240'></a><a href='#L240'>240</a>
+<a name='L241'></a><a href='#L241'>241</a>
+<a name='L242'></a><a href='#L242'>242</a>
+<a name='L243'></a><a href='#L243'>243</a>
+<a name='L244'></a><a href='#L244'>244</a>
+<a name='L245'></a><a href='#L245'>245</a>
+<a name='L246'></a><a href='#L246'>246</a>
+<a name='L247'></a><a href='#L247'>247</a>
+<a name='L248'></a><a href='#L248'>248</a>
+<a name='L249'></a><a href='#L249'>249</a>
+<a name='L250'></a><a href='#L250'>250</a>
+<a name='L251'></a><a href='#L251'>251</a>
+<a name='L252'></a><a href='#L252'>252</a>
+<a name='L253'></a><a href='#L253'>253</a>
+<a name='L254'></a><a href='#L254'>254</a>
+<a name='L255'></a><a href='#L255'>255</a>
+<a name='L256'></a><a href='#L256'>256</a>
+<a name='L257'></a><a href='#L257'>257</a>
+<a name='L258'></a><a href='#L258'>258</a>
+<a name='L259'></a><a href='#L259'>259</a>
+<a name='L260'></a><a href='#L260'>260</a>
+<a name='L261'></a><a href='#L261'>261</a>
+<a name='L262'></a><a href='#L262'>262</a>
+<a name='L263'></a><a href='#L263'>263</a>
+<a name='L264'></a><a href='#L264'>264</a>
+<a name='L265'></a><a href='#L265'>265</a>
+<a name='L266'></a><a href='#L266'>266</a>
+<a name='L267'></a><a href='#L267'>267</a>
+<a name='L268'></a><a href='#L268'>268</a>
+<a name='L269'></a><a href='#L269'>269</a>
+<a name='L270'></a><a href='#L270'>270</a>
+<a name='L271'></a><a href='#L271'>271</a>
+<a name='L272'></a><a href='#L272'>272</a>
+<a name='L273'></a><a href='#L273'>273</a>
+<a name='L274'></a><a href='#L274'>274</a>
+<a name='L275'></a><a href='#L275'>275</a>
+<a name='L276'></a><a href='#L276'>276</a>
+<a name='L277'></a><a href='#L277'>277</a>
+<a name='L278'></a><a href='#L278'>278</a>
+<a name='L279'></a><a href='#L279'>279</a>
+<a name='L280'></a><a href='#L280'>280</a>
+<a name='L281'></a><a href='#L281'>281</a>
+<a name='L282'></a><a href='#L282'>282</a>
+<a name='L283'></a><a href='#L283'>283</a>
+<a name='L284'></a><a href='#L284'>284</a>
+<a name='L285'></a><a href='#L285'>285</a>
+<a name='L286'></a><a href='#L286'>286</a>
+<a name='L287'></a><a href='#L287'>287</a>
+<a name='L288'></a><a href='#L288'>288</a>
+<a name='L289'></a><a href='#L289'>289</a>
+<a name='L290'></a><a href='#L290'>290</a>
+<a name='L291'></a><a href='#L291'>291</a>
+<a name='L292'></a><a href='#L292'>292</a>
+<a name='L293'></a><a href='#L293'>293</a>
+<a name='L294'></a><a href='#L294'>294</a>
+<a name='L295'></a><a href='#L295'>295</a>
+<a name='L296'></a><a href='#L296'>296</a>
+<a name='L297'></a><a href='#L297'>297</a>
+<a name='L298'></a><a href='#L298'>298</a>
+<a name='L299'></a><a href='#L299'>299</a>
+<a name='L300'></a><a href='#L300'>300</a>
+<a name='L301'></a><a href='#L301'>301</a>
+<a name='L302'></a><a href='#L302'>302</a>
+<a name='L303'></a><a href='#L303'>303</a>
+<a name='L304'></a><a href='#L304'>304</a>
+<a name='L305'></a><a href='#L305'>305</a>
+<a name='L306'></a><a href='#L306'>306</a>
+<a name='L307'></a><a href='#L307'>307</a>
+<a name='L308'></a><a href='#L308'>308</a>
+<a name='L309'></a><a href='#L309'>309</a>
+<a name='L310'></a><a href='#L310'>310</a>
+<a name='L311'></a><a href='#L311'>311</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">24x</span>
+<span class="cline-any cline-yes">24x</span>
+<span class="cline-any cline-yes">24x</span>
+<span class="cline-any cline-yes">24x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">24x</span>
+<span class="cline-any cline-yes">24x</span>
+<span class="cline-any cline-yes">24x</span>
+<span class="cline-any cline-yes">24x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">15x</span>
+<span class="cline-any cline-yes">15x</span>
+<span class="cline-any cline-yes">15x</span>
+<span class="cline-any cline-yes">15x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">15x</span>
+<span class="cline-any cline-yes">15x</span>
+<span class="cline-any cline-yes">15x</span>
+<span class="cline-any cline-yes">14x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">15x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">/* ---------------------------------------------------------------
+   reminders.js — the app speaking up: a notification before a timed
+   task or a time block starts, and a short summary each morning.
+&nbsp;
+   There is no stored list of reminders. They are worked out from the
+   tasks every time (`upcoming`), the way the calendar and Todoist
+   mirrors diff rather than hook mutations, so anything that moves a
+   task moves its reminder with no call from here.
+&nbsp;
+   Two ways one gets shown:
+   - While Taskbook is open in any tab, a timer here fires it.
+   - With Taskbook closed, the Worker sends it as a push (sw.js shows
+     it). For that the next week's reminders are uploaded whenever
+     they change, from any signed-in device, since the laptop is where
+     the plan is made and the phone is what buzzes. A deployment
+     without the push secrets answers 501 and only the first way runs.
+&nbsp;
+   Both use the reminder's key as the notification tag, so the same
+   one arriving twice replaces itself instead of stacking. Permission,
+   this device's off switch and what has already fired are per device,
+   in localStorage; the settings (how long before, the morning time)
+   are in state and sync. This file also owns the service worker and
+   the install prompt, which reminders on a phone depend on.
+   --------------------------------------------------------------- */
+import { count } from './metrics.js';
+import { today, addDays, fmtTime } from './util.js';
+import { state, getTask, onSave, emit } from './store.js';
+import { sync, onSyncChange, supabaseToken } from './sync.js';
+import { toast } from './ui/shell.js';
+&nbsp;
+const KEY = 'taskbook.remind';   // {off, asked, fired: {key: at}, endpoint}
+const read = () =&gt; { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } <span class="branch-0 cbranch-no" title="branch not covered" >catch { return {}; } </span>};
+const write = (m) =&gt; { try { localStorage.setItem(KEY, JSON.stringify(m)); } <span class="branch-0 cbranch-no" title="branch not covered" >catch { /* private mode */ } </span>};
+&nbsp;
+const GRACE = 3 * 60e3;          // opened a moment late, a reminder still shows; later than this it would only confuse
+const HORIZON_DAYS = 7;          // how far ahead the Worker is told about
+const MAX_SENT = 100;
+&nbsp;
+export const OFFSETS = [0, 5, 10, 15, 30, 60, 120, 1440];
+export const offsetLabel = <span class="fstat-no" title="function not covered" >(m) =&gt; (m === 0 ? 'When it starts' : m &lt; 60 ? `${m} minutes before` : m === 60 ? '1 hour before' : m &lt; 1440 ? `${m / 60} hours before` : '1 day before');</span>
+const inWords = (m) =&gt; (m === 0 <span class="branch-0 cbranch-no" title="branch not covered" >? 'now' </span>: m &lt; 60 ? `in ${m} minutes` <span class="branch-0 cbranch-no" title="branch not covered" >: m === 60 ? 'in 1 hour' : m &lt; 1440 ? `in ${m / 60} hours` : 'tomorrow')</span>;
+&nbsp;
+/** Minutes before the start this task reminds at, or null for no reminder. Its own choice beats the default. */
+export function offsetFor(t) {
+  if (t.remind === false) <span class="branch-0 cbranch-no" title="branch not covered" >return null;</span>
+  if (Number.isFinite(t.remind)) <span class="branch-0 cbranch-no" title="branch not covered" >return t.remind;</span>
+  return Number.isFinite(state.settings.remindBefore) ? state.settings.remindBefore <span class="branch-0 cbranch-no" title="branch not covered" >: null;</span>
+}
+export const hasTime = <span class="fstat-no" title="function not covered" >(t) =&gt; !!(t.due?.date &amp;&amp; t.due.time) || !!(t.timeBlock || []).length;</span>
+&nbsp;
+/* ---------------- what is coming ---------------- */
+const stamp = (iso) =&gt; new Date(iso).getTime();   // 'YYYY-MM-DDTHH:MM' with no zone is local time, which is what a due time means
+&nbsp;
+/** Every reminder falling between `from` and `days` later, soonest first: {key, at, title, body, task}. */
+export function upcoming(from = Date.now(), days = HORIZON_DAYS) {
+  const to = from + days * 864e5, out = [], s = state.settings;
+  const add = (r) =&gt; { if (r.at &gt;= from &amp;&amp; r.at &lt;= to) out.push(r); };
+&nbsp;
+  for (const t of state.tasks) {
+    if (t.completed) <span class="branch-0 cbranch-no" title="branch not covered" >continue;</span>
+    const mins = offsetFor(t);
+    if (mins == null) <span class="branch-0 cbranch-no" title="branch not covered" >continue;</span>
+    const title = String(t.content <span class="branch-0 cbranch-no" title="branch not covered" >|| 'Untitled task')</span>.slice(0, 110);
+    const dueAt = t.due?.date &amp;&amp; t.due.time <span class="branch-0 cbranch-no" title="branch not covered" >? `${t.due.date}T${t.due.time.slice(0, 5)}` </span>: null;
+    if (dueAt) <span class="branch-0 cbranch-no" title="branch not covered" >{</span>
+<span class="cstat-no" title="statement not covered" >      add({ key: `${t.id}@${dueAt}-${mins}`, at: stamp(dueAt) - mins * 60e3, title, task: t.id,</span>
+<span class="cstat-no" title="statement not covered" >        body: mins ? `At ${fmtTime(t.due.time)}, ${inWords(mins)}` : `Now, ${fmtTime(t.due.time)}` });</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+    if (s.remindBlocks === false) <span class="branch-0 cbranch-no" title="branch not covered" >continue;</span>
+    for (const b of t.timeBlock <span class="branch-0 cbranch-no" title="branch not covered" >|| [])</span> {
+      const start = String(b.start <span class="branch-0 cbranch-no" title="branch not covered" >|| '')</span>.slice(0, 16);
+      if (!start || start === dueAt) <span class="branch-0 cbranch-no" title="branch not covered" >continue; </span>      // the due time already speaks for this moment
+      add({ key: `${t.id}@${start}-${mins}`, at: stamp(start) - mins * 60e3, title, task: t.id,
+        body: `Time block ${fmtTime(start.slice(11))} to ${fmtTime(String(b.end <span class="branch-0 cbranch-no" title="branch not covered" >|| '')</span>.slice(11, 16))}, ${inWords(mins)}` });
+    }
+  }
+&nbsp;
+  // The morning summary. Written now for each of the coming days, as it will read on that day; any edit rewrites it.
+  if (/^\d\d:\d\d$/.test(s.remindDaily <span class="branch-0 cbranch-no" title="branch not covered" >|| '')</span>) {
+    const now = today(), open = state.tasks.filter((t) =&gt; !t.completed);
+    for (let i = 0; i &lt; days + 1; i++) {
+      const day = addDays(now, i);
+      const due = open.filter((t) =&gt; t.due?.date === day || (t.timeBlock <span class="branch-0 cbranch-no" title="branch not covered" >|| [])</span>.some((b) =&gt; String(b.start).slice(0, 10) === day));
+      const late = i === 0 ? open.filter((t) =&gt; t.due?.date &amp;&amp; t.due.date &lt; day).length : 0;   // tomorrow's overdue isn't knowable today
+      if (!due.length &amp;&amp; !late) continue;                                                      // an empty day gets no buzz
+      const first = [...due].sort((a, b) =&gt; (a.due?.time || '99').localeCompare(b.due?.time || '99') || (a.priority <span class="branch-0 cbranch-no" title="branch not covered" >|| 4)</span> - (b.priority <span class="branch-0 cbranch-no" title="branch not covered" >|| 4)</span>);
+      const names = first.slice(0, 3).map((t) =&gt; String(t.content).slice(0, 40) + (t.due?.date === day &amp;&amp; t.due.time <span class="branch-0 cbranch-no" title="branch not covered" >? ` at ${fmtTime(t.due.time)}` </span>: ''));
+      const plural = (n, w) =&gt; `${n} ${w}${n === 1 ? '' : 's'}`;
+      add({ key: `day@${day}`, at: stamp(`${day}T${s.remindDaily}`), task: null,
+        title: [due.length ? `${plural(due.length, 'task')} today` <span class="branch-0 cbranch-no" title="branch not covered" >: '',</span> late <span class="branch-0 cbranch-no" title="branch not covered" >? `${late} overdue` </span>: ''].filter(Boolean).join(', '),
+        body: names.join(' · ') + (due.length &gt; 3 <span class="branch-0 cbranch-no" title="branch not covered" >? ` and ${due.length - 3} more` </span>: '') <span class="branch-0 cbranch-no" title="branch not covered" >|| 'Open Taskbook to sort them out.' </span>});
+    }
+  }
+  return out.sort((a, b) =&gt; a.at - b.at);
+}
+&nbsp;
+/* ---------------- this device ---------------- */
+const listeners = new Set();
+export const onRemindChange = (fn) =&gt; { listeners.add(fn); return () =&gt; listeners.delete(fn); };
+const changed = () =&gt; listeners.forEach((f) =&gt; f());
+&nbsp;
+export const remind = {
+  supported: 'Notification' in window,
+  push: null,          // null: not asked yet · true: the Worker sends them when Taskbook is closed · false: only while it is open
+  installable: false,  // the browser has offered an install prompt
+  // An iPhone only allows notifications from a web app on the Home Screen, so the tab has to say that instead of offering a switch.
+  ios: /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' &amp;&amp; navigator.maxTouchPoints &gt; 1),
+  get installed() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; },
+  get permission() { return this.supported ? Notification.permission <span class="branch-0 cbranch-no" title="branch not covered" >: 'unsupported';</span> },
+  get on() { return this.permission === 'granted' <span class="branch-0 cbranch-no" title="branch not covered" >&amp;&amp; !read().off;</span> },
+};
+&nbsp;
+const swReady = () =&gt; (navigator.serviceWorker ? navigator.serviceWorker.ready <span class="branch-0 cbranch-no" title="branch not covered" >: Promise.reject(new Error('no service worker')))</span>;
+&nbsp;
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function openTask(id) {</span></span>
+<span class="cstat-no" title="statement not covered" >  if (id &amp;&amp; getTask(id)) import('./ui/detail.js').then((m) =&gt; m.openDetail(id));</span>
+<span class="cstat-no" title="statement not covered" >  else { state.ui.view = { type: 'today' }; emit(); }</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >async function notify(r) {</span></span>
+<span class="cstat-no" title="statement not covered" >  const opts = { body: r.body, tag: r.key, icon: '/logo/icon-192.png', data: { task: r.task } };</span>
+<span class="cstat-no" title="statement not covered" >  try { (await swReady()).showNotification(r.title, opts); return; } catch { /* no worker here: the page's own notification */ }</span>
+<span class="cstat-no" title="statement not covered" >  try {</span>
+<span class="cstat-no" title="statement not covered" >    const n = new Notification(r.title, opts);</span>
+<span class="cstat-no" title="statement not covered" >    n.onclick = () =&gt; { window.focus(); openTask(r.task); n.close(); };</span>
+<span class="cstat-no" title="statement not covered" >  } catch { /* Android only allows the service worker's kind */ }</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function show(r) {</span></span>
+<span class="cstat-no" title="statement not covered" >  count('remind_fired');</span>
+<span class="cstat-no" title="statement not covered" >  const looking = document.visibilityState === 'visible' &amp;&amp; document.hasFocus();</span>
+<span class="cstat-no" title="statement not covered" >  // Someone looking at Taskbook gets it where they are looking. With push on, the push is about to show the same one.</span>
+<span class="cstat-no" title="statement not covered" >  if (looking &amp;&amp; !read().endpoint) {</span>
+<span class="cstat-no" title="statement not covered" >    toast(`${r.title}: ${r.body.charAt(0).toLowerCase()}${r.body.slice(1)}`, { actionLabel: 'Open', action: () =&gt; openTask(r.task), ms: 12000 });</span>
+<span class="cstat-no" title="statement not covered" >  } else if (!looking) notify(r);</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+let settled = false;
+function check() {
+  // sync.ready can arrive without a change event, so the first tick that sees it sets push up
+  if (!settled &amp;&amp; sync.user <span class="branch-0 cbranch-no" title="branch not covered" >&amp;&amp; sync.ready)</span> <span class="branch-0 cbranch-no" title="branch not covered" >{ settled = true; subscribe(); queueUpload(); }</span>
+  if (!remind.on) return;
+<span class="branch-0 cbranch-no" title="branch not covered" >  const now = Date.now(), m = read(), fired = m.fired || {};</span>
+  let dirty = false;
+  for (const r of upcoming(now - GRACE, 1)) <span class="branch-0 cbranch-no" title="branch not covered" >{</span>
+<span class="cstat-no" title="statement not covered" >    if (r.at &gt; now || fired[r.key]) continue;</span>
+<span class="cstat-no" title="statement not covered" >    fired[r.key] = now; dirty = true;</span>
+<span class="cstat-no" title="statement not covered" >    show(r);</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" >  for (const k of Object.keys(fired)) if (now - fired[k] &gt; 2 * 864e5) { delete fired[k]; dirty = true; }</span>
+  if (dirty) write({ ...read(), fired });   // across tabs, the first to notice claims it
+}
+&nbsp;
+/* ---------------- push: reminders with Taskbook closed ---------------- */
+const b64ToBytes = <span class="fstat-no" title="function not covered" >(s) =&gt; Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) =&gt; c.charCodeAt(0));</span>
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >async function api(path, body) {</span></span>
+<span class="cstat-no" title="statement not covered" >  const t = await supabaseToken();</span>
+<span class="cstat-no" title="statement not covered" >  if (!t) return null;</span>
+<span class="cstat-no" title="statement not covered" >  const res = await fetch(path, { method: 'POST', headers: { authorization: `Bearer ${t}`, 'content-type': 'application/json' }, body: JSON.stringify(body || {}) });</span>
+<span class="cstat-no" title="statement not covered" >  return res.ok ? res.json().catch(() =&gt; ({})) : null;</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+let vapidKey = null;
+/** Does this deployment send pushes at all? Anything but a key (a 501, the local server's 404) means no. */
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >async function findPush() {</span></span>
+<span class="cstat-no" title="statement not covered" >  if (remind.push !== null) return remind.push;</span>
+<span class="cstat-no" title="statement not covered" >  try {</span>
+<span class="cstat-no" title="statement not covered" >    const res = await fetch('/api/push/key');</span>
+<span class="cstat-no" title="statement not covered" >    const d = res.ok ? await res.json() : null;</span>
+<span class="cstat-no" title="statement not covered" >    vapidKey = d?.key || null;</span>
+<span class="cstat-no" title="statement not covered" >  } catch { vapidKey = null; }</span>
+<span class="cstat-no" title="statement not covered" >  remind.push = !!vapidKey;</span>
+<span class="cstat-no" title="statement not covered" >  changed();</span>
+<span class="cstat-no" title="statement not covered" >  return remind.push;</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+/** Give the Worker somewhere to send to. Safe to call again: an existing subscription is reused. */
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >async function subscribe() {</span></span>
+<span class="cstat-no" title="statement not covered" >  if (!remind.on || !sync.user || !('PushManager' in window) || !(await findPush())) return;</span>
+<span class="cstat-no" title="statement not covered" >  try {</span>
+<span class="cstat-no" title="statement not covered" >    const reg = await swReady();</span>
+<span class="cstat-no" title="statement not covered" >    const sub = await reg.pushManager.getSubscription()</span>
+<span class="cstat-no" title="statement not covered" >      || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(vapidKey) });</span>
+<span class="cstat-no" title="statement not covered" >    const j = sub.toJSON();</span>
+<span class="cstat-no" title="statement not covered" >    if (read().endpoint === j.endpoint &amp;&amp; read().user === sync.user.id) return;</span>
+<span class="cstat-no" title="statement not covered" >    if (await api('/api/push/subscribe', { endpoint: j.endpoint, p256dh: j.keys?.p256dh, auth: j.keys?.auth })) {</span>
+<span class="cstat-no" title="statement not covered" >      write({ ...read(), endpoint: j.endpoint, user: sync.user.id });</span>
+<span class="cstat-no" title="statement not covered" >      pausedUntil = 0; lastSent = null;</span>
+<span class="cstat-no" title="statement not covered" >      queueUpload();</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
+<span class="cstat-no" title="statement not covered" >  } catch (e) { console.warn('push subscription failed', e); }</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >async function unsubscribe() {</span></span>
+<span class="cstat-no" title="statement not covered" >  try {</span>
+<span class="cstat-no" title="statement not covered" >    const sub = await (await swReady()).pushManager.getSubscription();</span>
+<span class="cstat-no" title="statement not covered" >    if (!sub) return;</span>
+<span class="cstat-no" title="statement not covered" >    await api('/api/push/unsubscribe', { endpoint: sub.endpoint });   // signed out already? The dead endpoint is dropped on the next send</span>
+<span class="cstat-no" title="statement not covered" >    await sub.unsubscribe();</span>
+<span class="cstat-no" title="statement not covered" >  } catch { /* nothing to undo */ }</span>
+<span class="cstat-no" title="statement not covered" >  const m = read(); delete m.endpoint; delete m.user; write(m);</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+/* The week ahead, sent whenever it changes. Any signed-in device sends it, whether or not it shows notifications
+   itself; an account with no subscribed device is told so and stops asking for half an hour. */
+let uploadTimer = null, lastSent = null, pausedUntil = 0;
+function queueUpload() {
+  clearTimeout(uploadTimer);
+  uploadTimer = setTimeout(upload, 4000);
+}
+async function upload() {
+  if (!sync.user || !sync.ready <span class="branch-0 cbranch-no" title="branch not covered" >|| !navigator.onLine <span class="branch-0 cbranch-no" title="branch not covered" ></span>|| Date.now() &lt; pausedUntil)</span> return;
+<span class="cstat-no" title="statement not covered" ><span class="branch-0 cbranch-no" title="branch not covered" >  if (!(await findPush())) return;</span></span>
+<span class="cstat-no" title="statement not covered" >  const now = Date.now();</span>
+<span class="cstat-no" title="statement not covered" >  const items = upcoming(now, HORIZON_DAYS).filter((r) =&gt; r.at &gt; now).slice(0, MAX_SENT)</span>
+<span class="cstat-no" title="statement not covered" >    .map((r) =&gt; ({ at: r.at, tag: r.key, title: r.title, body: r.body, task: r.task }));</span>
+<span class="cstat-no" title="statement not covered" >  const sig = JSON.stringify(items);</span>
+<span class="cstat-no" title="statement not covered" >  if (sig === lastSent) return;</span>
+<span class="cstat-no" title="statement not covered" >  const res = await api('/api/push/schedule', { items }).catch(() =&gt; null);</span>
+<span class="cstat-no" title="statement not covered" >  if (!res) return;</span>
+<span class="cstat-no" title="statement not covered" >  lastSent = sig;</span>
+<span class="cstat-no" title="statement not covered" >  if (res.subs === 0) { pausedUntil = now + 30 * 60e3; lastSent = null; }</span>
+}
+&nbsp;
+/* ---------------- switching it on and off ---------------- */
+/** Ask the browser (this must come from a click), then set up whatever this deployment can do. */
+export <span class="fstat-no" title="function not covered" >async function enableReminders() {</span>
+<span class="cstat-no" title="statement not covered" >  if (!remind.supported) return false;</span>
+<span class="cstat-no" title="statement not covered" >  let p = Notification.permission;</span>
+<span class="cstat-no" title="statement not covered" >  if (p === 'default') { try { p = await Notification.requestPermission(); } catch { p = 'denied'; } }</span>
+<span class="cstat-no" title="statement not covered" >  if (p !== 'granted') { changed(); return false; }</span>
+<span class="cstat-no" title="statement not covered" >  const m = read(); delete m.off; write({ ...m, asked: true });</span>
+<span class="cstat-no" title="statement not covered" >  count('remind_on');</span>
+<span class="cstat-no" title="statement not covered" >  await subscribe();</span>
+<span class="cstat-no" title="statement not covered" >  changed(); emit();</span>
+<span class="cstat-no" title="statement not covered" >  check();</span>
+<span class="cstat-no" title="statement not covered" >  return true;</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+export <span class="fstat-no" title="function not covered" >async function disableReminders() {</span>
+<span class="cstat-no" title="statement not covered" >  write({ ...read(), off: true });</span>
+<span class="cstat-no" title="statement not covered" >  await unsubscribe();</span>
+<span class="cstat-no" title="statement not covered" >  changed(); emit();</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+/** A reminder right now, through the same path a real one takes, so the user sees what they will get and where. */
+export <span class="fstat-no" title="function not covered" >async function testReminder() {</span>
+<span class="cstat-no" title="statement not covered" >  const r = { key: 'test', title: 'This is a Taskbook reminder', body: 'It will look like this before a timed task starts.', task: null };</span>
+<span class="cstat-no" title="statement not covered" >  if (remind.push &amp;&amp; read().endpoint &amp;&amp; await api('/api/push/test')) return 'push';</span>
+<span class="cstat-no" title="statement not covered" >  await notify(r);</span>
+<span class="cstat-no" title="statement not covered" >  return 'local';</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+/* ---------------- install ---------------- */
+let installEvent = null;
+export <span class="fstat-no" title="function not covered" >async function install() {</span>
+<span class="cstat-no" title="statement not covered" >  if (!installEvent) return false;</span>
+<span class="cstat-no" title="statement not covered" >  installEvent.prompt();</span>
+<span class="cstat-no" title="statement not covered" >  const { outcome } = await installEvent.userChoice.catch(() =&gt; ({ outcome: 'dismissed' }));</span>
+<span class="cstat-no" title="statement not covered" >  installEvent = null; remind.installable = false; changed();</span>
+<span class="cstat-no" title="statement not covered" >  return outcome === 'accepted';</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+/** The one unprompted mention, the first time there is something a reminder would be for. */
+function maybeOffer() {
+  if (!remind.supported || remind.permission !== 'default' || read().asked) return;
+  if (document.body.classList.contains('onboarding') || document.body.classList.contains('gated')) return;
+  if (!upcoming(Date.now(), HORIZON_DAYS).some((r) =&gt; r.task)) return;
+  write({ ...read(), asked: true });
+  toast('Get a notification before a timed task starts?', { actionLabel: 'Turn on', action: <span class="fstat-no" title="function not covered" >() =&gt; enableReminders(),</span> ms: 14000 });
+}
+&nbsp;
+export function startReminders() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch((e) =&gt; console.warn('service worker unavailable', e));
+    // What this page loaded, so the first visit is enough to open offline next time.
+    const warm = () =&gt; swReady().then((reg) =&gt; reg.active?.postMessage({
+      type: 'warm', urls: [location.pathname, ...performance.getEntriesByType('resource').map((r) =&gt; r.name)],
+    })).catch(() =&gt; {});
+    setTimeout(warm, 5000);
+    navigator.serviceWorker.addEventListener('message', (e) =&gt; {
+<span class="cstat-no" title="statement not covered" >      if (e.data?.type !== 'remind-open') return;</span>
+<span class="cstat-no" title="statement not covered" >      count('remind_click');</span>
+<span class="cstat-no" title="statement not covered" >      openTask(e.data.task);</span>
+    });
+  }
+  // A notification clicked with Taskbook closed opens it on /app?task=…
+  const asked = new URLSearchParams(location.search).get('task');
+  if (asked) <span class="branch-0 cbranch-no" title="branch not covered" >{</span>
+<span class="cstat-no" title="statement not covered" >    history.replaceState(null, '', location.pathname + location.hash);</span>
+<span class="cstat-no" title="statement not covered" >    count('remind_click');</span>
+<span class="cstat-no" title="statement not covered" >    setTimeout(() =&gt; openTask(asked), 300);</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+&nbsp;
+  window.addEventListener('beforeinstallprompt', (e) =&gt; { e.preventDefault(); installEvent = e; remind.installable = true; changed(); });
+  window.addEventListener('appinstalled', () =&gt; { installEvent = null; remind.installable = false; count('install'); changed(); });
+&nbsp;
+  setInterval(check, 20000);
+  document.addEventListener('visibilitychange', () =&gt; { if (document.visibilityState === 'visible') check(); });
+  check();
+&nbsp;
+  onSave(() =&gt; { queueUpload(); setTimeout(maybeOffer, 1500); });
+  let wasUser = sync.user<span class="branch-0 cbranch-no" title="branch not covered" >?.id </span>|| null;
+  onSyncChange(() =&gt; {
+    const id = sync.user?.id <span class="branch-0 cbranch-no" title="branch not covered" >|| null;</span>
+    if (wasUser &amp;&amp; !id) <span class="branch-0 cbranch-no" title="branch not covered" >unsubscribe(); </span>         // signed out: this device must stop getting that account's reminders
+    wasUser = id;
+    if (id &amp;&amp; sync.ready) <span class="branch-0 cbranch-no" title="branch not covered" >{ settled = true; subscribe(); queueUpload(); }</span>
+  });
+  setTimeout(maybeOffer, 8000);
+}
+&nbsp;</pre></td></tr></table></pre>
+
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
+                at 2026-12-06T22:41:13.449Z
+            </div>
+        <script src="../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../sorter.js"></script>
+        <script src="../block-navigation.js"></script>
+    </body>
+</html>
+    
