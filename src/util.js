@@ -61,6 +61,13 @@ export function fmtDate(s, { withYear = 'auto', weekday = true } = {}) {
   const yr = withYear === true || (withYear === 'auto' && d.getFullYear() !== new Date().getFullYear());
   return `${MON[d.getMonth()]} ${d.getDate()}${yr ? ' ' + d.getFullYear() : ''}`;
 }
+// How near a date is, as a colour (tokens.css --date-*), the way Todoist colours its dates: red once it has passed,
+// green today, orange tomorrow, purple for the days fmtDate names by weekday, and no colour further out.
+export function dateTone(s) {
+  if (!s) return null;
+  const diff = dayDiff(s, today());
+  return diff < 0 ? 'overdue' : diff === 0 ? 'today' : diff === 1 ? 'tomorrow' : diff < 7 ? 'week' : null;
+}
 export function fmtTime(hhmm) {
   if (!hhmm) return '';
   let [h, m] = hhmm.split(':').map(Number);

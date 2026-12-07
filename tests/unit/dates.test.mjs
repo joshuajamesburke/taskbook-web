@@ -3,7 +3,7 @@
 import '../setup.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addDays, dayDiff, startOfWeek, fmtDur, fmtDate, fmtTime, hhmmToMin, minToHhmm, today } from '../../src/util.js';
+import { addDays, dayDiff, startOfWeek, fmtDur, fmtDate, fmtTime, hhmmToMin, minToHhmm, today, dateTone } from '../../src/util.js';
 
 test('today is the pinned Thursday', () => assert.equal(today(), '2026-11-12'));
 
@@ -32,6 +32,13 @@ test('durations read the way people say them', () => {
 test('dates read relative to today within a week', () => {
   assert.deepEqual([fmtDate('2026-11-12'), fmtDate('2026-11-13'), fmtDate('2026-11-11'), fmtDate('2026-11-16'), fmtDate('2026-11-30')],
     ['Today', 'Tomorrow', 'Yesterday', 'Monday', 'Nov 30']);
+});
+
+test('a date is coloured by how near it is, and purple exactly where it is named by its weekday', () => {
+  const days = ['2026-11-11', '2026-11-12', '2026-11-13', '2026-11-14', '2026-11-18', '2026-11-19', '2027-01-04'];
+  assert.deepEqual(days.map(dateTone), ['overdue', 'today', 'tomorrow', 'week', 'week', null, null]);
+  for (const d of days.slice(3)) assert.equal(dateTone(d) === 'week', /day$/.test(fmtDate(d)), d);
+  assert.equal(dateTone(null), null);
 });
 
 test('times on a 12-hour clock, and minutes back and forth', () => {

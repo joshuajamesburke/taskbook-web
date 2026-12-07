@@ -8,7 +8,7 @@
    the plan review) is rebuilt live and never stored in the thread.
    --------------------------------------------------------------- */
 import { count, counting } from '../metrics.js';
-import { el, icon, clear, fmtDate, fmtDur, fmtTime, relTime, today, sortBy, sum, uid } from '../util.js';
+import { el, icon, clear, fmtDate, fmtDur, fmtTime, relTime, today, sortBy, sum, uid, dateTone } from '../util.js';
 import {
   state, getTask, getProject, updateTask, deleteTask, toggleTask, snapshot, save, emit,
   activeThread, newThread, addMessage, deleteThread, addNote, removeNote,
@@ -932,7 +932,7 @@ function taskLine(t) {
     el('span', { class: 'dot lead-dot', style: { background: `var(--p${t.priority})` } }),
     el('div', { class: 'pb' }, el('div', { class: 'pt' }, t.content),
       el('div', { class: 'pm' },
-        t.due?.date ? el('span', { class: t.due.date < today() ? 'critical' : '' }, fmtDate(t.due.date)) : null,
+        t.due?.date ? el('span', { 'data-tone': dateTone(t.due.date) }, fmtDate(t.due.date)) : null,
         t.duration ? el('span', {}, fmtDur(t.duration)) : null,
         el('span', {}, getProject(t.projectId)?.name || ''))));
 }

@@ -5,7 +5,7 @@
    comes back, and both can be undone from the toast. Skipped items
    stay listed under Skipped, where Restore puts one back.
    --------------------------------------------------------------- */
-import { el, icon, fmtDate, fmtDur, relTime, sortBy } from '../util.js';
+import { el, icon, fmtDate, fmtDur, relTime, sortBy, dateTone } from '../util.js';
 import { state, flush, save, emit } from '../store.js';
 import { flip } from './motion.js';
 import { toast, emptyState } from './shell.js';
@@ -70,7 +70,7 @@ function row(it, skipped = false) {
         ? el('div', { class: 't-desc' }, `${it.from || 'An email'}: “${it.subject || ''}”${it.why ? ` · ${it.why}` : ''}`)
         : it.description ? el('div', { class: 't-desc' }, it.description) : null,
       el('div', { class: 't-meta' },
-        when ? el('span', { class: 'mi due' }, icon('calendar'), when) : el('span', { class: 'mi' }, 'No date'),
+        when ? el('span', { class: 'mi due', 'data-tone': dateTone(it.due) }, icon('calendar'), when) : el('span', { class: 'mi' }, 'No date'),
         it.duration ? el('span', { class: 'mi' }, icon('clock'), fmtDur(it.duration)) : null,
         it.source === 'canvas' ? el('span', { class: 'mi' }, icon('hash'), it.course || 'Canvas') : null,
         it.link ? el('a', { class: 'mi', href: it.link, target: '_blank', rel: 'noopener' }, icon('link'), it.source === 'canvas' ? 'Open in Canvas' : 'Open email') : null)),

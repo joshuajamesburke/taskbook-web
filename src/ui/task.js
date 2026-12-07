@@ -3,7 +3,7 @@
    Shared by the list and (in card form) the board.
    --------------------------------------------------------------- */
 import { count } from '../metrics.js';
-import { el, icon, colorOf, fmtDate, fmtDur, fmtTime, today, dayDiff, sortBy, addDays } from '../util.js';
+import { el, icon, colorOf, fmtDate, fmtDur, fmtTime, today, sortBy, addDays, dateTone } from '../util.js';
 import {
   state, getTask, getProject, getSection, getLabel, childrenOf, toggleTask, updateTask,
   deleteTask, addTask, blockers, isBlocked, dependents, descendantsOf, snapshot, save, emit, flush, moveTask,
@@ -35,10 +35,8 @@ export function taskRow(t, opts = {}) {
 
   const meta = el('div', { class: 't-meta' });
   if (t.due?.date) {
-    const diff = dayDiff(t.due.date, today());
-    const cls = diff < 0 ? 'overdue' : diff === 0 ? 'today' : diff <= 2 ? 'soon' : '';
     meta.append(el('button', {
-      class: 'mi due ' + cls, title: 'Change date',
+      class: 'mi due', 'data-tone': t.completed ? null : dateTone(t.due.date), title: 'Change date',
       onClick: (e) => { e.stopPropagation(); datePickerMenu(e.currentTarget, t.due, (d) => { snapshot('change date'); updateTask(t.id, { due: d }); }); },
     }, t.due.recurring ? icon('repeat') : null,
       el('span', {}, fmtDate(t.due.date) + (t.due.time ? ', ' + fmtTime(t.due.time) : ''))));
@@ -249,10 +247,8 @@ export function taskCard(t) {
         t.description ? el('div', { class: 't-desc' }, t.description) : null)),
   );
   const meta = el('div', { class: 't-meta' });
-  if (t.due?.date) {
-    const diff = dayDiff(t.due.date, today());
-    meta.append(el('span', { class: 'mi due ' + (diff < 0 ? 'overdue' : diff === 0 ? 'today' : '') }, icon('calendar'), el('span', {}, fmtDate(t.due.date, { weekday: false }))));
-  }
+  if (t.due?.date) meta.append(el('span', { class: 'mi due', 'data-tone': t.completed ? null : dateTone(t.due.date) },
+    icon('calendar'), el('span', {}, fmtDate(t.due.date, { weekday: false }))));
   if (t.duration) meta.append(el('span', { class: 'mi' }, icon('clock'), el('span', {}, fmtDur(t.duration))));
   if (kids.length) meta.append(el('span', { class: 'mi' }, icon('layers'), el('span', {}, `${kids.filter((k) => k.completed).length}/${kids.length}`)));
   if (isBlocked(t)) meta.append(el('span', { class: 'dep-warn' }, icon('link'), el('span', {}, 'blocked')));

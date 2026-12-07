@@ -86,9 +86,12 @@ function paintMenu() {
   items[menuIndex]?.scrollIntoView({ block: 'nearest' });
 }
 
+// a menu item's icon can carry a date's colour (tokens.css --date-*), so the picker shows what each choice will look like
+const toned = (n, tone) => { if (tone) n.setAttribute('data-tone', tone); return n; };
+
 /**
  * @param {MouseEvent|HTMLElement} anchor
- * @param {Array<{label,icon?,right?,danger?,onClick?,sep?,header?,checked?}>} items
+ * @param {Array<{label,icon?,tone?,right?,danger?,onClick?,sep?,header?,checked?}>} items
  */
 export function menu(anchor, items) {
   const anchorEl = anchor instanceof Element ? anchor : null;
@@ -105,7 +108,7 @@ export function menu(anchor, items) {
       'aria-checked': it.checked !== undefined ? String(!!it.checked) : null,
       onClick: (e) => { e.stopPropagation(); if (it.keepOpen !== true) closeMenu(); it.onClick?.(e); },
     },
-      it.icon ? icon(it.icon) : it.dot ? el('span', { class: 'dot', style: { background: colorOf(it.dot) } }) : el('span', { class: 'mi-gap' }),
+      it.icon ? toned(icon(it.icon), it.tone) : it.dot ? el('span', { class: 'dot', style: { background: colorOf(it.dot) } }) : el('span', { class: 'mi-gap' }),
       el('span', {}, it.label),
       it.checked ? icon('check', 'r') : it.right ? el('span', { class: 'r' }, it.right) : null,
     ));

@@ -261,9 +261,13 @@ body.tb-drag .card:hover{border-color:var(--line)}
 .t-meta button.mi:hover,.t-meta a.mi:hover{color:var(--ink-1)}
 .t-meta a.mi{color:inherit;text-decoration:none}
 .t-meta .mi.proj{margin-left:auto}
-.t-meta .due.today{color:var(--ink-2);font-weight:500}
-.t-meta .due.soon{color:var(--ink-3)}
-.t-meta .due.overdue{color:var(--tb-red);font-weight:500}
+[data-tone="overdue"]{--tone:var(--date-overdue)}
+[data-tone="today"]{--tone:var(--date-today)}
+[data-tone="tomorrow"]{--tone:var(--date-tomorrow)}
+[data-tone="week"]{--tone:var(--date-week)}
+.t-meta .mi[data-tone],.btn[data-tone],.pm [data-tone],.menu .mi > svg[data-tone]{color:var(--tone)}
+.t-meta .mi[data-tone="overdue"]{font-weight:500}
+.t-meta button.mi[data-tone]:hover,.btn[data-tone]:hover{color:color-mix(in srgb,var(--tone) 75%,var(--ink-1))}
 .t-meta .deadline{color:var(--tb-amber)}
 .t-actions{display:flex;align-items:center;gap:2px;align-self:flex-start;margin-top:1px;opacity:0;transition:opacity var(--dur) var(--ease)}
 .t-actions.pinned{opacity:1}

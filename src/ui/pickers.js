@@ -2,7 +2,7 @@
    pickers.js — dropdown pickers shared by the composer, task rows
    and the detail panel.
    --------------------------------------------------------------- */
-import { el, icon, colorOf, fmtDate, fmtDur, today, addDays, parseYmd, DOW, MON, sortBy, pad } from '../util.js';
+import { el, icon, colorOf, fmtDate, fmtDur, today, addDays, parseYmd, DOW, MON, sortBy, pad, dateTone } from '../util.js';
 import { state, getProject, addLabel, projectTree, inbox } from '../store.js';
 import { menu, closeMenu } from './shell.js';
 import { parseDatePhrase } from '../nlp.js';
@@ -37,10 +37,10 @@ export function datePickerMenu(anchor, current, onPick) {
 
   return menu(anchor, [
     { node: input },
-    { label: 'Today', icon: 'calendar', right: DOW[parseYmd(T).getDay()], onClick: () => onPick({ ...(current || {}), date: T }) },
-    { label: 'Tomorrow', icon: 'chevronRight', right: DOW[parseYmd(addDays(T, 1)).getDay()], onClick: () => onPick({ ...(current || {}), date: addDays(T, 1) }) },
-    { label: 'This weekend', icon: 'coffee', right: fmtDate(nextWknd, { weekday: false }), onClick: () => onPick({ ...(current || {}), date: nextWknd }) },
-    { label: 'Next week', icon: 'calendarDays', right: fmtDate(nextMon, { weekday: false }), onClick: () => onPick({ ...(current || {}), date: nextMon }) },
+    { label: 'Today', icon: 'calendar', tone: 'today', right: DOW[parseYmd(T).getDay()], onClick: () => onPick({ ...(current || {}), date: T }) },
+    { label: 'Tomorrow', icon: 'chevronRight', tone: 'tomorrow', right: DOW[parseYmd(addDays(T, 1)).getDay()], onClick: () => onPick({ ...(current || {}), date: addDays(T, 1) }) },
+    { label: 'This weekend', icon: 'coffee', tone: dateTone(nextWknd), right: fmtDate(nextWknd, { weekday: false }), onClick: () => onPick({ ...(current || {}), date: nextWknd }) },
+    { label: 'Next week', icon: 'calendarDays', tone: dateTone(nextMon), right: fmtDate(nextMon, { weekday: false }), onClick: () => onPick({ ...(current || {}), date: nextMon }) },
     { sep: true },
     { node: cal },
     { node: timeRow },

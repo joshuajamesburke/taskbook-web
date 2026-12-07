@@ -459,6 +459,11 @@ one signature. An earlier version was rejected as "vibecoded", so hold this line
   `logo/app-icon.png` is full-bleed because iOS applies its own corner mask (it ignores SVG touch icons).
 - `--tb-red` is for overdue and destructive, `--tb-amber` for deadlines. Priority tints the checkbox
   border (red/amber/blue) and nothing else.
+- A due date is coloured by how near it is, Todoist's scheme, which the user asked for: red once it has passed,
+  green today, orange tomorrow, purple for the rest of the week (exactly the days `fmtDate` names by weekday),
+  no colour further out, and none on a finished task. `dateTone()` in util.js says which, an element carries it as
+  `data-tone`, and the colours are `--date-*` in tokens.css. Rows, board cards, quick add, the details panel,
+  Incoming and the date picker's icons all use it; a new place that shows a task's date should too.
 - Fonts are **self-hosted** in `/fonts` (no third-party request, works offline): Bricolage Grotesque
   800/700 for page titles and the wordmark, Schibsted Grotesk for UI, JetBrains Mono for `/commands`,
   keyboard hints and the before→after labels on change cards.

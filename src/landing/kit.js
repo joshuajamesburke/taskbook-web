@@ -8,7 +8,7 @@
    store: a stray save() on this page would overwrite the visitor's
    own taskbook in localStorage. util.js has no such dependency.
    --------------------------------------------------------------- */
-import { el, icon, colorOf, fmtDate, fmtTime, fmtDur, minToHhmm, today, addDays, dayDiff, parseYmd, MON } from '../util.js';
+import { el, icon, colorOf, fmtDate, fmtTime, fmtDur, minToHhmm, today, addDays, dayDiff, parseYmd, MON, dateTone } from '../util.js';
 
 /** A date this many days from the visitor's today, so every demo reads true on any day. */
 export const day = (n) => addDays(today(), n);
@@ -29,9 +29,7 @@ export function dayLabel(d) {
 export function taskRow(t) {
   const meta = el('div', { class: 't-meta' });
   if (t.due?.date) {
-    const diff = dayDiff(t.due.date, today());
-    const cls = diff < 0 ? 'overdue' : diff === 0 ? 'today' : diff <= 2 ? 'soon' : '';
-    meta.append(el('span', { class: 'mi due ' + cls }, t.due.recurring ? icon('repeat') : null,
+    meta.append(el('span', { class: 'mi due', 'data-tone': dateTone(t.due.date) }, t.due.recurring ? icon('repeat') : null,
       el('span', {}, fmtDate(t.due.date) + (t.due.time ? ', ' + fmtTime(t.due.time) : ''))));
   }
   if (t.duration) meta.append(el('span', { class: 'mi' }, fmtDur(t.duration)));
@@ -171,8 +169,7 @@ export function fitZoom(frame, inner, last, { max = 1.25, min = 0.7, width = 640
 export function boardCard(t) {
   const meta = el('div', { class: 't-meta' });
   if (t.due?.date) {
-    const diff = dayDiff(t.due.date, today());
-    meta.append(el('span', { class: 'mi due ' + (diff < 0 ? 'overdue' : diff === 0 ? 'today' : '') }, icon('calendar'),
+    meta.append(el('span', { class: 'mi due', 'data-tone': dateTone(t.due.date) }, icon('calendar'),
       el('span', {}, fmtDate(t.due.date, { weekday: false }))));
   }
   if (t.duration) meta.append(el('span', { class: 'mi' }, icon('clock'), el('span', {}, fmtDur(t.duration))));

@@ -144,6 +144,12 @@
   --accent-line:var(--tb-accent-line);
   --accent-inverse:var(--tb-accent);
 
+  /* how near a date is (dateTone in util.js), Todoist's scheme: passed, today, tomorrow, the rest of the week */
+  --date-overdue:var(--tb-red);
+  --date-today:var(--tb-green);
+  --date-tomorrow:var(--c-orange);
+  --date-week:var(--tb-purple);
+
   --critical:var(--tb-red);
   --critical-tint:color-mix(in srgb,var(--tb-red) 10%,transparent);
   --scrim:color-mix(in srgb,var(--tb-text) 24%,transparent);

@@ -3,7 +3,7 @@
    autocomplete for #projects, @labels and /sections.
    --------------------------------------------------------------- */
 import { count } from '../metrics.js';
-import { el, $, icon, clamp, colorOf, fuzzy, sortBy, fmtDate, fmtDur, keep } from '../util.js';
+import { el, $, icon, clamp, colorOf, fuzzy, sortBy, fmtDate, fmtDur, keep, dateTone } from '../util.js';
 import { state, addTask, addProject, addSection, addLabel, getProject, getLabel, inbox, snapshot, flush } from '../store.js';
 import { flip } from './motion.js';
 import { voiceSupported, listen } from './voice.js';
@@ -66,7 +66,7 @@ export function composer(ctx = {}) {
     const proj = getProject(eff.projectId);
     bar.replaceChildren(
       chip(icon('calendar'), eff.due?.date ? fmtDate(eff.due.date) + (eff.due.time ? ' ' + eff.due.time : '') : 'Date',
-        (e) => datePickerMenu(e.currentTarget, eff.due, (due) => { draft.due = due; refresh(); }), eff.due ? 'var(--ok)' : null),
+        (e) => datePickerMenu(e.currentTarget, eff.due, (due) => { draft.due = due; refresh(); }), eff.due ? 'var(--ok)' : null, dateTone(eff.due?.date)),
       chip(icon('flag'), eff.priority < 4 ? 'P' + eff.priority : 'Priority',
         (e) => priorityMenu(e.currentTarget, eff.priority, (p) => { draft.priority = p; refresh(); }), eff.priority < 4 ? `var(--p${eff.priority})` : null),
       chip(icon('tag'), eff.labels.length ? eff.labels.map((l) => '@' + l).join(' ') : 'Labels',
@@ -78,8 +78,8 @@ export function composer(ctx = {}) {
         (e) => projectMenu(e.currentTarget, eff.projectId, (pid, sid) => { draft.projectId = pid; draft.sectionId = sid ?? null; refresh(); }), proj ? colorOf(proj.color) : null),
     );
   }
-  const chip = (ic, label, onClick, isSet) => el('button', {
-    class: 'btn sm ghost' + (isSet ? ' set' : ''), onClick,
+  const chip = (ic, label, onClick, isSet, tone) => el('button', {
+    class: 'btn sm ghost' + (isSet ? ' set' : ''), 'data-tone': tone, onClick,
   }, ic, el('span', {}, label));
 
   /* ---------------- autocomplete ---------------- */
