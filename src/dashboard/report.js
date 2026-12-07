@@ -18,6 +18,11 @@ const FUNNEL = [
   ['ob_start', 'Started'], ['ob_step_2', 'Reached hours'], ['ob_step_3', 'Reached connections'],
   ['ob_step_4', 'Reached the brain dump'], ['ob_dump', 'Wrote a brain dump'], ['ob_planned', 'Added Assist’s plan'],
 ];
+const TOUR = [
+  ['tour_start', 'Started'], ['tour_ask', 'Changed something in their own words'], ['tour_breakdown', 'Broke a task into steps'],
+  ['tour_timeblock', 'Planned their week'], ['tour_review', 'Reviewed a plan'], ['tour_brief', 'Got a brief'],
+  ['tour_remember', 'Taught it how they work'], ['tour_done', 'Finished the tour'],
+];
 const FEATURES = [
   [['ask', ...CMD_KEYS], 'Assist, any use'], [['ask'], 'Assist, in their own words'], [CMD_KEYS, 'Assist, / commands'],
   [['ask_voice', 'voice_quick'], 'Voice'], [['add_manual'], 'Adding tasks by hand'], [['drag'], 'Dragging tasks'],
@@ -108,6 +113,10 @@ export function buildReport(allRows, { days = 30, today = new Date().toISOString
 
   const funnelBase = users(['ob_start']);
   const funnel = FUNNEL.map(([k, label]) => ({ label, n: users([k]), of: funnelBase }));
+  const tourBase = users(['tour_start']);
+  const tour = { steps: TOUR.map(([k, label]) => ({ label, n: users([k]), of: tourBase })), hid: users(['tour_hide']) };
+  // asked "are you sure?" on the way out of the guided start before Assist planned anything, and stayed
+  const skipSaved = rate(users(['ob_skip_back']), users(['ob_skip_asked']));
 
   const changes = total('ask_applied') + total('cmd_change');
   const undone = total('ask_undone') + total('cmd_undone');
@@ -171,7 +180,7 @@ export function buildReport(allRows, { days = 30, today = new Date().toISOString
     days, active, fresh, activeToday: daily[daily.length - 1]?.active || 0, daily, nps, useful,
     cameBack: rate(cameBack, cameBackOf),
     firstDay: { task: rate(firstDay(['add_manual', 'add_ai', 'in_accept']), newcomers.length), assist: rate(firstDay(['ask', ...CMD_KEYS]), newcomers.length) },
-    cohorts, funnel, skipped: users(['ob_skip']), assist, features, connections, audience, problems, connecting,
+    cohorts, funnel, skipped: users(['ob_skip']), skipSaved, tour, assist, features, connections, audience, problems, connecting,
     newAssist: rate(newAssist, newPids.length),
     engagement: {
       minutes: accountDays ? total('active_min') / accountDays : 0,

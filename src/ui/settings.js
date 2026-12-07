@@ -65,6 +65,9 @@ export function openSettings(tab = 'general') {
       field('Guided start', el('button', {
         class: 'btn ghost', onClick: () => { m.close(); import('./onboard.js').then((x) => x.runOnboarding()); },
       }, icon('compass'), 'Run it again'), 'The questions a new account starts with: what you use Taskbook for, your hours and connections. Your tasks stay as they are.'),
+      field('Assist tour', el('button', {
+        class: 'btn ghost', onClick: () => { m.close(); import('./tour.js').then((x) => { x.restartTour(); toast('The Assist tour is back in the sidebar.'); }); },
+      }, icon('assist'), 'Show it again'), 'Six things Assist can do, each tried on your own tasks, from the sidebar.'),
     );
   }
 

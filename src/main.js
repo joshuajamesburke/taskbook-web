@@ -22,6 +22,7 @@ import { startGmail, gmailConnected } from './gmail.js';
 import { showGate, hideGate } from './ui/gate.js';
 import { dragLock } from './ui/drag.js';
 import { startOnboarding, runOnboarding } from './ui/onboard.js';
+import { restartTour } from './ui/tour.js';
 import { noteActiveDay, maybeAskRecommend } from './ui/nps.js';
 import { startReminders, remind } from './reminders.js';
 
@@ -277,4 +278,4 @@ async function autoReview() {
 }
 
 /* ------------------------ diagnostics ------------------------ */
-window.taskbook = { state, save, emit, sync, todoist, demo, clear: clearAll, onboard: runOnboarding };
+window.taskbook = { state, save, emit, sync, todoist, demo, clear: clearAll, onboard: runOnboarding, tour: restartTour };

@@ -17,6 +17,7 @@ import { menu, toast, toastUndo, md, ring, bar, emptyState, confirmDialog } from
 import { openDetail } from './detail.js';
 import { durationMenu, datePickerMenu } from './pickers.js';
 import { COMMANDS, ALIASES, findCommand, undoChange, before, suggestionsFor, CHIP_COMMANDS } from './commands.js';
+import { tourDid, tourCoach, tourFinished, primeFor } from './tour.js';
 import { rewriteModal, triageModal, staleModal } from './fixmodals.js';
 import { enter, leave } from './motion.js';
 import { voiceSupported, listen } from './voice.js';
@@ -35,6 +36,9 @@ const live = new Map();
 let node = null, threadEl = null, input = null, files = [], busy = false, refreshChips = null, leaving = null;
 let draft = '';                                   // what was being typed when the panel closed, put back on reopening
 let hush = null;                                  // stops listening when the panel closes
+/* The Assist tour (tour.js): the step being tried, whose card sits above the composer, and the composer's own hooks
+   for writing a step in and redrawing that card. */
+let coachStep = null, primeComposer = null, drawCoach = null;
 
 export function openAI(cmd = 'ask', ctx = {}) {
   const p = state.ui.aiPanel || {};
@@ -61,10 +65,12 @@ export function renderAI() {
   if (!node) build();
   else refreshChips?.();                 // the suggestions follow whichever view you are in
   if (p.run) { const r = p.run; p.run = null; runCommand(r.cmd, r.ctx); }
+  if (p.prime) { const x = p.prime; p.prime = null; primeComposer?.(x); }
 }
 
 /* ============================ the panel ============================ */
 function build() {
+  coachStep = null;
   node = el('aside', { class: 'ai-panel', 'aria-label': 'Assist' });
   // Esc closes the panel from inside it too, typing included: the fields here keep keys from the app's
   // shortcuts, so they would otherwise swallow it. The composer handles its own (menu, then chip, then close).
@@ -491,11 +497,20 @@ async function runCommand(cmdName, ctx = {}) {
     Object.assign(msg, { thinking: null, text: res.text, note: res.note || null, change: res.change || null, pick: res.pick || false });
     if (res.report) live.set(msg.id, res.report);
     if (res.change) count('cmd_change');
+    if (!res.pick) tried(cmdName.slice(1));            // asking which task to use isn't having done it
   } catch (e) {
     Object.assign(msg, { thinking: null, error: e.message || String(e) });
     count('cmd_error');
   }
   save(); draw(msg.id);
+}
+
+/* Something the tour asks for has run: tick it, and if its card is up, turn the card to what's next (or, for the last
+   one, say the tour is finished, which otherwise a toast says). */
+function tried(...ids) {
+  const last = ids.filter((id) => tourDid(id)).length > 0 && tourFinished();
+  if (ids.includes(coachStep)) drawCoach?.();
+  else if (last) toast('That’s everything Assist does. Press A any time to ask it something.', { ms: 7000 });
 }
 
 const labelFor = (cmd) => ({
@@ -519,6 +534,7 @@ async function ask(text, sent, { followUp = false, voice = false } = {}) {
     const { reply, actions, questions, memory, preference } = await askAssistant(history, text, sent, { noQuestions: followUp, voice });
     const kept = applyMemory(memory);
     count('mem_added', kept.added.length);
+    tried('ask', ...(kept.added.some((n) => n.source === 'told') ? ['remember'] : []));
     if (kept.added.length || kept.forgot.length) msg.memory = { added: kept.added.map((n) => ({ id: n.id, text: n.text, source: n.source })), forgot: kept.forgot };
     if (questions.length) {
       Object.assign(msg, { thinking: null, text: reply || 'A quick check first, so this comes out right:', questions, status: 'asking' });
@@ -784,7 +800,26 @@ function composer() {
     slashBtn,
     hint,
     sendBtn));
-  wrap.append(chips, fileChips, box);
+  /* A tour step written in, ready for Enter, with its card above: why it is worth doing, then what's next. */
+  const coachEl = el('div', { class: 'tour-slot' });
+  drawCoach = () => {
+    const card = coachStep && tourCoach(coachStep, {
+      onTry: (id) => primeComposer(primeFor(id)),
+      onClose: () => { coachStep = null; drawCoach(); },
+    });
+    coachEl.replaceChildren(...(card ? [card] : []));
+  };
+  primeComposer = ({ step, cmd, text }) => {
+    if (listening) listening.cancel();
+    spoken = false;
+    closeMenu();
+    setCommand(cmd ? findCommand(cmd) : null, { focus: false });
+    input.value = text || ''; autosize();
+    coachStep = step; drawCoach();
+    input.focus(); input.setSelectionRange(input.value.length, input.value.length);
+  };
+
+  wrap.append(chips, fileChips, coachEl, box);
   setTimeout(() => { autosize(); input?.focus(); }, 30);
   return wrap;
 }

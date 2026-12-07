@@ -162,6 +162,19 @@ who they are. Google's consent screen leaves the page, so progress sits in sessi
 flow resumes at the same step; Assist's answer isn't kept there, so a reload on step 5 asks again, unless the plan was
 already made (`p.planned`), which would make every task twice. The global shortcuts are off while it is up
 (`body.onboarding`). Without a plan it finishes on Incoming if something is waiting there, otherwise Today.
+**Skipping Assist asks first** (the user asked for it to be harder): Skip setup, Esc, or Skip this on an empty brain
+dump, before anything is planned, shows a step in the card saying what Assist would do, with "Plan my week with
+Assist" (straight to the brain dump) in focus and "Skip anyway" a second press; mid-plan it says what is waiting.
+Esc there stays. Counted as `ob_skip_asked` and `ob_skip_back`.
+
+**The Assist tour** (`ui/tour.js`): what the guided start doesn't show, tried on the user's own tasks. Six steps (own
+words, `/breakdown`, `/timeblock`, `/review`, `/brief`, "remember…"), a card in the sidebar (`settings.tour =
+{done, hidden}`, synced) until all are done or it is hidden. Try it opens Assist with the step written in and waiting
+for Enter (`state.ui.aiPanel.prime`, read by `primeFor`: their nearest dated task to move, their biggest task to break
+down, a sentence to finish), with a card above the composer saying why; a step is ticked only when it has run
+(`tried()` in aipanel.js after a command or an Ask turn, a `told` memory note for "remember"), and the card then
+offers the next. Finishing the guided start starts it (a planned week ticks `/timeblock`) and opens Assist on its
+first step, except after "Skip anyway". Settings → General and `taskbook.tour()` bring it back.
 
 Other pieces worth knowing: `nlp.js` parses quick-add text ("tomorrow at 2pm for 90m every other friday"),
 `filters.js` implements the Todoist-style filter query language, `recur.js` handles recurrence.

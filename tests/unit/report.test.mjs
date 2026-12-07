@@ -63,6 +63,22 @@ test('the visitor funnel, sources and link tags', () => {
   assert.deepEqual(v.sources.map((s) => [s.key, s.visitors, s.signups]), [['school', 1, 1], ['search', 1, 0]]);
   assert.deepEqual(v.refs.map((s) => s.label), ['class']);
 });
+test('the Assist tour, and how many asked “skip Assist?” stayed, are counted by account', () => {
+  const r = buildReport([
+    R('a', '2026-11-02', { open: 1, ob_skip_asked: 2, ob_skip_back: 1, tour_start: 1, tour_timeblock: 1, tour_ask: 1 }),
+    R('a', '2026-11-03', { open: 1, tour_breakdown: 1 }),
+    R('b', '2026-11-02', { open: 1, ob_skip_asked: 1, tour_start: 1, tour_hide: 1 }),
+    R('c', '2026-11-02', { open: 1 }),
+  ], opts);
+  assert.deepEqual(r.skipSaved, { n: 1, of: 2 }, 'a stayed (twice asked, once back), b left');
+  const step = (label) => r.tour.steps.find((x) => x.label === label);
+  assert.deepEqual([step('Started').n, step('Started').of], [2, 2]);
+  assert.equal(step('Planned their week').n, 1);
+  assert.equal(step('Broke a task into steps').n, 1, 'a second day counts toward the same account');
+  assert.equal(step('Finished the tour').n, 0);
+  assert.equal(r.tour.hid, 1);
+});
+
 test('no rows: nothing breaks and no rate is invented', () => {
   const r = buildReport([], opts);
   assert.equal(r.active, 0);

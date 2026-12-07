@@ -173,8 +173,10 @@ function draw() {
       el('h3', { class: 'dash-h3' }, 'Returning, by the week they first appeared'), cohortTable(r.cohorts)),
 
     section('Do new accounts get to the good part?', null,
-      tiles(rateTile('Added a task on day one', r.firstDay.task), rateTile('Used Assist on day one', r.firstDay.assist), tile('Skipped the guided start', String(r.skipped))),
-      el('h3', { class: 'dash-h3' }, 'The guided start'), r.funnel[0].of ? bars(r.funnel) : el('p', { class: 'dash-empty' }, 'No one has started it in this range.')),
+      tiles(rateTile('Added a task on day one', r.firstDay.task), rateTile('Used Assist on day one', r.firstDay.assist), tile('Skipped the guided start', String(r.skipped)),
+        rateTile('Stayed when asked “skip Assist?”', r.skipSaved), tile('Hid the Assist tour', String(r.tour.hid))),
+      el('h3', { class: 'dash-h3' }, 'The guided start'), r.funnel[0].of ? bars(r.funnel) : el('p', { class: 'dash-empty' }, 'No one has started it in this range.'),
+      el('h3', { class: 'dash-h3' }, 'The Assist tour after it'), r.tour.steps[0].of ? bars(r.tour.steps) : el('p', { class: 'dash-empty' }, 'No one has started it in this range.')),
 
     section('Is Assist earning its place?', 'The pitch, measured: do people use it, keep what it does, and finish what it makes?',
       tiles(rateTile('Accounts using Assist', a.users), rateTile('Changes undone', a.undone, 'lower is better'), rateTile('Assist’s tasks finished', a.tasksDone, 'last 30 days'), rateTile('Assist’s tasks rewritten', a.tasksFixed, 'lower is better'),

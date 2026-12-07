@@ -85,6 +85,24 @@ test('regression: every block sits under the day it is planned for', { skip, tim
 });
 // #endregion
 
+test('the Assist tour picks up where the guided start left off', { skip, timeout: 30000 }, async () => {
+  // Assist is open beside the plan with the tour's first step written in: a change to their own task, waiting for Enter
+  const steps = await app.ev("[...document.querySelectorAll('.sbt-step')].map((b) => [b.querySelector('.sbt-l').textContent, b.classList.contains('done')])");
+  assert.equal(steps.length, 6);
+  assert.deepEqual(steps.filter(([, done]) => done).map(([name]) => name), ['Plan your week'], 'setup already planned the week');
+  const typed = await app.ev("document.querySelector('.ai-compose textarea').value");
+  assert.match(typed, /^Move “Write the history essay draft” to /);
+  assert.equal(await app.ev("document.querySelector('.tour-coach .tc-t').textContent"), 'Change things in your own words');
+
+  const essay = await app.ev("taskbook.state.tasks.find((t) => t.content === 'Write the history essay draft').id");
+  app.modelSays({ reply: 'Moved it.', actions: [{ type: 'update', id: essay, due: inDays(6) }] });
+  await app.key('.ai-compose textarea', 'Enter');
+  await app.until("!!document.querySelector('.tour-coach.done')");
+  assert.equal(await app.ev("taskbook.state.tasks.find((t) => t.content === 'Write the history essay draft').due.date"), inDays(6));
+  assert.equal(await app.ev("document.querySelector('.tour-coach .tc-t').textContent"), 'Next: Break a big task into steps');
+  await app.until("document.querySelector('.sbt-n')?.textContent === '2/6'");          // the sidebar redraws on the next frame
+});
+
 test('regression: "Call mum 3pm" typed in Today stays in Today', { skip, timeout: 30000 }, async () => {
   await app.ev("taskbook.state.ui.aiPanel = null; taskbook.state.ui.view = { type: 'today' }; taskbook.emit(); true");
   await app.until("document.querySelector('.page-title')?.textContent.startsWith('Today')");
@@ -123,6 +141,25 @@ test('nothing anyone typed leaves the browser in the usage counts', { skip, time
   const words = ['essay', 'bio', 'Biology', 'mum', 'History', 'new-student'];
   const leaked = words.filter((w) => counts.some((s) => s.body.toLowerCase().includes(w.toLowerCase())));
   assert.deepEqual(leaked, []);
+});
+
+test('leaving the guided start before Assist has planned anything asks first, and offers the way to Assist', { skip, timeout: 30000 }, async () => {
+  await app.ev("taskbook.onboard(); true");
+  await app.until("document.querySelector('.ob-title')?.textContent === 'What will you use Taskbook for?'");
+  await app.click('.ob-top .btn', 'Skip setup');
+  assert.equal(await title(), 'Leave before Assist plans your week?');
+  await app.until("document.activeElement?.textContent === 'Plan my week with Assist'");   // staying is the button in focus
+  await app.click('.ob-foot .btn', 'Plan my week with Assist');
+  assert.equal(await title(), 'What’s on your plate?', 'straight to the brain dump');
+  await app.click('.ob-foot .btn', 'Skip this');
+  assert.equal(await title(), 'Skip planning with Assist?');
+  await app.key('.ob', 'Escape');
+  assert.equal(await title(), 'What’s on your plate?', 'Esc stays');
+  await app.click('.ob-foot .btn', 'Skip this');
+  await app.click('.ob-foot .btn', 'Skip anyway');
+  assert.equal(await title(), 'You’re set');
+  await app.click('.ob-foot .btn', 'Open Taskbook');
+  await app.until("!document.querySelector('.ob')");
 });
 
 test('no errors were thrown in the page', { skip }, () => assert.deepEqual(app.errors.filter((e) => !/Failed to fetch/.test(e)), []));

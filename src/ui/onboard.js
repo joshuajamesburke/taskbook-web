@@ -14,13 +14,16 @@
       guess, shows what it will make for a yes, then time-blocks it.
       The exchange is saved as an Assist conversation, which is open
       when setup closes, so the next change is one sentence away.
-   Every step can be skipped. What they said is kept as Assist memory
+   Every step can be skipped, but leaving before Assist has planned
+   anything asks once, saying what it would do (the one skip that costs
+   them the point of Taskbook). What they said is kept as Assist memory
    (source 'asked'), shown as it is built, and saved before Assist
    plans, so the plan and every later prompt fit them.
    A connection that leaves for Google's consent screen comes back to
    the same step: progress is kept in sessionStorage until the end.
    Runs once per account (settings.onboarded, synced); Settings →
-   General and taskbook.onboard() run it again.
+   General and taskbook.onboard() run it again. Finishing starts the
+   Assist tour (tour.js), with its first step written into Assist.
    --------------------------------------------------------------- */
 import { el, icon, DOW, DOW_FULL, fmtTime, fmtDate, fmtDur, hhmmToMin, logoMark, uid, sum } from '../util.js';
 import {
@@ -38,6 +41,7 @@ import { voiceSupported, listen } from './voice.js';
 import { llmReady, askAssistant, applyActions, applyMemory, describe, turnText, planSchedule, applyPlan } from '../ai/engine.js';
 import { parseQuickAdd, onADay } from '../nlp.js';
 import { before } from './commands.js';
+import { startTour, tourOn, nextStep, primeFor } from './tour.js';
 
 const KEY = 'taskbook.onboard';
 const STEPS = 5;
@@ -121,9 +125,9 @@ function open() {
     el('div', { class: 'ob-top' },
       el('span', { class: 'ob-brand' }, logoMark(24), el('span', {}, 'Taskbook')),
       el('span', { class: 'spacer' }),
-      el('button', { class: 'btn ghost sm', onClick: () => finish({ skipped: true }) }, 'Skip setup')),
+      el('button', { class: 'btn ghost sm', onClick: () => askSkip('setup') }, 'Skip setup')),
     el('div', { class: 'ob-card' }, stepEl, footEl));
-  node.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); finish({ skipped: true }); } });
+  node.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); if (skipping) stay(false); else askSkip('setup'); } });
   document.body.append(node);
   document.body.classList.add('onboarding');
   enter(node);
@@ -135,6 +139,7 @@ function open() {
 
 function close() {
   hush?.(); hush = null;
+  skipping = null;
   ai = null;                                            // an answer still on its way lands nowhere
   unwatch.forEach((f) => f()); unwatch = [];
   document.body.classList.remove('onboarding');
@@ -158,13 +163,13 @@ function go(step) {
 
 function draw() {
   if (!node) return;
-  const body = [stepUses, stepHours, stepConnect, stepDump, stepPlan][p.step - 1]();
+  const body = skipping ? stepSkip() : [stepUses, stepHours, stepConnect, stepDump, stepPlan][p.step - 1]();
   // replaceChildren would write a null out as the word "null", so the optional pieces are filtered first
   stepEl.replaceChildren(...[el('div', { class: 'ob-count' }, `${p.step} of ${STEPS}`), ...body.content].filter(Boolean));
   footEl.replaceChildren(...[
     el('div', { class: 'ob-dots', 'aria-hidden': 'true' }, ...Array.from({ length: STEPS }, (_, i) => el('i', { class: i + 1 === p.step ? 'on' : i + 1 < p.step ? 'done' : '' }))),
     el('span', { class: 'spacer' }),
-    p.step > 1 && p.step < STEPS ? el('button', { class: 'btn ghost', onClick: () => go(p.step - 1) }, 'Back') : null,
+    p.step > 1 && p.step < STEPS && !skipping ? el('button', { class: 'btn ghost', onClick: () => go(p.step - 1) }, 'Back') : null,
     ...body.actions].filter(Boolean));
   setTimeout(() => (stepEl.querySelector('[data-autofocus]') || footEl.querySelector('.btn.primary, .btn.accent-fill'))?.focus({ preventScroll: true }), 40);
 }
@@ -305,7 +310,7 @@ function stepDump() {
   // sending the dump to Assist is an AI moment, so it takes the lime fill, like Send
   const label = () => (p.planned ? 'Continue' : p.dump.trim() ? 'Plan it with Assist' : 'Skip this');
   const look = () => 'btn ' + (p.dump.trim() && !p.planned ? 'accent-fill' : 'primary');
-  const cont = el('button', { class: look(), onClick: () => { hush?.(); go(5); } }, label());
+  const cont = el('button', { class: look(), onClick: () => { hush?.(); if (p.dump.trim() || p.planned) go(5); else askSkip('dump'); } }, label());
   const relabel = () => { cont.textContent = label(); cont.className = look(); };
   const area = el('textarea', {
     class: 'inp ob-dump', rows: 7, value: p.dump, 'data-autofocus': '', 'aria-label': 'Everything on your plate',
@@ -635,7 +640,7 @@ function plannedView(run) {
             byDay[d].length > PER_DAY ? el('div', { class: 'ob-slot more' }, `+ ${byDay[d].length - PER_DAY} more`) : null))),
         days.length > SHOW ? el('div', { class: 'ob-day more' }, `+ ${days.length - SHOW} more day${days.length - SHOW === 1 ? '' : 's'}, all in Upcoming`) : null) : null,
       memPreview(notes),
-      el('p', { class: 'ob-note' }, 'Assist stays open when you go in. Ask it for any change in your own words, like “move the essay to Thursday” or “I can’t do Monday”.')],
+      el('p', { class: 'ob-note' }, 'Assist stays open when you go in, with a short tour of what else it does, starting with changing this plan in your own words.')],
     actions: [el('button', { class: 'btn primary', onClick: () => finish() }, 'Open Taskbook')],
   };
 }
@@ -646,7 +651,7 @@ function tips() {
   const has = (u) => p.uses.includes(u);
   if (p.planned) out.push(['assist', 'Your tasks and time blocks are in. Open Assist to change anything in your own words.']);
   if (state.incoming.items.length) out.push(['incoming', `${state.incoming.items.length} item${state.incoming.items.length > 1 ? 's are' : ' is'} waiting in Incoming. Accept the ones you want as tasks.`]);
-  if (!p.planned) out.push(['assist', 'Tell Assist what’s coming up, in your own words, and it makes the tasks and plans them: press A.']);
+  if (!p.planned) out.push(['assist', 'Assist opens when you go in, with a short tour: six things it does, each tried on your own tasks.']);
   out.push(['plus', has('school')
     ? 'Press Q and type a task the way you’d say it: “Bio lab report Thursday 4pm for 2h #Biology”.'
     : 'Press Q and type a task the way you’d say it: “Call Sam tomorrow at 2pm for 30m”.']);
@@ -665,6 +670,54 @@ function stepDone() {
     actions: [
       p.planned ? null : el('button', { class: 'btn ghost', onClick: () => go(4) }, 'Back'),
       el('button', { class: 'btn primary', onClick: () => finish() }, 'Open Taskbook')].filter(Boolean),
+  };
+}
+
+/* ------------------------------ leaving before Assist ------------------------------ */
+/* Assist planning their week is what sets Taskbook apart, so leaving before it has (Skip setup, Esc, or Skip this with
+   nothing written) asks once, saying what it would do. Going on with Assist is the button in focus; skipping anyway
+   takes a second, deliberate press. */
+let skipping = null;                                    // 'setup' or 'dump': which skip is being asked about
+
+function askSkip(kind) {
+  if (p.planned) { if (kind === 'setup') finish({ skipped: true }); else go(5); return; }   // the plan is made: nothing to lose
+  skipping = kind;
+  obCount('ob_skip_asked');
+  draw();
+}
+/** They stayed. To Assist: the brain dump, unless Assist is already at work on it. */
+function stay(toAssist) {
+  const working = p.step === STEPS && !!ai;
+  skipping = null;
+  obCount('ob_skip_back');
+  if (toAssist && !working && p.step !== 4) go(4);
+  else draw();
+}
+
+const WHAT_ASSIST_DOES = [
+  ['list', 'Turns your list into tasks, with dates, estimates and projects'],
+  ['message', 'Asks about anything it would otherwise have to guess'],
+  ['zap', 'Fits it all into your week, inside the hours you set'],
+];
+function stepSkip() {
+  const leave = el('button', { class: 'btn ghost', onClick: () => { const k = skipping; skipping = null; if (k === 'dump') go(5); else finish({ skipped: true }); } },
+    skipping === 'dump' ? 'Skip anyway' : 'Leave anyway');
+  if (p.step === STEPS && ai) {                         // Assist is already at work on their list
+    const n = ai.phase === 'review' ? chosen(ai).filter((a) => a.type !== 'project').length : 0;
+    return {
+      content: head('Leave without your plan?', ai.phase === 'review'
+        ? `Assist has ${n} task${n === 1 ? '' : 's'} ready for you to look over, and your week is one click from planned.`
+        : ai.phase === 'asking' ? 'Assist has a question or two for you, then it makes your tasks and plans your week.'
+          : 'Assist is still reading your list. It takes about a minute.'),
+      actions: [leave, el('button', { class: 'btn accent-fill', onClick: () => stay(false) }, 'Back to my plan')],
+    };
+  }
+  return {
+    content: [...head(skipping === 'dump' ? 'Skip planning with Assist?' : 'Leave before Assist plans your week?',
+      'It’s the part that makes Taskbook worth having. Write down what’s on your plate, even three things, and in about a minute Assist:'),
+    el('div', { class: 'ob-tips' }, ...WHAT_ASSIST_DOES.map(([ic, text]) => el('div', { class: 'ob-tip' }, el('span', { class: 'ob-ico' }, icon(ic)), el('span', {}, text)))),
+    el('p', { class: 'ob-note' }, 'Nothing is added until you say yes, and you can change or undo all of it after.')],
+    actions: [leave, el('button', { class: 'btn accent-fill', onClick: () => stay(true) }, skipping === 'dump' ? 'I’ll write a few' : 'Plan my week with Assist')],
   };
 }
 
@@ -708,8 +761,9 @@ function finish({ skipped = false } = {}) {
   close();
   state.ui.view = { type: planned ? 'upcoming' : state.incoming.items.length ? 'incoming' : 'today' };
   state.ui.selectedTask = null;
-  // the conversation it just had is open beside the plan, ready for "move the essay to Thursday"
-  if (planned) state.ui.aiPanel = { key: uid('ai'), run: null };
+  startTour({ planned });
+  // Assist opens with the tour's first step written in (beside the plan, if there is one): "move the essay to
+  // Friday", waiting for Enter. Someone who chose to skip gets the tour in the sidebar and nothing pushed at them.
+  if (!skipped || planned) state.ui.aiPanel = { key: uid('ai'), run: null, ...(tourOn() ? { prime: primeFor(nextStep()) } : {}) };
   save(); emit();
-  if (!skipped && !planned) toast('You’re set. Press Q to add a task any time.');
 }

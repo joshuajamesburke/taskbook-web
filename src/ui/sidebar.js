@@ -10,6 +10,7 @@ import { menu, modal, confirmDialog, promptDialog, colorPicker, toastUndo } from
 import { dropZone } from './drag.js';
 import { openAI } from './aipanel.js';
 import { incomingConnected } from './incoming.js';
+import { tourCard } from './tour.js';
 import { runFilter, validateFilter, FILTER_EXAMPLES } from '../filters.js';
 
 export function renderSidebar(host) {
@@ -48,6 +49,8 @@ export function renderSidebar(host) {
     item({ ico: 'dailyBrief', name: 'Daily brief', onClick: () => openAI('brief') }),
   );
   host.append(nav);
+  const tour = tourCard();                 // a new account's six things to try in Assist, until they're done or hidden
+  if (tour) host.append(tour);
 
   /* ---------------- favourites ---------------- */
   const favs = [...state.projects.filter((p) => p.favorite && !p.archived), ...state.filters.filter((f) => f.favorite), ...state.labels.filter((l) => l.favorite)];

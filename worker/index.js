@@ -354,7 +354,9 @@ const METRIC_COUNTS = new Set([
   'view_inbox', 'view_today', 'view_upcoming', 'view_project', 'view_planner', 'view_stats', 'view_completed', 'view_incoming', 'view_filter', 'view_label',
   'layout_list', 'layout_board', 'layout_calendar',
   'ob_start', 'ob_step_2', 'ob_step_3', 'ob_step_4', 'ob_step_5', 'ob_dump', 'ob_local', 'ob_planned', 'ob_done', 'ob_skip',
-  'ob_use_school', 'ob_use_work', 'ob_use_side', 'ob_use_life',
+  'ob_use_school', 'ob_use_work', 'ob_use_side', 'ob_use_life', 'ob_skip_asked', 'ob_skip_back',
+  // the Assist tour after it: started, a Try it pressed, each step run, finished or hidden
+  'tour_start', 'tour_try', 'tour_ask', 'tour_breakdown', 'tour_timeblock', 'tour_review', 'tour_brief', 'tour_remember', 'tour_done', 'tour_hide',
   'err_js', 'err_sync',
   'task_done', 'active_min', 'detail_open', 'cmdk_open', 'quickadd_open', 'shortcut', 'undo', 'signout', 'checkin_answered',
   'load_fast', 'load_ok', 'load_slow', 'ai_fast', 'ai_ok', 'ai_slow',
