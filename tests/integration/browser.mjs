@@ -5,7 +5,9 @@
    headless Chrome over the DevTools protocol (no library: Node's own
    fetch and WebSocket). The network edge is faked by intercepting
    requests: the Claude API answers from a queue, Taskbook's own /api/*
-   answers "ok" and records what was sent, and Supabase is blocked.
+   answers "ok" (or what a test says) and records what was sent, a test
+   can stand in for Todoist, Google Calendar and Gmail, and Supabase is
+   blocked.
 
    It also records which lines of the app's code the browser ran
    (V8's precise coverage) and, when the suite runs under c8, writes
@@ -24,6 +26,8 @@ const ROOT = resolve(import.meta.dirname, '../..');
 export const CHROME = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 export const hasChrome = () => existsSync(CHROME);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// the services a test can stand in for; anything sent to one with no stand-in is answered 503, so no test reaches the real one
+const FAKEABLE = ['api.todoist.com', 'www.googleapis.com', 'gmail.googleapis.com'];
 const freePort = () => new Promise((ok) => { const s = createServer().listen(0, () => { const { port } = s.address(); s.close(() => ok(port)); }); });
 
 export async function openApp({ width = 1280, height = 860 } = {}) {
@@ -43,7 +47,7 @@ export async function openApp({ width = 1280, height = 860 } = {}) {
   await new Promise((r) => ws.addEventListener('open', r));
 
   let id = 0;
-  const pending = new Map(), errors = [], sent = [], model = [];
+  const pending = new Map(), errors = [], sent = [], model = [], prompts = [], routes = new Map(), hosts = new Map();
   const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
   const answer = (requestId, body, status = 200) => send('Fetch.fulfillRequest', {
     requestId, responseCode: status,
@@ -58,12 +62,22 @@ export async function openApp({ width = 1280, height = 860 } = {}) {
     const { request, requestId } = m.params, url = new URL(request.url);
     if (url.hostname === 'api.anthropic.com') {
       // a real model takes a moment, which is what lets the "thinking" screens be seen
+      prompts.push(JSON.parse(request.postData || '{}'));
       const next = model.shift() || { reply: 'ok', actions: [] };
       setTimeout(() => answer(requestId, { content: [{ type: 'text', text: JSON.stringify(next) }], stop_reason: 'end_turn' }), 400);
       return;
     }
+    if (hosts.has(url.hostname)) {
+      const r = hosts.get(url.hostname)({ method: request.method, path: url.pathname, query: url.searchParams, body: request.postData || '', headers: request.headers });
+      answer(requestId, r.body, r.status || 200);
+      return;
+    }
+    if (url.origin !== origin) { answer(requestId, { error: 'no fake for ' + url.hostname }, 503); return; }
     sent.push({ path: url.pathname, body: request.postData || '' });
-    answer(requestId, { ok: true });
+    const route = routes.get(url.pathname);
+    const r = typeof route === 'function' ? route(JSON.parse(request.postData || '{}')) : route;
+    if (r) answer(requestId, r.body, r.status || 200);
+    else answer(requestId, { ok: true });
   });
 
   const ev = async (expression) => {
@@ -91,13 +105,24 @@ export async function openApp({ width = 1280, height = 860 } = {}) {
   await send('Profiler.enable');
   await send('Profiler.startPreciseCoverage', { callCount: true, detailed: true });
   await send('Network.setBlockedURLs', { urls: ['*supabase.co*', '*accounts.google.com*'] });
-  await send('Fetch.enable', { patterns: [{ urlPattern: 'https://api.anthropic.com/*' }, { urlPattern: origin + '/api/*' }] });
+  await send('Fetch.enable', { patterns: [...['api.anthropic.com', ...FAKEABLE].map((h) => ({ urlPattern: `https://${h}/*` })), { urlPattern: origin + '/api/*' }] });
 
   return {
     origin, ev, until, errors, sent, sleep,
+    /** Every request the model was sent, in order. */
+    prompts,
     /** Queue the model's next answers, in order. */
     modelSays: (...answers) => model.push(...answers),
-    async go(path) { await takeCoverage(); await send('Page.navigate', { url: origin + path }); await sleep(300); },
+    /** What Taskbook's own /api/<path> answers from now on, in place of { ok: true }: a body, or a function of the request's body returning { body, status }. */
+    serverSays: (path, body, status = 200) => routes.set(path, typeof body === 'function' ? body : { body, status }),
+    /** Answer another service's requests (one of FAKEABLE) with `handle({ method, path, query, body, headers })` → { body, status }. */
+    fakeHost: (hostname, handle) => hosts.set(hostname, handle),
+    /** Open a page and wait until it has loaded, scripts and all: with several browsers running at once, a page's HTML
+        can be up well before its modules have run, and coverage taken then misses them. */
+    async go(path) {
+      await takeCoverage(); await send('Page.navigate', { url: origin + path }); await sleep(300);
+      for (let t = 0; t < 10000; t += 100) { if (await ev("document.readyState === 'complete'").catch(() => false)) break; await sleep(100); }
+    },
     /** Click the first element matching `selector` whose text includes `text`. */
     async click(selector, text = '') {
       await takeCoverage();                                // a click can leave the page, and its coverage with it

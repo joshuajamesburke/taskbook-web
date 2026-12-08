@@ -394,6 +394,15 @@ async function pullChanges(meta) {
     t.todoist.at ??= 0;
   }
 
+  /* A task that came from Todoist is known there from now on, so deleting it here deletes it there. Only a push with
+     something to send rewrote this list, so one deleted before anything else changed stayed in Todoist for good. */
+  if (created) {
+    const m = readMeta();
+    m.known = { ...(m.known || {}) };
+    for (const t of state.tasks) if (t.todoist?.id && !m.known[t.id]) m.known[t.id] = { id: t.todoist.id, project: t.projectId, parent: t.parentId || null };
+    writeMeta(m);
+  }
+
   if (removed.length) {
     snapshot('Todoist deletions');
     const ok = removed.length <= BULK_DELETE || await confirmDialog({

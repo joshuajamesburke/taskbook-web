@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">81.81% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>0/22</span>
+                <span class='fraction'>18/22</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">40% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/1</span>
+                <span class='fraction'>2/5</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/1</span>
+                <span class='fraction'>1/1</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">81.81% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>0/22</span>
+                <span class='fraction'>18/22</span>
             </div>
         
             
@@ -61,7 +61,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line high'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -85,50 +85,50 @@
 <a name='L20'></a><a href='#L20'>20</a>
 <a name='L21'></a><a href='#L21'>21</a>
 <a name='L22'></a><a href='#L22'>22</a>
-<a name='L23'></a><a href='#L23'>23</a></td><td class="line-coverage quiet"><span class="cline-any cline-no">&nbsp;</span>
+<a name='L23'></a><a href='#L23'>23</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js"><span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" ><span class="branch-0 cbranch-no" title="branch not covered" >/* ---------------------------------------------------------------</span></span></span>
-<span class="cstat-no" title="statement not covered" >   landing/privacy.js — the privacy page counts as a visit, and holds</span>
-<span class="cstat-no" title="statement not covered" >   the switch that stops this browser being counted as a visitor.</span>
-<span class="cstat-no" title="statement not covered" >   --------------------------------------------------------------- */</span>
-<span class="cstat-no" title="statement not covered" >import { visitCount, visitsCounted, setVisitsCounted, askedNotToTrack } from '../visit.js';</span>
-<span class="cstat-no" title="statement not covered" ></span>
-<span class="cstat-no" title="statement not covered" >visitCount('privacy_view');</span>
-<span class="cstat-no" title="statement not covered" ></span>
-<span class="cstat-no" title="statement not covered" >const button = document.getElementById('nocount');</span>
-<span class="cstat-no" title="statement not covered" >const note = document.getElementById('nocount-note');</span>
-<span class="cstat-no" title="statement not covered" >function draw() {</span>
-<span class="cstat-no" title="statement not covered" >  if (askedNotToTrack()) {</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">/* ---------------------------------------------------------------
+   landing/privacy.js — the privacy page counts as a visit, and holds
+   the switch that stops this browser being counted as a visitor.
+   --------------------------------------------------------------- */
+import { visitCount, visitsCounted, setVisitsCounted, askedNotToTrack } from '../visit.js';
+&nbsp;
+visitCount('privacy_view');
+&nbsp;
+const button = document.getElementById('nocount');
+const note = document.getElementById('nocount-note');
+function draw() {
+  if (askedNotToTrack()) <span class="branch-0 cbranch-no" title="branch not covered" >{</span>
 <span class="cstat-no" title="statement not covered" >    button.hidden = true;</span>
 <span class="cstat-no" title="statement not covered" >    note.textContent = 'Your browser asks sites not to track it, so it isn’t counted.';</span>
 <span class="cstat-no" title="statement not covered" >    return;</span>
 <span class="cstat-no" title="statement not covered" >  }</span>
-<span class="cstat-no" title="statement not covered" >  const on = visitsCounted();</span>
-<span class="cstat-no" title="statement not covered" >  button.textContent = on ? 'Stop counting this browser' : 'Count this browser again';</span>
-<span class="cstat-no" title="statement not covered" >  note.textContent = on ? '' : 'This browser isn’t counted as a visitor.';</span>
-<span class="cstat-no" title="statement not covered" >}</span>
-<span class="cstat-no" title="statement not covered" >button?.addEventListener('click', () =&gt; { setVisitsCounted(!visitsCounted()); draw(); });</span>
-<span class="cstat-no" title="statement not covered" >if (button) draw();</span>
+  const on = visitsCounted();
+  button.textContent = on <span class="branch-0 cbranch-no" title="branch not covered" >? 'Stop counting this browser' </span>: 'Count this browser again';
+  note.textContent = on <span class="branch-0 cbranch-no" title="branch not covered" >? '' </span>: 'This browser isn’t counted as a visitor.';
+}
+button?.addEventListener('click', () =&gt; { setVisitsCounted(!visitsCounted()); draw(); });
+if (button) draw();
 &nbsp;</pre></td></tr></table></pre>
 
                 <div class='push'></div><!-- for sticky footer -->
@@ -136,7 +136,7 @@
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-06T22:41:13.449Z
+                at 2026-12-08T00:42:47.051Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

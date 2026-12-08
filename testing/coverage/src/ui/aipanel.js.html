@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">40.7% </span>
+                <span class="strong">69.43% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>392/963</span>
+                <span class='fraction'>693/998</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">43.36% </span>
+                <span class="strong">65.06% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>49/113</span>
+                <span class='fraction'>203/312</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">20.51% </span>
+                <span class="strong">48.97% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>16/78</span>
+                <span class='fraction'>48/98</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">40.7% </span>
+                <span class="strong">69.43% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>392/963</span>
+                <span class='fraction'>693/998</span>
             </div>
         
             
@@ -61,7 +61,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line medium'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -1026,155 +1026,653 @@
 <a name='L961'></a><a href='#L961'>961</a>
 <a name='L962'></a><a href='#L962'>962</a>
 <a name='L963'></a><a href='#L963'>963</a>
-<a name='L964'></a><a href='#L964'>964</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
+<a name='L964'></a><a href='#L964'>964</a>
+<a name='L965'></a><a href='#L965'>965</a>
+<a name='L966'></a><a href='#L966'>966</a>
+<a name='L967'></a><a href='#L967'>967</a>
+<a name='L968'></a><a href='#L968'>968</a>
+<a name='L969'></a><a href='#L969'>969</a>
+<a name='L970'></a><a href='#L970'>970</a>
+<a name='L971'></a><a href='#L971'>971</a>
+<a name='L972'></a><a href='#L972'>972</a>
+<a name='L973'></a><a href='#L973'>973</a>
+<a name='L974'></a><a href='#L974'>974</a>
+<a name='L975'></a><a href='#L975'>975</a>
+<a name='L976'></a><a href='#L976'>976</a>
+<a name='L977'></a><a href='#L977'>977</a>
+<a name='L978'></a><a href='#L978'>978</a>
+<a name='L979'></a><a href='#L979'>979</a>
+<a name='L980'></a><a href='#L980'>980</a>
+<a name='L981'></a><a href='#L981'>981</a>
+<a name='L982'></a><a href='#L982'>982</a>
+<a name='L983'></a><a href='#L983'>983</a>
+<a name='L984'></a><a href='#L984'>984</a>
+<a name='L985'></a><a href='#L985'>985</a>
+<a name='L986'></a><a href='#L986'>986</a>
+<a name='L987'></a><a href='#L987'>987</a>
+<a name='L988'></a><a href='#L988'>988</a>
+<a name='L989'></a><a href='#L989'>989</a>
+<a name='L990'></a><a href='#L990'>990</a>
+<a name='L991'></a><a href='#L991'>991</a>
+<a name='L992'></a><a href='#L992'>992</a>
+<a name='L993'></a><a href='#L993'>993</a>
+<a name='L994'></a><a href='#L994'>994</a>
+<a name='L995'></a><a href='#L995'>995</a>
+<a name='L996'></a><a href='#L996'>996</a>
+<a name='L997'></a><a href='#L997'>997</a>
+<a name='L998'></a><a href='#L998'>998</a>
+<a name='L999'></a><a href='#L999'>999</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">251x</span>
+<span class="cline-any cline-yes">251x</span>
+<span class="cline-any cline-yes">171x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">171x</span>
+<span class="cline-any cline-yes">171x</span>
+<span class="cline-any cline-yes">230x</span>
+<span class="cline-any cline-yes">230x</span>
+<span class="cline-any cline-yes">230x</span>
+<span class="cline-any cline-yes">230x</span>
+<span class="cline-any cline-yes">230x</span>
+<span class="cline-any cline-yes">251x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">97x</span>
+<span class="cline-any cline-yes">97x</span>
+<span class="cline-any cline-yes">97x</span>
+<span class="cline-any cline-yes">97x</span>
+<span class="cline-any cline-yes">97x</span>
+<span class="cline-any cline-yes">97x</span>
+<span class="cline-any cline-yes">50x</span>
+<span class="cline-any cline-yes">49x</span>
+<span class="cline-any cline-yes">49x</span>
+<span class="cline-any cline-yes">49x</span>
+<span class="cline-any cline-yes">49x</span>
+<span class="cline-any cline-yes">50x</span>
+<span class="cline-any cline-yes">97x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">9x</span>
-<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">1990x</span>
+<span class="cline-any cline-yes">1990x</span>
+<span class="cline-any cline-yes">1990x</span>
+<span class="cline-any cline-yes">5796x</span>
+<span class="cline-any cline-yes">5796x</span>
+<span class="cline-any cline-yes">1990x</span>
+<span class="cline-any cline-yes">1990x</span>
+<span class="cline-any cline-yes">1990x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4061x</span>
+<span class="cline-any cline-yes">4061x</span>
+<span class="cline-any cline-yes">2026x</span>
+<span class="cline-any cline-yes">2026x</span>
+<span class="cline-any cline-yes">2026x</span>
+<span class="cline-any cline-yes">2026x</span>
+<span class="cline-any cline-yes">2035x</span>
+<span class="cline-any cline-yes">4061x</span>
+<span class="cline-any cline-yes">1990x</span>
+<span class="cline-any cline-yes">1990x</span>
+<span class="cline-any cline-yes">1990x</span>
+<span class="cline-any cline-yes">1990x</span>
+<span class="cline-any cline-yes">1990x</span>
+<span class="cline-any cline-yes">1990x</span>
+<span class="cline-any cline-yes">1990x</span>
+<span class="cline-any cline-yes">1990x</span>
+<span class="cline-any cline-yes">1990x</span>
+<span class="cline-any cline-yes">1990x</span>
+<span class="cline-any cline-yes">1990x</span>
+<span class="cline-any cline-yes">1990x</span>
+<span class="cline-any cline-yes">1990x</span>
+<span class="cline-any cline-yes">1990x</span>
+<span class="cline-any cline-yes">2035x</span>
+<span class="cline-any cline-yes">4061x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">1330x</span>
+<span class="cline-any cline-yes">1330x</span>
+<span class="cline-any cline-yes">1330x</span>
+<span class="cline-any cline-yes">1330x</span>
+<span class="cline-any cline-yes">1330x</span>
+<span class="cline-any cline-yes">1330x</span>
+<span class="cline-any cline-yes">1330x</span>
+<span class="cline-any cline-yes">1330x</span>
+<span class="cline-any cline-yes">1330x</span>
+<span class="cline-any cline-yes">1330x</span>
+<span class="cline-any cline-yes">1330x</span>
+<span class="cline-any cline-yes">1330x</span>
+<span class="cline-any cline-yes">1330x</span>
+<span class="cline-any cline-yes">1331x</span>
+<span class="cline-any cline-yes">1331x</span>
+<span class="cline-any cline-yes">1331x</span>
+<span class="cline-any cline-yes">1330x</span>
+<span class="cline-any cline-yes">1330x</span>
+<span class="cline-any cline-yes">1330x</span>
+<span class="cline-any cline-yes">1330x</span>
+<span class="cline-any cline-yes">1330x</span>
+<span class="cline-any cline-yes">1330x</span>
+<span class="cline-any cline-yes">1272x</span>
+<span class="cline-any cline-yes">1272x</span>
+<span class="cline-any cline-yes">1272x</span>
+<span class="cline-any cline-yes">1272x</span>
+<span class="cline-any cline-yes">1272x</span>
+<span class="cline-any cline-yes">1272x</span>
+<span class="cline-any cline-yes">1330x</span>
+<span class="cline-any cline-yes">1330x</span>
+<span class="cline-any cline-yes">1330x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">8x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">8x</span>
 <span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">45x</span>
+<span class="cline-any cline-yes">45x</span>
+<span class="cline-any cline-yes">45x</span>
+<span class="cline-any cline-yes">45x</span>
+<span class="cline-any cline-yes">45x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">17x</span>
+<span class="cline-any cline-yes">17x</span>
+<span class="cline-any cline-yes">17x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">17x</span>
+<span class="cline-any cline-yes">17x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">44x</span>
+<span class="cline-any cline-yes">44x</span>
+<span class="cline-any cline-yes">44x</span>
+<span class="cline-any cline-yes">44x</span>
+<span class="cline-any cline-yes">44x</span>
+<span class="cline-any cline-yes">44x</span>
+<span class="cline-any cline-yes">44x</span>
+<span class="cline-any cline-yes">44x</span>
+<span class="cline-any cline-yes">44x</span>
+<span class="cline-any cline-yes">44x</span>
+<span class="cline-any cline-yes">44x</span>
+<span class="cline-any cline-yes">44x</span>
+<span class="cline-any cline-yes">44x</span>
+<span class="cline-any cline-yes">44x</span>
+<span class="cline-any cline-yes">44x</span>
+<span class="cline-any cline-yes">44x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">44x</span>
+<span class="cline-any cline-yes">44x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">45x</span>
+<span class="cline-any cline-yes">45x</span>
+<span class="cline-any cline-yes">45x</span>
+<span class="cline-any cline-yes">44x</span>
+<span class="cline-any cline-yes">45x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">44x</span>
+<span class="cline-any cline-yes">44x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">9x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">3x</span>
@@ -1182,91 +1680,332 @@
 <span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">240x</span>
+<span class="cline-any cline-yes">240x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">240x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">850x</span>
+<span class="cline-any cline-yes">850x</span>
+<span class="cline-any cline-yes">850x</span>
+<span class="cline-any cline-yes">850x</span>
+<span class="cline-any cline-yes">850x</span>
+<span class="cline-any cline-yes">850x</span>
+<span class="cline-any cline-yes">850x</span>
+<span class="cline-any cline-yes">850x</span>
+<span class="cline-any cline-yes">850x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">242x</span>
+<span class="cline-any cline-yes">242x</span>
+<span class="cline-any cline-yes">242x</span>
+<span class="cline-any cline-yes">242x</span>
+<span class="cline-any cline-yes">242x</span>
+<span class="cline-any cline-yes">242x</span>
+<span class="cline-any cline-yes">242x</span>
+<span class="cline-any cline-yes">970x</span>
+<span class="cline-any cline-yes">970x</span>
+<span class="cline-any cline-yes">970x</span>
+<span class="cline-any cline-yes">970x</span>
+<span class="cline-any cline-yes">970x</span>
+<span class="cline-any cline-yes">970x</span>
+<span class="cline-any cline-yes">970x</span>
+<span class="cline-any cline-yes">242x</span>
+<span class="cline-any cline-yes">970x</span>
+<span class="cline-any cline-yes">970x</span>
+<span class="cline-any cline-yes">242x</span>
+<span class="cline-any cline-yes">242x</span>
+<span class="cline-any cline-yes">242x</span>
+<span class="cline-any cline-yes">242x</span>
+<span class="cline-any cline-yes">242x</span>
+<span class="cline-any cline-yes">242x</span>
+<span class="cline-any cline-yes">242x</span>
+<span class="cline-any cline-yes">242x</span>
+<span class="cline-any cline-yes">242x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">281x</span>
+<span class="cline-any cline-yes">281x</span>
+<span class="cline-any cline-yes">281x</span>
+<span class="cline-any cline-yes">281x</span>
+<span class="cline-any cline-yes">281x</span>
+<span class="cline-any cline-yes">281x</span>
+<span class="cline-any cline-yes">281x</span>
+<span class="cline-any cline-yes">75x</span>
+<span class="cline-any cline-yes">75x</span>
+<span class="cline-any cline-yes">75x</span>
+<span class="cline-any cline-yes">281x</span>
+<span class="cline-any cline-yes">618x</span>
+<span class="cline-any cline-yes">618x</span>
+<span class="cline-any cline-yes">618x</span>
+<span class="cline-any cline-yes">618x</span>
+<span class="cline-any cline-yes">618x</span>
+<span class="cline-any cline-yes">281x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">3279x</span>
+<span class="cline-any cline-yes">3279x</span>
+<span class="cline-any cline-yes">3279x</span>
+<span class="cline-any cline-yes">3279x</span>
+<span class="cline-any cline-yes">3279x</span>
+<span class="cline-any cline-yes">3279x</span>
+<span class="cline-any cline-yes">3279x</span>
+<span class="cline-any cline-yes">3279x</span>
+<span class="cline-any cline-yes">3279x</span>
+<span class="cline-any cline-yes">3279x</span>
+<span class="cline-any cline-yes">3013x</span>
+<span class="cline-any cline-yes">3013x</span>
+<span class="cline-any cline-yes">4655x</span>
+<span class="cline-any cline-yes">4655x</span>
+<span class="cline-any cline-yes">4655x</span>
+<span class="cline-any cline-yes">3013x</span>
+<span class="cline-any cline-yes">3013x</span>
+<span class="cline-any cline-yes">3279x</span>
+<span class="cline-any cline-yes">3279x</span>
+<span class="cline-any cline-yes">3279x</span>
+<span class="cline-any cline-yes">3279x</span>
+<span class="cline-any cline-yes">56x</span>
+<span class="cline-any cline-yes">56x</span>
+<span class="cline-any cline-yes">56x</span>
+<span class="cline-any cline-yes">56x</span>
+<span class="cline-any cline-yes">3223x</span>
+<span class="cline-any cline-yes">3223x</span>
+<span class="cline-any cline-yes">25x</span>
+<span class="cline-any cline-yes">25x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">3223x</span>
+<span class="cline-any cline-yes">3223x</span>
+<span class="cline-any cline-yes">3223x</span>
+<span class="cline-any cline-yes">3223x</span>
+<span class="cline-any cline-yes">3223x</span>
+<span class="cline-any cline-yes">3279x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">125x</span>
+<span class="cline-any cline-yes">125x</span>
+<span class="cline-any cline-yes">375x</span>
+<span class="cline-any cline-yes">375x</span>
+<span class="cline-any cline-yes">375x</span>
+<span class="cline-any cline-yes">375x</span>
+<span class="cline-any cline-yes">375x</span>
+<span class="cline-any cline-yes">125x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
@@ -1275,697 +2014,28 @@
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">125x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">202x</span>
+<span class="cline-any cline-yes">202x</span>
+<span class="cline-any cline-yes">202x</span>
+<span class="cline-any cline-yes">202x</span>
+<span class="cline-any cline-yes">202x</span>
+<span class="cline-any cline-yes">1212x</span>
+<span class="cline-any cline-yes">202x</span>
+<span class="cline-any cline-yes">202x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">3558x</span>
+<span class="cline-any cline-yes">3558x</span>
+<span class="cline-any cline-yes">3558x</span>
+<span class="cline-any cline-yes">3558x</span>
+<span class="cline-any cline-yes">3558x</span>
+<span class="cline-any cline-yes">3558x</span>
+<span class="cline-any cline-yes">3558x</span>
+<span class="cline-any cline-yes">3558x</span>
+<span class="cline-any cline-yes">3558x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
@@ -1999,7 +2069,7 @@
    the plan review) is rebuilt live and never stored in the thread.
    --------------------------------------------------------------- */
 import { count, counting } from '../metrics.js';
-import { el, icon, clear, fmtDate, fmtDur, fmtTime, relTime, today, sortBy, sum, uid } from '../util.js';
+import { el, icon, clear, fmtDate, fmtDur, fmtTime, relTime, today, sortBy, sum, uid, dateTone } from '../util.js';
 import {
   state, getTask, getProject, updateTask, deleteTask, toggleTask, snapshot, save, emit,
   activeThread, newThread, addMessage, deleteThread, addNote, removeNote,
@@ -2008,6 +2078,7 @@ import { menu, toast, toastUndo, md, ring, bar, emptyState, confirmDialog } from
 import { openDetail } from './detail.js';
 import { durationMenu, datePickerMenu } from './pickers.js';
 import { COMMANDS, ALIASES, findCommand, undoChange, before, suggestionsFor, CHIP_COMMANDS } from './commands.js';
+import { tourDid, tourCoach, tourFinished, primeFor } from './tour.js';
 import { rewriteModal, triageModal, staleModal } from './fixmodals.js';
 import { enter, leave } from './motion.js';
 import { voiceSupported, listen } from './voice.js';
@@ -2026,13 +2097,16 @@ const live = new Map();
 let node = null, threadEl = null, input = null, files = [], busy = false, refreshChips = null, leaving = null;
 let draft = '';                                   // what was being typed when the panel closed, put back on reopening
 let hush = null;                                  // stops listening when the panel closes
+/* The Assist tour (tour.js): the step being tried, whose card sits above the composer, and the composer's own hooks
+   for writing a step in and redrawing that card. */
+let coachStep = null, primeComposer = null, drawCoach = null;
 &nbsp;
-export <span class="fstat-no" title="function not covered" >function openAI(cmd = 'ask', ctx = {}) {</span>
-<span class="cstat-no" title="statement not covered" >  const p = state.ui.aiPanel || {};</span>
-<span class="cstat-no" title="statement not covered" >  const command = ALIASES[cmd] || (cmd?.startsWith('/') ? cmd : null);</span>
-<span class="cstat-no" title="statement not covered" >  state.ui.aiPanel = { key: p.key || uid('ai'), run: command ? { cmd: command, ctx } : null };</span>
-<span class="cstat-no" title="statement not covered" >  emit();</span>
-<span class="cstat-no" title="statement not covered" >}</span>
+export function openAI(cmd = 'ask', ctx = {}) {
+  const p = state.ui.aiPanel || {};
+  const command = ALIASES[cmd] || (cmd?.startsWith('/') ? cmd <span class="branch-0 cbranch-no" title="branch not covered" >: null)</span>;
+  state.ui.aiPanel = { key: p.key || uid('ai'), run: command ? { cmd: command, ctx } <span class="branch-0 cbranch-no" title="branch not covered" >: null </span>};
+  emit();
+}
 export <span class="fstat-no" title="function not covered" >function closeAI() { state.ui.aiPanel = null; emit(); }</span>
 &nbsp;
 /* The panel leaves along the edge it came in from. Its exit is a transition, so
@@ -2050,12 +2124,14 @@ export function renderAI() {
   }
   if (leaving) <span class="branch-0 cbranch-no" title="branch not covered" >{ leaving.cancel(); leaving = null; input?.focus({ preventScroll: true }); }</span>
   if (!node) build();
-<span class="branch-0 cbranch-no" title="branch not covered" >  else refreshChips?.(); </span>                // the suggestions follow whichever view you are in
-  if (p.run) <span class="branch-0 cbranch-no" title="branch not covered" >{ const r = p.run; p.run = null; runCommand(r.cmd, r.ctx); }</span>
+  else refreshChips?.();                 // the suggestions follow whichever view you are in
+  if (p.run) { const r = p.run; p.run = null; runCommand(r.cmd, r.ctx); }
+  if (p.prime) { const x = p.prime; p.prime = null; primeComposer?.(x); }
 }
 &nbsp;
 /* ============================ the panel ============================ */
 function build() {
+  coachStep = null;
   node = el('aside', { class: 'ai-panel', 'aria-label': 'Assist' });
   // Esc closes the panel from inside it too, typing included: the fields here keep keys from the app's
   // shortcuts, so they would otherwise swallow it. The composer handles its own (menu, then chip, then close).
@@ -2067,7 +2143,7 @@ function build() {
       el('span', { class: 'ttl' }, 'Assist'),
       el('span', { class: 'ai-badge' }, 'AI'),
       el('span', { class: 'ai-source', title: llmStatus.lastError <span class="branch-0 cbranch-no" title="branch not covered" >? `Last ${llmStatus.provider} call fell back to the on-device engine: ${llmStatus.lastError}` </span>: 'Which engine answers' },
-        llmStatus.lastError <span class="branch-0 cbranch-no" title="branch not covered" >? 'on-device' </span>: ({ shared: 'taskbook' }[provider()] || provider() <span class="branch-0 cbranch-no" title="branch not covered" >|| 'on-device')</span>),
+        llmStatus.lastError <span class="branch-0 cbranch-no" title="branch not covered" >? 'on-device' </span>: ({ shared: 'taskbook' }[provider()] || provider() || 'on-device')),
       el('span', { class: 'spacer' }),
       el('button', { class: 'iconbtn lg', 'aria-label': 'Chat history', title: 'Chat history', onClick: <span class="fstat-no" title="function not covered" >(e) =&gt; historyMenu(e.currentTarget) </span>}, icon('history')),
       el('button', { class: 'iconbtn lg', 'aria-label': 'New chat', title: 'New chat', onClick: startNewThread }, icon('pen')),
@@ -2076,7 +2152,7 @@ function build() {
   threadEl = el('div', { class: 'ai-thread' });
   node.append(threadEl, composer());
   document.body.append(node);
-  draw(lastAnswer() <span class="branch-0 cbranch-no" title="branch not covered" >|| 'end')</span>;
+  draw(lastAnswer() || 'end');
   enter(node);
 }
 &nbsp;
@@ -2118,26 +2194,26 @@ function build() {
    card's own buttons, which leave the reader where they were. */
 function draw(to) {
   const t = activeThread();
-  const msgs = t?.messages <span class="branch-0 cbranch-no" title="branch not covered" >|| [];</span>
+  const msgs = t?.messages || [];
   const was = threadEl.scrollTop;
-  threadEl.replaceChildren(...(msgs.length ? msgs.map(message) <span class="branch-0 cbranch-no" title="branch not covered" >: [emptyThread()])</span>);
-  if (to === 'end') <span class="branch-0 cbranch-no" title="branch not covered" >threadEl.scrollTop = threadEl.scrollHeight;</span>
+  threadEl.replaceChildren(...(msgs.length ? msgs.map(message) : [emptyThread()]));
+  if (to === 'end') threadEl.scrollTop = threadEl.scrollHeight;
   else if (to) {
     const i = msgs.findIndex((m) =&gt; m.id === to);
-    const from = i &gt; 0 &amp;&amp; msgs[i - 1].role === 'user' <span class="branch-0 cbranch-no" title="branch not covered" >? msgs[i - 1].id </span>: to;
+    const from = i &gt; 0 &amp;&amp; msgs[i - 1].role === 'user' ? msgs[i - 1].id : to;
     const n = threadEl.querySelector(`[data-msg="${from}"]`);
     threadEl.scrollTop = n ? n.getBoundingClientRect().top - threadEl.getBoundingClientRect().top + threadEl.scrollTop - 8 <span class="branch-0 cbranch-no" title="branch not covered" >: threadEl.scrollHeight;</span>
-  }<span class="branch-0 cbranch-no" title="branch not covered" > else threadEl.scrollTop = was;</span>
+  } else threadEl.scrollTop = was;
 }
-const lastAnswer = () =&gt; [...(activeThread()?.messages <span class="branch-0 cbranch-no" title="branch not covered" >|| [])</span>].reverse().find((m) =&gt; m.role === 'assistant' &amp;&amp; !m.thinking)?.id;
+const lastAnswer = () =&gt; [...(activeThread()?.messages || [])].reverse().find((m) =&gt; m.role === 'assistant' &amp;&amp; !m.thinking)?.id;
 &nbsp;
-<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function emptyThread() {</span></span>
-<span class="cstat-no" title="statement not covered" >  return el('div', { class: 'ai-empty' },</span>
-<span class="cstat-no" title="statement not covered" >    el('div', {}, 'Ask about your tasks and schedule, or tell Assist what to change. Type ',</span>
-<span class="cstat-no" title="statement not covered" >      el('span', { class: 'kbd' }, '/'), ' for the things it can do on its own.'),</span>
-<span class="cstat-no" title="statement not covered" >    chatReady() ? null : el('div', {},</span>
-<span class="cstat-no" title="statement not covered" >      'Right now only the on-device engine is available, so questions in your own words need a model: sign in, or add a key in Settings → Assistant.'));</span>
-<span class="cstat-no" title="statement not covered" >}</span>
+function emptyThread() {
+  return el('div', { class: 'ai-empty' },
+    el('div', {}, 'Ask about your tasks and schedule, or tell Assist what to change. Type ',
+      el('span', { class: 'kbd' }, '/'), ' for the things it can do on its own.'),
+    chatReady() <span class="branch-0 cbranch-no" title="branch not covered" >? null </span>: el('div', {},
+      'Right now only the on-device engine is available, so questions in your own words need a model: sign in, or add a key in Settings → Assistant.'));
+}
 &nbsp;
 /** `{{hl}}…{{/hl}}` marks the one phrase worth highlighting in a reply. */
 function withHighlight(text) {
@@ -2152,11 +2228,11 @@ function withHighlight(text) {
 function message(m) {
   if (m.role === 'user') {
     return el('div', { class: 'msg you', 'data-msg': m.id }, m.text,
-      m.files<span class="branch-0 cbranch-no" title="branch not covered" >?.length <span class="branch-0 cbranch-no" title="branch not covered" ></span>? el('div', { class: 'msg-files' }, ...m.files.map((n) =&gt; el('span', { class: 'chip' }, icon('file'), n))) </span>: null,
+      m.files?.length <span class="branch-0 cbranch-no" title="branch not covered" >? el('div', { class: 'msg-files' }, ...m.files.map((n) =&gt; el('span', { class: 'chip' }, icon('file'), n))) </span>: null,
       m.voice <span class="branch-0 cbranch-no" title="branch not covered" >? el('div', { class: 'msg-files' }, el('span', { class: 'chip' }, icon('mic'), 'Spoken')) </span>: null);
   }
   const body = el('div', { class: 'body' });
-  if (m.thinking) <span class="branch-0 cbranch-no" title="branch not covered" >body.append(el('div', { class: 'thinking' }, el('span', { class: 'dots' }, el('i'), el('i'), el('i')), m.thinking));</span>
+  if (m.thinking) body.append(el('div', { class: 'thinking' }, el('span', { class: 'dots' }, el('i'), el('i'), el('i')), m.thinking));
   else if (m.error) <span class="branch-0 cbranch-no" title="branch not covered" >body.append(el('div', { class: 'txt muted' }, `Couldn’t finish that: ${m.error}`));</span>
   else {
     if (m.text) body.append(withHighlight(m.text));
@@ -2167,7 +2243,7 @@ function message(m) {
     if (m.actions?.length) body.append(actionCard(m));
     if (m.preference) <span class="branch-0 cbranch-no" title="branch not covered" >body.append(preferenceCard(m));</span>
     const report = live.get(m.id);
-    if (report) <span class="branch-0 cbranch-no" title="branch not covered" >body.append(renderReport(report));</span>
+    if (report) body.append(renderReport(report));
     if (m.pick) <span class="branch-0 cbranch-no" title="branch not covered" >body.append(taskPicker((id) =&gt; runCommand('/breakdown', { taskId: id }), typeof m.pick === 'string' ? m.pick : ''));</span>
     if (m.id === lastAnswer() &amp;&amp; counting() &amp;&amp; !['asking', 'pending'].includes(m.status)) body.append(rateRow(m));
   }
@@ -2199,20 +2275,20 @@ function rateRow(m) {
 /* ---- the change summary card ---- */
 function changeCard(m) {
   const c = m.change;
-  const card = el('div', { class: 'change' + (c.undone <span class="branch-0 cbranch-no" title="branch not covered" >? ' done' </span>: '') });
+  const card = el('div', { class: 'change' + (c.undone ? ' done' : '') });
   const arrow = icon('arrowRight');
   arrow.setAttribute('class', 'arr');
   card.append(el('div', { class: 'change-h' },
     el('span', { class: 'from' }, c.from),
     arrow,
     el('span', { class: 'to' }, c.to),
-    el('span', { class: 'n' }, c.undone <span class="branch-0 cbranch-no" title="branch not covered" >? 'undone' </span>: c.count <span class="branch-0 cbranch-no" title="branch not covered" >|| `${c.items.length} items`)</span>));
+    el('span', { class: 'n' }, c.undone ? 'undone' : c.count <span class="branch-0 cbranch-no" title="branch not covered" >|| `${c.items.length} items`)</span>));
 &nbsp;
   const list = el('ul', { class: 'change-list' });
   const drawList = (all) =&gt; {
-    const shown = all <span class="branch-0 cbranch-no" title="branch not covered" >? c.items </span>: c.items.slice(0, 3);
+    const shown = all ? c.items : c.items.slice(0, 3);
     list.replaceChildren(...shown.map((text) =&gt; el('li', {}, text)),
-      ...(!all &amp;&amp; c.items.length &gt; 3 ? [el('li', { class: 'more' }, `+ ${c.items.length - 3} more`)] <span class="branch-0 cbranch-no" title="branch not covered" >: [])</span>);
+      ...(!all &amp;&amp; c.items.length &gt; 3 ? [el('li', { class: 'more' }, `+ ${c.items.length - 3} more`)] : []));
   };
   drawList(false);
   card.append(list);
@@ -2221,7 +2297,7 @@ function changeCard(m) {
   if (!c.undone) {
     foot.append(el('button', {
       class: 'btn sm ghost',
-      onClick: <span class="fstat-no" title="function not covered" >() =&gt; { drawList(true); foot.replaceChildren(...editFoot(m, card, list)); },</span>
+      onClick: () =&gt; { drawList(true); foot.replaceChildren(...editFoot(m, card, list)); },
     }, 'Show all'));
     foot.append(el('button', { class: 'btn sm ghost', onClick: <span class="fstat-no" title="function not covered" >() =&gt; undoCard(m) </span>}, 'Undo'));
   }
@@ -2230,21 +2306,21 @@ function changeCard(m) {
 }
 &nbsp;
 /** "Show all" swaps the preview for the editable list of what actually changed. */
-<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function editFoot(m, card, list) {</span></span>
-<span class="cstat-no" title="statement not covered" >  const c = m.change;</span>
-<span class="cstat-no" title="statement not covered" >  const editor = el('div', { class: 'change-edit' });</span>
-<span class="cstat-no" title="statement not covered" >  list.replaceWith(editor);</span>
-<span class="cstat-no" title="statement not covered" >  const drawEditor = () =&gt; {</span>
-<span class="cstat-no" title="statement not covered" >    const rows = c.ids.map((id) =&gt; getTask(id)).filter(Boolean);</span>
-<span class="cstat-no" title="statement not covered" >    if (!rows.length) { editor.replaceChildren(el('div', { class: 'muted small pad-y-8' }, 'Nothing left to edit.')); return; }</span>
-<span class="cstat-no" title="statement not covered" >    editor.replaceChildren(...rows.map((t) =&gt; c.edit === 'blocks' ? blockRow(t, drawEditor) : taskEditRow(t, drawEditor)));</span>
-<span class="cstat-no" title="statement not covered" >  };</span>
-<span class="cstat-no" title="statement not covered" >  drawEditor();</span>
-<span class="cstat-no" title="statement not covered" >  return [</span>
-<span class="cstat-no" title="statement not covered" >    el('span', { class: 'muted small grow' }, c.edit === 'blocks' ? 'Change a time or send one back to the backlog.' : 'Edit, re-time or remove any of these.'),</span>
-<span class="cstat-no" title="statement not covered" >    c.undone ? null : el('button', { class: 'btn sm ghost', onClick: () =&gt; undoCard(m) }, 'Undo all'),</span>
-<span class="cstat-no" title="statement not covered" >  ].filter(Boolean);</span>
-<span class="cstat-no" title="statement not covered" >}</span>
+function editFoot(m, card, list) {
+  const c = m.change;
+  const editor = el('div', { class: 'change-edit' });
+  list.replaceWith(editor);
+  const drawEditor = () =&gt; {
+    const rows = c.ids.map((id) =&gt; getTask(id)).filter(Boolean);
+    if (!rows.length) <span class="branch-0 cbranch-no" title="branch not covered" >{ editor.replaceChildren(el('div', { class: 'muted small pad-y-8' }, 'Nothing left to edit.')); return; }</span>
+    editor.replaceChildren(...rows.map((t) =&gt; c.edit === 'blocks' ? blockRow(t, drawEditor) <span class="branch-0 cbranch-no" title="branch not covered" >: taskEditRow(t, drawEditor))</span>);
+  };
+  drawEditor();
+  return [
+    el('span', { class: 'muted small grow' }, c.edit === 'blocks' ? 'Change a time or send one back to the backlog.' <span class="branch-0 cbranch-no" title="branch not covered" >: 'Edit, re-time or remove any of these.')</span>,
+    c.undone <span class="branch-0 cbranch-no" title="branch not covered" >? null </span>: el('button', { class: 'btn sm ghost', onClick: () =&gt; undoCard(m) }, 'Undo all'),
+  ].filter(Boolean);
+}
 &nbsp;
 <span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function taskEditRow(t, redraw) {</span></span>
 <span class="cstat-no" title="statement not covered" >  const title = el('input', { class: 'pt', value: t.content, 'aria-label': 'Task name' });</span>
@@ -2259,27 +2335,27 @@ function changeCard(m) {
 <span class="cstat-no" title="statement not covered" >    el('button', { class: 'iconbtn sm', title: 'Remove this one', 'aria-label': 'Remove', onClick: () =&gt; { snapshot('remove task'); deleteTask(t.id); redraw(); } }, icon('x')));</span>
 <span class="cstat-no" title="statement not covered" >}</span>
 &nbsp;
-<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function blockRow(t, redraw) {</span></span>
-<span class="cstat-no" title="statement not covered" >  const b = (t.timeBlock || [])[0];</span>
-<span class="cstat-no" title="statement not covered" >  return el('div', { class: 'prop' },</span>
-<span class="cstat-no" title="statement not covered" >    el('div', { class: 'pb' },</span>
-<span class="cstat-no" title="statement not covered" >      el('div', { class: 'pt' }, t.content),</span>
-<span class="cstat-no" title="statement not covered" >      el('div', { class: 'pm' },</span>
-<span class="cstat-no" title="statement not covered" >        b ? el('span', { class: 'chip' }, `${fmtDate(b.start.slice(0, 10), { weekday: false })} ${fmtTime(b.start.slice(11))}–${fmtTime(b.end.slice(11))}`) : el('span', { class: 'chip' }, 'Not scheduled'),</span>
-<span class="cstat-no" title="statement not covered" >        (t.timeBlock || []).length &gt; 1 ? el('span', {}, `${t.timeBlock.length} sessions`) : null,</span>
-<span class="cstat-no" title="statement not covered" >        el('button', { class: 'chip', onClick: () =&gt; openDetail(t.id) }, 'Open'))),</span>
-<span class="cstat-no" title="statement not covered" >    b ? el('button', {</span>
-<span class="cstat-no" title="statement not covered" >      class: 'iconbtn sm', title: 'Send back to the backlog', 'aria-label': 'Unschedule',</span>
-<span class="cstat-no" title="statement not covered" >      onClick: () =&gt; { snapshot('unschedule'); updateTask(t.id, { timeBlock: [] }); redraw(); },</span>
-<span class="cstat-no" title="statement not covered" >    }, icon('x')) : null);</span>
-<span class="cstat-no" title="statement not covered" >}</span>
+function blockRow(t, redraw) {
+  const b = (t.timeBlock <span class="branch-0 cbranch-no" title="branch not covered" >|| [])</span>[0];
+  return el('div', { class: 'prop' },
+    el('div', { class: 'pb' },
+      el('div', { class: 'pt' }, t.content),
+      el('div', { class: 'pm' },
+        b ? el('span', { class: 'chip' }, `${fmtDate(b.start.slice(0, 10), { weekday: false })} ${fmtTime(b.start.slice(11))}–${fmtTime(b.end.slice(11))}`) : el('span', { class: 'chip' }, 'Not scheduled'),
+        (t.timeBlock <span class="branch-0 cbranch-no" title="branch not covered" >|| [])</span>.length &gt; 1 ? el('span', {}, `${t.timeBlock.length} sessions`) : null,
+        el('button', { class: 'chip', onClick: <span class="fstat-no" title="function not covered" >() =&gt; openDetail(t.id) </span>}, 'Open'))),
+    b ? el('button', {
+      class: 'iconbtn sm', title: 'Send back to the backlog', 'aria-label': 'Unschedule',
+      onClick: () =&gt; { snapshot('unschedule'); updateTask(t.id, { timeBlock: [] }); redraw(); },
+    }, icon('x')) : null);
+}
 &nbsp;
-<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function undoCard(m) {</span></span>
-<span class="cstat-no" title="statement not covered" >  undoChange(m.change);</span>
-<span class="cstat-no" title="statement not covered" >  count('cmd_undone');</span>
-<span class="cstat-no" title="statement not covered" >  save(); draw();</span>
-<span class="cstat-no" title="statement not covered" >  toast('Reverted');</span>
-<span class="cstat-no" title="statement not covered" >}</span>
+function undoCard(m) {
+  undoChange(m.change);
+  count('cmd_undone');
+  save(); draw();
+  toast('Reverted');
+}
 &nbsp;
 /* ---- asking for specifics before making anything ----
    Like a coding assistant checking before it acts: one question at a time, with a tab for each so you
@@ -2418,18 +2494,18 @@ function questionCard(m) {
 <span class="cstat-no" title="statement not covered" >}</span>
 &nbsp;
 /** A question card left unanswered when something else is sent stops waiting. Returns how many did. */
-<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function dropOpenQuestions() {</span></span>
-<span class="cstat-no" title="statement not covered" >  let n = 0;</span>
-<span class="cstat-no" title="statement not covered" >  for (const m of activeThread()?.messages || []) if (m.status === 'asking') { m.status = 'dropped'; delete m.picks; delete m.step; n++; }</span>
-<span class="cstat-no" title="statement not covered" >  return n;</span>
-<span class="cstat-no" title="statement not covered" >}</span>
+function dropOpenQuestions() {
+  let n = 0;
+  for (const m of activeThread()?.messages <span class="branch-0 cbranch-no" title="branch not covered" >|| [])</span> if (m.status === 'asking') <span class="branch-0 cbranch-no" title="branch not covered" >{ m.status = 'dropped'; delete m.picks; delete m.step; n++; }</span>
+  return n;
+}
 &nbsp;
 /* ---- free-text actions that need a yes before they happen ---- */
 function actionCard(m) {
   const card = el('div', { class: 'change' });
   card.append(el('div', { class: 'change-h' },
     el('span', { class: 'from' }, m.status === 'pending' <span class="branch-0 cbranch-no" title="branch not covered" >? 'Proposed' </span>: 'Applied'),
-    el('span', { class: 'n' }, `${m.actions.length} change${m.actions.length &gt; 1 ? 's' <span class="branch-0 cbranch-no" title="branch not covered" >: ''}</span>`)));
+    el('span', { class: 'n' }, `${m.actions.length} change${m.actions.length &gt; 1 ? 's' : ''}`)));
   const list = el('ul', { class: 'change-list' });
   list.replaceChildren(...m.actions.map((a, i) =&gt; {
     const d = describe(a);
@@ -2468,74 +2544,84 @@ function actionCard(m) {
 }
 &nbsp;
 /* ============================ running things ============================ */
-<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >async function runCommand(cmdName, ctx = {}) {</span></span>
-<span class="cstat-no" title="statement not covered" >  const command = findCommand(cmdName);</span>
-<span class="cstat-no" title="statement not covered" >  if (!command) return;</span>
-<span class="cstat-no" title="statement not covered" >  if (!activeThread()) newThread();</span>
-<span class="cstat-no" title="statement not covered" >  dropOpenQuestions();</span>
-<span class="cstat-no" title="statement not covered" >  addMessage({ id: uid('m'), role: 'user', text: cmdName + (ctx.text ? ' ' + ctx.text : '') });</span>
-<span class="cstat-no" title="statement not covered" >  const msg = addMessage({ id: uid('m'), role: 'assistant', thinking: labelFor(cmdName), cmd: cmdName.slice(1) });</span>
-<span class="cstat-no" title="statement not covered" >  draw('end');</span>
-<span class="cstat-no" title="statement not covered" >  count(`cmd_${cmdName.slice(1)}`);</span>
-<span class="cstat-no" title="statement not covered" >  try {</span>
-<span class="cstat-no" title="statement not covered" >    const res = await command.run({ ...ctx, projectId: ctx.projectId ?? currentProjectId() });</span>
-<span class="cstat-no" title="statement not covered" >    Object.assign(msg, { thinking: null, text: res.text, note: res.note || null, change: res.change || null, pick: res.pick || false });</span>
-<span class="cstat-no" title="statement not covered" >    if (res.report) live.set(msg.id, res.report);</span>
-<span class="cstat-no" title="statement not covered" >    if (res.change) count('cmd_change');</span>
-<span class="cstat-no" title="statement not covered" >  } catch (e) {</span>
+async function runCommand(cmdName, ctx = {}) {
+  const command = findCommand(cmdName);
+  if (!command) <span class="branch-0 cbranch-no" title="branch not covered" >return;</span>
+  if (!activeThread()) newThread();
+  dropOpenQuestions();
+  addMessage({ id: uid('m'), role: 'user', text: cmdName + (ctx.text ? ' ' + ctx.text : '') });
+  const msg = addMessage({ id: uid('m'), role: 'assistant', thinking: labelFor(cmdName), cmd: cmdName.slice(1) });
+  draw('end');
+  count(`cmd_${cmdName.slice(1)}`);
+  try {
+    const res = await command.run({ ...ctx, projectId: ctx.projectId ?? currentProjectId() });
+    Object.assign(msg, { thinking: null, text: res.text, note: res.note || null, change: res.change || null, pick: res.pick || false });
+    if (res.report) live.set(msg.id, res.report);
+    if (res.change) count('cmd_change');
+    if (!res.pick) tried(cmdName.slice(1));            // asking which task to use isn't having done it
+  } <span class="branch-0 cbranch-no" title="branch not covered" >catch (e) {</span>
 <span class="cstat-no" title="statement not covered" >    Object.assign(msg, { thinking: null, error: e.message || String(e) });</span>
 <span class="cstat-no" title="statement not covered" >    count('cmd_error');</span>
 <span class="cstat-no" title="statement not covered" >  }</span>
-<span class="cstat-no" title="statement not covered" >  save(); draw(msg.id);</span>
-<span class="cstat-no" title="statement not covered" >}</span>
+  save(); draw(msg.id);
+}
 &nbsp;
-const labelFor = <span class="fstat-no" title="function not covered" >(cmd) =&gt; ({</span>
-<span class="cstat-no" title="statement not covered" >  '/brief': 'Reading your day', '/breakdown': 'Working out the steps', '/review': 'Reviewing the plan',</span>
-<span class="cstat-no" title="statement not covered" >  '/timeblock': 'Fitting the work in', '/extract': 'Reading your notes', '/week': 'Looking back at the week',</span>
-}[cmd] || 'Thinking');
+/* Something the tour asks for has run: tick it, and if its card is up, turn the card to what's next (or, for the last
+   one, say the tour is finished, which otherwise a toast says). */
+function tried(...ids) {
+  const last = ids.filter((id) =&gt; tourDid(id)).length &gt; 0 &amp;&amp; tourFinished();
+  if (ids.includes(coachStep)) drawCoach?.();
+  else if (last) <span class="branch-0 cbranch-no" title="branch not covered" >toast('That’s everything Assist does. Press A any time to ask it something.', { ms: 7000 });</span>
+}
 &nbsp;
-const currentProjectId = <span class="fstat-no" title="function not covered" >() =&gt; (state.ui.view?.type === 'project' ? state.ui.view.id : undefined);</span>
+const labelFor = (cmd) =&gt; ({
+  '/brief': 'Reading your day', '/breakdown': 'Working out the steps', '/review': 'Reviewing the plan',
+  '/timeblock': 'Fitting the work in', '/extract': 'Reading your notes', '/week': 'Looking back at the week',
+}[cmd] <span class="branch-0 cbranch-no" title="branch not covered" >|| 'Thinking')</span>;
 &nbsp;
-<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >async function ask(text, sent, { followUp = false, voice = false } = {}) {</span></span>
-<span class="cstat-no" title="statement not covered" >  if (!chatReady()) {</span>
+const currentProjectId = () =&gt; (state.ui.view?.type === 'project' ? state.ui.view.id : undefined);
+&nbsp;
+async function ask(text, sent, { followUp = false, voice = false } = {}) {
+  if (!chatReady()) <span class="branch-0 cbranch-no" title="branch not covered" >{</span>
 <span class="cstat-no" title="statement not covered" >    const m = addMessage({ id: uid('m'), role: 'assistant', text: 'Questions in your own words need a model. Sign in, or add your own key in Settings → Assistant. The `/` commands work without one.' });</span>
 <span class="cstat-no" title="statement not covered" >    save(); draw(m.id); return;</span>
 <span class="cstat-no" title="statement not covered" >  }</span>
-<span class="cstat-no" title="statement not covered" >  const t = activeThread();</span>
-<span class="cstat-no" title="statement not covered" >  const history = t.messages.filter((m) =&gt; !m.thinking &amp;&amp; !m.error).map((m) =&gt; ({ role: m.role, text: turnText(m) }));</span>
-<span class="cstat-no" title="statement not covered" >  const msg = addMessage({ id: uid('m'), role: 'assistant', thinking: 'Thinking' });</span>
-<span class="cstat-no" title="statement not covered" >  draw('end');</span>
-<span class="cstat-no" title="statement not covered" >  count('ask'); if (voice) count('ask_voice'); if (sent.length) count('ask_file');</span>
-<span class="cstat-no" title="statement not covered" >  try {</span>
-<span class="cstat-no" title="statement not covered" >    const { reply, actions, questions, memory, preference } = await askAssistant(history, text, sent, { noQuestions: followUp, voice });</span>
-<span class="cstat-no" title="statement not covered" >    const kept = applyMemory(memory);</span>
-<span class="cstat-no" title="statement not covered" >    count('mem_added', kept.added.length);</span>
-<span class="cstat-no" title="statement not covered" >    if (kept.added.length || kept.forgot.length) msg.memory = { added: kept.added.map((n) =&gt; ({ id: n.id, text: n.text, source: n.source })), forgot: kept.forgot };</span>
-<span class="cstat-no" title="statement not covered" >    if (questions.length) {</span>
+  const t = activeThread();
+  const history = t.messages.filter((m) =&gt; !m.thinking &amp;&amp; !m.error).map((m) =&gt; ({ role: m.role, text: turnText(m) }));
+  const msg = addMessage({ id: uid('m'), role: 'assistant', thinking: 'Thinking' });
+  draw('end');
+  count('ask'); if (voice) <span class="branch-0 cbranch-no" title="branch not covered" >count('ask_voice'); </span>if (sent.length) <span class="branch-0 cbranch-no" title="branch not covered" >count('ask_file');</span>
+  try {
+    const { reply, actions, questions, memory, preference } = await askAssistant(history, text, sent, { noQuestions: followUp, voice });
+    const kept = applyMemory(memory);
+    count('mem_added', kept.added.length);
+    tried('ask', ...(kept.added.some((n) =&gt; n.source === 'told') <span class="branch-0 cbranch-no" title="branch not covered" >? ['remember'] </span>: []));
+    if (kept.added.length || kept.forgot.length) <span class="branch-0 cbranch-no" title="branch not covered" >msg.memory = { added: kept.added.map((n) =&gt; ({ id: n.id, text: n.text, source: n.source })), forgot: kept.forgot };</span>
+    if (questions.length) <span class="branch-0 cbranch-no" title="branch not covered" >{</span>
 <span class="cstat-no" title="statement not covered" >      Object.assign(msg, { thinking: null, text: reply || 'A quick check first, so this comes out right:', questions, status: 'asking' });</span>
 <span class="cstat-no" title="statement not covered" >      save(); draw(msg.id); count('ask_questions'); return;</span>
 <span class="cstat-no" title="statement not covered" >    }</span>
-<span class="cstat-no" title="statement not covered" >    Object.assign(msg, { thinking: null, text: reply || (msg.memory ? 'Noted.' : 'I couldn’t find anything to do there.'), actions, keep: actions.map(() =&gt; true) });</span>
-<span class="cstat-no" title="statement not covered" >    if (preference) { msg.preference = { ...preference, status: 'asking' }; state.memory.lastPrefAt = Date.now(); }</span>
-<span class="cstat-no" title="statement not covered" >    if (actions.length) {</span>
-<span class="cstat-no" title="statement not covered" >      // a misheard word shouldn't become a task unseen, so speech waits for a yes, as a file does</span>
-<span class="cstat-no" title="statement not covered" >      if (needsApproval(actions, sent.length &gt; 0 || voice)) msg.status = 'pending';</span>
-<span class="cstat-no" title="statement not covered" >      else {</span>
-<span class="cstat-no" title="statement not covered" >        msg.undo = { created: [], before: before(actions.filter((a) =&gt; a.id).map((a) =&gt; a.id)) };</span>
-<span class="cstat-no" title="statement not covered" >        msg.result = applyActions(actions);</span>
-<span class="cstat-no" title="statement not covered" >        msg.undo.created = state.tasks.filter((x) =&gt; x.aiMeta?.at &amp;&amp; Date.now() - x.aiMeta.at &lt; 3000).map((x) =&gt; x.id);</span>
-<span class="cstat-no" title="statement not covered" >        msg.undo.projects = msg.result.projects;</span>
-<span class="cstat-no" title="statement not covered" >        msg.status = 'applied';</span>
-<span class="cstat-no" title="statement not covered" >        toastUndo(`Assistant ${summarize(msg.result)}`);</span>
-<span class="cstat-no" title="statement not covered" >        count('ask_applied'); count('add_ai', msg.result.added);</span>
-<span class="cstat-no" title="statement not covered" >      }</span>
-<span class="cstat-no" title="statement not covered" >    } else count('ask_plain');</span>
-<span class="cstat-no" title="statement not covered" >  } catch (e) {</span>
+    Object.assign(msg, { thinking: null, text: reply <span class="branch-0 cbranch-no" title="branch not covered" >|| (msg.memory ? 'Noted.' : 'I couldn’t find anything to do there.'),</span> actions, keep: actions.map(() =&gt; true) });
+    if (preference) <span class="branch-0 cbranch-no" title="branch not covered" >{ msg.preference = { ...preference, status: 'asking' }; state.memory.lastPrefAt = Date.now(); }</span>
+    if (actions.length) {
+      // a misheard word shouldn't become a task unseen, so speech waits for a yes, as a file does
+      if (needsApproval(actions, sent.length &gt; 0 || voice)) <span class="branch-0 cbranch-no" title="branch not covered" >msg.status = 'pending';</span>
+      else {
+        msg.undo = { created: [], before: before(actions.filter((a) =&gt; a.id).map((a) =&gt; a.id)) };
+        msg.result = applyActions(actions);
+        msg.undo.created = state.tasks.filter((x) =&gt; x.aiMeta?.at &amp;&amp; Date.now() - x.aiMeta.at &lt; 3000).map((x) =&gt; x.id);
+        msg.undo.projects = msg.result.projects;
+        msg.status = 'applied';
+        toastUndo(`Assistant ${summarize(msg.result)}`);
+        count('ask_applied'); count('add_ai', msg.result.added);
+      }
+    }<span class="branch-0 cbranch-no" title="branch not covered" > else count('ask_plain');</span>
+  } <span class="branch-0 cbranch-no" title="branch not covered" >catch (e) {</span>
 <span class="cstat-no" title="statement not covered" >    Object.assign(msg, { thinking: null, error: e.message || String(e) });</span>
 <span class="cstat-no" title="statement not covered" >    count('ask_error');</span>
 <span class="cstat-no" title="statement not covered" >  }</span>
-<span class="cstat-no" title="statement not covered" >  save(); draw(msg.id);</span>
-<span class="cstat-no" title="statement not covered" >}</span>
+  save(); draw(msg.id);
+}
 &nbsp;
 /* ============================ composer ============================
 &nbsp;
@@ -2560,7 +2646,7 @@ function composer() {
   let menuNode = null, menuIndex = 0, matches = [], active = null;
   const autosize = () =&gt; { input.style.height = 'auto'; input.style.height = Math.min(180, input.scrollHeight) + 'px'; };
 &nbsp;
-  const drawFiles = <span class="fstat-no" title="function not covered" >() =&gt; fileChips.replaceChildren(...files.map((f, i) =&gt; el('span', { class: 'chip' }, icon('file'), f.name,</span>
+  const drawFiles = () =&gt; fileChips.replaceChildren(...files.map((f, i) =&gt; el('span', { class: 'chip' }, icon('file'), f.name,
     el('button', { class: 'chip-x', 'aria-label': `Remove ${f.name}`, onClick: () =&gt; { files.splice(i, 1); drawFiles(); } }, icon('x')))));
 &nbsp;
   picker.addEventListener('change', async () =&gt; {
@@ -2575,21 +2661,21 @@ function composer() {
   });
 &nbsp;
   /* ---- the picked command, shown as a chip you keep typing after ---- */
-<span class="fstat-no" title="function not covered" >  function setCommand(c, { focus = true } = {}) {</span>
-<span class="cstat-no" title="statement not covered" >    active = c;</span>
-<span class="cstat-no" title="statement not covered" >    cmdRow.hidden = !c;</span>
-<span class="cstat-no" title="statement not covered" >    box.classList.toggle('has-cmd', !!c);</span>
-<span class="cstat-no" title="statement not covered" >    input.placeholder = c ? `${c.arg} — or press Enter to run` : ASK_PH;</span>
-<span class="cstat-no" title="statement not covered" >    hint.textContent = c ? 'Enter runs it · Esc clears' : 'Type / for actions';</span>
-<span class="cstat-no" title="statement not covered" >    cmdRow.replaceChildren(...(c ? [</span>
-<span class="cstat-no" title="statement not covered" >      el('span', { class: 'cmd-chip' },</span>
-<span class="cstat-no" title="statement not covered" >        el('span', { class: 'c' }, c.cmd),</span>
-<span class="cstat-no" title="statement not covered" >        el('span', { class: 'l' }, c.title),</span>
-<span class="cstat-no" title="statement not covered" >        el('button', { class: 'chip-x', type: 'button', 'aria-label': `Clear ${c.cmd}`, onClick: () =&gt; setCommand(null) }, icon('x'))),</span>
-<span class="cstat-no" title="statement not covered" >      el('span', { class: 'cmd-arg' }, c.arg),</span>
-<span class="cstat-no" title="statement not covered" >    ] : []));</span>
-<span class="cstat-no" title="statement not covered" >    if (focus) input.focus();</span>
-<span class="cstat-no" title="statement not covered" >  }</span>
+  function setCommand(c, { focus = true } = {}) {
+    active = c;
+    cmdRow.hidden = !c;
+    box.classList.toggle('has-cmd', !!c);
+    input.placeholder = c ? `${c.arg} — or press Enter to run` : ASK_PH;
+    hint.textContent = c ? 'Enter runs it · Esc clears' : 'Type / for actions';
+    cmdRow.replaceChildren(...(c ? [
+      el('span', { class: 'cmd-chip' },
+        el('span', { class: 'c' }, c.cmd),
+        el('span', { class: 'l' }, c.title),
+        el('button', { class: 'chip-x', type: 'button', 'aria-label': `Clear ${c.cmd}`, onClick: <span class="fstat-no" title="function not covered" >() =&gt; setCommand(null) </span>}, icon('x'))),
+      el('span', { class: 'cmd-arg' }, c.arg),
+    ] : []));
+    if (focus) <span class="branch-0 cbranch-no" title="branch not covered" >input.focus();</span>
+  }
 &nbsp;
   /* ---- the / menu, narrowing as you type ---- */
   const queryOf = <span class="fstat-no" title="function not covered" >() =&gt; (input.value.startsWith('/') ? input.value.slice(1).split(/\s/)[0].toLowerCase() : '');</span>
@@ -2607,10 +2693,10 @@ function composer() {
 <span class="cstat-no" title="statement not covered" >    return sortBy(scored, (x) =&gt; -x.s).map((x) =&gt; x.c);</span>
 <span class="cstat-no" title="statement not covered" >  }</span>
 &nbsp;
-<span class="fstat-no" title="function not covered" >  function closeMenu() {</span>
-<span class="cstat-no" title="statement not covered" >    menuNode?.remove(); menuNode = null;</span>
-<span class="cstat-no" title="statement not covered" >    box.classList.remove('slash'); slashBtn.classList.remove('on');</span>
-<span class="cstat-no" title="statement not covered" >  }</span>
+  function closeMenu() {
+    menuNode<span class="branch-0 cbranch-no" title="branch not covered" >?.remove(</span>); menuNode = null;
+    box.classList.remove('slash'); slashBtn.classList.remove('on');
+  }
 &nbsp;
 <span class="fstat-no" title="function not covered" >  function openMenu(q = queryOf()) {</span>
 <span class="cstat-no" title="statement not covered" >    matches = filterCommands(q);</span>
@@ -2652,21 +2738,21 @@ function composer() {
 <span class="cstat-no" title="statement not covered" >  }</span>
 &nbsp;
   input.addEventListener('keydown', (e) =&gt; {
-<span class="cstat-no" title="statement not covered" >    e.stopPropagation();                       // the global shortcuts would eat letters typed here</span>
-<span class="cstat-no" title="statement not covered" >    if (listening &amp;&amp; e.key === 'Escape') { e.preventDefault(); listening.cancel(); return; }</span>
-<span class="cstat-no" title="statement not covered" >    if (menuNode) {</span>
+    e.stopPropagation();                       // the global shortcuts would eat letters typed here
+    if (listening <span class="branch-0 cbranch-no" title="branch not covered" >&amp;&amp; e.key === 'Escape')</span> <span class="branch-0 cbranch-no" title="branch not covered" >{ e.preventDefault(); listening.cancel(); return; }</span>
+    if (menuNode) <span class="branch-0 cbranch-no" title="branch not covered" >{</span>
 <span class="cstat-no" title="statement not covered" >      if (e.key === 'ArrowDown') { e.preventDefault(); menuIndex = (menuIndex + 1) % matches.length; paintMenu(); return; }</span>
 <span class="cstat-no" title="statement not covered" >      if (e.key === 'ArrowUp') { e.preventDefault(); menuIndex = (menuIndex - 1 + matches.length) % matches.length; paintMenu(); return; }</span>
 <span class="cstat-no" title="statement not covered" >      if (e.key === 'Tab' || (e.key === 'Enter' &amp;&amp; !e.shiftKey)) { e.preventDefault(); pickCommand(matches[menuIndex]); return; }</span>
 <span class="cstat-no" title="statement not covered" >      if (e.key === 'Escape') { e.preventDefault(); closeMenu(); return; }</span>
 <span class="cstat-no" title="statement not covered" >    }</span>
-<span class="cstat-no" title="statement not covered" >    if (active &amp;&amp; e.key === 'Escape') { e.preventDefault(); setCommand(null); return; }</span>
-<span class="cstat-no" title="statement not covered" >    if (e.key === 'Escape') { e.preventDefault(); closeAI(); return; }</span>
-<span class="cstat-no" title="statement not covered" >    // backspace against the chip takes the command off, the way any chip field behaves</span>
-<span class="cstat-no" title="statement not covered" >    if (active &amp;&amp; e.key === 'Backspace' &amp;&amp; input.selectionStart === 0 &amp;&amp; input.selectionEnd === 0) {</span>
+    if (active <span class="branch-0 cbranch-no" title="branch not covered" >&amp;&amp; e.key === 'Escape')</span> <span class="branch-0 cbranch-no" title="branch not covered" >{ e.preventDefault(); setCommand(null); return; }</span>
+    if (e.key === 'Escape') <span class="branch-0 cbranch-no" title="branch not covered" >{ e.preventDefault(); closeAI(); return; }</span>
+    // backspace against the chip takes the command off, the way any chip field behaves
+    if (active <span class="branch-0 cbranch-no" title="branch not covered" >&amp;&amp; e.key === 'Backspace' <span class="branch-0 cbranch-no" title="branch not covered" ></span>&amp;&amp; input.selectionStart === 0 <span class="branch-0 cbranch-no" title="branch not covered" ></span>&amp;&amp; input.selectionEnd === 0)</span> <span class="branch-0 cbranch-no" title="branch not covered" >{</span>
 <span class="cstat-no" title="statement not covered" >      e.preventDefault(); setCommand(null); return;</span>
 <span class="cstat-no" title="statement not covered" >    }</span>
-<span class="cstat-no" title="statement not covered" >    if (e.key === 'Enter' &amp;&amp; !e.shiftKey) { e.preventDefault(); send(); }</span>
+    if (e.key === 'Enter' &amp;&amp; !e.shiftKey) { e.preventDefault(); send(); }
   });
 &nbsp;
   input.addEventListener('input', () =&gt; {
@@ -2680,25 +2766,25 @@ function composer() {
 <span class="cstat-no" title="statement not covered" >    else closeMenu();</span>
   });
 &nbsp;
-<span class="fstat-no" title="function not covered" >  function reset() {</span>
-<span class="cstat-no" title="statement not covered" >    input.value = ''; files = []; drawFiles(); autosize(); closeMenu(); setCommand(null, { focus: false });</span>
-<span class="cstat-no" title="statement not covered" >  }</span>
+  function reset() {
+    input.value = ''; files = []; drawFiles(); autosize(); closeMenu(); setCommand(null, { focus: false });
+  }
 &nbsp;
-<span class="fstat-no" title="function not covered" >  async function send() {</span>
-<span class="cstat-no" title="statement not covered" >    if (listening) { sendWhenDone = true; listening.stop(); return; }   // Done: stop, and send what was said</span>
-<span class="cstat-no" title="statement not covered" >    const text = input.value.trim();</span>
-<span class="cstat-no" title="statement not covered" >    if (busy || (!active &amp;&amp; !text &amp;&amp; !files.length)) return;</span>
-<span class="cstat-no" title="statement not covered" >    const viaVoice = spoken &amp;&amp; !files.length; spoken = false;</span>
-<span class="cstat-no" title="statement not covered" >    const sent = files;</span>
-<span class="cstat-no" title="statement not covered" >    if (!activeThread()) newThread();</span>
-<span class="cstat-no" title="statement not covered" ></span>
-<span class="cstat-no" title="statement not covered" >    let command = active, rest = text;</span>
-<span class="cstat-no" title="statement not covered" >    if (!command) {                            // typed and sent in one go, without picking</span>
-<span class="cstat-no" title="statement not covered" >      const slash = text.match(/^(\/\w+)\s*([\s\S]*)$/);</span>
-<span class="cstat-no" title="statement not covered" >      const c = slash &amp;&amp; findCommand(slash[1]);</span>
-<span class="cstat-no" title="statement not covered" >      if (c) { command = c; rest = slash[2]; }</span>
-<span class="cstat-no" title="statement not covered" >    }</span>
-<span class="cstat-no" title="statement not covered" >    if (command) {</span>
+  async function send() {
+    if (listening) <span class="branch-0 cbranch-no" title="branch not covered" >{ sendWhenDone = true; listening.stop(); return; } </span>  // Done: stop, and send what was said
+    const text = input.value.trim();
+    if (busy || (!active &amp;&amp; !text <span class="branch-0 cbranch-no" title="branch not covered" >&amp;&amp; !files.length)</span>) <span class="branch-0 cbranch-no" title="branch not covered" >return;</span>
+    const viaVoice = spoken <span class="branch-0 cbranch-no" title="branch not covered" >&amp;&amp; !files.length;</span> spoken = false;
+    const sent = files;
+    if (!activeThread()) <span class="branch-0 cbranch-no" title="branch not covered" >newThread();</span>
+&nbsp;
+    let command = active, rest = text;
+    if (!command) {                            // typed and sent in one go, without picking
+      const slash = text.match(/^(\/\w+)\s*([\s\S]*)$/);
+      const c = slash <span class="branch-0 cbranch-no" title="branch not covered" >&amp;&amp; findCommand(slash[1]);</span>
+      if (c) <span class="branch-0 cbranch-no" title="branch not covered" >{ command = c; rest = slash[2]; }</span>
+    }
+    if (command) <span class="branch-0 cbranch-no" title="branch not covered" >{</span>
 <span class="cstat-no" title="statement not covered" >      reset();</span>
 <span class="cstat-no" title="statement not covered" >      busy = true;</span>
 <span class="cstat-no" title="statement not covered" >      await runCommand(command.cmd, { text: rest, files: sent });</span>
@@ -2706,16 +2792,16 @@ function composer() {
 <span class="cstat-no" title="statement not covered" >      input.focus();</span>
 <span class="cstat-no" title="statement not covered" >      return;</span>
 <span class="cstat-no" title="statement not covered" >    }</span>
-<span class="cstat-no" title="statement not covered" ></span>
-<span class="cstat-no" title="statement not covered" >    busy = true;</span>
-<span class="cstat-no" title="statement not covered" >    const replying = dropOpenQuestions() &gt; 0;           // typing an answer instead of picking still counts as one</span>
-<span class="cstat-no" title="statement not covered" >    addMessage({ id: uid('m'), role: 'user', text: text || 'Turn this into tasks.', files: sent.map((f) =&gt; f.name), ...(viaVoice ? { voice: true } : {}) });</span>
-<span class="cstat-no" title="statement not covered" >    reset();</span>
-<span class="cstat-no" title="statement not covered" >    draw('end');</span>
-<span class="cstat-no" title="statement not covered" >    await ask(text || 'Turn this into tasks.', sent, { followUp: replying, voice: viaVoice });</span>
-<span class="cstat-no" title="statement not covered" >    busy = false;</span>
-<span class="cstat-no" title="statement not covered" >    input.focus();</span>
-<span class="cstat-no" title="statement not covered" >  }</span>
+&nbsp;
+    busy = true;
+    const replying = dropOpenQuestions() &gt; 0;           // typing an answer instead of picking still counts as one
+    addMessage({ id: uid('m'), role: 'user', text: text <span class="branch-0 cbranch-no" title="branch not covered" >|| 'Turn this into tasks.',</span> files: sent.map((f) =&gt; f.name), ...(viaVoice <span class="branch-0 cbranch-no" title="branch not covered" >? { voice: true } </span>: {}) });
+    reset();
+    draw('end');
+    await ask(text <span class="branch-0 cbranch-no" title="branch not covered" >|| 'Turn this into tasks.',</span> sent, { followUp: replying, voice: viaVoice });
+    busy = false;
+    input.focus();
+  }
 &nbsp;
   const drawChips = () =&gt; chips.replaceChildren(...suggestionsFor(state.ui.view).map((label) =&gt; el('button', {
     class: 'chip-sugg', type: 'button',
@@ -2775,7 +2861,26 @@ function composer() {
     slashBtn,
     hint,
     sendBtn));
-  wrap.append(chips, fileChips, box);
+  /* A tour step written in, ready for Enter, with its card above: why it is worth doing, then what's next. */
+  const coachEl = el('div', { class: 'tour-slot' });
+  drawCoach = () =&gt; {
+    const card = coachStep &amp;&amp; tourCoach(coachStep, {
+      onTry: <span class="fstat-no" title="function not covered" >(id) =&gt; primeComposer(primeFor(id)),</span>
+      onClose: <span class="fstat-no" title="function not covered" >() =&gt; { coachStep = null; drawCoach(); },</span>
+    });
+    coachEl.replaceChildren(...(card ? [card] <span class="branch-0 cbranch-no" title="branch not covered" >: [])</span>);
+  };
+  primeComposer = ({ step, cmd, text }) =&gt; {
+    if (listening) <span class="branch-0 cbranch-no" title="branch not covered" >listening.cancel();</span>
+    spoken = false;
+    closeMenu();
+    setCommand(cmd ? findCommand(cmd) : null, { focus: false });
+    input.value = text <span class="branch-0 cbranch-no" title="branch not covered" >|| '';</span> autosize();
+    coachStep = step; drawCoach();
+    input.focus(); input.setSelectionRange(input.value.length, input.value.length);
+  };
+&nbsp;
+  wrap.append(chips, fileChips, coachEl, box);
   setTimeout(() =&gt; { autosize(); input?.focus(); }, 30);
   return wrap;
 }
@@ -2788,145 +2893,145 @@ const base64 = <span class="fstat-no" title="function not covered" >(file) =&gt;
 });
 &nbsp;
 /* ============================ reports ============================ */
-<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function renderReport(report) {</span></span>
-<span class="cstat-no" title="statement not covered" >  const host = el('div', { class: 'report' });</span>
-<span class="cstat-no" title="statement not covered" >  const { kind, data } = report;</span>
-<span class="cstat-no" title="statement not covered" >  if (kind === 'brief') briefReport(host, data);</span>
-<span class="cstat-no" title="statement not covered" >  if (kind === 'review') reviewReport(host, data.res, data.project, data.label);</span>
-<span class="cstat-no" title="statement not covered" >  if (kind === 'week') weekReport(host, data);</span>
-<span class="cstat-no" title="statement not covered" >  if (kind === 'unplaced') unplacedReport(host, data);</span>
-<span class="cstat-no" title="statement not covered" >  return host;</span>
-<span class="cstat-no" title="statement not covered" >}</span>
+function renderReport(report) {
+  const host = el('div', { class: 'report' });
+  const { kind, data } = report;
+  if (kind === 'brief') briefReport(host, data);
+  if (kind === 'review') reviewReport(host, data.res, data.project, data.label);
+  if (kind === 'week') weekReport(host, data);
+  if (kind === 'unplaced') unplacedReport(host, data);
+  return host;
+}
 &nbsp;
-<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function briefReport(host, plan) {</span></span>
-<span class="cstat-no" title="statement not covered" >  const capPct = Math.round((plan.load / Math.max(1, plan.cap)) * 100);</span>
-<span class="cstat-no" title="statement not covered" >  host.append(el('div', { class: 'load-row' },</span>
-<span class="cstat-no" title="statement not covered" >    el('span', { class: 'load-k' }, 'Load'),</span>
-<span class="cstat-no" title="statement not covered" >    el('div', { class: 'grow' }, bar(capPct, capPct &gt; 100 ? 'danger' : capPct &gt; 80 ? 'warn' : 'ok')),</span>
-<span class="cstat-no" title="statement not covered" >    el('span', { class: 'load-v' }, `${fmtDur(plan.load) || '0m'} / ${fmtDur(plan.cap)}`)));</span>
-<span class="cstat-no" title="statement not covered" >  for (const s of plan.sections) {</span>
-<span class="cstat-no" title="statement not covered" >    const card = el('div', { class: 'card2' },</span>
-<span class="cstat-no" title="statement not covered" >      el('div', { class: 'c2h' },</span>
-<span class="cstat-no" title="statement not covered" >        s.kind === 'warn' ? el('span', { class: 'sev high' }) : icon(s.kind === 'picks' ? 'target' : 'compass'),</span>
-<span class="cstat-no" title="statement not covered" >        el('span', {}, s.title)),</span>
-<span class="cstat-no" title="statement not covered" >      s.body ? el('div', { class: 'c2b' }, md(s.body)) : null);</span>
-<span class="cstat-no" title="statement not covered" >    for (const t of s.tasks || []) card.append(taskLine(t));</span>
-<span class="cstat-no" title="statement not covered" >    if (s.kind === 'picks' &amp;&amp; s.tasks?.length) card.append(el('div', { class: 'c2f' },</span>
-<span class="cstat-no" title="statement not covered" >      el('button', { class: 'btn sm assist', onClick: () =&gt; runCommand('/timeblock', { taskIds: s.tasks.map((t) =&gt; t.id) }) }, icon('zap'), 'Time-block these')));</span>
-<span class="cstat-no" title="statement not covered" >    host.append(card);</span>
-<span class="cstat-no" title="statement not covered" >  }</span>
-<span class="cstat-no" title="statement not covered" >  const pick = nextUp({ limit: 1 })[0];</span>
-<span class="cstat-no" title="statement not covered" >  if (pick) host.append(el('div', { class: 'card2' },</span>
-<span class="cstat-no" title="statement not covered" >    el('div', { class: 'c2h' }, icon('play'), el('span', {}, 'Start with')),</span>
-<span class="cstat-no" title="statement not covered" >    el('div', { class: 'c2b' }, el('strong', {}, pick.task.content),</span>
-<span class="cstat-no" title="statement not covered" >      el('div', { class: 'muted small mt-4' }, pick.reasons.join(' · ') || 'Highest-ranked open task'),</span>
-<span class="cstat-no" title="statement not covered" >      el('div', { class: 'c2f' },</span>
-<span class="cstat-no" title="statement not covered" >        el('button', { class: 'btn sm ghost', onClick: () =&gt; openDetail(pick.task.id) }, 'Open'),</span>
-<span class="cstat-no" title="statement not covered" >        el('button', { class: 'btn sm assist', onClick: () =&gt; { snapshot('complete'); toggleTask(pick.task.id); save(); emit(); toastUndo('Completed'); } }, icon('check'), 'Done')))));</span>
-<span class="cstat-no" title="statement not covered" >}</span>
+function briefReport(host, plan) {
+  const capPct = Math.round((plan.load / Math.max(1, plan.cap)) * 100);
+  host.append(el('div', { class: 'load-row' },
+    el('span', { class: 'load-k' }, 'Load'),
+    el('div', { class: 'grow' }, bar(capPct, capPct &gt; 100 ? 'danger' : capPct &gt; 80 ? 'warn' : 'ok')),
+    el('span', { class: 'load-v' }, `${fmtDur(plan.load) <span class="branch-0 cbranch-no" title="branch not covered" >|| '0m'}</span> / ${fmtDur(plan.cap)}`)));
+  for (const s of plan.sections) {
+    const card = el('div', { class: 'card2' },
+      el('div', { class: 'c2h' },
+        s.kind === 'warn' ? el('span', { class: 'sev high' }) : icon(s.kind === 'picks' ? 'target' : 'compass'),
+        el('span', {}, s.title)),
+      s.body ? el('div', { class: 'c2b' }, md(s.body)) <span class="branch-0 cbranch-no" title="branch not covered" >: null)</span>;
+    for (const t of s.tasks || []) card.append(taskLine(t));
+    if (s.kind === 'picks' &amp;&amp; s.tasks?.length) card.append(el('div', { class: 'c2f' },
+      el('button', { class: 'btn sm assist', onClick: <span class="fstat-no" title="function not covered" >() =&gt; runCommand('/timeblock', { taskIds: s.tasks.map((t) =&gt; t.id) }) </span>}, icon('zap'), 'Time-block these')));
+    host.append(card);
+  }
+  const pick = nextUp({ limit: 1 })[0];
+  if (pick) host.append(el('div', { class: 'card2' },
+    el('div', { class: 'c2h' }, icon('play'), el('span', {}, 'Start with')),
+    el('div', { class: 'c2b' }, el('strong', {}, pick.task.content),
+      el('div', { class: 'muted small mt-4' }, pick.reasons.join(' · ') <span class="branch-0 cbranch-no" title="branch not covered" >|| 'Highest-ranked open task')</span>,
+      el('div', { class: 'c2f' },
+        el('button', { class: 'btn sm ghost', onClick: <span class="fstat-no" title="function not covered" >() =&gt; openDetail(pick.task.id) </span>}, 'Open'),
+        el('button', { class: 'btn sm assist', onClick: <span class="fstat-no" title="function not covered" >() =&gt; { snapshot('complete'); toggleTask(pick.task.id); save(); emit(); toastUndo('Completed'); } </span>}, icon('check'), 'Done')))));
+}
 &nbsp;
-<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function reviewReport(host, res, project, label) {</span></span>
-<span class="cstat-no" title="statement not covered" >  host.append(el('div', { class: 'score' },</span>
-<span class="cstat-no" title="statement not covered" >    ring(res.score, 62),</span>
-<span class="cstat-no" title="statement not covered" >    el('div', { class: 'grow' },</span>
-<span class="cstat-no" title="statement not covered" >      el('div', { class: 'score-title' }, label ? label[0].toUpperCase() + label.slice(1) : project ? project.name : 'All open work'),</span>
-<span class="cstat-no" title="statement not covered" >      el('div', { class: 'score-body' }, md(res.summary)))));</span>
-<span class="cstat-no" title="statement not covered" >  if (!res.findings.length) {</span>
-<span class="cstat-no" title="statement not covered" >    host.append(emptyState('shield', 'Nothing to flag', 'Capacity, dependencies, dates and wording all check out.'));</span>
-<span class="cstat-no" title="statement not covered" >    return;</span>
-<span class="cstat-no" title="statement not covered" >  }</span>
-<span class="cstat-no" title="statement not covered" >  for (const [sev, label] of [['high', 'Will bite'], ['med', 'Worth fixing'], ['low', 'Minor']]) {</span>
-<span class="cstat-no" title="statement not covered" >    const items = res.findings.filter((f) =&gt; f.severity === sev);</span>
-<span class="cstat-no" title="statement not covered" >    if (!items.length) continue;</span>
-<span class="cstat-no" title="statement not covered" >    host.append(el('div', { class: 'group-label' }, `${label} · ${items.length}`));</span>
-<span class="cstat-no" title="statement not covered" >    for (const f of items) host.append(findingCard(f, project));</span>
-<span class="cstat-no" title="statement not covered" >  }</span>
-<span class="cstat-no" title="statement not covered" >}</span>
+function reviewReport(host, res, project, label) {
+  host.append(el('div', { class: 'score' },
+    ring(res.score, 62),
+    el('div', { class: 'grow' },
+      el('div', { class: 'score-title' }, label ? label[0].toUpperCase() + label.slice(1) <span class="branch-0 cbranch-no" title="branch not covered" >: project ? project.name : 'All open work')</span>,
+      el('div', { class: 'score-body' }, md(res.summary)))));
+  if (!res.findings.length) {
+    host.append(emptyState('shield', 'Nothing to flag', 'Capacity, dependencies, dates and wording all check out.'));
+    return;
+  }
+  for (const [sev, label] of [['high', 'Will bite'], ['med', 'Worth fixing'], ['low', 'Minor']]) {
+    const items = res.findings.filter((f) =&gt; f.severity === sev);
+    if (!items.length) <span class="branch-0 cbranch-no" title="branch not covered" >continue;</span>
+    host.append(el('div', { class: 'group-label' }, `${label} · ${items.length}`));
+    for (const f of items) host.append(findingCard(f, project));
+  }
+}
 &nbsp;
-<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function findingCard(f, project) {</span></span>
-<span class="cstat-no" title="statement not covered" >  const card = el('div', { class: 'card2' + (f.done || f.dismissed ? ' resolved' : '') },</span>
-<span class="cstat-no" title="statement not covered" >    el('div', { class: 'c2h' },</span>
-<span class="cstat-no" title="statement not covered" >      el('span', { class: 'sev ' + f.severity }),</span>
-<span class="cstat-no" title="statement not covered" >      el('span', { class: 'grow' }, f.title),</span>
-<span class="cstat-no" title="statement not covered" >      f.category === 'reasoning' ? el('span', { class: 'badge' }, 'reasoning') : null,</span>
-<span class="cstat-no" title="statement not covered" >      f.fromLLM ? el('span', { class: 'badge assist' }, provider() || 'assist') : null),</span>
-<span class="cstat-no" title="statement not covered" >    el('div', { class: 'c2b' }, md(f.why)));</span>
-<span class="cstat-no" title="statement not covered" >  if (f.detail) card.append(el('div', { class: 'c2b detail-mono' }, f.detail));</span>
-<span class="cstat-no" title="statement not covered" >  if (f.evidence?.length) {</span>
-<span class="cstat-no" title="statement not covered" >    const ev = el('div', { class: 'mt-8' });</span>
-<span class="cstat-no" title="statement not covered" >    for (const e of f.evidence) ev.append(el('div', {</span>
-<span class="cstat-no" title="statement not covered" >      class: 'act-item' + (e.taskId ? ' clickable' : ''),</span>
-<span class="cstat-no" title="statement not covered" >      onClick: () =&gt; e.taskId &amp;&amp; openDetail(e.taskId),</span>
-<span class="cstat-no" title="statement not covered" >    }, el('span', { class: 'ad' }, icon('chevronRight')), el('span', {}, e.text)));</span>
-<span class="cstat-no" title="statement not covered" >    card.append(ev);</span>
-<span class="cstat-no" title="statement not covered" >  }</span>
-<span class="cstat-no" title="statement not covered" >  const foot = el('div', { class: 'c2f' });</span>
-<span class="cstat-no" title="statement not covered" >  // The finding objects live in the report for the session, so what was done here survives a redraw.</span>
-<span class="cstat-no" title="statement not covered" >  const settle = (key, value) =&gt; { f[key] = value; card.replaceWith(findingCard(f, project)); };</span>
-<span class="cstat-no" title="statement not covered" >  if (f.done || f.dismissed) {</span>
-<span class="cstat-no" title="statement not covered" >    foot.append(el('span', { class: 'muted small grow' }, f.done ? `Done. ${f.done}` : 'Dismissed.'));</span>
-<span class="cstat-no" title="statement not covered" >    card.append(foot);</span>
-<span class="cstat-no" title="statement not covered" >    return card;</span>
-<span class="cstat-no" title="statement not covered" >  }</span>
-<span class="cstat-no" title="statement not covered" >  if (f.fix) foot.append(el('button', {</span>
-<span class="cstat-no" title="statement not covered" >    class: 'btn sm assist', onClick: () =&gt; {</span>
-<span class="cstat-no" title="statement not covered" >      const r = applyFix(f.fix);</span>
-<span class="cstat-no" title="statement not covered" >      if (r.ui === 'decompose') return runCommand('/breakdown', { taskId: r.payload.taskId });</span>
-<span class="cstat-no" title="statement not covered" >      if (r.ui === 'schedule') return runCommand('/timeblock', { projectId: project?.id });</span>
+function findingCard(f, project) {
+  const card = el('div', { class: 'card2' + (f.done || f.dismissed ? ' resolved' : '') },
+    el('div', { class: 'c2h' },
+      el('span', { class: 'sev ' + f.severity }),
+      el('span', { class: 'grow' }, f.title),
+      f.category === 'reasoning' ? el('span', { class: 'badge' }, 'reasoning') : null,
+      f.fromLLM <span class="branch-0 cbranch-no" title="branch not covered" >? el('span', { class: 'badge assist' }, provider() || 'assist') </span>: null),
+    el('div', { class: 'c2b' }, md(f.why)));
+  if (f.detail) card.append(el('div', { class: 'c2b detail-mono' }, f.detail));
+  if (f.evidence?.length) {
+    const ev = el('div', { class: 'mt-8' });
+    for (const e of f.evidence) ev.append(el('div', {
+      class: 'act-item' + (e.taskId ? ' clickable' : ''),
+      onClick: <span class="fstat-no" title="function not covered" >() =&gt; e.taskId &amp;&amp; openDetail(e.taskId),</span>
+    }, el('span', { class: 'ad' }, icon('chevronRight')), el('span', {}, e.text)));
+    card.append(ev);
+  }
+  const foot = el('div', { class: 'c2f' });
+  // The finding objects live in the report for the session, so what was done here survives a redraw.
+  const settle = (key, value) =&gt; { f[key] = value; card.replaceWith(findingCard(f, project)); };
+  if (f.done || f.dismissed) {
+    foot.append(el('span', { class: 'muted small grow' }, f.done <span class="branch-0 cbranch-no" title="branch not covered" >? `Done. ${f.done}` </span>: 'Dismissed.'));
+    card.append(foot);
+    return card;
+  }
+  if (f.fix) foot.append(el('button', {
+    class: 'btn sm assist', onClick: () =&gt; {
+      const r = applyFix(f.fix);
+      if (r.ui === 'decompose') return runCommand('/breakdown', { taskId: r.payload.taskId });
+<span class="cstat-no" title="statement not covered" ><span class="branch-0 cbranch-no" title="branch not covered" >      if (r.ui === 'schedule') return runCommand('/timeblock', { projectId: project?.id });</span></span>
 <span class="cstat-no" title="statement not covered" >      if (r.ui === 'openTask') return openDetail(r.payload.taskId);</span>
 <span class="cstat-no" title="statement not covered" >      if (r.ui === 'editProject') return import('./sidebar.js').then((mod) =&gt; mod.projectModal(getProject(r.payload.projectId)));</span>
 <span class="cstat-no" title="statement not covered" >      if (r.ui === 'rewrite') return rewriteModal(r.payload.items);</span>
 <span class="cstat-no" title="statement not covered" >      if (r.ui === 'triage') return triageModal(r.payload);</span>
 <span class="cstat-no" title="statement not covered" >      if (r.ui === 'review') return staleModal(r.payload.taskIds);</span>
 <span class="cstat-no" title="statement not covered" >      if (r.message) { toastUndo(r.message); settle('done', r.message); }</span>
-<span class="cstat-no" title="statement not covered" >    },</span>
-<span class="cstat-no" title="statement not covered" >  }, icon('zap'), f.fix.label));</span>
-<span class="cstat-no" title="statement not covered" >  foot.append(el('button', { class: 'btn sm ghost', onClick: () =&gt; settle('dismissed', true) }, 'Dismiss'));</span>
-<span class="cstat-no" title="statement not covered" >  card.append(foot);</span>
-<span class="cstat-no" title="statement not covered" >  return card;</span>
-<span class="cstat-no" title="statement not covered" >}</span>
+    },
+  }, icon('zap'), f.fix.label));
+  foot.append(el('button', { class: 'btn sm ghost', onClick: () =&gt; settle('dismissed', true) }, 'Dismiss'));
+  card.append(foot);
+  return card;
+}
 &nbsp;
-<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function weekReport(host, r) {</span></span>
-<span class="cstat-no" title="statement not covered" >  for (const o of r.observations) {</span>
-<span class="cstat-no" title="statement not covered" >    host.append(el('div', { class: 'card2' },</span>
-<span class="cstat-no" title="statement not covered" >      el('div', { class: 'c2h' }, el('span', { class: 'sev ' + (o.tone === 'warn' ? 'med' : 'low') }),</span>
-<span class="cstat-no" title="statement not covered" >        el('span', { class: 'grow' }, o.tone === 'warn' ? 'Worth noticing' : 'Pattern')),</span>
-<span class="cstat-no" title="statement not covered" >      el('div', { class: 'c2b' }, md(o.text))));</span>
-<span class="cstat-no" title="statement not covered" >  }</span>
-<span class="cstat-no" title="statement not covered" >  if (r.slipped.length) {</span>
+function weekReport(host, r) {
+  for (const o of r.observations) {
+    host.append(el('div', { class: 'card2' },
+      el('div', { class: 'c2h' }, el('span', { class: 'sev ' + (o.tone === 'warn' ? 'med' : 'low') }),
+        el('span', { class: 'grow' }, o.tone === 'warn' ? 'Worth noticing' : 'Pattern')),
+      el('div', { class: 'c2b' }, md(o.text))));
+  }
+  if (r.slipped.length) <span class="branch-0 cbranch-no" title="branch not covered" >{</span>
 <span class="cstat-no" title="statement not covered" >    host.append(el('div', { class: 'card2' },</span>
 <span class="cstat-no" title="statement not covered" >      el('div', { class: 'c2h' }, icon('history'), el('span', {}, 'Slipped this week')),</span>
 <span class="cstat-no" title="statement not covered" >      ...r.slipped.slice(0, 8).map(taskLine),</span>
 <span class="cstat-no" title="statement not covered" >      el('div', { class: 'c2f' },</span>
 <span class="cstat-no" title="statement not covered" >        el('button', {</span>
-<span class="cstat-no" title="statement not covered" >          class: 'btn sm ghost', onClick: () =&gt; {</span>
+<span class="cstat-no" title="statement not covered" >          class: 'btn sm ghost', onClick: <span class="fstat-no" title="function not covered" >() =&gt; {</span></span>
 <span class="cstat-no" title="statement not covered" >            snapshot('reschedule slipped');</span>
 <span class="cstat-no" title="statement not covered" >            r.slipped.forEach((t) =&gt; updateTask(t.id, { due: { ...(t.due || {}), date: today() } }, { silent: true }));</span>
 <span class="cstat-no" title="statement not covered" >            save(); emit(); toastUndo(`Moved ${r.slipped.length} to today`);</span>
 <span class="cstat-no" title="statement not covered" >          },</span>
 <span class="cstat-no" title="statement not covered" >        }, 'Move all to today'),</span>
-<span class="cstat-no" title="statement not covered" >        el('button', { class: 'btn sm assist', onClick: () =&gt; runCommand('/timeblock', { taskIds: r.slipped.map((t) =&gt; t.id) }) }, icon('zap'), 'Re-plan them'))));</span>
+<span class="cstat-no" title="statement not covered" >        el('button', { class: 'btn sm assist', onClick: <span class="fstat-no" title="function not covered" >() =&gt; runCommand('/timeblock', { taskIds: r.slipped.map((t) =&gt; t.id) }) </span>}, icon('zap'), 'Re-plan them'))));</span>
 <span class="cstat-no" title="statement not covered" >  }</span>
-<span class="cstat-no" title="statement not covered" >}</span>
+}
 &nbsp;
-<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function unplacedReport(host, plan) {</span></span>
-<span class="cstat-no" title="statement not covered" >  host.append(el('div', { class: 'card2' },</span>
-<span class="cstat-no" title="statement not covered" >    el('div', { class: 'c2h' }, el('span', { class: 'sev med' }), el('span', {}, `${plan.unplaced.length} could not be placed`)),</span>
-<span class="cstat-no" title="statement not covered" >    el('div', { class: 'c2b' }, 'The calendar ran out before these did. Cutting scope, widening the window or raising your daily capacity are the three levers.'),</span>
-<span class="cstat-no" title="statement not covered" >    ...plan.unplaced.slice(0, 6).map((u) =&gt; el('div', { class: 'act-item' },</span>
-<span class="cstat-no" title="statement not covered" >      el('span', { class: 'ad' }, icon('alert')),</span>
-<span class="cstat-no" title="statement not covered" >      el('span', {}, el('strong', {}, u.task.content), ' — ', u.reason)))));</span>
-<span class="cstat-no" title="statement not covered" >}</span>
+function unplacedReport(host, plan) {
+  host.append(el('div', { class: 'card2' },
+    el('div', { class: 'c2h' }, el('span', { class: 'sev med' }), el('span', {}, `${plan.unplaced.length} could not be placed`)),
+    el('div', { class: 'c2b' }, 'The calendar ran out before these did. Cutting scope, widening the window or raising your daily capacity are the three levers.'),
+    ...plan.unplaced.slice(0, 6).map((u) =&gt; el('div', { class: 'act-item' },
+      el('span', { class: 'ad' }, icon('alert')),
+      el('span', {}, el('strong', {}, u.task.content), ' — ', u.reason)))));
+}
 &nbsp;
-<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function taskLine(t) {</span></span>
-<span class="cstat-no" title="statement not covered" >  return el('div', { class: 'prop clickable', onClick: () =&gt; openDetail(t.id) },</span>
-<span class="cstat-no" title="statement not covered" >    el('span', { class: 'dot lead-dot', style: { background: `var(--p${t.priority})` } }),</span>
-<span class="cstat-no" title="statement not covered" >    el('div', { class: 'pb' }, el('div', { class: 'pt' }, t.content),</span>
-<span class="cstat-no" title="statement not covered" >      el('div', { class: 'pm' },</span>
-<span class="cstat-no" title="statement not covered" >        t.due?.date ? el('span', { class: t.due.date &lt; today() ? 'critical' : '' }, fmtDate(t.due.date)) : null,</span>
-<span class="cstat-no" title="statement not covered" >        t.duration ? el('span', {}, fmtDur(t.duration)) : null,</span>
-<span class="cstat-no" title="statement not covered" >        el('span', {}, getProject(t.projectId)?.name || ''))));</span>
-<span class="cstat-no" title="statement not covered" >}</span>
+function taskLine(t) {
+  return el('div', { class: 'prop clickable', onClick: <span class="fstat-no" title="function not covered" >() =&gt; openDetail(t.id) </span>},
+    el('span', { class: 'dot lead-dot', style: { background: `var(--p${t.priority})` } }),
+    el('div', { class: 'pb' }, el('div', { class: 'pt' }, t.content),
+      el('div', { class: 'pm' },
+        t.due?.date ? el('span', { 'data-tone': dateTone(t.due.date) }, fmtDate(t.due.date)) <span class="branch-0 cbranch-no" title="branch not covered" >: null,</span>
+        t.duration ? el('span', {}, fmtDur(t.duration)) : null,
+        el('span', {}, getProject(t.projectId)?.name <span class="branch-0 cbranch-no" title="branch not covered" >|| '')</span>)));
+}
 &nbsp;
 /* ---- picking a task when a command needs one ---- */
 <span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >function taskPicker(onPick, query = '') {</span></span>
@@ -2959,7 +3064,7 @@ const base64 = <span class="fstat-no" title="function not covered" >(file) =&gt;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-06T22:41:13.449Z
+                at 2026-12-08T00:42:47.051Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

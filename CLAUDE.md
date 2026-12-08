@@ -17,17 +17,20 @@ excluded from the deploy. There is no linter and no typechecker; verify UI chang
 ## Tests
 
 ```bash
-npm test           # every test, with Node's own runner (node:test); about 20 seconds
+npm test           # every test, with Node's own runner (node:test); about 30 seconds
 npm run coverage   # the same under c8 (fetched by npx), then rebuilds testing/
 ```
 
 No dependencies, in keeping with the rest. `tests/unit`, `tests/adversarial` (hostile model output, prompt injection
 from a document, 9,000 fuzzed inputs, attacks on the Worker's routes), `tests/subsystem` (Assist from request to tasks)
-and `tests/integration` (the landing page through the guided start to a planned week, in headless Chrome over the
-DevTools protocol; skipped where Chrome isn't installed). `tests/setup.mjs` pins the clock to Thursday 12 November 2026,
+and `tests/integration` (in headless Chrome over the DevTools protocol, skipped where Chrome isn't installed: the landing
+page through the guided start to a planned week, every screen of the demo workspace, the Todoist mirror both ways, and
+Calendar, Gmail and Canvas). `tests/setup.mjs` pins the clock to Thursday 12 November 2026,
 09:00 in Los Angeles, and stands in for the browser's globals; `tests/model.mjs` fakes the model at `fetch`, so the
-app's own llm.js and chat.js run untouched. The browser test hands its coverage to c8, so code that only runs in a page
-counts too.
+app's own llm.js and chat.js run untouched. In the browser, `browser.mjs` fakes the edges instead: `modelSays` queues the
+model's answers, `serverSays` answers Taskbook's own `/api/*`, and `fakeHost` stands in for Todoist's and Google's APIs
+(a request to one with no stand-in gets a 503, so no test reaches a real service). The browser tests hand their coverage
+to c8, so code that only runs in a page counts too.
 
 `testing/` is generated and committed, and served at <https://taskbook.me/testing/> (the course's coverage report):
 `index.html` from `tests/report.mjs`, the line-by-line `coverage/` (src only; the Worker's source isn't published) and

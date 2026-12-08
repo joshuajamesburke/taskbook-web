@@ -23,16 +23,16 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">97.83% </span>
+                <span class="strong">97.82% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>407/416</span>
+                <span class='fraction'>404/413</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">77.24% </span>
+                <span class="strong">76.53% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>146/189</span>
+                <span class='fraction'>137/179</span>
             </div>
         
             
@@ -44,9 +44,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">97.83% </span>
+                <span class="strong">97.82% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>407/416</span>
+                <span class='fraction'>404/413</span>
             </div>
         
             
@@ -476,10 +476,7 @@
 <a name='L411'></a><a href='#L411'>411</a>
 <a name='L412'></a><a href='#L412'>412</a>
 <a name='L413'></a><a href='#L413'>413</a>
-<a name='L414'></a><a href='#L414'>414</a>
-<a name='L415'></a><a href='#L415'>415</a>
-<a name='L416'></a><a href='#L416'>416</a>
-<a name='L417'></a><a href='#L417'>417</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">1x</span>
+<a name='L414'></a><a href='#L414'>414</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
@@ -510,8 +507,6 @@
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">12x</span>
 <span class="cline-any cline-yes">12x</span>
-<span class="cline-any cline-yes">8x</span>
-<span class="cline-any cline-yes">8x</span>
 <span class="cline-any cline-yes">8x</span>
 <span class="cline-any cline-yes">8x</span>
 <span class="cline-any cline-yes">8x</span>
@@ -652,7 +647,6 @@
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">14x</span>
 <span class="cline-any cline-yes">14x</span>
-<span class="cline-any cline-yes">11x</span>
 <span class="cline-any cline-yes">11x</span>
 <span class="cline-any cline-yes">11x</span>
 <span class="cline-any cline-yes">11x</span>
@@ -725,7 +719,7 @@
 <span class="cline-any cline-yes">23x</span>
 <span class="cline-any cline-yes">23x</span>
 <span class="cline-any cline-yes">23x</span>
-<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-yes">15x</span>
@@ -905,7 +899,7 @@
    store: a stray save() on this page would overwrite the visitor's
    own taskbook in localStorage. util.js has no such dependency.
    --------------------------------------------------------------- */
-import { el, icon, colorOf, fmtDate, fmtTime, fmtDur, minToHhmm, today, addDays, dayDiff, parseYmd, MON } from '../util.js';
+import { el, icon, colorOf, fmtDate, fmtTime, fmtDur, minToHhmm, today, addDays, dayDiff, parseYmd, MON, dateTone } from '../util.js';
 &nbsp;
 /** A date this many days from the visitor's today, so every demo reads true on any day. */
 export const day = (n) =&gt; addDays(today(), n);
@@ -926,9 +920,7 @@ export function dayLabel(d) {
 export function taskRow(t) {
   const meta = el('div', { class: 't-meta' });
   if (t.due?.date) {
-    const diff = dayDiff(t.due.date, today());
-    const cls = diff &lt; 0 <span class="branch-0 cbranch-no" title="branch not covered" >? 'overdue' </span>: diff === 0 ? 'today' : diff &lt;= 2 ? 'soon' : '';
-    meta.append(el('span', { class: 'mi due ' + cls }, t.due.recurring ? icon('repeat') : null,
+    meta.append(el('span', { class: 'mi due', 'data-tone': dateTone(t.due.date) }, t.due.recurring ? icon('repeat') : null,
       el('span', {}, fmtDate(t.due.date) + (t.due.time ? ', ' + fmtTime(t.due.time) : ''))));
   }
   if (t.duration) meta.append(el('span', { class: 'mi' }, fmtDur(t.duration)));
@@ -1068,8 +1060,7 @@ export function fitZoom(frame, inner, last, { max = 1.25, min = 0.7, width = 640
 export function boardCard(t) {
   const meta = el('div', { class: 't-meta' });
   if (t.due?.date) {
-    const diff = dayDiff(t.due.date, today());
-    meta.append(el('span', { class: 'mi due ' + (diff &lt; 0 ? 'overdue' : diff === 0 <span class="branch-0 cbranch-no" title="branch not covered" >? 'today' </span>: '') }, icon('calendar'),
+    meta.append(el('span', { class: 'mi due', 'data-tone': dateTone(t.due.date) }, icon('calendar'),
       el('span', {}, fmtDate(t.due.date, { weekday: false }))));
   }
   if (t.duration) meta.append(el('span', { class: 'mi' }, icon('clock'), el('span', {}, fmtDur(t.duration))));
@@ -1141,7 +1132,7 @@ export function weekGrid({ days, h0, h1, cap = 390 }) {
   /** The day headers with each day's load against its capacity (weekends are off). */
   let key = '';
   const drawHeads = (loads) =&gt; {
-    if (loads.join() === key) return;
+    if (loads.join() === key) <span class="branch-0 cbranch-no" title="branch not covered" >return;</span>
     key = loads.join();
     days.forEach((d, i) =&gt; {
       const dow = parseYmd(d).getDay(), c = dow === 0 || dow === 6 ? 0 : cap, l = loads[i] || 0;
@@ -1318,7 +1309,7 @@ export function drawnField(ai) {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-06T22:41:13.449Z
+                at 2026-12-08T00:42:47.051Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

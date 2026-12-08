@@ -86,9 +86,10 @@ const areas = AREAS.map(([path, what, match]) => ({ path, what, n: files.filter(
 const linePct = (f) => files.find(([x]) => x === f)?.[1].lines.pct ?? 0;
 const list = (rows) => rows.map(([f, what]) => `${what} (<code>${esc(f.split('/').pop())}</code>) at ${fmtPct(linePct(f))}`).join(', ');
 const HIGH = [['src/nlp.js', 'quick add\u2019s parser'], ['src/filters.js', 'the filter language'], ['src/ai/schedule.js', 'the scheduler'],
-  ['src/ai/chat.js', 'Ask and its sanitiser'], ['src/util.js', 'the date helpers']];
-const LOW_UI = [['src/ui/settings.js', 'most of Settings'], ['src/ui/drag.js', 'drag and drop'], ['src/ui/stats.js', 'the stats view']];
-const LOW_OUT = [['src/todoist.js', 'Todoist'], ['src/gcal.js', 'Google Calendar'], ['src/canvas.js', 'Canvas']];
+  ['src/ai/chat.js', 'Ask and its sanitiser'], ['src/ai/critique.js', 'the plan review'], ['src/todoist.js', 'the Todoist mirror']];
+// what no test environment provides: a microphone, a working Supabase, the browser's notification permission, Cloudflare
+const LOW = [['src/ui/voice.js', 'voice input, which needs a microphone'], ['src/sync.js', 'the account copy, since the tests block Supabase'],
+  ['src/reminders.js', 'reminders, which need the browser\u2019s permission to notify'], ['worker/index.js', 'the server, whose Google and Supabase calls are only partly faked']];
 
 /* ---------------- what goes on the page ---------------- */
 const KINDS = [
@@ -128,10 +129,15 @@ const BUGS = [
   { bug: 'When Assist slid open as the calendar first drew, every time block stayed where the columns had been: a new user’s Thursday showed under Saturday.',
     found: 'Integration', fix: 'The block layers re-align whenever the calendar’s width changes (a <code>ResizeObserver</code> in calendar.js).',
     tests: ['tests/integration/app.test.mjs'] },
+  { bug: 'A task that came in from Todoist and was deleted in Taskbook before anything else changed stayed in Todoist for good: the list of what Todoist holds was only rewritten by a pass with something to send.',
+    found: 'Integration', fix: 'A pull that brings tasks in adds them to that list (<code>pullChanges</code> in todoist.js).',
+    tests: ['tests/integration/todoist.test.mjs'] },
   { bug: 'Telling Assist to add tasks to a project made a second project with the same name (“#School” was not “School”). Reported by a user and fixed first, then given its tests.',
     found: 'A user', fix: '<code>projectNamed</code> ignores case, a leading #, spacing, punctuation and emoji.',
     tests: ['tests/unit/projects.test.mjs', 'tests/subsystem/assist.test.mjs'] },
 ];
+
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 
 /* ---------------- the page ---------------- */
 const href = (f) => `/${f.startsWith('worker/') ? 'testing/push.test.mjs.txt' : f}`;
@@ -188,7 +194,8 @@ const html = `<!doctype html>
     <p><strong>How it runs.</strong> <code>npm test</code> runs everything with Node’s built-in test runner (<code>node:test</code>), and
       <code>npm run coverage</code> runs it again under <a href="https://github.com/bcoe/c8">c8</a>, which reads V8’s own coverage
       data, the standard tool for JavaScript modules without a build step. Nothing is installed: the project has no dependencies and the tests keep it that way.
-      The browser test drives Chrome through its DevTools protocol and hands the browser’s coverage to c8 too. The clock is pinned to
+      The browser tests drive Chrome through its DevTools protocol, stand in for the model, Todoist, Google Calendar, Gmail and Canvas
+      at the network, and hand the browser’s coverage to c8 too. The clock is pinned to
       Thursday 12 November 2026 in Los Angeles, so dates, weekends and daylight saving come out the same every run.</p>
   </div>
 
@@ -209,7 +216,7 @@ const html = `<!doctype html>
   }).join('')}
 
   <h2 id="bugs">Regression tests: what the tests found</h2>
-  <p>Writing the suite found five bugs, and a sixth, reported by a user before the suite existed, was given its tests. Each was fixed the way the course describes: isolate it, write a test that assumes it is
+  <p>Writing the suite found ${WORDS[BUGS.filter((b) => b.found !== 'A user').length]} bugs, and one more, reported by a user before the suite existed, was given its tests. Each was fixed the way the course describes: isolate it, write a test that assumes it is
     fixed and watch it fail, fix it, then keep the test in the suite. The browser regressions were also checked by putting the old
     code back and watching them fail again.</p>
   <table class="tr-bugs">
@@ -236,8 +243,7 @@ const html = `<!doctype html>
   <p><a href="coverage/index.html">The full report, line by line</a> shows every file under <code>src/</code> with each line marked
     run or not run. The Worker’s numbers are in the totals, but its source isn’t published here, as it isn’t published anywhere on the site.</p>
   <p><strong>Where it is high, and where it is low.</strong> The logic people depend on is well covered: ${list(HIGH)}.
-    What is low is mostly drawing code that one run through the app only partly reaches: ${list(LOW_UI)}. Then the connections
-    to outside services, which would each need faking in turn: ${list(LOW_OUT)}.</p>
+    What is lowest is what no test here can provide: ${list(LOW)}.</p>
 
   <h2 id="all">Every test</h2>
   <p>${count('passed')} passed, ${count('failed')} failed, ${count('skipped')} skipped, in ${(totalMs / 1000).toFixed(1)} seconds. As JUnit XML:
