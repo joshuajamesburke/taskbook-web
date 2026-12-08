@@ -502,6 +502,14 @@ button.chip:hover{background:var(--hover);color:var(--ink-1)}
 .ask-ol b{font-weight:600;color:var(--ink-1)}
 .ask-ol span{font-size:12px;color:var(--ink-3)}
 .ask-other{height:32px;margin-top:2px;font-size:13px}
+.ask-other.long{height:auto;min-height:64px;padding-top:7px;padding-bottom:7px;line-height:19px;resize:vertical}
+/* a question asking for a document: attach it, or drop it on the card */
+.ask-files{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:2px}
+.ask-files .btn svg{width:13px;height:13px}
+.ask.wants-file{transition:border-color var(--dur) var(--ease),background-color var(--dur) var(--ease)}
+.ai-panel.dropping .ask.wants-file{border-style:dashed;border-color:var(--accent-line)}
+.ai-panel.dropping .ask.wants-file.drop-on{border-color:var(--accent);background:var(--accent-tint)}
+.ask-q.wants-file.dropping{outline:1.5px dashed var(--accent);outline-offset:-5px;background:var(--accent-tint)}
 .ask-f{display:flex;align-items:center;gap:8px;padding:10px 14px}
 .ask.done{display:flex;flex-direction:column;gap:6px;padding:10px 14px}
 .ask-line{display:flex;align-items:baseline;gap:8px;font-size:13px;line-height:19px;color:var(--ink-2)}
@@ -557,7 +565,7 @@ button.chip:hover{background:var(--hover);color:var(--ink-1)}
   color:var(--ink-1);font-size:13px;white-space:nowrap;transition:var(--tr)}
 .chip-sugg:hover{background:var(--hover);border-color:var(--ink-4)}
 .chip-sugg:active{background:var(--press)}
-.ai-box{display:flex;flex-direction:column;border:1.5px solid var(--line-strong);border-radius:var(--r-lg);
+.ai-box{position:relative;display:flex;flex-direction:column;border:1.5px solid var(--line-strong);border-radius:var(--r-lg);
   background:var(--surface);transition:border-color var(--dur) var(--ease)}
 .ai-box:focus-within{border-color:var(--ink-4)}
 .ai-box.slash{border-color:var(--accent)}
@@ -585,6 +593,14 @@ button.chip:hover{background:var(--hover);color:var(--ink-1)}
 .ai-hint{flex:1;padding-left:6px;font-size:12px;color:var(--ink-4)}
 /* talking to Assist (voice.js): the box outlines and the mic, now a stop button, pulses while it listens */
 .ai-box.listening{border-color:var(--accent)}
+/* files held over Assist: they land in the composer, unless held over a question asking for one */
+.ai-drophint{position:absolute;inset:0;z-index:1;display:none;align-items:center;justify-content:center;gap:8px;
+  border-radius:inherit;background:var(--surface);font-size:13px;font-weight:600;color:var(--accent);pointer-events:none}
+.ai-drophint svg{width:15px;height:15px}
+.ai-panel.dropping .ai-box{border-style:dashed;border-color:var(--accent)}
+.ai-panel.dropping .ai-drophint{display:flex}
+.ai-panel.dropping:has(.drop-on) .ai-box{border-style:solid;border-color:var(--line-strong)}
+.ai-panel.dropping:has(.drop-on) .ai-drophint{display:none}
 .ai-box.listening textarea{color:var(--ink-2)}
 .mic-btn.on{color:var(--accent);background:var(--accent-tint)}
 .mic-btn.on svg,.composer .cmic.on svg{animation:listening 1.4s var(--ease) infinite}

@@ -142,6 +142,11 @@ export async function openApp({ width = 1280, height = 860 } = {}) {
         user: { id: '00000000-0000-0000-0000-000000000000', email, aud: 'authenticated', created_at: new Date().toISOString(), app_metadata: { provider: 'google' } } };
       await ev(`localStorage.setItem('sb-vzgfjwswkotvvykwiqzd-auth-token', ${JSON.stringify(JSON.stringify(session))}); true`);
     },
+    /** A picture of the page, for looking at a change by eye. */
+    async shot(file) {
+      const r = await send('Page.captureScreenshot', { format: 'png' });
+      await writeFile(file, Buffer.from(r.result.data, 'base64'));
+    },
     async close() {
       await takeCoverage().catch(() => {});
       if (process.env.NODE_V8_COVERAGE && covered.length) {

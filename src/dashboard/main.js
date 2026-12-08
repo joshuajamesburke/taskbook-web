@@ -180,7 +180,8 @@ function draw() {
 
     section('Is Assist earning its place?', 'The pitch, measured: do people use it, keep what it does, and finish what it makes?',
       tiles(rateTile('Accounts using Assist', a.users), rateTile('Changes undone', a.undone, 'lower is better'), rateTile('Assist’s tasks finished', a.tasksDone, 'last 30 days'), rateTile('Assist’s tasks rewritten', a.tasksFixed, 'lower is better'),
-        rateTile('Question cards answered', a.answered), rateTile('Model calls that failed', a.failed), rateTile('Answers in under 4 seconds', g.aiFast), tile('Taskbook model calls', a.sharedPerAccountDay.toFixed(1), 'per account per active day, of 25'), tile('Accounts that hit the limit', String(a.limited))),
+        rateTile('Question cards answered', a.answered), rateTile('Asked instead of guessing', a.unsure), rateTile('Answered with a file', a.fileAnswers),
+        tile('Files dropped on Assist', String(a.dropped)), rateTile('Model calls that failed', a.failed), rateTile('Answers in under 4 seconds', g.aiFast), tile('Taskbook model calls', a.sharedPerAccountDay.toFixed(1), 'per account per active day, of 25'), tile('Accounts that hit the limit', String(a.limited))),
       el('h3', { class: 'dash-h3' }, 'Commands, by accounts using each'), bars(a.commandUse, (c) => (c.of ? `${c.n} of ${c.of} · ${c.uses} runs` : 'none yet')),
       el('h3', { class: 'dash-h3' }, 'Answers rated useful, least useful first'),
       r.useful.kinds.length ? bars(r.useful.kinds, (k) => `${k.n} of ${k.of} useful · ${pct(k)}%`, { rates: true }) : el('p', { class: 'dash-empty' }, 'No answers rated yet. “Useful?” shows under Assist’s latest answer.'),

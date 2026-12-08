@@ -347,7 +347,7 @@ async function canvasApi(request, env) {
 const METRIC_COUNTS = new Set([
   'open', 'assist_open', 'add_manual', 'add_ai', 'voice_quick', 'drag', 'fix_applied',
   'ask', 'ask_voice', 'ask_file', 'ask_questions', 'ask_plain', 'ask_applied', 'ask_cancelled', 'ask_undone', 'ask_error',
-  'q_answered', 'q_skipped', 'mem_added',
+  'q_answered', 'q_skipped', 'q_file', 'ask_unsure', 'ask_drop', 'mem_added',
   'cmd_brief', 'cmd_breakdown', 'cmd_review', 'cmd_timeblock', 'cmd_extract', 'cmd_week', 'cmd_change', 'cmd_undone', 'cmd_error',
   'ai_shared', 'ai_claude', 'ai_gemini', 'ai_fail', 'ai_limit',
   'in_accept', 'in_skip',

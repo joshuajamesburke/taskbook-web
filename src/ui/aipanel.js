@@ -21,14 +21,13 @@ import { tourDid, tourCoach, tourFinished, primeFor } from './tour.js';
 import { rewriteModal, triageModal, staleModal } from './fixmodals.js';
 import { enter, leave } from './motion.js';
 import { voiceSupported, listen } from './voice.js';
+import { readFiles, pickFiles, pastedFiles, carriesFiles, acceptDrops } from './files.js';
 import {
   applyFix, nextUp, provider, llmStatus, askAssistant, applyActions, needsApproval,
-  describe, summarize, chatReady, turnText, applyMemory, ATTACHMENT_TYPES,
+  describe, summarize, chatReady, turnText, applyMemory,
 } from '../ai/engine.js';
 
-const MAX_FILE = 10 * 1024 * 1024;
 const ASK_PH = 'Ask about your tasks, or tell me what to change…';
-const TEXT_TYPES = ['text/plain', 'text/markdown', 'text/csv'];
 
 /* Reports are regenerated, never persisted: a thread stays small enough to sync. */
 const live = new Map();
@@ -39,6 +38,11 @@ let hush = null;                                  // stops listening when the pa
 /* The Assist tour (tour.js): the step being tried, whose card sits above the composer, and the composer's own hooks
    for writing a step in and redrawing that card. */
 let coachStep = null, primeComposer = null, drawCoach = null;
+/* Files given as an answer to one of Assist's questions, by `${message id}:${question}`. Kept here rather than on the
+   message, which syncs: a PDF has no place in the sync payload, and the answer only needs its name. */
+const answerFiles = new Map();
+const dropInto = new WeakMap();                   // a question card asking for a file → what takes one dropped on it
+let addToComposer = null;
 
 export function openAI(cmd = 'ask', ctx = {}) {
   const p = state.ui.aiPanel || {};
@@ -47,6 +51,25 @@ export function openAI(cmd = 'ask', ctx = {}) {
   emit();
 }
 export function closeAI() { state.ui.aiPanel = null; emit(); }
+
+/* A file dropped anywhere else in the app goes to Assist too, rather than the browser opening it in Taskbook's place.
+   Behind the sign-in gate and during the guided start it is refused instead. */
+const takesFiles = () => !document.body.classList.contains('gated') && !document.body.classList.contains('onboarding');
+document.addEventListener('dragover', (e) => {
+  if (!carriesFiles(e) || e.defaultPrevented) return;     // a drop target of its own has it
+  e.preventDefault();
+  e.dataTransfer.dropEffect = takesFiles() ? 'copy' : 'none';
+});
+document.addEventListener('drop', async (e) => {
+  if (!carriesFiles(e) || e.defaultPrevented) return;
+  e.preventDefault();
+  if (!takesFiles()) return;
+  const got = await readFiles(e.dataTransfer.files);
+  if (!got.length) return;
+  count('ask_drop');
+  if (node) addToComposer(got); else files.push(...got);  // a closed panel shows them when it opens
+  if (!state.ui.aiPanel) openAI();
+});
 
 /* The panel leaves along the edge it came in from. Its exit is a transition, so
    reopening it mid-exit turns it round from wherever it has got to. */
@@ -90,6 +113,11 @@ function build() {
   );
   threadEl = el('div', { class: 'ai-thread' });
   node.append(threadEl, composer());
+  // Files dropped anywhere on the panel go into the composer, or to the question asking for one if dropped on it.
+  acceptDrops(node, {
+    target: (e) => e.target.closest?.('.ask.wants-file') || null,
+    onFiles: (got, card) => { count('ask_drop'); (dropInto.get(card) || addToComposer)?.(got); },
+  });
   document.body.append(node);
   draw(lastAnswer() || 'end');
   enter(node);
@@ -301,7 +329,8 @@ function undoCard(m) {
    can see how many there are and jump about. Picking a single answer moves on to the next; Next leaves
    one unanswered, Skip all lets it go ahead on its best guess, and Continue on the last sends what you
    gave. Picks and the current question are kept on the message, so a redraw (or another device) shows
-   them where they were left. */
+   them where they were left. A question can ask for an explanation (a bigger box) or for a document they have
+   (attach or drop it here, or type instead); either is skippable like the rest. */
 function questionCard(m) {
   if (m.status !== 'asking') {
     const lines = m.status === 'answered'
@@ -314,24 +343,30 @@ function questionCard(m) {
   const step = Math.min(m.step || 0, n - 1);
   const last = step === n - 1;
   const q = m.questions[step], p = picks[step];
-  const card = el('div', { class: 'ask' });
-  const redraw = () => { save(); card.replaceWith(questionCard(m)); };
+  const card = el('div', { class: 'ask' + (q.input === 'file' ? ' wants-file' : '') });
+  // a file chosen while the thread redrew arrives at a card that has gone: draw the thread instead
+  const redraw = () => { save(); if (card.isConnected) card.replaceWith(questionCard(m)); else draw(); };
   const goTo = (i) => { m.step = i; redraw(); };
-  const has = (x) => x.chosen.length > 0 || !!x.other.trim();
-  const answered = () => picks.some(has);
+  const given = (i) => answerFiles.get(`${m.id}:${i}`) || [];
+  const has = (i) => picks[i].chosen.length > 0 || !!picks[i].other.trim() || given(i).length > 0;
+  const answered = () => picks.some((_, i) => has(i));
+  const take = (got) => { answerFiles.set(`${m.id}:${step}`, [...given(step), ...got]); redraw(); };
+  if (q.input === 'file') dropInto.set(card, take);
 
   if (n > 1) card.append(el('div', { class: 'ask-tabs', role: 'tablist', 'aria-label': 'Questions' },
     ...m.questions.map((x, i) => el('button', {
-      type: 'button', role: 'tab', class: 'ask-tab' + (i === step ? ' on' : '') + (has(picks[i]) ? ' done' : ''),
+      type: 'button', role: 'tab', class: 'ask-tab' + (i === step ? ' on' : '') + (has(i) ? ' done' : ''),
       'aria-selected': String(i === step), onClick: () => goTo(i),
-    }, has(picks[i]) ? icon('check') : null, x.header || `Question ${i + 1}`))));
+    }, has(i) ? icon('check') : null, x.header || `Question ${i + 1}`))));
 
   const go = el('button', {
     class: 'btn sm accent-fill', disabled: last && !answered(),
     onClick: () => (last ? answer(m, true) : goTo(step + 1)),
   }, last ? 'Continue' : 'Next');
-  const other = el('input', {
-    class: 'inp ask-other', value: p.other, placeholder: q.options.length ? 'Something else…' : 'Your answer', 'aria-label': `${q.question} Your own answer`,
+  const long = !!q.input;                    // an explanation, or a document described instead of attached
+  const other = el(long ? 'textarea' : 'input', {
+    class: 'inp ask-other' + (long ? ' long' : ''), value: p.other, rows: long ? 3 : null, 'aria-label': `${q.question} Your own answer`,
+    placeholder: q.input === 'file' ? 'Or paste it, or describe it…' : q.input === 'text' ? 'In your own words…' : q.options.length ? 'Something else…' : 'Your answer',
     onInput: (e) => {
       p.other = e.target.value;
       if (!q.multi && p.other.trim() && p.chosen.length) {
@@ -341,12 +376,17 @@ function questionCard(m) {
       go.disabled = last && !answered();
     },
     onKeydown: (e) => {
-      if (e.key !== 'Enter') return;
+      if (e.key !== 'Enter' || (long && e.shiftKey)) return;   // in the bigger box, Shift+Enter starts a new line
       e.preventDefault();
       if (!last) goTo(step + 1);
       else if (answered()) answer(m, true);
     },
   });
+  const attach = q.input === 'file' ? el('div', { class: 'ask-files' },
+    ...given(step).map((f, j) => el('span', { class: 'chip' }, icon('file'), f.name,
+      el('button', { class: 'chip-x', type: 'button', 'aria-label': `Remove ${f.name}`, onClick: () => { answerFiles.set(`${m.id}:${step}`, given(step).filter((_, x) => x !== j)); redraw(); } }, icon('x')))),
+    el('button', { class: 'btn sm ghost', type: 'button', onClick: () => pickFiles(take) }, icon('paperclip'), given(step).length ? 'Attach another' : 'Attach a file'),
+    el('span', { class: 'muted small' }, 'or drop it here')) : null;
   card.append(el('div', { class: 'ask-q' },
     el('div', { class: 'ask-qh' },
       n === 1 && q.header ? el('span', { class: 'ask-tag' }, q.header) : null,
@@ -368,6 +408,7 @@ function questionCard(m) {
         }, el('span', { class: 'ask-mark' }, on ? icon('check') : null),
         el('span', { class: 'ask-ol' }, el('b', {}, o.label), o.description ? el('span', {}, o.description) : null));
       }),
+      attach,
       other)));
   card.append(el('div', { class: 'ask-f' },
     el('span', { class: 'muted small grow' }, n > 1 ? `${step + 1} of ${n}` : 'Or skip, and I’ll go with my best guess.'),
@@ -423,19 +464,33 @@ function preferenceCard(m) {
 async function answer(m, gave) {
   if (busy || m.status !== 'asking') return;
   m.status = gave ? 'answered' : 'skipped';
-  if (gave) m.answers = m.questions.map((q, i) => [...m.picks[i].chosen.map((j) => q.options[j].label), m.picks[i].other.trim()].filter(Boolean).join(', ') || null);
+  const given = gave ? m.questions.map((_, i) => answerFiles.get(`${m.id}:${i}`) || []) : [];
+  // An attached document reads back as its name; the file itself goes with the turn, as any attachment does, so what
+  // it proposes waits for a yes.
+  if (gave) m.answers = m.questions.map((q, i) => [...m.picks[i].chosen.map((j) => q.options[j].label), m.picks[i].other.trim(), ...given[i].map((f) => `${f.name} (attached)`)].filter(Boolean).join(', ') || null);
+  forgetFiles(m);
   delete m.picks; delete m.step;
   save(); draw();
   count(gave ? 'q_answered' : 'q_skipped');
+  const sent = given.flat();
+  if (sent.length) count('q_file');
   busy = true;
-  await ask(gave ? 'Those are my answers. Go ahead.' : 'Skip the questions and go ahead.', [], { followUp: true });
+  await ask(gave ? 'Those are my answers. Go ahead.' : 'Skip the questions and go ahead.', sent, { followUp: true });
   busy = false;
 }
 
-/** A question card left unanswered when something else is sent stops waiting. Returns how many did. */
-function dropOpenQuestions() {
+const forgetFiles = (m) => m.questions.forEach((_, i) => answerFiles.delete(`${m.id}:${i}`));
+
+/** A question card left unanswered when something else is sent stops waiting. Returns how many did; files attached to
+    an answer are added to `carry`, since they were given for this request. */
+function dropOpenQuestions(carry = []) {
   let n = 0;
-  for (const m of activeThread()?.messages || []) if (m.status === 'asking') { m.status = 'dropped'; delete m.picks; delete m.step; n++; }
+  for (const m of activeThread()?.messages || []) {
+    if (m.status !== 'asking') continue;
+    m.questions.forEach((_, i) => carry.push(...(answerFiles.get(`${m.id}:${i}`) || [])));
+    forgetFiles(m);
+    m.status = 'dropped'; delete m.picks; delete m.step; n++;
+  }
   return n;
 }
 
@@ -531,14 +586,14 @@ async function ask(text, sent, { followUp = false, voice = false } = {}) {
   draw('end');
   count('ask'); if (voice) count('ask_voice'); if (sent.length) count('ask_file');
   try {
-    const { reply, actions, questions, memory, preference } = await askAssistant(history, text, sent, { noQuestions: followUp, voice });
+    const { reply, actions, questions, memory, preference, unsure } = await askAssistant(history, text, sent, { noQuestions: followUp, voice });
     const kept = applyMemory(memory);
     count('mem_added', kept.added.length);
     tried('ask', ...(kept.added.some((n) => n.source === 'told') ? ['remember'] : []));
     if (kept.added.length || kept.forgot.length) msg.memory = { added: kept.added.map((n) => ({ id: n.id, text: n.text, source: n.source })), forgot: kept.forgot };
     if (questions.length) {
       Object.assign(msg, { thinking: null, text: reply || 'A quick check first, so this comes out right:', questions, status: 'asking' });
-      save(); draw(msg.id); count('ask_questions'); return;
+      save(); draw(msg.id); count('ask_questions'); if (unsure) count('ask_unsure'); return;
     }
     Object.assign(msg, { thinking: null, text: reply || (msg.memory ? 'Noted.' : 'I couldn’t find anything to do there.'), actions, keep: actions.map(() => true) });
     if (preference) { msg.preference = { ...preference, status: 'asking' }; state.memory.lastPrefAt = Date.now(); }
@@ -578,7 +633,6 @@ function composer() {
   const cmdRow = el('div', { class: 'cmd-row', hidden: true });
   input = el('textarea', { rows: 2, 'aria-label': 'Message Assist', placeholder: ASK_PH });
   input.value = draft; draft = '';
-  const picker = el('input', { type: 'file', accept: [...ATTACHMENT_TYPES, ...TEXT_TYPES, '.md', '.txt'].join(','), multiple: true, hidden: true });
   const hint = el('span', { class: 'ai-hint' }, 'Type / for actions');
   const slashBtn = el('button', { class: 'slash-btn', type: 'button', 'aria-label': 'Actions', title: 'Actions', onClick: onSlashBtn }, '/');
 
@@ -587,16 +641,17 @@ function composer() {
 
   const drawFiles = () => fileChips.replaceChildren(...files.map((f, i) => el('span', { class: 'chip' }, icon('file'), f.name,
     el('button', { class: 'chip-x', 'aria-label': `Remove ${f.name}`, onClick: () => { files.splice(i, 1); drawFiles(); } }, icon('x')))));
+  drawFiles();                                 // files dropped while it was closed, or left from before it closed
+  addToComposer = (got) => { files.push(...got); drawFiles(); input.focus(); };
 
-  picker.addEventListener('change', async () => {
-    for (const file of [...picker.files]) {
-      if (file.size > MAX_FILE) { toast(`${file.name} is over 10 MB`); continue; }
-      const isText = TEXT_TYPES.includes(file.type) || /\.(md|txt|csv)$/i.test(file.name);
-      if (!isText && !ATTACHMENT_TYPES.includes(file.type)) { toast(`${file.name}: PDFs, images and text files only`); continue; }
-      files.push(isText ? { name: file.name, text: await file.text() } : { name: file.name, mimeType: file.type, data: await base64(file) });
-    }
-    picker.value = '';
-    drawFiles();
+  // A pasted screenshot or file is attached. Rich text from another app often carries a picture of itself, so a
+  // paste with HTML in it stays a paste of text.
+  input.addEventListener('paste', async (e) => {
+    const list = pastedFiles(e);
+    if (!list.length || [...e.clipboardData.types].includes('text/html')) return;
+    e.preventDefault();
+    const got = await readFiles(list);
+    if (got.length) addToComposer(got);
   });
 
   /* ---- the picked command, shown as a chip you keep typing after ---- */
@@ -714,7 +769,7 @@ function composer() {
     const text = input.value.trim();
     if (busy || (!active && !text && !files.length)) return;
     const viaVoice = spoken && !files.length; spoken = false;
-    const sent = files;
+    let sent = files;
     if (!activeThread()) newThread();
 
     let command = active, rest = text;
@@ -733,7 +788,9 @@ function composer() {
     }
 
     busy = true;
-    const replying = dropOpenQuestions() > 0;           // typing an answer instead of picking still counts as one
+    const carried = [];
+    const replying = dropOpenQuestions(carried) > 0;    // typing an answer instead of picking still counts as one
+    sent = [...sent, ...carried];
     addMessage({ id: uid('m'), role: 'user', text: text || 'Turn this into tasks.', files: sent.map((f) => f.name), ...(viaVoice ? { voice: true } : {}) });
     reset();
     draw('end');
@@ -793,9 +850,8 @@ function composer() {
   }
   hush = () => listening?.cancel();
 
-  box.append(cmdRow, input, el('div', { class: 'row' },
-    el('button', { class: 'iconbtn lg', type: 'button', 'aria-label': 'Attach a file', title: 'Attach a PDF, image or text file', onClick: () => picker.click() }, icon('paperclip')),
-    picker,
+  box.append(cmdRow, input, el('div', { class: 'ai-drophint', 'aria-hidden': 'true' }, icon('paperclip'), 'Drop to attach: PDFs, images, text'), el('div', { class: 'row' },
+    el('button', { class: 'iconbtn lg', type: 'button', 'aria-label': 'Attach a file', title: 'Attach a PDF, image or text file (or drop one here)', onClick: () => pickFiles((got) => addToComposer(got)) }, icon('paperclip')),
     micBtn,
     slashBtn,
     hint,
@@ -823,13 +879,6 @@ function composer() {
   setTimeout(() => { autosize(); input?.focus(); }, 30);
   return wrap;
 }
-
-const base64 = (file) => new Promise((resolve, reject) => {
-  const r = new FileReader();
-  r.onload = () => resolve(String(r.result).split(',')[1] || '');
-  r.onerror = () => reject(r.error);
-  r.readAsDataURL(file);
-});
 
 /* ============================ reports ============================ */
 function renderReport(report) {

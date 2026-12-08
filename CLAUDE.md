@@ -24,8 +24,8 @@ npm run coverage   # the same under c8 (fetched by npx), then rebuilds testing/
 No dependencies, in keeping with the rest. `tests/unit`, `tests/adversarial` (hostile model output, prompt injection
 from a document, 9,000 fuzzed inputs, attacks on the Worker's routes), `tests/subsystem` (Assist from request to tasks)
 and `tests/integration` (in headless Chrome over the DevTools protocol, skipped where Chrome isn't installed: the landing
-page through the guided start to a planned week, every screen of the demo workspace, the Todoist mirror both ways, and
-Calendar, Gmail and Canvas). `tests/setup.mjs` pins the clock to Thursday 12 November 2026,
+page through the guided start to a planned week, every screen of the demo workspace, the Todoist mirror both ways,
+Calendar, Gmail and Canvas, and files dropped on Assist with the questions that ask for them). `tests/setup.mjs` pins the clock to Thursday 12 November 2026,
 09:00 in Los Angeles, and stands in for the browser's globals; `tests/model.mjs` fakes the model at `fetch`, so the
 app's own llm.js and chat.js run untouched. In the browser, `browser.mjs` fakes the edges instead: `modelSays` queues the
 model's answers, `serverSays` answers Taskbook's own `/api/*`, and `fakeHost` stands in for Todoist's and Google's APIs
@@ -46,6 +46,7 @@ app.html → src/main.js ──→ src/store.js      state + persistence + mutat
                          │     commands.js     what each / command does
                          │     fixmodals.js    the plan-review fixes that need a per-task decision
                          │     motion.js       springs, FLIP, entrances and exits
+                         │     files.js        what the user hands Assist: picked, dropped or pasted
                          ├─→ src/ai/*.js       the assistant
                          ├─→ src/sync.js       optional Supabase copy
                          ├─→ src/todoist.js    optional two-way Todoist mirror
@@ -111,6 +112,20 @@ goes ahead on its best guess, Continue sends. The answers (or the skip) go back 
 ask again (`noQuestions`; `sanitizeQuestions` drops any it sends), so a request is never asked about twice, and
 typing a reply instead of picking counts as answering. A single plain task, a question about their tasks, a clear
 change to existing ones, or anything the task list already answers gets no question. Documents never ask.
+**Ask knows what it can't know**: before planning work it fills `unsure` (first in the schema, so it is written before the
+actions) with what it would be guessing at that decides whether its tasks help (what the assignment asks, when it is due,
+what they are stuck on); steps anyone could write for anyone don't count as help. A small model lists doubts and plans
+anyway, so when it does, `askAssistant` holds the actions and asks the doubts back (`unsureQuestions`: a file question
+where a document is what's missing, otherwise text), only for new work (a project or more than one task, never one plain
+task) and never on a turn that may not ask. A question may carry `input: 'text'` (a bigger box) or `'file'` (attach it or
+drop it on the card, or type instead). Files given as an answer are held for the session in `answerFiles`, never in the
+synced message (the answer reads back as `name (attached)`), and go with the follow-up as attachments, so its actions
+wait for approval like any file's. With Think harder the second look may also turn a guessing draft into questions, but
+only when `askable`; a check that asks where it may not is thrown away, since its emptied actions would leave nothing.
+Files reach Assist through `ui/files.js` (one set of limits): the paperclip, a drop on the panel (on a file question it
+goes to that answer, anywhere else to the composer), a drop anywhere else in the app (opens Assist with it; refused behind
+the gate and in the guided start, so the browser never opens a file in Taskbook's place), and a pasted screenshot (a paste
+carrying HTML stays text, since other apps put a picture of rich text on the clipboard).
 **Assist remembers** (`ai/memory.js`, `state.memory.notes`, synced): short notes about how the user works,
 from three sources: what they tell it ("remember…", source `told`), habits Ask notices (`noticed`), and answers
 to its occasional preference question (`asked`, at most one a day, saved straight to memory with no second call).
@@ -153,8 +168,8 @@ it: 1. what it's for (school, work, a side project, life admin, any mix); 2. hou
 written to the working hours and a capacity of three quarters of the window; 3. the connections that fit (Canvas and
 Gmail for school, Gmail and Todoist for work…), Canvas and Todoist inline; 4. a brain dump (typed or spoken; the
 button is the lime "Plan it with Assist"); 5. **Assist plans it inside setup**, not after it closes: `askAssistant`
-reads the dump (as speech if it was dictated) and may ask its questions, shown all at once with Skip; the answers go
-back as a turn that can't ask again; what it proposes is listed for a yes, grouped by project, deletions unticked
+reads the dump (as speech if it was dictated) and may ask its questions, shown all at once with Skip (a file question
+takes one attached or dropped, sent with the answers); the answers go back as a turn that can't ask again; what it proposes is listed for a yes, grouped by project, deletions unticked
 (so `needsApproval` is always met); "Add N and plan my week" applies it, runs `planSchedule` on the new tasks that
 have no time of their own, and shows the week. With no model, or a failed call, each line goes through
 `parseQuickAdd` instead and is still planned. The exchange is saved as an Assist thread (the questions, an applied

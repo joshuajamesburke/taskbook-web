@@ -129,6 +129,9 @@ export function buildReport(allRows, { days = 30, today = new Date().toISOString
     questions: total('ask'), commands: CMD_KEYS.reduce((s, k) => s + total(k), 0),
     changes, undone: rate(undone, changes),
     answered: rate(total('q_answered'), asked),
+    // of the question cards, how many were Assist holding tasks it would have guessed at, and answers that were a file
+    unsure: rate(total('ask_unsure'), total('ask_questions')), fileAnswers: rate(total('q_file'), total('q_answered')),
+    dropped: total('ask_drop'),
     tasksDone: rate(sumSnap('ai_done_30'), madeByAI), tasksFixed: rate(sumSnap('ai_fixed_30'), madeByAI),
     failed: rate(total('ai_fail'), calls), calls,
     sharedPerAccountDay: accountDays ? total('ai_shared') / accountDays : 0,

@@ -190,7 +190,7 @@ async function askGemini({ system, prompt, schemaHint, maxTokens = 2000, tempera
    conversation; the answer is simply better. What comes back goes through the same validation as any
    answer, so the second look can't loosen anything, and if it fails the draft stands. Plain answers and
    question cards don't get one, so a question costs one call, not two. */
-const NOT_WORK = new Set(['questions', 'remember', 'forget']);
+const NOT_WORK = new Set(['questions', 'remember', 'forget', 'unsure']);
 const worthChecking = (out) => !out.questions?.length
   && Object.entries(out).some(([k, v]) => !NOT_WORK.has(k) && Array.isArray(v) && v.length);
 
@@ -203,14 +203,20 @@ way a careful colleague would, and fix what is wrong:
 - Are task titles concrete next actions? Does anything duplicate a task they already have?
 - Does it use only ids that exist, and keep to the schema?
 - Is something they would obviously need missing, or is anything vague or wrong?
+- Would its tasks actually help with this user's real piece of work, or are they steps anyone could write, resting
+  on guesses about what the work involves?
 Return the corrected answer in exactly the same JSON shape as the draft. If it is already right, return it as
-it is. Never add deletions the user didn't ask for, and never add questions the draft didn't have.`;
+it is. Never add deletions the user didn't ask for.`;
+// Only Ask, before it has asked about a request, may turn a draft built on guesses into questions.
+const MAY_ASK = `If its tasks would rest on guesses that decide whether they help, replace them: empty "actions", and
+"questions" asked the way the instructions say, for what is missing (their own words, or the document itself).`;
+const NO_ASK = 'Never add questions the draft didn\'t have.';
 
 async function secondLook(ask, opts, draft) {
   try {
     const checked = extractJSON(await ask({
       ...opts,
-      system: SECOND_LOOK,
+      system: `${SECOND_LOOK}\n${opts.askable ? MAY_ASK : NO_ASK}`,
       prompt: [
         'Instructions the draft was written under:', '<<<', String(opts.system || '').slice(0, 12000), '>>>',
         'Input it was given:', '<<<', String(opts.prompt || '').slice(0, 40000), '>>>',
@@ -218,6 +224,9 @@ async function secondLook(ask, opts, draft) {
       ].join('\n'),
       temperature: 0.2,
     }));
+    // Questions where asking isn't allowed would be dropped, and its emptied actions with them: the user would get
+    // neither the answer nor a question. The draft stands.
+    if (!opts.askable && checked.questions?.length && !draft.questions?.length) return draft;
     return { ...draft, ...checked };              // whatever the check left out keeps the draft's version
   } catch {
     return draft;

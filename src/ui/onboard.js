@@ -38,6 +38,7 @@ import { gcal, connectGcal, onGcalChange } from '../gcal.js';
 import { gmailConnected, connectGmail, onGmailChange } from '../gmail.js';
 import { todoist, connectTodoist, onTodoistChange } from '../todoist.js';
 import { voiceSupported, listen } from './voice.js';
+import { pickFiles, acceptDrops } from './files.js';
 import { llmReady, askAssistant, applyActions, applyMemory, describe, turnText, planSchedule, applyPlan } from '../ai/engine.js';
 import { parseQuickAdd, onADay } from '../nlp.js';
 import { before } from './commands.js';
@@ -369,7 +370,7 @@ async function plan(dump) {
     if (ai !== run) return;
     learnFrom(run, res);
     if (res.questions.length) {
-      Object.assign(run, { phase: 'asking', reply: res.reply, questions: res.questions, picks: res.questions.map(() => ({ chosen: [], other: '' })) });
+      Object.assign(run, { phase: 'asking', reply: res.reply, questions: res.questions, picks: res.questions.map(() => ({ chosen: [], other: '', files: [] })) });
     } else propose(run, res);
   } catch (e) {
     if (ai !== run) return;
@@ -382,14 +383,18 @@ async function plan(dump) {
 async function answerQuestions(gave) {
   const run = ai;
   if (!run || run.phase !== 'asking') return;
-  const answers = run.questions.map((q, i) => [...run.picks[i].chosen.map((j) => q.options[j].label), run.picks[i].other.trim()].filter(Boolean).join(', ') || null);
+  const answers = run.questions.map((q, i) => [...run.picks[i].chosen.map((j) => q.options[j].label), run.picks[i].other.trim(),
+    ...run.picks[i].files.map((f) => `${f.name} (attached)`)].filter(Boolean).join(', ') || null);
   gave = gave && answers.some(Boolean);
+  // a document given as an answer goes with it; whatever comes back is listed for a yes, as everything here is
+  const sent = gave ? run.picks.flatMap((pk) => pk.files) : [];
+  if (sent.length) count('q_file');
   run.asked = { role: 'assistant', text: run.reply, questions: run.questions, status: gave ? 'answered' : 'skipped', ...(gave ? { answers } : {}) };
   Object.assign(run, { phase: 'thinking', thinking: gave ? 'Planning it with your answers' : 'Going with its best guess' });
   draw();
   try {
     const res = await askAssistant([{ role: 'user', text: run.prompt }, { role: 'assistant', text: turnText(run.asked) }],
-      gave ? 'Those are my answers. Go ahead.' : 'Skip the questions and go ahead.', [], { noQuestions: true });
+      gave ? 'Those are my answers. Go ahead.' : 'Skip the questions and go ahead.', sent, { noQuestions: true });
     if (ai !== run) return;
     learnFrom(run, res);
     propose(run, res);
@@ -540,15 +545,25 @@ function askingView(run) {
       b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on));
       b.firstChild.replaceChildren(...(on ? [icon('check')] : []));
     });
-    const other = el('input', {
-      class: 'inp ask-other', value: pk.other, placeholder: q.options.length ? 'Something else…' : 'Your answer', 'aria-label': `${q.question} Your own answer`,
+    const long = !!q.input;                  // an explanation, or a document described instead of attached
+    const other = el(long ? 'textarea' : 'input', {
+      class: 'inp ask-other' + (long ? ' long' : ''), value: pk.other, rows: long ? 3 : null, 'aria-label': `${q.question} Your own answer`,
+      placeholder: q.input === 'file' ? 'Or paste it, or describe it…' : q.input === 'text' ? 'In your own words…' : q.options.length ? 'Something else…' : 'Your answer',
       onInput: (e) => { pk.other = e.target.value; if (!q.multi && pk.other.trim()) { pk.chosen = []; mark(); } },
-      onKeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); answerQuestions(true); } },
+      onKeydown: (e) => { if (e.key === 'Enter' && !(long && e.shiftKey)) { e.preventDefault(); answerQuestions(true); } },
     });
-    return el('div', { class: 'ask-q' },
+    const take = (got) => { pk.files.push(...got); draw(); };
+    const attach = q.input === 'file' ? el('div', { class: 'ask-files' },
+      ...pk.files.map((f, j) => el('span', { class: 'chip' }, icon('file'), f.name,
+        el('button', { class: 'chip-x', type: 'button', 'aria-label': `Remove ${f.name}`, onClick: () => { pk.files.splice(j, 1); draw(); } }, icon('x')))),
+      el('button', { class: 'btn sm ghost', type: 'button', onClick: () => pickFiles(take) }, icon('paperclip'), pk.files.length ? 'Attach another' : 'Attach a file'),
+      el('span', { class: 'muted small' }, 'or drop it here')) : null;
+    const node = el('div', { class: 'ask-q' + (attach ? ' wants-file' : '') },
       el('div', { class: 'ask-qh' }, q.header ? el('span', { class: 'ask-tag' }, q.header) : null, el('span', { class: 'grow' }, q.question),
         q.multi ? el('span', { class: 'ask-hint' }, 'Pick any') : null),
-      el('div', { class: 'ask-opts', role: q.multi ? 'group' : 'radiogroup', 'aria-label': q.question }, ...opts, other));
+      el('div', { class: 'ask-opts', role: q.multi ? 'group' : 'radiogroup', 'aria-label': q.question }, ...opts, attach, other));
+    if (attach) acceptDrops(node, { onFiles: take });
+    return node;
   });
   return {
     content: [...head(run.questions.length > 1 ? 'A few questions first' : 'One question first',
