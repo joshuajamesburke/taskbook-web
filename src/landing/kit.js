@@ -24,7 +24,7 @@ export function dayLabel(d) {
 /**
  * A task row, as task.js taskRow() builds it (without the hover-only actions).
  * @param {{title, priority?, desc?, due?:{date,time?,recurring?}, duration?, labels?, energy?,
- *          waitingOn?, project?:{name,color}, done?}} t
+ *          waitingOn?, project?:{name,color}, done?, subs?:{done, total, open}, assist?}} t
  */
 export function taskRow(t) {
   const meta = el('div', { class: 't-meta' });
@@ -33,9 +33,13 @@ export function taskRow(t) {
       el('span', {}, fmtDate(t.due.date) + (t.due.time ? ', ' + fmtTime(t.due.time) : ''))));
   }
   if (t.duration) meta.append(el('span', { class: 'mi' }, fmtDur(t.duration)));
+  if (t.subs) meta.append(el('span', { class: 'subcount' }, icon(t.subs.open ? 'chevronDown' : 'chevronRight'),
+    el('span', {}, `${t.subs.done}/${t.subs.total} subtasks`)));
   if (t.waitingOn) meta.append(el('span', { class: 'dep-warn' }, icon('link'), el('span', {}, `waiting on ${t.waitingOn}`)));
   for (const name of t.labels || []) meta.append(el('span', { class: 'chip lab' }, '@' + name));
   if (t.energy) meta.append(el('span', { class: 'chip' }, t.energy));
+  // made by Assist (aiMeta.generated)
+  if (t.assist) meta.append(el('span', { class: 'chip assist' }, icon('assist'), 'assist'));
   if (t.project) meta.append(el('span', { class: 'mi proj' },
     el('span', { class: 'dot sm', style: { background: colorOf(t.project.color) } }), el('span', {}, t.project.name)));
   return el('div', { class: 'task' + (t.done ? ' done' : '') },
@@ -278,7 +282,8 @@ export function assistPanel({ source = 'taskbook', chips = [] } = {}) {
   const thread = el('div', { class: 'ai-thread' });
   const input = el('textarea', { rows: 2, placeholder: 'Ask about your tasks, or tell me what to change…', tabIndex: -1 });
   const cmdRow = el('div', { class: 'cmd-row', hidden: true });
-  const box = el('div', { class: 'ai-box' }, cmdRow, input, el('div', { class: 'row' },
+  const box = el('div', { class: 'ai-box' }, cmdRow, input,
+    el('div', { class: 'ai-drophint' }, icon('paperclip'), 'Drop to attach: PDFs, images, text'), el('div', { class: 'row' },
     el('button', { type: 'button', class: 'iconbtn lg' }, icon('paperclip')),
     el('button', { type: 'button', class: 'slash-btn' }, '/'),
     el('span', { class: 'ai-hint' }, 'Type / for actions'),
@@ -292,11 +297,16 @@ export function assistPanel({ source = 'taskbook', chips = [] } = {}) {
     el('div', { class: 'ai-compose' },
       el('div', { class: 'ai-chips' }, ...chips.map((c) => el('button', { type: 'button', class: 'chip-sugg' }, c))),
       el('div', { class: 'chat-files' }), box));
-  return { panel, thread, input, box, cmdRow };
+  return { panel, thread, input, box, cmdRow, files: panel.querySelector('.chat-files') };
 }
 
-/** What you sent. */
-export const userMsg = (text) => el('div', { class: 'msg you' }, text);
+/** What you sent, with the files that went with it (aipanel.js message). */
+export const userMsg = (text, files = []) => el('div', { class: 'msg you' }, text,
+  files.length ? el('div', { class: 'msg-files' }, ...files.map((n) => el('span', { class: 'chip' }, icon('file'), n))) : null);
+
+/** A file waiting in the composer to go with the next message (aipanel.js drawFiles). */
+export const fileChip = (name) => el('span', { class: 'chip' }, icon('file'), name,
+  el('button', { type: 'button', class: 'chip-x' }, icon('x')));
 
 /**
  * An answer: thinking dots, or a sentence with its highlighted phrase and an optional card.

@@ -3,7 +3,7 @@
 **A task manager with a planning assistant that breaks work down, fits it into your real week, and finds the
 holes in your plan.** Live at <https://taskbook.me>.
 
-![Taskbook: Assist planning a week from a brain dump](landing/og.jpg)
+![Taskbook: Assist turning a syllabus into tasks in a project, and breaking one into steps](landing/og.jpg)
 
 You tell Assist what's on your plate (typed, spoken, or a PDF dropped on it). It asks the few things it can't
 guess, turns your answers into tasks, and places them in your working hours around your meetings. Underneath is a

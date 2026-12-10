@@ -89,11 +89,11 @@ marked there with a `TODO` that points back here.
 ## 8. The landing page's demo is copied by hand
 
 - **Intended** ([Landing](design/landing.md)): every value on the page is what the app does.
-- **Actual:** the hero's time blocks (`PLAN` in `src/landing/hero.js`) are `planSchedule`'s output pasted in. A
+- **Actual:** the Plan your week section's time blocks (`PLAN` in `src/landing/week.js`) are `planSchedule`'s output pasted in. A
   change to the scheduler doesn't update them, so the page can drift until someone re-runs it.
-- **To close it:** a unit test that runs `planSchedule` on the hero's week and compares it with `PLAN`, so drift
+- **To close it:** a unit test that runs `planSchedule` on that section's week and compares it with `PLAN`, so drift
   fails the build.
-- **Code:** `TODO(hero-plan)` in `src/landing/hero.js`.
+- **Code:** `TODO(hero-plan)` in `src/landing/week.js`.
 
 ## 9. `smartSort` is a setting nothing reads
 

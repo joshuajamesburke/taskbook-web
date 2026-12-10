@@ -26,7 +26,7 @@ const title = () => app.ev("document.querySelector('.ob-title, .gate-title, .lp-
 // #region integration
 test('from the landing page to a week Assist has planned', { skip, timeout: 90000 }, async () => {
   await app.go('/');
-  assert.equal(await title(), 'Tell it everything. Get back a planned week.');
+  assert.equal(await title(), 'Hand it anything. Get back tasks you can start.');
   await app.click('.lp-hero a', 'Get started');
   await app.until("document.querySelector('.gate-title')?.textContent === 'Sign in to Taskbook'");
 

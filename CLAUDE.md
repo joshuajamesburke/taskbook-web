@@ -448,11 +448,16 @@ or a sign-in is coming back: new visitors meet the landing page, never the gate 
 - Every value shown (counts, durations, schedules, parser pills) was taken from the app run against the
   demo workspace (`seed()` in `seed.js`; `taskbook.demo()` in the console loads it and `taskbook.clear()` empties it, since new accounts start
   with an empty Inbox), and every string is the app's own. Keep it that way: the page promises what the app does.
-- **The hero is the pitch: Assist planning a week** (`landing/hero.js`). A brain dump is typed into Assist, it asks
-  two questions (the real question card), its change card makes the tasks, and Auto time-block fills next week's
-  calendar; below 900px it is the panel alone and `/timeblock` is picked from the / menu. The replies are a model's,
-  but the cards, strip, sentences and every block are the app's: the blocks are `planSchedule` run on that week with
-  those busy times, so a scheduler change means re-running it and updating `PLAN`. Assist and Undo come first after it.
+- **The hero is Assist's everyday work, not one use of it** (`landing/hero.js`; the user asked for it to stop
+  being centred on planning a week). A syllabus PDF is dropped on Assist in a project's **list** with "Add the
+  assignments to Biology"; anything from a file waits for a yes, so a Proposed card comes back, Apply puts the tasks in
+  the list, and `/breakdown` (picked from the / menu) opens the biggest one's steps beneath it. Below 900px it is the
+  panel alone. The reply sentences and steps are a model's; the cards, their lines, the breakdown sentence and every
+  row are the app's, so a change to `describe()`, `runBreakdown`'s sentence or a row's markup means changing it here.
+- **Time-blocking is section 01, Plan your week** (`landing/week.js`, the old hero): a brain dump, two questions,
+  and Auto time-block filling next week's calendar, as the app's whole window on a clock like the hero. Its blocks
+  are `planSchedule` run on that week with those busy times, so a scheduler change means re-running it and updating
+  `PLAN`. Undo comes next.
 - `engine.js` drives everything from scroll: a pinned section's progress is how far through its height you
   are; below 900px nothing pins and each demo plays once on a clock as it arrives (the hero plays on a clock at
   every width once most of it is on screen, and again when it comes back); with reduced motion
@@ -462,7 +467,8 @@ or a sign-in is coming back: new visitors meet the landing page, never the gate 
   were checked against the code: change it when the data handling changes, and its date with it. It loads
   `landing/privacy.js` for its own visit count and the "Stop counting this browser" switch.
 - `landing/og.jpg` is the share image: the headline over the hero's finished demo, rendered at 1200×630 from the
-  page itself with reduced motion (top bar, eyebrow, lede and buttons hidden). `design/` (the designer's
+  page itself with reduced motion (top bar, eyebrow, lede and buttons hidden; the headline at 52px on one line).
+  Re-render it when the hero changes. `design/` (the designer's
   handoff) is local only: not committed, and kept out of a manual deploy by `.assetsignore`.
 
 ## The Mac app

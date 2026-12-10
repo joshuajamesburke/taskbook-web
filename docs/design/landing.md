@@ -33,12 +33,21 @@ change in the app, change `kit.js` with it**, or the page drifts away from the a
 
 - Every value shown (counts, durations, schedules, parser pills) was taken from the app run against the demo
   workspace (`seed()` in `seed.js`; `taskbook.demo()` loads it in the console). Every string is the app's own.
-- **The hero is the pitch: Assist planning a week** (`landing/hero.js`). A brain dump is typed into Assist, Assist
-  asks two questions (the real question card), its change card makes the tasks, and Auto time-block fills next
-  week's calendar. The replies are a model's, but the cards, strip, sentences and every block are the app's. The
-  blocks are `planSchedule` run on that week with those busy times, so **a change to the scheduler means re-running
-  it and updating `PLAN`.**
-- Below 900 px the hero is the panel alone, and `/timeblock` is picked from the `/` menu.
+- **The hero shows what Assist does every day** (`landing/hero.js`): in a Biology project's list, a syllabus PDF is
+  dropped on Assist with "Add the assignments to Biology". Anything from a file waits for approval, so a Proposed
+  card comes back; Apply puts four tasks in the list with their dates, and `/breakdown Research paper into 4 steps`,
+  picked from the `/` menu, opens the paper's steps beneath it while the list slides up to show them. The sentences
+  and the steps are a model's; the cards, their lines (`describe()` in chat.js), the breakdown's sentence
+  (`runBreakdown`) and every row (`taskRow`) are the app's. Below 900 px the hero is the panel alone.
+- **Planning the week is section 01** (`landing/week.js`, which was the hero until December 2026): a brain dump is
+  typed into Assist, it asks two questions (the real question card), its change card makes the tasks, and Auto
+  time-block fills next week's calendar. Like the hero it is the app's whole window and plays on a clock. The
+  blocks are `planSchedule` run on that week with those busy times, so **a change to the scheduler means
+  re-running it and updating `PLAN`.** Below 900 px it is the panel alone, and `/timeblock` is picked from the `/`
+  menu.
+- Why the change: the page sold Taskbook as a week planner, when most of what Assist is used for is filing work
+  into projects, reading files and breaking tasks down. The hero now shows those, and time-blocking keeps its own
+  section straight after it.
 - The drag demo (`landing/board.js`) plays the same sequence as `ui/drag.js`, so change both together.
 
 ## The scroll engine (`landing/engine.js`)
@@ -50,7 +59,7 @@ custom properties, **never layout**, so a frame stays cheap however fast the pag
 |---|---|
 | ≥ 900 px | Each demo section is pinned. Its progress (0 to 1) is how far through its own height the reader has scrolled. |
 | < 900 px | Nothing pins. Each demo plays once on a clock as it arrives. |
-| Any width | The hero plays on a clock once most of it is on screen, and again when it comes back. |
+| Any width | The hero and Plan your week play on a clock once most of each is on screen, and again when it comes back. |
 | Reduced motion | Every demo is drawn finished and nothing moves. **No scene may end on a half-faded state.** |
 
 Demos are `aria-hidden` and `inert`: they are illustrations, not controls.
@@ -62,7 +71,8 @@ Demos are `aria-hidden` and `inert`: they are illustrations, not controls.
   must change when data handling changes, and its date with it. It loads `landing/privacy.js` for its visit count
   and the "Stop counting this browser" switch.
 - `landing/og.jpg` is the share image: the headline over the hero's finished demo, rendered at 1200×630 from the
-  page itself with reduced motion.
+  page itself with reduced motion, the top bar, eyebrow, lede and buttons hidden and the headline at 52 px on one
+  line. Re-render it when the hero changes.
 - `design/` (the designer's handoff) is local only: never committed, and kept out of deploys by `.assetsignore`.
 
 ## Alternatives considered

@@ -23,9 +23,9 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">67.09% </span>
+                <span class="strong">67.41% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>208/310</span>
+                <span class='fraction'>211/313</span>
             </div>
         
             
@@ -44,9 +44,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">67.09% </span>
+                <span class="strong">67.41% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>208/310</span>
+                <span class='fraction'>211/313</span>
             </div>
         
             
@@ -373,7 +373,13 @@
 <a name='L308'></a><a href='#L308'>308</a>
 <a name='L309'></a><a href='#L309'>309</a>
 <a name='L310'></a><a href='#L310'>310</a>
-<a name='L311'></a><a href='#L311'>311</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">6x</span>
+<a name='L311'></a><a href='#L311'>311</a>
+<a name='L312'></a><a href='#L312'>312</a>
+<a name='L313'></a><a href='#L313'>313</a>
+<a name='L314'></a><a href='#L314'>314</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-yes">6x</span>
@@ -550,21 +556,21 @@
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-yes">6x</span>
-<span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
@@ -579,10 +585,10 @@
 <span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-yes">6x</span>
-<span class="cline-any cline-yes">244x</span>
-<span class="cline-any cline-yes">244x</span>
-<span class="cline-any cline-yes">244x</span>
-<span class="cline-any cline-yes">244x</span>
+<span class="cline-any cline-yes">245x</span>
+<span class="cline-any cline-yes">245x</span>
+<span class="cline-any cline-yes">245x</span>
+<span class="cline-any cline-yes">245x</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-no">&nbsp;</span>
@@ -718,9 +724,12 @@ const read = () =&gt; { try { return JSON.parse(localStorage.getItem(KEY)) || {}
 const write = (m) =&gt; { try { localStorage.setItem(KEY, JSON.stringify(m)); } <span class="branch-0 cbranch-no" title="branch not covered" >catch { /* private mode */ } </span>};
 &nbsp;
 const GRACE = 3 * 60e3;          // opened a moment late, a reminder still shows; later than this it would only confuse
+// TODO(reminders-horizon): the Worker only knows what a device uploaded, so a week with no device opened ends push
+// reminders until one is. docs/known-gaps.md #2.
 const HORIZON_DAYS = 7;          // how far ahead the Worker is told about
-const MAX_SENT = 100;
+const MAX_SENT = 100;            // the Worker's limit too (MAX_REMINDERS): a week of reminders, with room
 &nbsp;
+// The choices offered for "remind me": the ones calendar apps offer, which people already know how to pick between.
 export const OFFSETS = [0, 5, 10, 15, 30, 60, 120, 1440];
 export const offsetLabel = (m) =&gt; (m === 0 ? 'When it starts' : m &lt; 60 ? `${m} minutes before` : m === 60 ? '1 hour before' : m &lt; 1440 ? `${m / 60} hours before` : '1 day before');
 const inWords = (m) =&gt; (m === 0 <span class="branch-0 cbranch-no" title="branch not covered" >? 'now' </span>: m &lt; 60 ? `in ${m} minutes` <span class="branch-0 cbranch-no" title="branch not covered" >: m === 60 ? 'in 1 hour' : m &lt; 1440 ? `in ${m / 60} hours` : 'tomorrow')</span>;
@@ -1000,7 +1009,7 @@ export function startReminders() {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-08T03:04:48.304Z
+                at 2026-12-10T03:27:43.945Z
             </div>
         <script src="../prettify.js"></script>
         <script>

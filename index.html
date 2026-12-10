@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Taskbook: tell it everything, get back a planned week</title>
-<meta name="description" content="Taskbook is a task manager with an assistant that plans. Tell Assist what's on your plate, answer a question or two, and get back tasks fitted into your week, every change with Undo.">
-<meta property="og:title" content="Taskbook: tell it everything. Get back a planned week.">
-<meta property="og:description" content="Tell Assist what's on your plate, answer a question or two, and get back tasks fitted into your week, every change with Undo.">
+<title>Taskbook: hand it anything, get back tasks you can start</title>
+<meta name="description" content="Taskbook is a task manager with an assistant that does the busywork. Drop in a syllabus or a brief, or say what's on your plate, and Assist turns it into tasks in the right project, breaks the big ones into steps and fits them into your week, every change with Undo.">
+<meta property="og:title" content="Taskbook: hand it anything. Get back tasks you can start.">
+<meta property="og:description" content="Drop in a syllabus or a brief, or say what's on your plate. Assist turns it into tasks in the right project, breaks the big ones into steps and fits them into your week, every change with Undo.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://taskbook.me/">
 <meta property="og:image" content="https://taskbook.me/landing/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Tell it everything. Get back a planned week. Above Taskbook's calendar, with Assist having time-blocked the week.">
+<meta property="og:image:alt" content="Hand it anything. Get back tasks you can start. Above a Taskbook project, with Assist having turned a syllabus into tasks and broken one into steps.">
 <meta name="twitter:card" content="summary_large_image">
 <script>
   // Signed-in users go straight to the app; /?home shows this page anyway. Only a session counts: a
@@ -45,7 +45,8 @@
     <span>Taskbook</span>
   </a>
   <nav class="lp-nav" aria-label="Primary">
-    <a href="#assist">Assist</a>
+    <a href="#see">Assist</a>
+    <a href="#plan">Plan</a>
     <a href="#views">Views</a>
     <a href="#sync">Sync</a>
     <a href="#features">Features</a>
@@ -62,39 +63,45 @@
 <!-- ============================== hero ============================== -->
 <section class="lp-hero" id="top">
   <span class="lp-eyebrow"><i aria-hidden="true"></i>A task manager with an assistant that plans</span>
-  <h1 class="lp-h1">Tell it everything. Get back a <span class="lp-hl">planned</span> week.</h1>
-  <p class="lp-lede">Type or say what’s on your plate, however it comes out. Assist asks about anything it would otherwise guess, turns the rest into tasks and fits them into your week. Every change has Undo.</p>
+  <h1 class="lp-h1">Hand it anything. Get back tasks you can <span class="lp-hl">start</span>.</h1>
+  <p class="lp-lede">Drop in a syllabus, paste a brief or say what’s on your plate. Assist puts each task in the right project with its date, breaks the big ones into steps, and asks about anything it would otherwise guess. Every change has Undo.</p>
   <div class="lp-ctas">
     <div class="lp-ctas-row">
       <a class="lp-btn lp-btn-ink lp-btn-lg" href="/app?signin">Get started</a>
-      <a class="lp-btn lp-btn-line lp-btn-lg" href="#plan">Watch it plan a week ↓</a>
+      <a class="lp-btn lp-btn-line lp-btn-lg" href="#see">See it work ↓</a>
     </div>
     <span class="lp-note">Sign up with Google or an email link.</span>
   </div>
-  <div class="lp-stage" id="plan">
+  <div class="lp-stage" id="see">
     <div class="lp-bar lp-bar-1" aria-hidden="true"></div>
     <div class="lp-bar lp-bar-2" aria-hidden="true"></div>
-    <p class="lp-sr">Taskbook’s calendar with Assist open. A brain dump about a presentation, a report and two errands is typed in;
-      Assist asks how long the slides will take and when the practice run should be, makes five tasks and a project, and
-      Auto time-block fits them into the week around meetings.</p>
+    <p class="lp-sr">A Biology project in Taskbook, with Assist open beside its list. A course syllabus is dropped on Assist with
+      “Add the assignments to Biology”; Assist proposes four tasks with their due dates, and once they are applied they
+      appear in the list. Then the research paper is broken down into four steps, which open beneath it.</p>
     <div class="lp-shot" aria-hidden="true" inert></div>
   </div>
 </section>
 
-<!-- ============================== 01 assist ============================== -->
-<section class="lp-pin" id="assist">
-  <div class="lp-stick">
+<!-- ============================== 01 plan your week ============================== -->
+<section class="lp-wide" id="plan">
+  <div class="lp-widehead">
     <div class="lp-copy">
-      <span class="lp-kicker"><i aria-hidden="true"></i><b>01</b>Assist</span>
-      <h2 class="lp-h2">Help with the hard parts, from Gemini.</h2>
-      <p class="lp-body">Assist runs on Google Gemini. Ask in your own words, or type / to pick a command. Here it breaks a big task into steps you can start today.</p>
+      <span class="lp-kicker"><i aria-hidden="true"></i><b>01</b>Plan your week</span>
+      <h2 class="lp-h2">Then fit it into your week.</h2>
+    </div>
+    <div class="lp-widebody">
+      <p class="lp-body">Say what’s coming up, however it comes out. Assist asks how long things will take, then Auto time-block places every task in your free time, inside your working hours and around meetings from Google Calendar.</p>
       <div class="lp-keys">
-        <span><code>A</code> opens Assist</span>
-        <span><code>/</code> commands</span>
-        <span><code>Tab</code> picks</span>
+        <span><code>/timeblock</code> places the work</span>
+        <span><code>Auto time-block</code> on the calendar</span>
       </div>
     </div>
-    <div class="lp-demo" aria-hidden="true" inert></div>
+  </div>
+  <div class="lp-stage">
+    <p class="lp-sr">Taskbook’s calendar with Assist open. A brain dump about a presentation, a report and two errands is typed in;
+      Assist asks how long the slides will take and when the practice run should be, makes five tasks and a project, and
+      Auto time-block fits them into the week around meetings.</p>
+    <div class="lp-shot" aria-hidden="true" inert></div>
   </div>
 </section>
 

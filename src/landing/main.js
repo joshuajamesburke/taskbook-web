@@ -4,7 +4,7 @@
    --------------------------------------------------------------- */
 import { start } from './engine.js';
 import './hero.js';
-import './assist.js';
+import './week.js';
 import './undo.js';
 import './quickadd.js';
 import './list.js';

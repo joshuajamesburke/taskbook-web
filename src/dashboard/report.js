@@ -232,7 +232,7 @@ function readouts(r) {
 
 /* ------------------------------ the way in ------------------------------ */
 const CTA = ['lp_cta_top', 'lp_signin_top', 'lp_cta_hero', 'lp_cta_end'];
-const SECTIONS = [['lp_sec_assist', 'Assist'], ['lp_sec_undo', 'Undo'], ['lp_sec_quick_add', 'Quick add'], ['lp_sec_views', 'List'],
+const SECTIONS = [['lp_sec_plan', 'Plan your week'], ['lp_sec_undo', 'Undo'], ['lp_sec_quick_add', 'Quick add'], ['lp_sec_views', 'List'],
   ['lp_sec_board', 'Board'], ['lp_sec_calendar', 'Calendar'], ['lp_sec_sync', 'Sync'], ['lp_sec_features', 'Features'],
   ['lp_sec_privacy', 'Privacy'], ['lp_sec_faq', 'Questions'], ['lp_sec_start', 'The end of the page']];
 const SOURCE_PHRASE = { direct: 'direct visits', search: 'search engines', social: 'social media', school: 'school sites', link: 'other websites' };
@@ -299,7 +299,7 @@ export function buildVisitReport(allRows, { days = 30, today = new Date().toISOS
     funnel,
     sections: SECTIONS.map(([k, label]) => ({ label, n: has([k], viewing), of: viewers })),
     demo: rate(has(['lp_hero_done'], viewing), viewers),
-    buttons: [['lp_cta_hero', 'Get started, under the headline'], ['lp_watch', 'Watch it plan a week'], ['lp_cta_top', 'Get started, top bar'],
+    buttons: [['lp_cta_hero', 'Get started, under the headline'], ['lp_watch', 'See it work'], ['lp_cta_top', 'Get started, top bar'],
       ['lp_signin_top', 'Sign in, top bar'], ['lp_cta_end', 'Get started, end of the page']].map(([k, label]) => ({ label, n: has([k], viewing), of: viewers })),
     sources: group('source', SOURCES), refs: group('ref').slice(0, 12),
     signup: {

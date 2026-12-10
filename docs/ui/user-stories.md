@@ -18,8 +18,9 @@ are done. The screen specs ([shell](app-shell.md), [tasks](tasks.md), [Assist](a
 The funnel this is designed against: **landing page → account → guided start → a planned week → coming back the
 next day** because the plan has something due. `/metrics` measures each step.
 
-1. **As a visitor**, I understand from the landing page's first screen that Taskbook plans my week for me. I can
-   see it happen (the hero demo) before I sign up.
+1. **As a visitor**, I understand from the landing page's first screen that Assist turns whatever I hand it (a file,
+   a brain dump, a big task) into tasks I can start, and I see it happen (the hero demo) before I sign up. The next
+   section shows it planning my week.
 2. **As a new user**, I sign in with Google in one click, with no password.
 3. **As a new user**, I tell Taskbook what I use it for and when I work, in under a minute, and can skip either.
 4. **As a new user**, I connect what I already use (Canvas, Gmail, Todoist) only if it fits, inline, without

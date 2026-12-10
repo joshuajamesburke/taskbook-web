@@ -376,7 +376,7 @@ const METRIC_COUNTS = new Set([
    an account. No sign-in to check, so the list is the whole defence: bounded counts of these names only. */
 const VISIT_COUNTS = new Set([
   'lp_view', 'lp_engaged', 'lp_hero_done', 'lp_watch', 'lp_cta_top', 'lp_signin_top', 'lp_cta_hero', 'lp_cta_end',
-  'lp_sec_assist', 'lp_sec_undo', 'lp_sec_quick_add', 'lp_sec_views', 'lp_sec_board', 'lp_sec_calendar', 'lp_sec_sync',
+  'lp_sec_assist', 'lp_sec_plan', 'lp_sec_undo', 'lp_sec_quick_add', 'lp_sec_views', 'lp_sec_board', 'lp_sec_calendar', 'lp_sec_sync',
   'lp_sec_features', 'lp_sec_privacy', 'lp_sec_faq', 'lp_sec_start', 'privacy_view',
   'gate_view', 'gate_google', 'gate_email', 'gate_error',
   'signup', 'signup_google', 'signup_email', 'signup_day0', 'signup_week', 'signup_later', 'signin_returning',

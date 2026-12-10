@@ -1,6 +1,6 @@
 /* ---------------------------------------------------------------
-   landing/hero.js — the hero: what is on someone's plate, typed into
-   Assist the way it comes out, becoming a planned week.
+   landing/week.js — 01 Plan your week: what is on someone's plate,
+   typed into Assist the way it comes out, becoming a planned week.
 
    Assist asks the two things it would otherwise guess (a tab each; a
    pick moves on, Continue sends), then makes the tasks: its card says
@@ -12,21 +12,22 @@
    blocks are schedule.js planSchedule run on this week, with these
    meetings as Google busy time and the default working hours.
 
-   It plays on a clock once it is in view, and again when it comes
-   back. Below 900px it is Assist on its own, as on a phone, where
-   /timeblock is picked from the / menu instead. With reduced motion it
-   is drawn finished.
+   It was the hero until the hero became Assist's general uses (a file
+   into a project, a task broken down); time-blocking is told here.
+   Like the hero it is the app's whole window, so it plays on a clock
+   once it is in view, and again when it comes back. Below 900px it is
+   Assist on its own, as on a phone, where /timeblock is picked from the
+   / menu instead. With reduced motion it is drawn finished.
    --------------------------------------------------------------- */
 import { el, fmtDate, fmtTime, fmtDur, minToHhmm, addDays, startOfWeek, today } from '../util.js';
 import { scene, onResize, seg, ease, lerp, fix, settle } from './engine.js';
-import { reduced } from '../ui/motion.js';
 import {
   topbar, cursor, weekGrid, calToolbar, assistPanel, userMsg, botMsg, changeCard, actionCard, questionCard,
   drawnField, drawSlashMenu, commandChip, COMMANDS,
 } from './kit.js';
 
-const hero = document.querySelector('.lp-hero');
-const frame = hero.querySelector('.lp-shot');
+const sec = document.getElementById('plan');
+const frame = sec.querySelector('.lp-shot');
 
 const MON0 = addDays(startOfWeek(today(), 1), 7);          // the visitor's next working week, so every day is ahead
 const DAYS = Array.from({ length: 7 }, (_, i) => addDays(MON0, i));
@@ -183,10 +184,8 @@ const appear = (node, t, at) => {
 const pressing = (node, t, at) => node?.classList.toggle('lp-press', t >= at - 0.15 && t < at);
 
 let shownCard = '', shownHeads = null, menuQ = '';
-scene(hero, (p) => {
+scene(sec, (p) => {
   const t = p * DUR;
-  // watched to the end (track.js counts it); drawn finished for reduced motion, which isn't watching
-  if (p >= 1 && !reduced()) hero.dispatchEvent(new Event('lp-hero-done'));
 
   /* the question card: asking, one picked and on to the next, both picked, then answered */
   const answered = t >= T.cont;

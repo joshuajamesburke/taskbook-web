@@ -76,6 +76,19 @@ body.landing{overflow:visible;overflow-x:clip;background:var(--tb-bg);color:var(
 .lp-heroapp .ai-thread,.lp-herosolo .ai-thread{position:relative}
 .lp-shot .lp-cursor{z-index:50}
 .lp-shot .btn.lp-press,.lp-shot .ask-opt.lp-press{background:var(--press)}
+/* the hero's project list (hero.js): it slides up under the topbar as the steps open; the dragged file is
+   what the browser draws under the pointer, so it is plain, with the one shadow because it floats */
+.lp-heroscroll{height:calc(100% - var(--topbar));overflow:hidden}
+.lp-heropage{padding-bottom:0}
+.lp-dragfile{position:absolute;left:0;top:0;z-index:49;pointer-events:none}
+.lp-dragfile .chip{background:var(--surface);box-shadow:var(--elev)}
+
+/* 01 Plan your week (week.js): the copy above, then the app's whole window, as in the hero */
+.lp-wide{display:flex;flex-direction:column;gap:44px;padding:140px 0 60px}
+.lp-widehead{display:flex;align-items:flex-end;justify-content:space-between;gap:56px;width:min(1120px,calc(100% - 40px));margin:0 auto}
+.lp-widehead .lp-copy{flex:1 1 0;width:auto;padding-top:0}
+.lp-widebody{display:flex;flex-direction:column;gap:18px;flex:0 1 480px}
+.lp-wide .lp-stage{margin-top:0}
 .lp-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* ------------------------------ pinned sections ------------------------------
@@ -361,6 +374,9 @@ body.landing{overflow:visible;overflow-x:clip;background:var(--tb-bg);color:var(
   /* down here the demo is Assist on its own, as on a phone */
   .lp-shot{width:calc(100% - 32px)}
   .lp-shot.lp-heroframe-solo{width:min(calc(100% - 32px),480px);height:600px;aspect-ratio:auto}
+  .lp-wide{gap:28px;padding:72px 0 24px}
+  .lp-widehead{flex-direction:column;align-items:stretch;gap:22px;width:auto;padding:0 16px}
+  .lp-widebody{flex:none}
   .lp-bar{transform:none;height:40px}
   .lp-bar-1{top:30%}
   .lp-bar-2{top:calc(30% + 56px)}
