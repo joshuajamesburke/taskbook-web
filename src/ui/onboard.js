@@ -29,7 +29,8 @@ import { el, icon, DOW, DOW_FULL, fmtTime, fmtDate, fmtDur, hhmmToMin, logoMark,
 import {
   state, save, emit, addNote, removeNote, addTask, addProject, addLabel, getLabel, getProject, snapshot, newThread, addMessage,
 } from '../store.js';
-import { sync } from '../sync.js';
+import { sync, isTrial } from '../sync.js';
+import { visitCount } from '../visit.js';
 import { count } from '../metrics.js';
 import { enter, leave } from './motion.js';
 import { toast } from './shell.js';
@@ -43,6 +44,7 @@ import { llmReady, askAssistant, applyActions, applyMemory, describe, turnText, 
 import { parseQuickAdd, onADay } from '../nlp.js';
 import { before } from './commands.js';
 import { startTour, tourOn, nextStep, primeFor } from './tour.js';
+import { saveBlock } from './save.js';
 
 const KEY = 'taskbook.onboard';
 const STEPS = 5;
@@ -502,6 +504,7 @@ function addAndPlan() {
   Object.assign(run, { phase: 'planned', week, made, result: res });
   p.planned = true;
   obCount('ob_planned');
+  if (isTrial()) visitCount('trial_planned');
   count('add_ai', res.added);
   keep();
   draw();
@@ -655,9 +658,21 @@ function plannedView(run) {
             byDay[d].length > PER_DAY ? el('div', { class: 'ob-slot more' }, `+ ${byDay[d].length - PER_DAY} more`) : null))),
         days.length > SHOW ? el('div', { class: 'ob-day more' }, `+ ${days.length - SHOW} more day${days.length - SHOW === 1 ? '' : 's'}, all in Upcoming`) : null) : null,
       memPreview(notes),
-      el('p', { class: 'ob-note' }, 'Assist stays open when you go in, with a short tour of what else it does, starting with changing this plan in your own words.')],
+      el('p', { class: 'ob-note' }, 'Assist stays open when you go in, with a short tour of what else it does, starting with changing this plan in your own words.'),
+      trialSave(run)],
     actions: [el('button', { class: 'btn primary', onClick: () => finish() }, 'Open Taskbook')],
   };
+}
+
+/* A trial is asked to save here, under the week it has just seen planned: the most it will ever have to lose. Once,
+   in the flow, and Open Taskbook goes on without it. */
+function trialSave(run) {
+  if (!isTrial()) return null;
+  if (!run.saveShown) { run.saveShown = true; visitCount('save_shown'); }
+  return el('div', { class: 'ob-save' },
+    el('div', { class: 'ob-save-h' }, 'Keep this week'),
+    el('p', { class: 'ob-note' }, 'You’re trying Taskbook without an account, so this plan is only in this browser. Save it to an account to keep it and open it on your other devices.'),
+    saveBlock({ onSaved: () => finish() }));
 }
 
 /* No brain dump (or setup resumed after the plan was made): a few next steps, chosen from their answers. */

@@ -56,6 +56,7 @@ app.html → src/main.js ──→ src/store.js      state + persistence + mutat
                          │     fixmodals.js    the plan-review fixes that need a per-task decision
                          │     motion.js       springs, FLIP, entrances and exits
                          │     files.js        what the user hands Assist: picked, dropped or pasted
+                         │     save.js         saving a trial to an account, wherever it is offered
                          ├─→ src/ai/*.js       the assistant
                          ├─→ src/sync.js       optional Supabase copy
                          ├─→ src/todoist.js    optional two-way Todoist mirror
@@ -227,6 +228,17 @@ Other pieces worth knowing: `nlp.js` parses quick-add text ("tomorrow at 2pm for
 - `apiKey` and per-device layout are stripped before upload.
 - Never overwrite either side silently: first sign-in on a browser with work of its own asks which copy wins.
   A browser with only a new account's empty Inbox takes the account's copy without asking.
+- **Trials** (`/app?try`, where the landing's Get started goes): `startTrial()` makes an anonymous Supabase account
+  (`is_anonymous`), so a visitor plans a real week before giving anything. Only for a browser with no session, never
+  signed in (`taskbook.member`) and no work of its own; a failure, or 8 seconds without one, falls back to the gate
+  (`trial_fail`). A trial has **no cloud copy** (`reconcile` and `push` skip anonymous users). Saving keeps the same
+  account: Google's button calls `linkIdentity` (needs Supabase's "Allow manual linking"), email calls
+  `updateUser({email})` and the link finishes it; the same id losing `is_anonymous` pushes the first copy. When the
+  Google account or address already has Taskbook it signs in there instead, and the usual first-sign-in rules carry
+  the work. `taskbook.trial` holds the trial's id so `sync.saved` can say `'linked'` or `'switched'` even on the page
+  the email link opens. `ui/save.js` builds every save offer (under the guided start's planned week, the sidebar card,
+  Settings → Sync). The Worker gives a trial 15 shared calls (`TRIAL_CALLS`) and deletes trials unused for 30 days
+  (`worker/trial.sql`, `delete_stale_trials`, from the cron at 04:17 UTC). Needs "Allow anonymous sign-ins".
 - Redirect URLs in Supabase → Authentication must include the scheme, and `https://taskbook.me/app` (sign-ins
   return to the page they started on). If it is missing, Supabase falls back to the Site URL and the
   landing's head script forwards the session on to `/app`. A bare hostname in **Site URL**
@@ -339,7 +351,8 @@ hour for every user. Static assets answer first; only `/api/*` reaches it. Route
 refresh token, stored per user), `POST /api/gcal/token` (→ short-lived access token), and
 `POST /api/gcal/adopt` (takes a grant captured during Google sign-in, after checking with Google that
 it works and carries all three scopes), and `POST /api/gcal/disconnect`; `POST /api/gmail/start|token|disconnect`,
-the same flow for Gmail's separate grant; `POST /api/canvas/feed|api`, the read-only Canvas pass-through; `/api/push/key|subscribe|unsubscribe|schedule|test` and the every-minute cron for reminders; and `POST /api/metrics`, `POST /api/metrics/forget`, `GET /api/metrics/rows`.
+the same flow for Gmail's separate grant; `POST /api/canvas/feed|api`, the read-only Canvas pass-through; `/api/push/key|subscribe|unsubscribe|schedule|test` and the every-minute cron for reminders (which also clears stale
+trials once a day); and `POST /api/metrics`, `POST /api/metrics/forget`, `GET /api/metrics/rows`.
 Callers authenticate with their Supabase JWT, which the Worker checks against `/auth/v1/user`.
 
 - Secrets (`npx wrangler secret put …`, never in `wrangler.jsonc`): `GOOGLE_CLIENT_SECRET`,
@@ -347,7 +360,7 @@ Callers authenticate with their Supabase JWT, which the Worker checks against `/
   `/api/ai` returns 501 and everyone falls back to on-device). Vars in `wrangler.jsonc`: `GOOGLE_CLIENT_ID`,
   `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`.
 - `/api/ai` pins the model and caps output tokens server-side: the browser cannot ask for an expensive
-  one. The allowance is bumped atomically before the call, so two tabs can't both slip past it.
+  one. The allowance is bumped atomically before the call, so two tabs can't both slip past it. A trial's is 15.
 - Needs `public.google_tokens` and `public.gmail_tokens` (`user_id` PK → `auth.users`, `refresh_token`,
   `updated_at`) with RLS on and **no policies**: only the service role touches them, so no user can read another's grant.
 - Missing secrets make every `/api/*` return 501, which the front end reads as "no server" and falls
@@ -404,7 +417,9 @@ counts add up atomically in `bump_metrics`, the snapshot keeps the latest values
   origins and bot user agents refused) under `v.` + HMAC of the id, in the same table. `landing/track.js` counts the
   view, sections reached, 15 seconds, the hero demo finished (`lp-hero-done` from hero.js) and which button; the gate
   counts itself; the first signed-in open (`noteSignedIn` from main.js) counts `signup` (new if the account is under 30
-  minutes old) against the visit and sets `taskbook.member`, after which that browser's visits aren't counted. The id is
+  minutes old) against the visit and sets `taskbook.member`, after which that browser's visits aren't counted. A trial
+  stays a visitor (`trial_start`, `trial_planned`, `save_shown`, `save_google|email`) until saving it counts `signup`
+  and `trial_saved`; the dashboard's table by first-visit week is the before and after of that change. The id is
   **never sent with an account**: the dashboard's funnel past "Created an account" comes from the accounts made in the
   same range, and must stay that way. GPC, Do Not Track and the privacy page's "Stop counting this browser"
   (`taskbook.nocount`) switch visit counting off. Country comes from `request.cf.country`; the IP is never stored.
@@ -438,8 +453,9 @@ at `/app` (Cloudflare drops `.html`; `serve.mjs` does the same locally). Only a 
 `localStorage` counts as signed in. An inline script in the landing's `<head>` sends signed-in users to
 `/app` and passes on any sign-in or calendar callback that lands on `/`; `/?home` shows the page anyway,
 so links from the app and privacy page to the landing use it. A matching script in `app.html` sends anyone
-not signed in back to `/`, unless they asked to sign in (`/app?signin`, where Sign in and Get started go)
-or a sign-in is coming back: new visitors meet the landing page, never the gate cold.
+not signed in back to `/`, unless they asked to sign in (`/app?signin`, where Sign in goes)
+or a trial (`/app?try`, where Get started goes), or a sign-in is coming back: new visitors meet the landing page, never
+the gate cold.
 
 - **The landing must never import a store-backed module** (`store.js`, `sync.js`, anything in `ui/` but
   `motion.js`): loading one would run `save()` and could overwrite a visitor's tasks. Its close-ups are

@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">74.91% </span>
+                <span class="strong">72.91% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>451/602</span>
+                <span class='fraction'>455/624</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">57.42% </span>
+                <span class="strong">56.31% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>58/101</span>
+                <span class='fraction'>58/103</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">30.95% </span>
+                <span class="strong">30.58% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>26/84</span>
+                <span class='fraction'>26/85</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">74.91% </span>
+                <span class="strong">72.91% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>451/602</span>
+                <span class='fraction'>455/624</span>
             </div>
         
             
@@ -665,7 +665,30 @@
 <a name='L600'></a><a href='#L600'>600</a>
 <a name='L601'></a><a href='#L601'>601</a>
 <a name='L602'></a><a href='#L602'>602</a>
-<a name='L603'></a><a href='#L603'>603</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">2x</span>
+<a name='L603'></a><a href='#L603'>603</a>
+<a name='L604'></a><a href='#L604'>604</a>
+<a name='L605'></a><a href='#L605'>605</a>
+<a name='L606'></a><a href='#L606'>606</a>
+<a name='L607'></a><a href='#L607'>607</a>
+<a name='L608'></a><a href='#L608'>608</a>
+<a name='L609'></a><a href='#L609'>609</a>
+<a name='L610'></a><a href='#L610'>610</a>
+<a name='L611'></a><a href='#L611'>611</a>
+<a name='L612'></a><a href='#L612'>612</a>
+<a name='L613'></a><a href='#L613'>613</a>
+<a name='L614'></a><a href='#L614'>614</a>
+<a name='L615'></a><a href='#L615'>615</a>
+<a name='L616'></a><a href='#L616'>616</a>
+<a name='L617'></a><a href='#L617'>617</a>
+<a name='L618'></a><a href='#L618'>618</a>
+<a name='L619'></a><a href='#L619'>619</a>
+<a name='L620'></a><a href='#L620'>620</a>
+<a name='L621'></a><a href='#L621'>621</a>
+<a name='L622'></a><a href='#L622'>622</a>
+<a name='L623'></a><a href='#L623'>623</a>
+<a name='L624'></a><a href='#L624'>624</a>
+<a name='L625'></a><a href='#L625'>625</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">2x</span>
@@ -850,6 +873,8 @@
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-yes">6x</span>
@@ -914,6 +939,25 @@
 <span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-yes">11x</span>
 <span class="cline-any cline-yes">11x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
@@ -1274,7 +1318,8 @@ import { setMetrics } from '../metrics.js';
 import { el, icon, DOW, fmtDur, hhmmToMin, relTime, colorOf } from '../util.js';
 import { state, save, emit, resetAll, inbox, projectTree, addNote, updateNote, removeNote } from '../store.js';
 import { modal, toast, confirmDialog, segmented } from './shell.js';
-import { sync, signIn, renderGoogleButton, signOut, onSyncChange } from '../sync.js';
+import { sync, signIn, renderGoogleButton, signOut, onSyncChange, isTrial } from '../sync.js';
+import { saveBlock } from './save.js';
 import { todoist, connectTodoist, disconnectTodoist, setTodoistProject, flushTodoist, onTodoistChange } from '../todoist.js';
 import { CLAUDE_MODELS, GEMINI_MODELS, testProvider, llmStatus, sharedLimit } from '../ai/llm.js';
 import { calibration } from '../ai/engine.js';
@@ -1450,7 +1495,9 @@ export function openSettings(tab = 'general') {
           ? (sync.user
             ? (sharedLimit.reached
 <span class="branch-0 cbranch-no" title="branch not covered" >              ? 'You have used today\'s assistant calls — it is back on the on-device engine until tomorrow. Adding your own key below removes the limit.'</span>
-              : 'Included, nothing to set up: 25 assistant calls a day on Taskbook\'s own model. Past that it falls back to the on-device engine until the next day.')
+              : isTrial()
+<span class="branch-0 cbranch-no" title="branch not covered" >                ? 'Included, nothing to set up: 15 assistant calls a day while you try Taskbook, and 25 once you save your work (Settings → Sync). Past that it falls back to the on-device engine until the next day.'</span>
+                : 'Included, nothing to set up: 25 assistant calls a day on Taskbook\'s own model. Past that it falls back to the on-device engine until the next day.')
 <span class="branch-0 cbranch-no" title="branch not covered" >            : 'Sign in (Settings → Sync) to use Taskbook\'s assistant. Signed out, the on-device engine runs instead.')</span>
           : null),
 &nbsp;
@@ -1516,6 +1563,25 @@ export function openSettings(tab = 'general') {
   }
 &nbsp;
   function account() {
+    if (isTrial()) <span class="branch-0 cbranch-no" title="branch not covered" >{</span>
+<span class="cstat-no" title="statement not covered" >      return el('div', {},</span>
+<span class="cstat-no" title="statement not covered" >        el('div', { class: 'card2' }, el('div', { class: 'c2b' },</span>
+<span class="cstat-no" title="statement not covered" >          'You’re trying Taskbook on an account with no name or email yet, so your tasks are only in this browser. Save them to an account to keep them and pick them up on your other devices. Nothing you’ve made changes, and there’s no password.')),</span>
+<span class="cstat-no" title="statement not covered" >        field('Save your work', saveBlock(), 'Google or an emailed link. Either one keeps this same account, with everything in it.'),</span>
+<span class="cstat-no" title="statement not covered" >        el('div', { class: 'hr' }),</span>
+<span class="cstat-no" title="statement not covered" >        field('End the trial', el('button', {</span>
+<span class="cstat-no" title="statement not covered" >          class: 'btn ghost', onClick: <span class="fstat-no" title="function not covered" >async () =&gt; {</span></span>
+<span class="cstat-no" title="statement not covered" >            const ok = await confirmDialog({</span>
+<span class="cstat-no" title="statement not covered" >              title: 'End the trial?',</span>
+<span class="cstat-no" title="statement not covered" >              message: 'Your tasks stay in this browser, and come along if you sign in here later. The trial itself can’t be opened again.',</span>
+<span class="cstat-no" title="statement not covered" >              confirmLabel: 'End it',</span>
+<span class="cstat-no" title="statement not covered" >            });</span>
+<span class="cstat-no" title="statement not covered" >            if (!ok) return;</span>
+<span class="cstat-no" title="statement not covered" >            try { await signOut(); } catch (err) { toast('Could not end it: ' + err.message); }</span>
+<span class="cstat-no" title="statement not covered" >          },</span>
+<span class="cstat-no" title="statement not covered" >        }, 'End the trial'), 'Back to the sign-in screen, for an account you already have.'),</span>
+<span class="cstat-no" title="statement not covered" >      );</span>
+<span class="cstat-no" title="statement not covered" >    }</span>
     if (!sync.user) <span class="branch-0 cbranch-no" title="branch not covered" >{</span>
 <span class="cstat-no" title="statement not covered" >      const email = el('input', { class: 'inp', type: 'email', placeholder: 'you@example.com', autocomplete: 'email', spellcheck: 'false' });</span>
 <span class="cstat-no" title="statement not covered" >      const send = el('button', {</span>
@@ -1831,7 +1897,7 @@ export function openSettings(tab = 'general') {
 <span class="cstat-no" title="statement not covered" >          const a = el('a', { href: URL.createObjectURL(blob), download: `taskbook-${new Date().toISOString().slice(0, 10)}.json` });</span>
 <span class="cstat-no" title="statement not covered" >          document.body.append(a); a.click(); a.remove();</span>
         },
-      }, icon('download'), 'Download JSON'), sync.user
+      }, icon('download'), 'Download JSON'), sync.user &amp;&amp; !isTrial()
         ? 'Everything lives in this browser\'s localStorage, with a copy synced to your account.'
 <span class="branch-0 cbranch-no" title="branch not covered" >        : 'Everything lives in this browser\'s localStorage. Export before clearing site data.')</span>,
       field('Import', el('input', {
@@ -1851,7 +1917,7 @@ export function openSettings(tab = 'general') {
       field('Reset', el('button', {
         class: 'btn danger',
         onClick: <span class="fstat-no" title="function not covered" >async () =&gt; {</span>
-<span class="cstat-no" title="statement not covered" >          const message = sync.user</span>
+<span class="cstat-no" title="statement not covered" >          const message = sync.user &amp;&amp; !isTrial()</span>
 <span class="cstat-no" title="statement not covered" >            ? 'All tasks, projects and settings in this browser will be erased. You are signed in, so your account copy loads again when the page reopens — sign out first to erase this browser only.'</span>
 <span class="cstat-no" title="statement not covered" >            : 'All tasks, projects and settings will be erased and the demo data reloaded. This cannot be undone.';</span>
 <span class="cstat-no" title="statement not covered" >          if (await confirmDialog({ title: 'Delete everything?', message, confirmLabel: 'Erase', danger: true })) resetAll();</span>
@@ -1876,7 +1942,7 @@ export function openSettings(tab = 'general') {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-10T03:27:43.945Z
+                at 2026-12-10T19:55:30.208Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

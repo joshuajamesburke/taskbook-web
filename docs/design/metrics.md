@@ -69,6 +69,14 @@ account without the salt.
   button was pressed. The gate counts itself.
 - The first signed-in open (`noteSignedIn`) counts `signup` against the visit (`new` if the account is under 30
   minutes old) and sets `taskbook.member`, after which that browser's visits aren't counted.
+- **A trial is still a visitor** (Get started makes an anonymous account, see
+  [Accounts and sync](sync-and-accounts.md#trials-trying-it-before-signing-up)). Starting one counts `trial_start`
+  once (`trial_fail` if it couldn't), Assist planning a week in it `trial_planned`, the save being offered
+  `save_shown`, and the way chosen `save_google` or `save_email`. Saving it is the sign-up: `signup` plus
+  `trial_saved`, even though its account is older than the half hour, because linking keeps the account the trial
+  began with. A trial that ends by signing in to an account that already existed is `signin_returning`, not a
+  sign-up. The account snapshot carries `trial` (true until saved), so the dashboard can say how many of its
+  accounts are still trials.
 - **The visitor id is never sent with an account.** The dashboard's funnel past "Created an account" comes from
   the accounts made in the same range, and must stay that way.
 - Global Privacy Control, Do Not Track and the privacy page's "Stop counting this browser"
@@ -92,6 +100,12 @@ Worker's CPU limit never matters). It is organised by the decision each number i
 come back?; Do new accounts get to the good part?; Is Assist earning its place?; Would they recommend it?; What
 should be built, or cut?; Is anything broken?; Who is using it? Like the landing page, it must never import a
 store-backed module.
+
+**Measuring the trial.** "From visit to user" has the trial's own funnel (of the visitors who started one: planned a
+week in it, were offered a save, saved it) and a table **by the week they first visited**: visitors, Get started
+presses (not Sign in), trials and sign-ups, with the rate. The weeks before the change and after it are rows of the
+same table, which is the before and after; with few visitors, read the counts rather than the rates. The funnel's
+step after pressing a button is "Started a trial or reached sign-in", since Get started no longer shows the gate.
 
 ## Alternatives considered
 

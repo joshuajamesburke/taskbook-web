@@ -13,7 +13,8 @@ A full-screen card on the paper ground, above everything else (z-index 75). Noth
         Sign in to Taskbook
    Your tasks are kept in your account, so they're there on
    every device. New here? Signing in creates one.
-
+   Or try it first, without an account               link to /app?try; hidden for a browser that
+                                                     has been signed in, and just after a trial failed
    [ G  Continue with Google        ]      Google's own button (filled black in dark mode)
    ☐ Also connect my Google Calendar
 
@@ -33,8 +34,38 @@ There are no passwords. A status line under the form changes with the state:
 | Sending failed | "Couldn't send the link: *reason*" (in red) |
 | Arriving from a link or Google | "Signing you in…". After 8 seconds without a session, the form becomes usable again. |
 | A link failed (expired or reused) | Supabase's error plus "Send yourself a new link below." (in red) |
+| A trial couldn't start | "Trying Taskbook without an account isn't available just now. Sign in to start; it takes a moment." |
 
 Enter in the email field sends the link. While the gate is up, `body.gated` is set and no global shortcut works.
+
+## Trying it first, and saving
+
+**Get started** doesn't show the gate: it opens the app on a trial (an account with no details), on a blank
+paper screen for the moment the account takes, then the guided start. Three places offer to save it, all built by
+`saveBlock()` in `ui/save.js`, so they look and behave the same:
+
+```
+   Keep this week                                       on the guided start's last step, under the plan
+   You're trying Taskbook without an account, so this plan is only in this browser.
+   Save it to an account to keep it and open it on your other devices.
+   [ G  Continue with Google        ]
+   ─────────────── or ───────────────
+   [ you@example.com            ] ( Email me a link )   outlined: Open Taskbook below is the lime button
+```
+
+| Where | What |
+|---|---|
+| The guided start's **Your week, planned** | The block above, once. Open Taskbook goes on without saving. |
+| The sidebar, above the tour card | **You're trying Taskbook**: "Your tasks are only in this browser until you save them to an account." and an outlined **Save my work**, which opens the block as a dialog (title "Save your work", with what saving gives and Not now). |
+| Settings → Sync | The block, with "End the trial" (asks first; back to the gate, the tasks stay in this browser). |
+
+| After | Status line or toast |
+|---|---|
+| Email link sent | "Link sent to *address*. Open it in this browser to save. Everything stays here in the meantime." |
+| That address already has Taskbook | "*address* already has a Taskbook account, so we sent a sign-in link. Open it in this browser, then choose which copy to keep." |
+| Saved (Google, or the link opened) | Toast: "Saved. Your work is in your account now." The card leaves the sidebar. |
+| Signed in to an account that already existed | Toast: "Signed in to your account." (and, if it has work, the usual choice of which copy to keep) |
+| Google's button can't load | A grey line in its place: "Google's button can't load here. Use an email link instead." |
 
 ## The guided start
 
@@ -85,7 +116,7 @@ Canvas · Email · Data**. Changes save as they are made; there is no Save butto
 | Working hours | Working days, Start and end, Lunch starts, Lunch length, Realistic capacity per day, Deep-work ceiling per day, Break between blocks |
 | Reminders | On this device (on/off, with an iPhone note where relevant), Remind me (Never, at the start, or 5, 10, 15 or 30 minutes, 1 or 2 hours, or a day before), Time blocks, Morning summary (time or off), a test notification, Install (where offered) |
 | Assistant | Engine (Taskbook / Claude / Gemini / On-device), the key and model for Claude or Gemini, Connection (test it, and today's usage of the shared allowance), Automatic review, **Think harder**, Memory (the notes, each editable and removable, by source), Learning, Time check-ins |
-| Sync | Signed in as …, Sign out; or Google / Email instead when signed out |
+| Sync | Signed in as …, Sign out; or Google / Email instead when signed out; on a trial, Save your work and End the trial |
 | Todoist | API token, Connected as …, Projects to send |
 | Calendar | Google Calendar connect or disconnect, Writing to the "Taskbook" calendar, Meetings (plan around busy time), Calendars to read, Timed tasks; OAuth client ID only for forks |
 | Canvas | Calendar feed link, or Canvas address plus Access token, and Check now |

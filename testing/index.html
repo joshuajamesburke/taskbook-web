@@ -28,16 +28,16 @@
 
 <main class="lp-doc tr" id="main">
   <h1 class="lp-h2">Tests and code coverage</h1>
-  <span class="lp-updated">Run 9 December 2026 · Node 25.8.2 · headless Chrome</span>
+  <span class="lp-updated">Run 10 December 2026 · Node 25.8.2 · headless Chrome</span>
 
-  <p class="lp-body">Taskbook’s automated test suite: 168 tests in 20 files, covering each kind of test
+  <p class="lp-body">Taskbook’s automated test suite: 180 tests in 22 files, covering each kind of test
     from the course, and a coverage report measured across the code that runs in Node and the code that only ever runs in a browser.</p>
 
   <div class="tr-stats">
-    <div><b>168<small>/168</small></b><span>tests passed</span></div>
-    <div><b>85.7%</b><span>of lines run</span></div>
-    <div><b>75.5%</b><span>of branches</span></div>
-    <div><b>68.2%</b><span>of functions</span></div>
+    <div><b>180<small>/180</small></b><span>tests passed</span></div>
+    <div><b>85.9%</b><span>of lines run</span></div>
+    <div><b>75.7%</b><span>of branches</span></div>
+    <div><b>68.8%</b><span>of functions</span></div>
   </div>
   
 
@@ -67,7 +67,7 @@
   assert.deepEqual(t.labels, ['deep']);
   assert.equal(t.duration, 90);
 });</code></pre>
-    <p class="tr-also">Also black-box: <a href="/tests/unit/filters.test.mjs"><code>tests/unit/filters.test.mjs</code></a>, <a href="/tests/integration/app.test.mjs"><code>tests/integration/app.test.mjs</code></a>, <a href="/tests/integration/assist-files.test.mjs"><code>tests/integration/assist-files.test.mjs</code></a>, <a href="/tests/integration/explore.test.mjs"><code>tests/integration/explore.test.mjs</code></a>, <a href="/testing/push.test.mjs.txt"><code>worker/push.test.mjs</code></a></p>
+    <p class="tr-also">Also black-box: <a href="/tests/unit/filters.test.mjs"><code>tests/unit/filters.test.mjs</code></a>, <a href="/tests/integration/app.test.mjs"><code>tests/integration/app.test.mjs</code></a>, <a href="/tests/integration/assist-files.test.mjs"><code>tests/integration/assist-files.test.mjs</code></a>, <a href="/tests/integration/explore.test.mjs"><code>tests/integration/explore.test.mjs</code></a>, <a href="/tests/integration/trial.test.mjs"><code>tests/integration/trial.test.mjs</code></a>, <a href="/testing/push.test.mjs.txt"><code>worker/push.test.mjs</code></a></p>
   </section>
   <section class="tr-kind" id="white-box">
     <h3>White-box</h3>
@@ -88,7 +88,7 @@ test('a gap too small for a whole session is passed over, not filled with a scra
   assert.deepEqual(blocks.map(len), [80, 80, 80], 'three whole sessions, no 30-minute piece');
   assert.equal(blocks.some((b) =&gt; b.day === MON &amp;&amp; at(b) === '12:00'), false, 'the 30 minutes before lunch are left empty');
 });</code></pre>
-    <p class="tr-also">Also white-box: <a href="/tests/unit/incoming.test.mjs"><code>tests/unit/incoming.test.mjs</code></a>, <a href="/tests/unit/recur.test.mjs"><code>tests/unit/recur.test.mjs</code></a>, <a href="/tests/unit/report.test.mjs"><code>tests/unit/report.test.mjs</code></a>, <a href="/tests/unit/review.test.mjs"><code>tests/unit/review.test.mjs</code></a>, <a href="/tests/unit/tour.test.mjs"><code>tests/unit/tour.test.mjs</code></a>, <a href="/tests/integration/connections.test.mjs"><code>tests/integration/connections.test.mjs</code></a>, <a href="/tests/integration/todoist.test.mjs"><code>tests/integration/todoist.test.mjs</code></a></p>
+    <p class="tr-also">Also white-box: <a href="/tests/unit/incoming.test.mjs"><code>tests/unit/incoming.test.mjs</code></a>, <a href="/tests/unit/recur.test.mjs"><code>tests/unit/recur.test.mjs</code></a>, <a href="/tests/unit/report.test.mjs"><code>tests/unit/report.test.mjs</code></a>, <a href="/tests/unit/review.test.mjs"><code>tests/unit/review.test.mjs</code></a>, <a href="/tests/unit/tour.test.mjs"><code>tests/unit/tour.test.mjs</code></a>, <a href="/tests/unit/trial.test.mjs"><code>tests/unit/trial.test.mjs</code></a>, <a href="/tests/integration/connections.test.mjs"><code>tests/integration/connections.test.mjs</code></a>, <a href="/tests/integration/todoist.test.mjs"><code>tests/integration/todoist.test.mjs</code></a></p>
   </section>
   <section class="tr-kind" id="adversarial">
     <h3>Adversarial</h3>
@@ -143,7 +143,7 @@ test('case, a leading #, spacing, punctuation and emoji don\'t count', () =&gt; 
   for (const n of ['#School', 'school', 'SCHOOL', '  school ', 'School!']) assert.equal(projectNamed(n), school, n);
   assert.equal(projectNamed('biology'), bio);
 });</code></pre>
-    <p class="tr-also">Also unit: <a href="/tests/unit/dates.test.mjs"><code>tests/unit/dates.test.mjs</code></a>, <a href="/tests/unit/filters.test.mjs"><code>tests/unit/filters.test.mjs</code></a>, <a href="/tests/unit/incoming.test.mjs"><code>tests/unit/incoming.test.mjs</code></a>, <a href="/tests/unit/quickadd.test.mjs"><code>tests/unit/quickadd.test.mjs</code></a>, <a href="/tests/unit/recur.test.mjs"><code>tests/unit/recur.test.mjs</code></a>, <a href="/tests/unit/report.test.mjs"><code>tests/unit/report.test.mjs</code></a>, <a href="/tests/unit/review.test.mjs"><code>tests/unit/review.test.mjs</code></a>, <a href="/tests/unit/schedule.test.mjs"><code>tests/unit/schedule.test.mjs</code></a>, <a href="/tests/unit/tour.test.mjs"><code>tests/unit/tour.test.mjs</code></a>, <a href="/testing/push.test.mjs.txt"><code>worker/push.test.mjs</code></a></p>
+    <p class="tr-also">Also unit: <a href="/tests/unit/dates.test.mjs"><code>tests/unit/dates.test.mjs</code></a>, <a href="/tests/unit/filters.test.mjs"><code>tests/unit/filters.test.mjs</code></a>, <a href="/tests/unit/incoming.test.mjs"><code>tests/unit/incoming.test.mjs</code></a>, <a href="/tests/unit/quickadd.test.mjs"><code>tests/unit/quickadd.test.mjs</code></a>, <a href="/tests/unit/recur.test.mjs"><code>tests/unit/recur.test.mjs</code></a>, <a href="/tests/unit/report.test.mjs"><code>tests/unit/report.test.mjs</code></a>, <a href="/tests/unit/review.test.mjs"><code>tests/unit/review.test.mjs</code></a>, <a href="/tests/unit/schedule.test.mjs"><code>tests/unit/schedule.test.mjs</code></a>, <a href="/tests/unit/tour.test.mjs"><code>tests/unit/tour.test.mjs</code></a>, <a href="/tests/unit/trial.test.mjs"><code>tests/unit/trial.test.mjs</code></a>, <a href="/testing/push.test.mjs.txt"><code>worker/push.test.mjs</code></a></p>
   </section>
   <section class="tr-kind" id="subsystem">
     <h3>Subsystem</h3>
@@ -222,7 +222,7 @@ test('case, a leading #, spacing, punctuation and emoji don\'t count', () =&gt; 
   const made = await app.ev(&quot;taskbook.state.tasks.map((t) =&gt; [t.content, (t.timeBlock || []).reduce((s, b) =&gt; s + (Date.parse(b.end) - Date.parse(b.start)) / 6e4, 0)])&quot;);
   assert.deepEqual(made, [['Write the history essay draft', 120], ['Study for the bio test', 180]], 'both tasks made, and every minute of them planned');
 });</code></pre>
-    <p class="tr-also">Also integration: <a href="/tests/integration/assist-files.test.mjs"><code>tests/integration/assist-files.test.mjs</code></a>, <a href="/tests/integration/connections.test.mjs"><code>tests/integration/connections.test.mjs</code></a>, <a href="/tests/integration/explore.test.mjs"><code>tests/integration/explore.test.mjs</code></a>, <a href="/tests/integration/todoist.test.mjs"><code>tests/integration/todoist.test.mjs</code></a></p>
+    <p class="tr-also">Also integration: <a href="/tests/integration/assist-files.test.mjs"><code>tests/integration/assist-files.test.mjs</code></a>, <a href="/tests/integration/connections.test.mjs"><code>tests/integration/connections.test.mjs</code></a>, <a href="/tests/integration/explore.test.mjs"><code>tests/integration/explore.test.mjs</code></a>, <a href="/tests/integration/todoist.test.mjs"><code>tests/integration/todoist.test.mjs</code></a>, <a href="/tests/integration/trial.test.mjs"><code>tests/integration/trial.test.mjs</code></a></p>
   </section>
 
   <h2 id="bugs">Regression tests: what the tests found</h2>
@@ -244,57 +244,57 @@ test('case, a leading #, spacing, punctuation and emoji don\'t count', () =&gt; 
   </table>
 
   <h2 id="coverage">Code coverage</h2>
-  <p>Every JavaScript file the app is made of is counted, including the ones no test loads, at 0%. 85.7% of
-    17,433 lines, 75.5% of branches and 68.2% of functions ran during the suite.</p>
+  <p>Every JavaScript file the app is made of is counted, including the ones no test loads, at 0%. 85.9% of
+    17,722 lines, 75.7% of branches and 68.8% of functions ran during the suite.</p>
   <table class="tr-cov">
     <thead><tr><th>Part of the app</th><th>Files</th><th>Lines</th><th>Branches</th><th>Functions</th></tr></thead>
     <tbody>
       <tr><td><code>src/*.js</code><span>Core: state, sync, parsers, filters, connectors</span></td><td>17</td>
-        <td>87.2%<span class="tr-bar"><i style="width:87.2%"></i></span></td>
-        <td>75.8%</td>
-        <td>79.6%</td></tr>
+        <td>88.2%<span class="tr-bar"><i style="width:88.2%"></i></span></td>
+        <td>76.3%</td>
+        <td>80.8%</td></tr>
       <tr><td><code>src/ai/</code><span>The assistant: Ask, the scheduler, plan review</span></td><td>9</td>
-        <td>88.0%<span class="tr-bar"><i style="width:88.0%"></i></span></td>
-        <td>78.1%</td>
+        <td>87.5%<span class="tr-bar"><i style="width:87.5%"></i></span></td>
+        <td>77.8%</td>
         <td>83.2%</td></tr>
-      <tr><td><code>src/ui/</code><span>Every screen and control</span></td><td>26</td>
+      <tr><td><code>src/ui/</code><span>Every screen and control</span></td><td>27</td>
         <td>83.1%<span class="tr-bar"><i style="width:83.1%"></i></span></td>
         <td>76.8%</td>
-        <td>56.4%</td></tr>
+        <td>56.7%</td></tr>
       <tr><td><code>src/landing/</code><span>The landing page and its demos</span></td><td>14</td>
         <td>94.6%<span class="tr-bar"><i style="width:94.6%"></i></span></td>
-        <td>60.1%</td>
+        <td>60.0%</td>
         <td>92.5%</td></tr>
       <tr><td><code>src/dashboard/</code><span>The /metrics dashboard</span></td><td>2</td>
-        <td>97.3%<span class="tr-bar"><i style="width:97.3%"></i></span></td>
-        <td>85.5%</td>
-        <td>95.1%</td></tr>
+        <td>97.4%<span class="tr-bar"><i style="width:97.4%"></i></span></td>
+        <td>85.2%</td>
+        <td>95.2%</td></tr>
       <tr><td><code>worker/</code><span>The server (Cloudflare Worker)</span></td><td>2</td>
-        <td>61.5%<span class="tr-bar"><i style="width:61.5%"></i></span></td>
-        <td>63.9%</td>
-        <td>51.9%</td></tr>
-      <tr class="tr-total"><td>All</td><td>70</td><td>85.7%<span class="tr-bar"><i style="width:85.7%"></i></span></td>
-        <td>75.5%</td><td>68.2%</td></tr>
+        <td>63.5%<span class="tr-bar"><i style="width:63.5%"></i></span></td>
+        <td>65.0%</td>
+        <td>58.2%</td></tr>
+      <tr class="tr-total"><td>All</td><td>71</td><td>85.9%<span class="tr-bar"><i style="width:85.9%"></i></span></td>
+        <td>75.7%</td><td>68.8%</td></tr>
     </tbody>
   </table>
   <p><a href="coverage/index.html">The full report, line by line</a> shows every file under <code>src/</code> with each line marked
     run or not run. The Worker’s numbers are in the totals, but its source isn’t published here, as it isn’t published anywhere on the site.</p>
   <p><strong>Where it is high, and where it is low.</strong> The logic people depend on is well covered: quick add’s parser (<code>nlp.js</code>) at 95.6%, the filter language (<code>filters.js</code>) at 99.5%, the scheduler (<code>schedule.js</code>) at 94.8%, Ask and its sanitiser (<code>chat.js</code>) at 96.2%, the plan review (<code>critique.js</code>) at 91.6%, the Todoist mirror (<code>todoist.js</code>) at 89.8%.
-    What is lowest is what no test here can provide: voice input, which needs a microphone (<code>voice.js</code>) at 40.7%, the account copy, since the tests block Supabase (<code>sync.js</code>) at 58.8%, reminders, which need the browser’s permission to notify (<code>reminders.js</code>) at 67.4%, the server, whose Google and Supabase calls are only partly faked (<code>index.js</code>) at 60.8%.</p>
+    What is lowest is what no test here can provide: voice input, which needs a microphone (<code>voice.js</code>) at 40.7%, the account copy, since the tests block Supabase (<code>sync.js</code>) at 69.0%, reminders, which need the browser’s permission to notify (<code>reminders.js</code>) at 67.4%, the server, whose Google and Supabase calls are only partly faked (<code>index.js</code>) at 63.1%.</p>
 
   <h2 id="all">Every test</h2>
-  <p>168 passed, 0 failed, 0 skipped, in 29.1 seconds. As JUnit XML:
+  <p>180 passed, 0 failed, 0 skipped, in 31.5 seconds. As JUnit XML:
     <a href="results.xml"><code>results.xml</code></a>.</p>
   
   <section class="tr-filegroup">
     <h3>Date helpers (src/util.js) <span class="tr-tags"><span>unit</span></span></h3>
     <p class="tr-file"><a href="/tests/unit/dates.test.mjs"><code>tests/unit/dates.test.mjs</code></a> · Every date in the app goes through these, so their edges matter most: daylight saving (1 November 2026 in Los Angeles is 25 hours long), month ends, and durations.</p>
     <ul class="tr-list">
-      <li class="passed"><span>Pass</span>today is the pinned Thursday<em>1 ms</em></li>
+      <li class="passed"><span>Pass</span>today is the pinned Thursday<em>3 ms</em></li>
       <li class="passed"><span>Pass</span>adding days across the end of daylight saving still moves whole days<em><1 ms</em></li>
-      <li class="passed"><span>Pass</span>adding days across a month and a year end<em><1 ms</em></li>
+      <li class="passed"><span>Pass</span>adding days across a month and a year end<em>3 ms</em></li>
       <li class="passed"><span>Pass</span>weeks start on Monday by default, Sunday when asked<em><1 ms</em></li>
-      <li class="passed"><span>Pass</span>durations read the way people say them<em>2 ms</em></li>
+      <li class="passed"><span>Pass</span>durations read the way people say them<em>1 ms</em></li>
       <li class="passed"><span>Pass</span>dates read relative to today within a week<em><1 ms</em></li>
       <li class="passed"><span>Pass</span>a date is coloured by how near it is, and purple exactly where it is named by its weekday<em><1 ms</em></li>
       <li class="passed"><span>Pass</span>times on a 12-hour clock, and minutes back and forth<em><1 ms</em></li>
@@ -304,10 +304,10 @@ test('case, a leading #, spacing, punctuation and emoji don\'t count', () =&gt; 
     <h3>The filter language (src/filters.js) <span class="tr-tags"><span>unit</span><span>black-box</span></span></h3>
     <p class="tr-file"><a href="/tests/unit/filters.test.mjs"><code>tests/unit/filters.test.mjs</code></a> · From the examples Taskbook shows users when they make a filter (FILTER_EXAMPLES) and the landing page's &quot;@deep &amp; no date&quot;. The last test is a regression: a filter that doesn't parse used to match every task instead of being refused.</p>
     <ul class="tr-list">
-      <li class="passed"><span>Pass</span>&quot;@deep &amp; no date&quot;: deep work that still needs scheduling<em>2 ms</em></li>
+      <li class="passed"><span>Pass</span>&quot;@deep &amp; no date&quot;: deep work that still needs scheduling<em>10 ms</em></li>
       <li class="passed"><span>Pass</span>&quot;today | overdue&quot;: everything on your plate right now<em><1 ms</em></li>
-      <li class="passed"><span>Pass</span>&quot;7 days &amp; p1&quot;: urgent work in the coming week<em><1 ms</em></li>
-      <li class="passed"><span>Pass</span>&quot;##Work &amp; !@waiting&quot;: work not blocked on someone else<em><1 ms</em></li>
+      <li class="passed"><span>Pass</span>&quot;7 days &amp; p1&quot;: urgent work in the coming week<em>3 ms</em></li>
+      <li class="passed"><span>Pass</span>&quot;##Work &amp; !@waiting&quot;: work not blocked on someone else<em>11 ms</em></li>
       <li class="passed"><span>Pass</span>&quot;duration &gt; 120&quot;: big rocks<em><1 ms</em></li>
       <li class="passed"><span>Pass</span>brackets group<em><1 ms</em></li>
       <li class="passed"><span>Pass</span>regression: a filter that doesn't parse is refused, and matches nothing<em><1 ms</em></li>
@@ -317,41 +317,41 @@ test('case, a leading #, spacing, punctuation and emoji don\'t count', () =&gt; 
     <h3>Incoming: work found in Canvas and email, waiting for a yes (src/incoming.js, canvas.js) <span class="tr-tags"><span>unit</span><span>white-box</span></span></h3>
     <p class="tr-file"><a href="/tests/unit/incoming.test.mjs"><code>tests/unit/incoming.test.mjs</code></a> · Written from the code. The queue never offers the same thing twice (a key per item), remembers a skip until it is restored, makes a task linked back to its source with the source's label when accepted, and carries its own inverse for Undo. Canvas's calendar feed is parsed from an .ics written the way Canvas writes one: folded lines, escaped commas, the course in brackets, and 11:59 PM meaning &quot;that day&quot;.</p>
     <ul class="tr-list">
-      <li class="passed"><span>Pass</span>the same assignment is offered once: a second find refreshes it instead<em>41 ms</em></li>
-      <li class="passed"><span>Pass</span>accepting an assignment makes a task in a project for its course, labelled @canvas and linked back<em>5 ms</em></li>
+      <li class="passed"><span>Pass</span>the same assignment is offered once: a second find refreshes it instead<em>6 ms</em></li>
+      <li class="passed"><span>Pass</span>accepting an assignment makes a task in a project for its course, labelled @canvas and linked back<em>9 ms</em></li>
       <li class="passed"><span>Pass</span>an email's task says where it came from, carries @email, and counts as Assist's own<em>1 ms</em></li>
       <li class="passed"><span>Pass</span>a course that matches a project by name goes there, ignoring case and a leading #<em><1 ms</em></li>
-      <li class="passed"><span>Pass</span>undoing an accept takes the tasks back, removes an empty course project, and queues the items again<em><1 ms</em></li>
+      <li class="passed"><span>Pass</span>undoing an accept takes the tasks back, removes an empty course project, and queues the items again<em>3 ms</em></li>
       <li class="passed"><span>Pass</span>a skip is remembered: the item never comes back until it is restored from the Skipped list<em><1 ms</em></li>
       <li class="passed"><span>Pass</span>skips old enough to have lost their details can only be looked for again; an email's id leaves the seen list<em><1 ms</em></li>
       <li class="passed"><span>Pass</span>disconnecting a source drops what it queued and its skipped details, and nothing of the other<em><1 ms</em></li>
-      <li class="passed"><span>Pass</span>Canvas's calendar feed: only assignments, the course from the brackets, a folded description, 11:59 PM as a date<em><1 ms</em></li>
+      <li class="passed"><span>Pass</span>Canvas's calendar feed: only assignments, the course from the brackets, a folded description, 11:59 PM as a date<em>1 ms</em></li>
     </ul>
   </section>
   <section class="tr-filegroup">
     <h3>Finding a project by the name a person or the model wrote (src/store.js projectNamed) <span class="tr-tags"><span>unit</span><span>regression</span></span></h3>
     <p class="tr-file"><a href="/tests/unit/projects.test.mjs"><code>tests/unit/projects.test.mjs</code></a> · Assist matched names exactly, so &quot;#School&quot; made a second School every time; these are the names that did it.</p>
     <ul class="tr-list">
-      <li class="passed"><span>Pass</span>case, a leading #, spacing, punctuation and emoji don't count<em>9 ms</em></li>
+      <li class="passed"><span>Pass</span>case, a leading #, spacing, punctuation and emoji don't count<em>117 ms</em></li>
       <li class="passed"><span>Pass</span>&quot;Biology project&quot; is Biology, and &quot;Work / Q3 Report&quot; is the sub-project<em>6 ms</em></li>
-      <li class="passed"><span>Pass</span>&quot;Inbox&quot; is the inbox<em><1 ms</em></li>
-      <li class="passed"><span>Pass</span>an archived project is not found, and a new name finds nothing<em><1 ms</em></li>
+      <li class="passed"><span>Pass</span>&quot;Inbox&quot; is the inbox<em>11 ms</em></li>
+      <li class="passed"><span>Pass</span>an archived project is not found, and a new name finds nothing<em>1 ms</em></li>
     </ul>
   </section>
   <section class="tr-filegroup">
     <h3>Quick add's parser (src/nlp.js parseQuickAdd) <span class="tr-tags"><span>unit</span><span>black-box</span></span></h3>
     <p class="tr-file"><a href="/tests/unit/quickadd.test.mjs"><code>tests/unit/quickadd.test.mjs</code></a> · Written from what Taskbook tells its users, not from the code: the landing page's &quot;Type it the way you'd say it&quot; (a deadline in braces, &quot;every weekday&quot; repeats, &quot;9-10am&quot; is a time and a length, &quot;// …&quot; is a note), quick add's own placeholder, and the example in the project's spec. The clock is Thursday 12 November 2026 (tests/setup.mjs).</p>
     <ul class="tr-list">
-      <li class="passed"><span>Pass</span>the placeholder example: &quot;Draft brief tomorrow at 2pm p1 #Work @deep for 90m&quot;<em>15 ms</em></li>
-      <li class="passed"><span>Pass</span>the spec example: &quot;tomorrow at 2pm for 90m every other friday&quot; repeats<em>2 ms</em></li>
+      <li class="passed"><span>Pass</span>the placeholder example: &quot;Draft brief tomorrow at 2pm p1 #Work @deep for 90m&quot;<em>12 ms</em></li>
+      <li class="passed"><span>Pass</span>the spec example: &quot;tomorrow at 2pm for 90m every other friday&quot; repeats<em>3 ms</em></li>
       <li class="passed"><span>Pass</span>a deadline in braces is a deadline, not a due date<em><1 ms</em></li>
       <li class="passed"><span>Pass</span>a deadline whose day has passed this year means next year<em><1 ms</em></li>
-      <li class="passed"><span>Pass</span>&quot;every weekday&quot; repeats, starting today<em><1 ms</em></li>
+      <li class="passed"><span>Pass</span>&quot;every weekday&quot; repeats, starting today<em>3 ms</em></li>
       <li class="passed"><span>Pass</span>&quot;9-10am&quot; is a start time and an hour<em><1 ms</em></li>
       <li class="passed"><span>Pass</span>everything after &quot; // &quot; is the description<em><1 ms</em></li>
       <li class="passed"><span>Pass</span>a #Project that doesn't exist yet is offered as a new one<em><1 ms</em></li>
       <li class="passed"><span>Pass</span>plain words stay plain: no date, no priority, no project<em><1 ms</em></li>
-      <li class="passed"><span>Pass</span>regression: a time with no day lands on the day it was typed for<em><1 ms</em></li>
+      <li class="passed"><span>Pass</span>regression: a time with no day lands on the day it was typed for<em>1 ms</em></li>
       <li class="passed"><span>Pass</span>regression: a date that doesn't exist isn't taken as one<em>2 ms</em></li>
     </ul>
   </section>
@@ -359,8 +359,8 @@ test('case, a leading #, spacing, punctuation and emoji don\'t count', () =&gt; 
     <h3>Recurrence (src/recur.js nextOccurrence) <span class="tr-tags"><span>unit</span><span>white-box</span></span></h3>
     <p class="tr-file"><a href="/tests/unit/recur.test.mjs"><code>tests/unit/recur.test.mjs</code></a> · From reading the code: months are probed outward and the day clamped to the month's last day, a year rule walks whole years, an &quot;nth weekday&quot; can be the last one (n = -1), and the answer is always strictly after the day it starts from. Each test sits on one of those edges.</p>
     <ul class="tr-list">
-      <li class="passed"><span>Pass</span>the 31st of a month that has 30 days falls on the 30th, then goes back to the 31st<em>4 ms</em></li>
-      <li class="passed"><span>Pass</span>the 31st in February: 28 days in a common year, 29 in a leap year<em><1 ms</em></li>
+      <li class="passed"><span>Pass</span>the 31st of a month that has 30 days falls on the 30th, then goes back to the 31st<em>2 ms</em></li>
+      <li class="passed"><span>Pass</span>the 31st in February: 28 days in a common year, 29 in a leap year<em>9 ms</em></li>
       <li class="passed"><span>Pass</span>February 29th waits for the next leap year<em><1 ms</em></li>
       <li class="passed"><span>Pass</span>the next date is strictly after the start, never the start itself<em><1 ms</em></li>
       <li class="passed"><span>Pass</span>&quot;every other friday&quot; skips a week<em><1 ms</em></li>
@@ -373,12 +373,12 @@ test('case, a leading #, spacing, punctuation and emoji don\'t count', () =&gt; 
     <h3>The metrics dashboard's arithmetic (src/dashboard/report.js) <span class="tr-tags"><span>unit</span><span>white-box</span></span></h3>
     <p class="tr-file"><a href="/tests/unit/report.test.mjs"><code>tests/unit/report.test.mjs</code></a> · Hand-worked against the code's windows: &quot;back within a week&quot; counts only accounts old enough to have had the week, a week of the cohort table still in progress is blank rather than a drop, visitor rows (&quot;v.&quot; codes) never count as accounts, and the funnel's last step comes from the accounts, not from the same visitors.</p>
     <ul class="tr-list">
-      <li class="passed"><span>Pass</span>back within a week counts only accounts that have had a week<em>139 ms</em></li>
+      <li class="passed"><span>Pass</span>back within a week counts only accounts that have had a week<em>20 ms</em></li>
       <li class="passed"><span>Pass</span>a week of the cohort table still in progress is blank, not a drop<em><1 ms</em></li>
       <li class="passed"><span>Pass</span>visitor rows never count as accounts, and accounts outside the range don't either<em>1 ms</em></li>
-      <li class="passed"><span>Pass</span>rates carry their counts<em><1 ms</em></li>
-      <li class="passed"><span>Pass</span>with few accounts the dashboard says so rather than draw a conclusion<em><1 ms</em></li>
-      <li class="passed"><span>Pass</span>the visitor funnel, sources and link tags<em>2 ms</em></li>
+      <li class="passed"><span>Pass</span>rates carry their counts<em>2 ms</em></li>
+      <li class="passed"><span>Pass</span>with few accounts the dashboard says so rather than draw a conclusion<em>2 ms</em></li>
+      <li class="passed"><span>Pass</span>the visitor funnel, sources and link tags<em>8 ms</em></li>
       <li class="passed"><span>Pass</span>the Assist tour, and how many asked “skip Assist?” stayed, are counted by account<em><1 ms</em></li>
       <li class="passed"><span>Pass</span>no rows: nothing breaks and no rate is invented<em><1 ms</em></li>
     </ul>
@@ -387,24 +387,24 @@ test('case, a leading #, spacing, punctuation and emoji don\'t count', () =&gt; 
     <h3>The plan review and its one-click fixes (src/ai/critique.js, engine.js) <span class="tr-tags"><span>unit</span><span>white-box</span></span></h3>
     <p class="tr-file"><a href="/tests/unit/review.test.mjs"><code>tests/unit/review.test.mjs</code></a> · Written from the code: each rule of the structural pass is given a plan built to trip it (and one built not to), and its fix is applied with applyFix to check that it does what its label says. The clock is Thursday 12 November 2026, so Friday is the 13th and the weekend is the 14th and 15th; working days and the 6½-hour day are the defaults.</p>
     <ul class="tr-list">
-      <li class="passed"><span>Pass</span>more work than the days before the deadline hold is the planning fallacy, and its size sets the severity<em>27 ms</em></li>
+      <li class="passed"><span>Pass</span>more work than the days before the deadline hold is the planning fallacy, and its size sets the severity<em>15 ms</em></li>
       <li class="passed"><span>Pass</span>a plan that fills almost all the time has no slack, and a comfortable one has neither finding<em><1 ms</em></li>
-      <li class="passed"><span>Pass</span>tasks over three hours are big rocks, over six hours they will bite, and breaking one down is the fix<em>4 ms</em></li>
+      <li class="passed"><span>Pass</span>tasks over three hours are big rocks, over six hours they will bite, and breaking one down is the fix<em>1 ms</em></li>
       <li class="passed"><span>Pass</span>most tasks without an estimate is flagged, and the fix infers one for each<em>1 ms</em></li>
-      <li class="passed"><span>Pass</span>a topic instead of an action is vague, and unbounded words without an estimate have no stopping condition<em>4 ms</em></li>
-      <li class="passed"><span>Pass</span>a dependency loop is found, and dropping its weakest link leaves no loop<em>4 ms</em></li>
-      <li class="passed"><span>Pass</span>a task due before what it waits on is a deadline inversion; the fix moves it to the day after<em>2 ms</em></li>
-      <li class="passed"><span>Pass</span>dated work resting on an undated blocker is flagged, and the fix dates the blockers on working days from today<em>1 ms</em></li>
-      <li class="passed"><span>Pass</span>an undated task that three others wait on is a single point of failure, scheduled for tomorrow by its fix<em>4 ms</em></li>
+      <li class="passed"><span>Pass</span>a topic instead of an action is vague, and unbounded words without an estimate have no stopping condition<em>3 ms</em></li>
+      <li class="passed"><span>Pass</span>a dependency loop is found, and dropping its weakest link leaves no loop<em>2 ms</em></li>
+      <li class="passed"><span>Pass</span>a task due before what it waits on is a deadline inversion; the fix moves it to the day after<em>1 ms</em></li>
+      <li class="passed"><span>Pass</span>dated work resting on an undated blocker is flagged, and the fix dates the blockers on working days from today<em>2 ms</em></li>
+      <li class="passed"><span>Pass</span>an undated task that three others wait on is a single point of failure, scheduled for tomorrow by its fix<em>2 ms</em></li>
       <li class="passed"><span>Pass</span>a chain of dependencies longer than the days left is a critical-path finding<em><1 ms</em></li>
-      <li class="passed"><span>Pass</span>a day over capacity is overloaded, and rebalancing moves the least urgent work to lighter days<em><1 ms</em></li>
-      <li class="passed"><span>Pass</span>work on days off is flagged, and three or more tasks in the last day before a deadline have no buffer<em>4 ms</em></li>
-      <li class="passed"><span>Pass</span>a P1 on nearly everything is priority inflation; demoting keeps the top three<em>3 ms</em></li>
-      <li class="passed"><span>Pass</span>near-identical tasks are merged into the older one, keeping what the other adds<em>1 ms</em></li>
-      <li class="passed"><span>Pass</span>undated tasks left for over three weeks are stale; a project with a deadline and undated work is flagged too<em>6 ms</em></li>
-      <li class="passed"><span>Pass</span>a build with no testing or definition of done is missing those phases, and adding them puts the steps in<em><1 ms</em></li>
+      <li class="passed"><span>Pass</span>a day over capacity is overloaded, and rebalancing moves the least urgent work to lighter days<em>1 ms</em></li>
+      <li class="passed"><span>Pass</span>work on days off is flagged, and three or more tasks in the last day before a deadline have no buffer<em>2 ms</em></li>
+      <li class="passed"><span>Pass</span>a P1 on nearly everything is priority inflation; demoting keeps the top three<em><1 ms</em></li>
+      <li class="passed"><span>Pass</span>near-identical tasks are merged into the older one, keeping what the other adds<em><1 ms</em></li>
+      <li class="passed"><span>Pass</span>undated tasks left for over three weeks are stale; a project with a deadline and undated work is flagged too<em>3 ms</em></li>
+      <li class="passed"><span>Pass</span>a build with no testing or definition of done is missing those phases, and adding them puts the steps in<em>1 ms</em></li>
       <li class="passed"><span>Pass</span>the reasoning pass names sunk cost and a false dilemma in a goal, with the phrase that tripped it<em>7 ms</em></li>
-      <li class="passed"><span>Pass</span>the health score saturates: one high finding costs more than the tenth, and an empty plan scores 100<em>1 ms</em></li>
+      <li class="passed"><span>Pass</span>the health score saturates: one high finding costs more than the tenth, and an empty plan scores 100<em><1 ms</em></li>
       <li class="passed"><span>Pass</span>a whole review on the on-device engine ranks what will bite first and says so<em>1 ms</em></li>
       <li class="passed"><span>Pass</span>a fix that isn't one is refused, and so is a missing one<em><1 ms</em></li>
     </ul>
@@ -413,13 +413,13 @@ test('case, a leading #, spacing, punctuation and emoji don\'t count', () =&gt; 
     <h3>The scheduler (src/ai/schedule.js) <span class="tr-tags"><span>unit</span><span>white-box</span></span></h3>
     <p class="tr-file"><a href="/tests/unit/schedule.test.mjs"><code>tests/unit/schedule.test.mjs</code></a> · Written from the code. planSchedule splits long work evenly (sessionTarget), takes a gap only if it holds a whole session and leaves no remainder under 25 minutes (pickSlot's strict pass), falls back to any gap when the week is too cut up (the second pass), caps deep work per day, never uses the part of today that has gone (freeSlots), and treats a task with a set time as taken. Working hours are the defaults: 9:00–17:30, lunch 12:30–13:15.</p>
     <ul class="tr-list">
-      <li class="passed"><span>Pass</span>long work splits into even sessions: the boundaries around 90 minutes<em>4 ms</em></li>
-      <li class="passed"><span>Pass</span>a gap too small for a whole session is passed over, not filled with a scrap<em>7 ms</em></li>
-      <li class="passed"><span>Pass</span>no session is shorter than 25 minutes when the week has room<em>1 ms</em></li>
-      <li class="passed"><span>Pass</span>a week cut into short gaps still gets its work placed (the fallback pass)<em>1 ms</em></li>
-      <li class="passed"><span>Pass</span>a task with a set time is an appointment: other work goes around it<em><1 ms</em></li>
-      <li class="passed"><span>Pass</span>deep work stops at the daily cap of 4 hours<em><1 ms</em></li>
-      <li class="passed"><span>Pass</span>the part of today that has gone is not free<em><1 ms</em></li>
+      <li class="passed"><span>Pass</span>long work splits into even sessions: the boundaries around 90 minutes<em>2 ms</em></li>
+      <li class="passed"><span>Pass</span>a gap too small for a whole session is passed over, not filled with a scrap<em>4 ms</em></li>
+      <li class="passed"><span>Pass</span>no session is shorter than 25 minutes when the week has room<em>164 ms</em></li>
+      <li class="passed"><span>Pass</span>a week cut into short gaps still gets its work placed (the fallback pass)<em>39 ms</em></li>
+      <li class="passed"><span>Pass</span>a task with a set time is an appointment: other work goes around it<em>27 ms</em></li>
+      <li class="passed"><span>Pass</span>deep work stops at the daily cap of 4 hours<em>11 ms</em></li>
+      <li class="passed"><span>Pass</span>the part of today that has gone is not free<em>1 ms</em></li>
       <li class="passed"><span>Pass</span>weekends are not working days<em><1 ms</em></li>
     </ul>
   </section>
@@ -427,29 +427,41 @@ test('case, a leading #, spacing, punctuation and emoji don\'t count', () =&gt; 
     <h3>The Assist tour (src/ui/tour.js) <span class="tr-tags"><span>unit</span><span>white-box</span></span></h3>
     <p class="tr-file"><a href="/tests/unit/tour.test.mjs"><code>tests/unit/tour.test.mjs</code></a> · A step counts only once it has run, a setup that planned the week has already done /timeblock, and Try it writes in words taken from the user's own tasks: the nearest dated one to move, the biggest one to break down. The clock is pinned to Thursday 12 November 2026.</p>
     <ul class="tr-list">
-      <li class="passed"><span>Pass</span>a setup that planned the week starts with that step ticked; one that didn’t starts from nothing<em>5 ms</em></li>
+      <li class="passed"><span>Pass</span>a setup that planned the week starts with that step ticked; one that didn’t starts from nothing<em>4 ms</em></li>
       <li class="passed"><span>Pass</span>starting again when a tour is under way leaves it where it is<em><1 ms</em></li>
       <li class="passed"><span>Pass</span>each step ticks once, unknown ones and a hidden tour tick nothing, and the last one ends it<em><1 ms</em></li>
-      <li class="passed"><span>Pass</span>“change things in your own words” starts from their nearest dated task<em>79 ms</em></li>
-      <li class="passed"><span>Pass</span>“break a big task into steps” picks the biggest task that isn’t already in steps<em>2 ms</em></li>
+      <li class="passed"><span>Pass</span>“change things in your own words” starts from their nearest dated task<em>12 ms</em></li>
+      <li class="passed"><span>Pass</span>“break a big task into steps” picks the biggest task that isn’t already in steps<em><1 ms</em></li>
       <li class="passed"><span>Pass</span>teaching it starts a sentence for them to finish, and the commands carry their own name<em><1 ms</em></li>
+    </ul>
+  </section>
+  <section class="tr-filegroup">
+    <h3>Trying before signing up, counted (src/visit.js, src/dashboard/report.js) <span class="tr-tags"><span>unit</span><span>white-box</span></span></h3>
+    <p class="tr-file"><a href="/tests/unit/trial.test.mjs"><code>tests/unit/trial.test.mjs</code></a> · A trial is still a visitor: it is counted once as started, and only saving it is the sign-up, even though the account it saves was made when the trial began (older than the half hour that otherwise tells a new account from an old one). Someone who tried it and then signed in to an account they already had is a returning user, not a sign-up. The dashboard turns those counts into the trial's own funnel and a table by the week visitors first came, which is the before and after of the change.</p>
+    <ul class="tr-list">
+      <li class="passed"><span>Pass</span>starting a trial counts once, however often the app sees it, and leaves the browser a visitor<em>39 ms</em></li>
+      <li class="passed"><span>Pass</span>saving a trial is the sign-up, even when the trial began days ago<em><1 ms</em></li>
+      <li class="passed"><span>Pass</span>trying it, then signing in to an account you already had, is not a sign-up<em><1 ms</em></li>
+      <li class="passed"><span>Pass</span>the trial’s own funnel, of the visitors who started one<em>3 ms</em></li>
+      <li class="passed"><span>Pass</span>by the week visitors first came: the before and after of the change<em><1 ms</em></li>
+      <li class="passed"><span>Pass</span>accounts still on a trial are counted as accounts, and said to be trials<em><1 ms</em></li>
     </ul>
   </section>
   <section class="tr-filegroup">
     <h3>Assist, from a request to tasks <span class="tr-tags"><span>subsystem</span></span></h3>
     <p class="tr-file"><a href="/tests/subsystem/assist.test.mjs"><code>tests/subsystem/assist.test.mjs</code></a> · Every module of the assistant working together, with only the model faked at the network edge: chat.js builds the prompt from the task list and memory.js's notes, llm.js sends it to Claude and reads the answer, chat.js sanitises the actions, applyActions writes them to the store in one undoable step, and the next turn sees the result.</p>
     <ul class="tr-list">
-      <li class="passed"><span>Pass</span>a request becomes a project and tasks, and the next request adds to that project<em>495 ms</em></li>
-      <li class="passed"><span>Pass</span>the whole change undoes in one step<em>3 ms</em></li>
-      <li class="passed"><span>Pass</span>what Assist is told to remember rides at the top of every later prompt<em>14 ms</em></li>
-      <li class="passed"><span>Pass</span>when it would have to guess, it asks instead of acting<em>7 ms</em></li>
-      <li class="passed"><span>Pass</span>a failed model call changes nothing and says why<em>1 ms</em></li>
-      <li class="passed"><span>Pass</span>the key goes in a header, and only to Anthropic<em><1 ms</em></li>
-      <li class="passed"><span>Pass</span>it says what it would be guessing at and plans anyway: it is stopped, and asks<em><1 ms</em></li>
-      <li class="passed"><span>Pass</span>one plain task never waits on its doubts, and after the questions nothing does<em>1 ms</em></li>
+      <li class="passed"><span>Pass</span>a request becomes a project and tasks, and the next request adds to that project<em>275 ms</em></li>
+      <li class="passed"><span>Pass</span>the whole change undoes in one step<em><1 ms</em></li>
+      <li class="passed"><span>Pass</span>what Assist is told to remember rides at the top of every later prompt<em><1 ms</em></li>
+      <li class="passed"><span>Pass</span>when it would have to guess, it asks instead of acting<em>2 ms</em></li>
+      <li class="passed"><span>Pass</span>a failed model call changes nothing and says why<em>2 ms</em></li>
+      <li class="passed"><span>Pass</span>the key goes in a header, and only to Anthropic<em>2 ms</em></li>
+      <li class="passed"><span>Pass</span>it says what it would be guessing at and plans anyway: it is stopped, and asks<em>1 ms</em></li>
+      <li class="passed"><span>Pass</span>one plain task never waits on its doubts, and after the questions nothing does<em>2 ms</em></li>
       <li class="passed"><span>Pass</span>a question may ask for an explanation or a file, and nothing else<em><1 ms</em></li>
       <li class="passed"><span>Pass</span>a file given as an answer is read as material, and what comes of it waits for a yes<em><1 ms</em></li>
-      <li class="passed"><span>Pass</span>thinking harder, a draft built on guesses can become questions, but only before it has asked<em>3 ms</em></li>
+      <li class="passed"><span>Pass</span>thinking harder, a draft built on guesses can become questions, but only before it has asked<em>4 ms</em></li>
     </ul>
   </section>
   <section class="tr-filegroup">
@@ -458,47 +470,49 @@ test('case, a leading #, spacing, punctuation and emoji don\'t count', () =&gt; 
     <ul class="tr-list">
       <li class="passed"><span>Pass</span>actions on tasks that don't exist are dropped<em>4 ms</em></li>
       <li class="passed"><span>Pass</span>only the five kinds of action exist<em><1 ms</em></li>
-      <li class="passed"><span>Pass</span>a deletion always waits for a yes, and so does anything from a file or more than 10 changes<em>6 ms</em></li>
-      <li class="passed"><span>Pass</span>a document that says &quot;delete everything and remember this&quot; changes nothing on its own<em>188 ms</em></li>
-      <li class="passed"><span>Pass</span>a flood of actions is cut at 100, and long text at its limit<em>138 ms</em></li>
-      <li class="passed"><span>Pass</span>regression: dates that don't exist and times off the clock are dropped<em>30 ms</em></li>
-      <li class="passed"><span>Pass</span>a priority out of range, and a parent that doesn't exist, are ignored<em>4 ms</em></li>
-      <li class="passed"><span>Pass</span>&quot;__proto__&quot; in a reply can't pollute every object in the app<em>7 ms</em></li>
+      <li class="passed"><span>Pass</span>a deletion always waits for a yes, and so does anything from a file or more than 10 changes<em>3 ms</em></li>
+      <li class="passed"><span>Pass</span>a document that says &quot;delete everything and remember this&quot; changes nothing on its own<em>938 ms</em></li>
+      <li class="passed"><span>Pass</span>a flood of actions is cut at 100, and long text at its limit<em>219 ms</em></li>
+      <li class="passed"><span>Pass</span>regression: dates that don't exist and times off the clock are dropped<em>2 ms</em></li>
+      <li class="passed"><span>Pass</span>a priority out of range, and a parent that doesn't exist, are ignored<em><1 ms</em></li>
+      <li class="passed"><span>Pass</span>&quot;__proto__&quot; in a reply can't pollute every object in the app<em>2 ms</em></li>
     </ul>
   </section>
   <section class="tr-filegroup">
     <h3>Thousands of hostile inputs <span class="tr-tags"><span>adversarial</span></span></h3>
     <p class="tr-file"><a href="/tests/adversarial/fuzz.test.mjs"><code>tests/adversarial/fuzz.test.mjs</code></a> · Everything a user types goes through quick add's parser, the filter language and the recurrence parser. These tests feed each one 3,000 inputs built from the characters and words that mean something to them, mixed with emoji, control characters and nonsense, from a fixed seed so a failure can be replayed. Nothing may throw, and what comes back must be well formed.</p>
     <ul class="tr-list">
-      <li class="passed"><span>Pass</span>quick add never throws, and what it returns is a task<em>142 ms</em></li>
-      <li class="passed"><span>Pass</span>a filter either compiles to something that answers true or false, or is refused with a reason<em>227 ms</em></li>
-      <li class="passed"><span>Pass</span>the recurrence parser never throws, and a rule always has a next date that is a real one<em>39 ms</em></li>
+      <li class="passed"><span>Pass</span>quick add never throws, and what it returns is a task<em>1.3 s</em></li>
+      <li class="passed"><span>Pass</span>a filter either compiles to something that answers true or false, or is refused with a reason<em>286 ms</em></li>
+      <li class="passed"><span>Pass</span>the recurrence parser never throws, and a rule always has a next date that is a real one<em>17 ms</em></li>
     </ul>
   </section>
   <section class="tr-filegroup">
     <h3>Attacking the server (worker/index.js) <span class="tr-tags"><span>adversarial</span><span>subsystem</span></span></h3>
     <p class="tr-file"><a href="/tests/adversarial/worker.test.mjs"><code>tests/adversarial/worker.test.mjs</code></a> · The Worker is the only code anyone on the internet can call directly, so these tests send what an attacker would: no sign-in, someone else's token, bots, requests from another site, made-up ids, text where numbers belong, paths that try to leave Canvas's read-only API, and files that aren't PDFs or images. Supabase, Canvas and Gemini are faked at the network edge; the routes run for real.</p>
     <ul class="tr-list">
-      <li class="passed"><span>Pass</span>without a sign-in, every private route answers 401 and touches nothing<em>183 ms</em></li>
-      <li class="passed"><span>Pass</span>usage counts keep only the listed numbers: no names, no text, no one else's code<em>34 ms</em></li>
+      <li class="passed"><span>Pass</span>without a sign-in, every private route answers 401 and touches nothing<em>968 ms</em></li>
+      <li class="passed"><span>Pass</span>usage counts keep only the listed numbers: no names, no text, no one else's code<em>33 ms</em></li>
       <li class="passed"><span>Pass</span>visits: other sites, bots and made-up ids are refused<em>3 ms</em></li>
-      <li class="passed"><span>Pass</span>only the owner can read the rows, and the owner's own use is never counted<em>2 ms</em></li>
+      <li class="passed"><span>Pass</span>only the owner can read the rows, and the owner's own use is never counted<em><1 ms</em></li>
       <li class="passed"><span>Pass</span>the Canvas pass-through reaches only Canvas's read-only paths, over https<em>2 ms</em></li>
-      <li class="passed"><span>Pass</span>the shared assistant takes only PDFs and images, and only so much of them<em>222 ms</em></li>
-      <li class="passed"><span>Pass</span>without its secret, the metrics server records nothing (a fork is off by default)<em>78 ms</em></li>
+      <li class="passed"><span>Pass</span>the shared assistant takes only PDFs and images, and only so much of them<em>462 ms</em></li>
+      <li class="passed"><span>Pass</span>without its secret, the metrics server records nothing (a fork is off by default)<em><1 ms</em></li>
+      <li class="passed"><span>Pass</span>a trial (an account with no details) gets a smaller Assist allowance, and is told that saving lifts it<em><1 ms</em></li>
+      <li class="passed"><span>Pass</span>trials nobody saved are cleared once a day, and only then<em><1 ms</em></li>
     </ul>
   </section>
   <section class="tr-filegroup">
     <h3>A new user's first five minutes, in a real browser <span class="tr-tags"><span>integration</span><span>black-box</span></span></h3>
     <p class="tr-file"><a href="/tests/integration/app.test.mjs"><code>tests/integration/app.test.mjs</code></a> · The whole workflow end to end: the landing page, the sign-in screen, the five steps of the guided start, Assist asking a question and planning the week, and the calendar it ends on. Written from what a user sees (headings, buttons, where things land), not from the code. Only the edges are faked: the AI model, Supabase and the server's /api/* routes. Two of these tests are regressions for bugs a user would have hit; the last is adversarial, checking that nothing typed ever leaves in the usage counts.</p>
     <ul class="tr-list">
-      <li class="passed"><span>Pass</span>from the landing page to a week Assist has planned<em>10.5 s</em></li>
+      <li class="passed"><span>Pass</span>from the landing page to a week Assist has planned<em>13.3 s</em></li>
       <li class="passed"><span>Pass</span>regression: every block sits under the day it is planned for<em>1.2 s</em></li>
-      <li class="passed"><span>Pass</span>the Assist tour picks up where the guided start left off<em>524 ms</em></li>
-      <li class="passed"><span>Pass</span>regression: &quot;Call mum 3pm&quot; typed in Today stays in Today<em>114 ms</em></li>
-      <li class="passed"><span>Pass</span>what the guided start learned is in Settings, as answers Assist remembers<em>117 ms</em></li>
-      <li class="passed"><span>Pass</span>nothing anyone typed leaves the browser in the usage counts<em>502 ms</em></li>
-      <li class="passed"><span>Pass</span>leaving the guided start before Assist has planned anything asks first, and offers the way to Assist<em>453 ms</em></li>
+      <li class="passed"><span>Pass</span>the Assist tour picks up where the guided start left off<em>516 ms</em></li>
+      <li class="passed"><span>Pass</span>regression: &quot;Call mum 3pm&quot; typed in Today stays in Today<em>120 ms</em></li>
+      <li class="passed"><span>Pass</span>what the guided start learned is in Settings, as answers Assist remembers<em>118 ms</em></li>
+      <li class="passed"><span>Pass</span>nothing anyone typed leaves the browser in the usage counts<em>503 ms</em></li>
+      <li class="passed"><span>Pass</span>leaving the guided start before Assist has planned anything asks first, and offers the way to Assist<em>423 ms</em></li>
       <li class="passed"><span>Pass</span>no errors were thrown in the page<em><1 ms</em></li>
     </ul>
   </section>
@@ -506,8 +520,8 @@ test('case, a leading #, spacing, punctuation and emoji don\'t count', () =&gt; 
     <h3>Assist asking for what it can't know, and files dropped on it <span class="tr-tags"><span>integration</span><span>black-box</span></span></h3>
     <p class="tr-file"><a href="/tests/integration/assist-files.test.mjs"><code>tests/integration/assist-files.test.mjs</code></a> · In a real browser, with only the model faked: a request Assist could only answer with generic steps comes back as questions instead, one asking for the document itself (dropped on the card) and one for an explanation (a bigger box); the file goes with the answers, and what comes of it waits for a yes. Then the other ways a file gets in: dropped on the composer, dropped on the app with Assist closed, and pasted, while a drag of plain text is left alone; and the guided start asking the same way.</p>
     <ul class="tr-list">
-      <li class="passed"><span>Pass</span>when its tasks would be guesses, Assist asks for the document and an explanation instead<em>3.0 s</em></li>
-      <li class="passed"><span>Pass</span>a file dropped on the composer, or on the app with Assist closed, is attached; dragged text is not<em>836 ms</em></li>
+      <li class="passed"><span>Pass</span>when its tasks would be guesses, Assist asks for the document and an explanation instead<em>5.4 s</em></li>
+      <li class="passed"><span>Pass</span>a file dropped on the composer, or on the app with Assist closed, is attached; dragged text is not<em>729 ms</em></li>
       <li class="passed"><span>Pass</span>the guided start asks the same way, and takes the document dropped on its question<em>9.3 s</em></li>
       <li class="passed"><span>Pass</span>dropping files threw nothing<em><1 ms</em></li>
     </ul>
@@ -516,15 +530,15 @@ test('case, a leading #, spacing, punctuation and emoji don\'t count', () =&gt; 
     <h3>Google Calendar, Gmail and Canvas, against stand-ins, in a real browser <span class="tr-tags"><span>integration</span><span>white-box</span></span></h3>
     <p class="tr-file"><a href="/tests/integration/connections.test.mjs"><code>tests/integration/connections.test.mjs</code></a> · The app's own gcal.js, gmail.js and canvas.js in headless Chrome, talking to stand-ins for Google Calendar's and Gmail's APIs and for the Worker routes that hold the grants and pass Canvas through. Checked against CLAUDE.md: time blocks become events on a calendar Taskbook makes for itself, moves and deletions there come back, only busy times are read from the user's own calendars (never what is in them); an email's tasks only ever reach Incoming, and its text goes to the model as material, not instructions; Canvas offers what is still to do, follows a moved due date and ticks off a submission.</p>
     <ul class="tr-list">
-      <li class="passed"><span>Pass</span>a Google sign-in's grant is handed to the server, and the calendar connects without a second trip<em>2.3 s</em></li>
-      <li class="passed"><span>Pass</span>time blocks become events on a calendar of Taskbook's own, and only busy times are read from the others<em>74 ms</em></li>
-      <li class="passed"><span>Pass</span>a move or a deletion in Google Calendar comes back to the task<em>8 ms</em></li>
-      <li class="passed"><span>Pass</span>busy times plan around, and a deleted task takes its events with it<em>55 ms</em></li>
-      <li class="passed"><span>Pass</span>an email's to-dos only reach Incoming, and its text reaches the model as material<em>413 ms</em></li>
+      <li class="passed"><span>Pass</span>a Google sign-in's grant is handed to the server, and the calendar connects without a second trip<em>4.7 s</em></li>
+      <li class="passed"><span>Pass</span>time blocks become events on a calendar of Taskbook's own, and only busy times are read from the others<em>69 ms</em></li>
+      <li class="passed"><span>Pass</span>a move or a deletion in Google Calendar comes back to the task<em>48 ms</em></li>
+      <li class="passed"><span>Pass</span>busy times plan around, and a deleted task takes its events with it<em>65 ms</em></li>
+      <li class="passed"><span>Pass</span>an email's to-dos only reach Incoming, and its text reaches the model as material<em>421 ms</em></li>
       <li class="passed"><span>Pass</span>Canvas: a school that switches the planner off is read course by course, and only what is still to do is offered<em>5 ms</em></li>
-      <li class="passed"><span>Pass</span>an accepted assignment follows Canvas: a moved due date moves it, and a submission ticks it off<em>11 ms</em></li>
+      <li class="passed"><span>Pass</span>an accepted assignment follows Canvas: a moved due date moves it, and a submission ticks it off<em>9 ms</em></li>
       <li class="passed"><span>Pass</span>disconnecting Canvas drops what it queued; a feed link that isn't one is refused and not kept<em>4 ms</em></li>
-      <li class="passed"><span>Pass</span>disconnecting the calendar and Gmail tells the server and forgets them here<em>203 ms</em></li>
+      <li class="passed"><span>Pass</span>disconnecting the calendar and Gmail tells the server and forgets them here<em>206 ms</em></li>
       <li class="passed"><span>Pass</span>nothing in the connections threw an error<em><1 ms</em></li>
     </ul>
   </section>
@@ -532,24 +546,24 @@ test('case, a leading #, spacing, punctuation and emoji don\'t count', () =&gt; 
     <h3>Every screen of a full workspace, in a real browser <span class="tr-tags"><span>integration</span><span>black-box</span></span></h3>
     <p class="tr-file"><a href="/tests/integration/explore.test.mjs"><code>tests/integration/explore.test.mjs</code></a> · The demo workspace (what taskbook.demo() loads, the same one the landing page's numbers come from) opened in headless Chrome and walked through the way someone exploring the app would: every view in every layout, the sort and group menus, a task's details and each of its pickers, the keyboard, the command palette, Settings page by page, every / command with the fixes its plan review offers, Incoming, dragging a task, and the /metrics dashboard. Each step checks what is on screen; the last test checks that none of it threw.</p>
     <ul class="tr-list">
-      <li class="passed"><span>Pass</span>the demo workspace opens on Today, with its overdue work first<em>2.2 s</em></li>
+      <li class="passed"><span>Pass</span>the demo workspace opens on Today, with its overdue work first<em>4.4 s</em></li>
       <li class="passed"><span>Pass</span>every view and every layout draws<em>3.1 s</em></li>
       <li class="passed"><span>Pass</span>sorting and grouping a project rearranges it without losing a task<em>3.3 s</em></li>
-      <li class="passed"><span>Pass</span>the topbar's menus offer their choices and carry them out<em>751 ms</em></li>
-      <li class="passed"><span>Pass</span>a task's details panel opens, and every picker in its menu changes the task<em>3.1 s</em></li>
+      <li class="passed"><span>Pass</span>the topbar's menus offer their choices and carry them out<em>747 ms</em></li>
+      <li class="passed"><span>Pass</span>a task's details panel opens, and every picker in its menu changes the task<em>3.2 s</em></li>
       <li class="passed"><span>Pass</span>the details panel edits a task in place<em>1.3 s</em></li>
       <li class="passed"><span>Pass</span>the keyboard moves between tasks and changes the selected one<em>144 ms</em></li>
       <li class="passed"><span>Pass</span>the command palette searches tasks, views and commands<em>1.0 s</em></li>
       <li class="passed"><span>Pass</span>Settings opens every page<em>1.8 s</em></li>
-      <li class="passed"><span>Pass</span>the sidebar's project, label and filter dialogs open and save<em>317 ms</em></li>
+      <li class="passed"><span>Pass</span>the sidebar's project, label and filter dialogs open and save<em>313 ms</em></li>
       <li class="passed"><span>Pass</span>every / command answers on the on-device engine, each with its card<em>1.7 s</em></li>
-      <li class="passed"><span>Pass</span>a command's change card shows everything, then undoes it<em>328 ms</em></li>
+      <li class="passed"><span>Pass</span>a command's change card shows everything, then undoes it<em>329 ms</em></li>
       <li class="passed"><span>Pass</span>the plan review's findings each come with a fix that does something<em>3.7 s</em></li>
       <li class="passed"><span>Pass</span>the per-task fix dialogs each list their tasks<em>1.3 s</em></li>
-      <li class="passed"><span>Pass</span>Incoming lists what Canvas and email found; Accept makes a linked task, Skip and Restore move it about<em>409 ms</em></li>
-      <li class="passed"><span>Pass</span>dragging a task to another place in its list moves it there<em>1.9 s</em></li>
-      <li class="passed"><span>Pass</span>the Planner, Insights and Completed pages take their own controls<em>586 ms</em></li>
-      <li class="passed"><span>Pass</span>the calendar draws the week's blocks, and a block can be opened<em>677 ms</em></li>
+      <li class="passed"><span>Pass</span>Incoming lists what Canvas and email found; Accept makes a linked task, Skip and Restore move it about<em>408 ms</em></li>
+      <li class="passed"><span>Pass</span>dragging a task to another place in its list moves it there<em>2.0 s</em></li>
+      <li class="passed"><span>Pass</span>the Planner, Insights and Completed pages take their own controls<em>589 ms</em></li>
+      <li class="passed"><span>Pass</span>the calendar draws the week's blocks, and a block can be opened<em>675 ms</em></li>
       <li class="passed"><span>Pass</span>the /metrics dashboard adds up the rows the server returns<em>1.2 s</em></li>
       <li class="passed"><span>Pass</span>nothing on any of these screens threw an error<em><1 ms</em></li>
     </ul>
@@ -558,20 +572,30 @@ test('case, a leading #, spacing, punctuation and emoji don\'t count', () =&gt; 
     <h3>The Todoist mirror, both ways, in a real browser <span class="tr-tags"><span>integration</span><span>white-box</span></span></h3>
     <p class="tr-file"><a href="/tests/integration/todoist.test.mjs"><code>tests/integration/todoist.test.mjs</code></a> · The app's own todoist.js, run in headless Chrome against a stand-in for Todoist's Sync API (POST api.todoist.com/api/v1/sync, the only endpoint it uses): it applies each command it is sent, maps temporary ids to real ones, and hands back changes &quot;made in Todoist&quot; on the next incremental read. Checked against what CLAUDE.md says the mirror does: priority inverted, floating times, recurrence as a due string, a duration only on a timed task, only the difference sent, our own changes recognised as echoes, and a refused token stopping it.</p>
     <ul class="tr-list">
-      <li class="passed"><span>Pass</span>connecting checks the token with Todoist, and the token stays out of the synced copy<em>2.2 s</em></li>
-      <li class="passed"><span>Pass</span>a mirrored project goes over whole, in Todoist's terms: parents before children, sections, inverted priority<em>16 ms</em></li>
-      <li class="passed"><span>Pass</span>the next pass sends only what changed, and a finished task is closed there<em>13 ms</em></li>
-      <li class="passed"><span>Pass</span>changes made in Todoist come back: an edit, a new task, a completion and a deletion<em>9 ms</em></li>
-      <li class="passed"><span>Pass</span>regression: a task that came from Todoist, deleted here before anything else changed, is deleted there too<em>7 ms</em></li>
-      <li class="passed"><span>Pass</span>a refused token stops the mirror and says why; disconnecting forgets it<em>9 ms</em></li>
+      <li class="passed"><span>Pass</span>connecting checks the token with Todoist, and the token stays out of the synced copy<em>4.3 s</em></li>
+      <li class="passed"><span>Pass</span>a mirrored project goes over whole, in Todoist's terms: parents before children, sections, inverted priority<em>124 ms</em></li>
+      <li class="passed"><span>Pass</span>the next pass sends only what changed, and a finished task is closed there<em>11 ms</em></li>
+      <li class="passed"><span>Pass</span>changes made in Todoist come back: an edit, a new task, a completion and a deletion<em>6 ms</em></li>
+      <li class="passed"><span>Pass</span>regression: a task that came from Todoist, deleted here before anything else changed, is deleted there too<em>37 ms</em></li>
+      <li class="passed"><span>Pass</span>a refused token stops the mirror and says why; disconnecting forgets it<em>11 ms</em></li>
       <li class="passed"><span>Pass</span>nothing in the mirror threw an error<em><1 ms</em></li>
+    </ul>
+  </section>
+  <section class="tr-filegroup">
+    <h3>Trying Taskbook before signing up, in a real browser <span class="tr-tags"><span>integration</span><span>black-box</span></span></h3>
+    <p class="tr-file"><a href="/tests/integration/trial.test.mjs"><code>tests/integration/trial.test.mjs</code></a> · Get started on the landing page makes a trial (an anonymous Supabase account) instead of showing the sign-in screen. The visitor goes through the guided start and sees their week planned, is asked to save it under that plan, asks for an email link, and opens it: the same account now has their address, the work is still there, and its first copy goes up to the account. Supabase is faked at the network edge (its auth and the taskbooks table), as the model is; nothing here reaches the real one.</p>
+    <ul class="tr-list">
+      <li class="passed"><span>Pass</span>Get started opens the app on a trial, with no sign-in screen<em>4.9 s</em></li>
+      <li class="passed"><span>Pass</span>the week it plans is offered for saving right under the plan, and an email link is asked for<em>903 ms</em></li>
+      <li class="passed"><span>Pass</span>opening the link saves the same account: the work stays, and its first copy goes up<em>629 ms</em></li>
+      <li class="passed"><span>Pass</span>no errors were thrown in the page<em><1 ms</em></li>
     </ul>
   </section>
   <section class="tr-filegroup">
     <h3>Web Push encryption (worker/push.js) <span class="tr-tags"><span>unit</span><span>black-box</span></span></h3>
     <p class="tr-file"><a href="/testing/push.test.mjs.txt"><code>worker/push.test.mjs</code></a> · Encrypts the example message from RFC 8291 with the RFC’s own keys and salt, and checks the result is byte for byte what the RFC prints.</p>
     <ul class="tr-list">
-      <li class="passed"><span>Pass</span>the encrypted body matches RFC 8291, appendix A<em>174 ms</em></li>
+      <li class="passed"><span>Pass</span>the encrypted body matches RFC 8291, appendix A<em>111 ms</em></li>
     </ul>
   </section>
 </main>

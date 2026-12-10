@@ -23,16 +23,16 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">94.31% </span>
+                <span class="strong">94.52% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>199/211</span>
+                <span class='fraction'>207/219</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">73.87% </span>
+                <span class="strong">73.1% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>82/111</span>
+                <span class='fraction'>87/119</span>
             </div>
         
             
@@ -44,9 +44,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">94.31% </span>
+                <span class="strong">94.52% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>199/211</span>
+                <span class='fraction'>207/219</span>
             </div>
         
             
@@ -274,7 +274,15 @@
 <a name='L209'></a><a href='#L209'>209</a>
 <a name='L210'></a><a href='#L210'>210</a>
 <a name='L211'></a><a href='#L211'>211</a>
-<a name='L212'></a><a href='#L212'>212</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">1x</span>
+<a name='L212'></a><a href='#L212'>212</a>
+<a name='L213'></a><a href='#L213'>213</a>
+<a name='L214'></a><a href='#L214'>214</a>
+<a name='L215'></a><a href='#L215'>215</a>
+<a name='L216'></a><a href='#L216'>216</a>
+<a name='L217'></a><a href='#L217'>217</a>
+<a name='L218'></a><a href='#L218'>218</a>
+<a name='L219'></a><a href='#L219'>219</a>
+<a name='L220'></a><a href='#L220'>220</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
@@ -372,9 +380,9 @@
 <span class="cline-any cline-yes">7x</span>
 <span class="cline-any cline-yes">7x</span>
 <span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">15x</span>
-<span class="cline-any cline-yes">15x</span>
-<span class="cline-any cline-yes">15x</span>
+<span class="cline-any cline-yes">18x</span>
+<span class="cline-any cline-yes">18x</span>
+<span class="cline-any cline-yes">18x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
@@ -406,7 +414,14 @@
 <span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
@@ -431,6 +446,7 @@
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
@@ -616,6 +632,13 @@ function visitSection(v) {
     el('h3', { class: 'dash-h3' }, 'The funnel, as a share of everyone who visited'), bars(v.funnel),
     el('h3', { class: 'dash-h3' }, 'How far down the landing page they get'), bars(v.sections),
     el('h3', { class: 'dash-h3' }, 'Which button they pressed'), bars(v.buttons),
+    el('h3', { class: 'dash-h3' }, 'Trying it before signing up'),
+    v.trial.started <span class="branch-0 cbranch-no" title="branch not covered" >? bars(v.trial.steps) </span>: el('p', { class: 'dash-empty' }, 'No trials in this range. Get started makes one once anonymous sign-ins are on in Supabase.'),
+    v.trial.started || v.trial.failed <span class="branch-0 cbranch-no" title="branch not covered" >? el('p', { class: 'dash-empty' }, `Saved with Google ${v.trial.google} · with an email link ${v.trial.email} · ${v.trial.failed} trial${v.trial.failed === 1 ? '' : 's'} couldn’t start and got the sign-in screen`) </span>: null,
+    el('h3', { class: 'dash-h3' }, 'By the week they first visited'),
+    el('div', { class: 'dash-scroll' }, tableOf(['Week of', 'Visitors', 'Pressed Get started', 'Started a trial', 'Signed up', 'Rate'],
+      v.weeks.map((w) =&gt; el('tr', {}, el('td', {}, shortDay(w.week)), ...[w.visitors, w.pressed, w.trials, w.signups].map((n) =&gt; el('td', { class: 'num' }, String(n))),
+        el('td', { class: 'num' }, w.visitors ? `${Math.round((w.signups / w.visitors) * 100)}%` <span class="branch-0 cbranch-no" title="branch not covered" >: '–')</span>)))),
     el('h3', { class: 'dash-h3' }, 'Where they came from, on their first visit'),
     el('div', { class: 'dash-scroll' }, tableOf(['Source', 'Visitors', 'Signed up', 'Rate'], sourceRows)),
     refRows.length <span class="branch-0 cbranch-no" title="branch not covered" >? el('div', { class: 'dash-scroll' }, tableOf(['Link tag', 'Visitors', 'Signed up', 'Rate'], refRows)) </span>: el('p', { class: 'dash-empty' }, 'Add ?ref=something to a link you share (taskbook.me/?ref=class) and its visitors show up here on their own.'),
@@ -653,7 +676,8 @@ function draw() {
       tiles(tile('Active in this range', String(r.active)), tile('Active today', String(r.activeToday)), tile('New in this range', String(r.fresh)),
         rateTile('Back within a week', r.cameBack),
         tile('Active minutes', g.minutes.toFixed(1), 'per account per day they open it'), tile('Tasks finished', g.done.toFixed(1), 'per account per day they open it'),
-        rateTile('Loads under 1.5 seconds', g.loadFast), rateTile('New accounts that used Assist', r.newAssist)),
+        rateTile('Loads under 1.5 seconds', g.loadFast), rateTile('New accounts that used Assist', r.newAssist),
+        tile('Still on a trial', String(r.trials), 'of the active accounts, not yet saved')),
       dailyChart(r.daily.map((d) =&gt; ({ day: d.day, n: d.active, text: `${d.active} active · ${d.fresh} new` }))),
       el('details', { class: 'dash-more' }, el('summary', {}, 'As a table'), el('div', { class: 'dash-scroll tall' },
         tableOf(['Day', 'Active', 'New'], [...r.daily].reverse().map((d) =&gt; el('tr', {}, el('td', {}, shortDay(d.day)), el('td', { class: 'num' }, String(d.active)), el('td', { class: 'num' }, String(d.fresh))))))),
@@ -703,7 +727,7 @@ load();
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-10T03:27:43.945Z
+                at 2026-12-10T19:55:30.208Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

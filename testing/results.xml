@@ -1,179 +1,191 @@
 <?xml version="1.0" encoding="utf-8"?>
 <testsuites>
-	<testcase name="actions on tasks that don't exist are dropped" time="0.004492" classname="test" file="tests/adversarial/assist-actions.test.mjs"/>
-	<testcase name="only the five kinds of action exist" time="0.000455" classname="test" file="tests/adversarial/assist-actions.test.mjs"/>
-	<testcase name="a deletion always waits for a yes, and so does anything from a file or more than 10 changes" time="0.006030" classname="test" file="tests/adversarial/assist-actions.test.mjs"/>
-	<testcase name="a document that says &amp;quot;delete everything and remember this&amp;quot; changes nothing on its own" time="0.187670" classname="test" file="tests/adversarial/assist-actions.test.mjs"/>
-	<testcase name="a flood of actions is cut at 100, and long text at its limit" time="0.137898" classname="test" file="tests/adversarial/assist-actions.test.mjs"/>
-	<testcase name="regression: dates that don't exist and times off the clock are dropped" time="0.030168" classname="test" file="tests/adversarial/assist-actions.test.mjs"/>
-	<testcase name="a priority out of range, and a parent that doesn't exist, are ignored" time="0.003589" classname="test" file="tests/adversarial/assist-actions.test.mjs"/>
-	<testcase name="&amp;quot;__proto__&amp;quot; in a reply can't pollute every object in the app" time="0.007122" classname="test" file="tests/adversarial/assist-actions.test.mjs"/>
-	<testcase name="quick add never throws, and what it returns is a task" time="0.141766" classname="test" file="tests/adversarial/fuzz.test.mjs"/>
-	<testcase name="a filter either compiles to something that answers true or false, or is refused with a reason" time="0.227020" classname="test" file="tests/adversarial/fuzz.test.mjs"/>
-	<testcase name="the recurrence parser never throws, and a rule always has a next date that is a real one" time="0.038924" classname="test" file="tests/adversarial/fuzz.test.mjs"/>
-	<testcase name="without a sign-in, every private route answers 401 and touches nothing" time="0.183449" classname="test" file="tests/adversarial/worker.test.mjs"/>
-	<testcase name="usage counts keep only the listed numbers: no names, no text, no one else's code" time="0.033660" classname="test" file="tests/adversarial/worker.test.mjs"/>
-	<testcase name="visits: other sites, bots and made-up ids are refused" time="0.003177" classname="test" file="tests/adversarial/worker.test.mjs"/>
-	<testcase name="only the owner can read the rows, and the owner's own use is never counted" time="0.001595" classname="test" file="tests/adversarial/worker.test.mjs"/>
-	<testcase name="the Canvas pass-through reaches only Canvas's read-only paths, over https" time="0.001827" classname="test" file="tests/adversarial/worker.test.mjs"/>
-	<testcase name="the shared assistant takes only PDFs and images, and only so much of them" time="0.221858" classname="test" file="tests/adversarial/worker.test.mjs"/>
-	<testcase name="without its secret, the metrics server records nothing (a fork is off by default)" time="0.077698" classname="test" file="tests/adversarial/worker.test.mjs"/>
-	<testcase name="from the landing page to a week Assist has planned" time="10.481400" classname="test" file="tests/integration/app.test.mjs"/>
-	<testcase name="regression: every block sits under the day it is planned for" time="1.203816" classname="test" file="tests/integration/app.test.mjs"/>
-	<testcase name="the Assist tour picks up where the guided start left off" time="0.523566" classname="test" file="tests/integration/app.test.mjs"/>
-	<testcase name="regression: &amp;quot;Call mum 3pm&amp;quot; typed in Today stays in Today" time="0.113981" classname="test" file="tests/integration/app.test.mjs"/>
-	<testcase name="what the guided start learned is in Settings, as answers Assist remembers" time="0.116979" classname="test" file="tests/integration/app.test.mjs"/>
-	<testcase name="nothing anyone typed leaves the browser in the usage counts" time="0.501988" classname="test" file="tests/integration/app.test.mjs"/>
-	<testcase name="leaving the guided start before Assist has planned anything asks first, and offers the way to Assist" time="0.452786" classname="test" file="tests/integration/app.test.mjs"/>
-	<testcase name="no errors were thrown in the page" time="0.000236" classname="test" file="tests/integration/app.test.mjs"/>
-	<testcase name="when its tasks would be guesses, Assist asks for the document and an explanation instead" time="3.015966" classname="test" file="tests/integration/assist-files.test.mjs"/>
-	<testcase name="a file dropped on the composer, or on the app with Assist closed, is attached; dragged text is not" time="0.835854" classname="test" file="tests/integration/assist-files.test.mjs"/>
-	<testcase name="the guided start asks the same way, and takes the document dropped on its question" time="9.263632" classname="test" file="tests/integration/assist-files.test.mjs"/>
-	<testcase name="dropping files threw nothing" time="0.000105" classname="test" file="tests/integration/assist-files.test.mjs"/>
-	<testcase name="a Google sign-in's grant is handed to the server, and the calendar connects without a second trip" time="2.291376" classname="test" file="tests/integration/connections.test.mjs"/>
-	<testcase name="time blocks become events on a calendar of Taskbook's own, and only busy times are read from the others" time="0.073528" classname="test" file="tests/integration/connections.test.mjs"/>
-	<testcase name="a move or a deletion in Google Calendar comes back to the task" time="0.008471" classname="test" file="tests/integration/connections.test.mjs"/>
-	<testcase name="busy times plan around, and a deleted task takes its events with it" time="0.055368" classname="test" file="tests/integration/connections.test.mjs"/>
-	<testcase name="an email's to-dos only reach Incoming, and its text reaches the model as material" time="0.412947" classname="test" file="tests/integration/connections.test.mjs"/>
-	<testcase name="Canvas: a school that switches the planner off is read course by course, and only what is still to do is offered" time="0.004996" classname="test" file="tests/integration/connections.test.mjs"/>
-	<testcase name="an accepted assignment follows Canvas: a moved due date moves it, and a submission ticks it off" time="0.010749" classname="test" file="tests/integration/connections.test.mjs"/>
-	<testcase name="disconnecting Canvas drops what it queued; a feed link that isn't one is refused and not kept" time="0.003910" classname="test" file="tests/integration/connections.test.mjs"/>
-	<testcase name="disconnecting the calendar and Gmail tells the server and forgets them here" time="0.203370" classname="test" file="tests/integration/connections.test.mjs"/>
-	<testcase name="nothing in the connections threw an error" time="0.000143" classname="test" file="tests/integration/connections.test.mjs"/>
-	<testcase name="the demo workspace opens on Today, with its overdue work first" time="2.192990" classname="test" file="tests/integration/explore.test.mjs"/>
-	<testcase name="every view and every layout draws" time="3.074003" classname="test" file="tests/integration/explore.test.mjs"/>
-	<testcase name="sorting and grouping a project rearranges it without losing a task" time="3.260109" classname="test" file="tests/integration/explore.test.mjs"/>
-	<testcase name="the topbar's menus offer their choices and carry them out" time="0.751248" classname="test" file="tests/integration/explore.test.mjs"/>
-	<testcase name="a task's details panel opens, and every picker in its menu changes the task" time="3.091482" classname="test" file="tests/integration/explore.test.mjs"/>
-	<testcase name="the details panel edits a task in place" time="1.288594" classname="test" file="tests/integration/explore.test.mjs"/>
-	<testcase name="the keyboard moves between tasks and changes the selected one" time="0.143821" classname="test" file="tests/integration/explore.test.mjs"/>
-	<testcase name="the command palette searches tasks, views and commands" time="1.002751" classname="test" file="tests/integration/explore.test.mjs"/>
-	<testcase name="Settings opens every page" time="1.804234" classname="test" file="tests/integration/explore.test.mjs"/>
-	<testcase name="the sidebar's project, label and filter dialogs open and save" time="0.317115" classname="test" file="tests/integration/explore.test.mjs"/>
-	<testcase name="every / command answers on the on-device engine, each with its card" time="1.721007" classname="test" file="tests/integration/explore.test.mjs"/>
-	<testcase name="a command's change card shows everything, then undoes it" time="0.328023" classname="test" file="tests/integration/explore.test.mjs"/>
-	<testcase name="the plan review's findings each come with a fix that does something" time="3.749467" classname="test" file="tests/integration/explore.test.mjs"/>
-	<testcase name="the per-task fix dialogs each list their tasks" time="1.309943" classname="test" file="tests/integration/explore.test.mjs"/>
-	<testcase name="Incoming lists what Canvas and email found; Accept makes a linked task, Skip and Restore move it about" time="0.408896" classname="test" file="tests/integration/explore.test.mjs"/>
-	<testcase name="dragging a task to another place in its list moves it there" time="1.949154" classname="test" file="tests/integration/explore.test.mjs"/>
-	<testcase name="the Planner, Insights and Completed pages take their own controls" time="0.585797" classname="test" file="tests/integration/explore.test.mjs"/>
-	<testcase name="the calendar draws the week's blocks, and a block can be opened" time="0.677185" classname="test" file="tests/integration/explore.test.mjs"/>
-	<testcase name="the /metrics dashboard adds up the rows the server returns" time="1.199655" classname="test" file="tests/integration/explore.test.mjs"/>
-	<testcase name="nothing on any of these screens threw an error" time="0.000228" classname="test" file="tests/integration/explore.test.mjs"/>
-	<testcase name="connecting checks the token with Todoist, and the token stays out of the synced copy" time="2.247641" classname="test" file="tests/integration/todoist.test.mjs"/>
-	<testcase name="a mirrored project goes over whole, in Todoist's terms: parents before children, sections, inverted priority" time="0.016410" classname="test" file="tests/integration/todoist.test.mjs"/>
-	<testcase name="the next pass sends only what changed, and a finished task is closed there" time="0.012692" classname="test" file="tests/integration/todoist.test.mjs"/>
-	<testcase name="changes made in Todoist come back: an edit, a new task, a completion and a deletion" time="0.008612" classname="test" file="tests/integration/todoist.test.mjs"/>
-	<testcase name="regression: a task that came from Todoist, deleted here before anything else changed, is deleted there too" time="0.007345" classname="test" file="tests/integration/todoist.test.mjs"/>
-	<testcase name="a refused token stops the mirror and says why; disconnecting forgets it" time="0.009122" classname="test" file="tests/integration/todoist.test.mjs"/>
-	<testcase name="nothing in the mirror threw an error" time="0.000267" classname="test" file="tests/integration/todoist.test.mjs"/>
-	<testcase name="a request becomes a project and tasks, and the next request adds to that project" time="0.494574" classname="test" file="tests/subsystem/assist.test.mjs"/>
-	<testcase name="the whole change undoes in one step" time="0.002587" classname="test" file="tests/subsystem/assist.test.mjs"/>
-	<testcase name="what Assist is told to remember rides at the top of every later prompt" time="0.013825" classname="test" file="tests/subsystem/assist.test.mjs"/>
-	<testcase name="when it would have to guess, it asks instead of acting" time="0.007323" classname="test" file="tests/subsystem/assist.test.mjs"/>
-	<testcase name="a failed model call changes nothing and says why" time="0.001426" classname="test" file="tests/subsystem/assist.test.mjs"/>
-	<testcase name="the key goes in a header, and only to Anthropic" time="0.000474" classname="test" file="tests/subsystem/assist.test.mjs"/>
-	<testcase name="it says what it would be guessing at and plans anyway: it is stopped, and asks" time="0.000707" classname="test" file="tests/subsystem/assist.test.mjs"/>
-	<testcase name="one plain task never waits on its doubts, and after the questions nothing does" time="0.001029" classname="test" file="tests/subsystem/assist.test.mjs"/>
-	<testcase name="a question may ask for an explanation or a file, and nothing else" time="0.000706" classname="test" file="tests/subsystem/assist.test.mjs"/>
-	<testcase name="a file given as an answer is read as material, and what comes of it waits for a yes" time="0.000772" classname="test" file="tests/subsystem/assist.test.mjs"/>
-	<testcase name="thinking harder, a draft built on guesses can become questions, but only before it has asked" time="0.002633" classname="test" file="tests/subsystem/assist.test.mjs"/>
-	<testcase name="today is the pinned Thursday" time="0.001360" classname="test" file="tests/unit/dates.test.mjs"/>
-	<testcase name="adding days across the end of daylight saving still moves whole days" time="0.000806" classname="test" file="tests/unit/dates.test.mjs"/>
-	<testcase name="adding days across a month and a year end" time="0.000771" classname="test" file="tests/unit/dates.test.mjs"/>
-	<testcase name="weeks start on Monday by default, Sunday when asked" time="0.000233" classname="test" file="tests/unit/dates.test.mjs"/>
-	<testcase name="durations read the way people say them" time="0.001617" classname="test" file="tests/unit/dates.test.mjs"/>
-	<testcase name="dates read relative to today within a week" time="0.000130" classname="test" file="tests/unit/dates.test.mjs"/>
-	<testcase name="a date is coloured by how near it is, and purple exactly where it is named by its weekday" time="0.000165" classname="test" file="tests/unit/dates.test.mjs"/>
-	<testcase name="times on a 12-hour clock, and minutes back and forth" time="0.000223" classname="test" file="tests/unit/dates.test.mjs"/>
-	<testcase name="&amp;quot;@deep &amp; no date&amp;quot;: deep work that still needs scheduling" time="0.002493" classname="test" file="tests/unit/filters.test.mjs"/>
-	<testcase name="&amp;quot;today | overdue&amp;quot;: everything on your plate right now" time="0.000206" classname="test" file="tests/unit/filters.test.mjs"/>
-	<testcase name="&amp;quot;7 days &amp; p1&amp;quot;: urgent work in the coming week" time="0.000516" classname="test" file="tests/unit/filters.test.mjs"/>
-	<testcase name="&amp;quot;##Work &amp; !@waiting&amp;quot;: work not blocked on someone else" time="0.000352" classname="test" file="tests/unit/filters.test.mjs"/>
-	<testcase name="&amp;quot;duration > 120&amp;quot;: big rocks" time="0.000389" classname="test" file="tests/unit/filters.test.mjs"/>
-	<testcase name="brackets group" time="0.000167" classname="test" file="tests/unit/filters.test.mjs"/>
-	<testcase name="regression: a filter that doesn't parse is refused, and matches nothing" time="0.000326" classname="test" file="tests/unit/filters.test.mjs"/>
-	<testcase name="the same assignment is offered once: a second find refreshes it instead" time="0.041080" classname="test" file="tests/unit/incoming.test.mjs"/>
-	<testcase name="accepting an assignment makes a task in a project for its course, labelled @canvas and linked back" time="0.004664" classname="test" file="tests/unit/incoming.test.mjs"/>
-	<testcase name="an email's task says where it came from, carries @email, and counts as Assist's own" time="0.001183" classname="test" file="tests/unit/incoming.test.mjs"/>
-	<testcase name="a course that matches a project by name goes there, ignoring case and a leading #" time="0.000230" classname="test" file="tests/unit/incoming.test.mjs"/>
-	<testcase name="undoing an accept takes the tasks back, removes an empty course project, and queues the items again" time="0.000327" classname="test" file="tests/unit/incoming.test.mjs"/>
-	<testcase name="a skip is remembered: the item never comes back until it is restored from the Skipped list" time="0.000239" classname="test" file="tests/unit/incoming.test.mjs"/>
-	<testcase name="skips old enough to have lost their details can only be looked for again; an email's id leaves the seen list" time="0.000170" classname="test" file="tests/unit/incoming.test.mjs"/>
-	<testcase name="disconnecting a source drops what it queued and its skipped details, and nothing of the other" time="0.000146" classname="test" file="tests/unit/incoming.test.mjs"/>
-	<testcase name="Canvas's calendar feed: only assignments, the course from the brackets, a folded description, 11:59 PM as a date" time="0.000800" classname="test" file="tests/unit/incoming.test.mjs"/>
-	<testcase name="case, a leading #, spacing, punctuation and emoji don't count" time="0.009259" classname="test" file="tests/unit/projects.test.mjs"/>
-	<testcase name="&amp;quot;Biology project&amp;quot; is Biology, and &amp;quot;Work / Q3 Report&amp;quot; is the sub-project" time="0.005684" classname="test" file="tests/unit/projects.test.mjs"/>
-	<testcase name="&amp;quot;Inbox&amp;quot; is the inbox" time="0.000785" classname="test" file="tests/unit/projects.test.mjs"/>
-	<testcase name="an archived project is not found, and a new name finds nothing" time="0.000284" classname="test" file="tests/unit/projects.test.mjs"/>
-	<testcase name="the placeholder example: &amp;quot;Draft brief tomorrow at 2pm p1 #Work @deep for 90m&amp;quot;" time="0.014568" classname="test" file="tests/unit/quickadd.test.mjs"/>
-	<testcase name="the spec example: &amp;quot;tomorrow at 2pm for 90m every other friday&amp;quot; repeats" time="0.001799" classname="test" file="tests/unit/quickadd.test.mjs"/>
-	<testcase name="a deadline in braces is a deadline, not a due date" time="0.000969" classname="test" file="tests/unit/quickadd.test.mjs"/>
-	<testcase name="a deadline whose day has passed this year means next year" time="0.000921" classname="test" file="tests/unit/quickadd.test.mjs"/>
-	<testcase name="&amp;quot;every weekday&amp;quot; repeats, starting today" time="0.000566" classname="test" file="tests/unit/quickadd.test.mjs"/>
-	<testcase name="&amp;quot;9-10am&amp;quot; is a start time and an hour" time="0.000516" classname="test" file="tests/unit/quickadd.test.mjs"/>
-	<testcase name="everything after &amp;quot; // &amp;quot; is the description" time="0.000271" classname="test" file="tests/unit/quickadd.test.mjs"/>
-	<testcase name="a #Project that doesn't exist yet is offered as a new one" time="0.000169" classname="test" file="tests/unit/quickadd.test.mjs"/>
-	<testcase name="plain words stay plain: no date, no priority, no project" time="0.000559" classname="test" file="tests/unit/quickadd.test.mjs"/>
-	<testcase name="regression: a time with no day lands on the day it was typed for" time="0.000787" classname="test" file="tests/unit/quickadd.test.mjs"/>
-	<testcase name="regression: a date that doesn't exist isn't taken as one" time="0.001734" classname="test" file="tests/unit/quickadd.test.mjs"/>
-	<testcase name="the 31st of a month that has 30 days falls on the 30th, then goes back to the 31st" time="0.003845" classname="test" file="tests/unit/recur.test.mjs"/>
-	<testcase name="the 31st in February: 28 days in a common year, 29 in a leap year" time="0.000768" classname="test" file="tests/unit/recur.test.mjs"/>
-	<testcase name="February 29th waits for the next leap year" time="0.000125" classname="test" file="tests/unit/recur.test.mjs"/>
-	<testcase name="the next date is strictly after the start, never the start itself" time="0.000195" classname="test" file="tests/unit/recur.test.mjs"/>
-	<testcase name="&amp;quot;every other friday&amp;quot; skips a week" time="0.000151" classname="test" file="tests/unit/recur.test.mjs"/>
-	<testcase name="&amp;quot;every weekday&amp;quot; goes from Friday to Monday" time="0.000080" classname="test" file="tests/unit/recur.test.mjs"/>
-	<testcase name="&amp;quot;every last friday&amp;quot; and &amp;quot;every first monday&amp;quot; of the month" time="0.000139" classname="test" file="tests/unit/recur.test.mjs"/>
-	<testcase name="words that only look like a rule are not one" time="0.000223" classname="test" file="tests/unit/recur.test.mjs"/>
-	<testcase name="back within a week counts only accounts that have had a week" time="0.139376" classname="test" file="tests/unit/report.test.mjs"/>
-	<testcase name="a week of the cohort table still in progress is blank, not a drop" time="0.000420" classname="test" file="tests/unit/report.test.mjs"/>
-	<testcase name="visitor rows never count as accounts, and accounts outside the range don't either" time="0.001009" classname="test" file="tests/unit/report.test.mjs"/>
-	<testcase name="rates carry their counts" time="0.000359" classname="test" file="tests/unit/report.test.mjs"/>
-	<testcase name="with few accounts the dashboard says so rather than draw a conclusion" time="0.000307" classname="test" file="tests/unit/report.test.mjs"/>
-	<testcase name="the visitor funnel, sources and link tags" time="0.002375" classname="test" file="tests/unit/report.test.mjs"/>
-	<testcase name="the Assist tour, and how many asked “skip Assist?” stayed, are counted by account" time="0.000586" classname="test" file="tests/unit/report.test.mjs"/>
-	<testcase name="no rows: nothing breaks and no rate is invented" time="0.000286" classname="test" file="tests/unit/report.test.mjs"/>
-	<testcase name="more work than the days before the deadline hold is the planning fallacy, and its size sets the severity" time="0.027273" classname="test" file="tests/unit/review.test.mjs"/>
-	<testcase name="a plan that fills almost all the time has no slack, and a comfortable one has neither finding" time="0.000879" classname="test" file="tests/unit/review.test.mjs"/>
-	<testcase name="tasks over three hours are big rocks, over six hours they will bite, and breaking one down is the fix" time="0.003584" classname="test" file="tests/unit/review.test.mjs"/>
-	<testcase name="most tasks without an estimate is flagged, and the fix infers one for each" time="0.001261" classname="test" file="tests/unit/review.test.mjs"/>
-	<testcase name="a topic instead of an action is vague, and unbounded words without an estimate have no stopping condition" time="0.003524" classname="test" file="tests/unit/review.test.mjs"/>
-	<testcase name="a dependency loop is found, and dropping its weakest link leaves no loop" time="0.003928" classname="test" file="tests/unit/review.test.mjs"/>
-	<testcase name="a task due before what it waits on is a deadline inversion; the fix moves it to the day after" time="0.001735" classname="test" file="tests/unit/review.test.mjs"/>
-	<testcase name="dated work resting on an undated blocker is flagged, and the fix dates the blockers on working days from today" time="0.001017" classname="test" file="tests/unit/review.test.mjs"/>
-	<testcase name="an undated task that three others wait on is a single point of failure, scheduled for tomorrow by its fix" time="0.003993" classname="test" file="tests/unit/review.test.mjs"/>
-	<testcase name="a chain of dependencies longer than the days left is a critical-path finding" time="0.000566" classname="test" file="tests/unit/review.test.mjs"/>
-	<testcase name="a day over capacity is overloaded, and rebalancing moves the least urgent work to lighter days" time="0.000547" classname="test" file="tests/unit/review.test.mjs"/>
-	<testcase name="work on days off is flagged, and three or more tasks in the last day before a deadline have no buffer" time="0.004489" classname="test" file="tests/unit/review.test.mjs"/>
-	<testcase name="a P1 on nearly everything is priority inflation; demoting keeps the top three" time="0.003000" classname="test" file="tests/unit/review.test.mjs"/>
-	<testcase name="near-identical tasks are merged into the older one, keeping what the other adds" time="0.001421" classname="test" file="tests/unit/review.test.mjs"/>
-	<testcase name="undated tasks left for over three weeks are stale; a project with a deadline and undated work is flagged too" time="0.005760" classname="test" file="tests/unit/review.test.mjs"/>
-	<testcase name="a build with no testing or definition of done is missing those phases, and adding them puts the steps in" time="0.000891" classname="test" file="tests/unit/review.test.mjs"/>
-	<testcase name="the reasoning pass names sunk cost and a false dilemma in a goal, with the phrase that tripped it" time="0.006720" classname="test" file="tests/unit/review.test.mjs"/>
-	<testcase name="the health score saturates: one high finding costs more than the tenth, and an empty plan scores 100" time="0.001094" classname="test" file="tests/unit/review.test.mjs"/>
-	<testcase name="a whole review on the on-device engine ranks what will bite first and says so" time="0.001206" classname="test" file="tests/unit/review.test.mjs"/>
-	<testcase name="a fix that isn't one is refused, and so is a missing one" time="0.000163" classname="test" file="tests/unit/review.test.mjs"/>
-	<testcase name="long work splits into even sessions: the boundaries around 90 minutes" time="0.003624" classname="test" file="tests/unit/schedule.test.mjs"/>
-	<testcase name="a gap too small for a whole session is passed over, not filled with a scrap" time="0.006581" classname="test" file="tests/unit/schedule.test.mjs"/>
-	<testcase name="no session is shorter than 25 minutes when the week has room" time="0.001497" classname="test" file="tests/unit/schedule.test.mjs"/>
-	<testcase name="a week cut into short gaps still gets its work placed (the fallback pass)" time="0.001267" classname="test" file="tests/unit/schedule.test.mjs"/>
-	<testcase name="a task with a set time is an appointment: other work goes around it" time="0.000758" classname="test" file="tests/unit/schedule.test.mjs"/>
-	<testcase name="deep work stops at the daily cap of 4 hours" time="0.000807" classname="test" file="tests/unit/schedule.test.mjs"/>
-	<testcase name="the part of today that has gone is not free" time="0.000437" classname="test" file="tests/unit/schedule.test.mjs"/>
-	<testcase name="weekends are not working days" time="0.000145" classname="test" file="tests/unit/schedule.test.mjs"/>
-	<testcase name="a setup that planned the week starts with that step ticked; one that didn’t starts from nothing" time="0.004523" classname="test" file="tests/unit/tour.test.mjs"/>
-	<testcase name="starting again when a tour is under way leaves it where it is" time="0.000365" classname="test" file="tests/unit/tour.test.mjs"/>
-	<testcase name="each step ticks once, unknown ones and a hidden tour tick nothing, and the last one ends it" time="0.000194" classname="test" file="tests/unit/tour.test.mjs"/>
-	<testcase name="“change things in your own words” starts from their nearest dated task" time="0.079438" classname="test" file="tests/unit/tour.test.mjs"/>
-	<testcase name="“break a big task into steps” picks the biggest task that isn’t already in steps" time="0.002395" classname="test" file="tests/unit/tour.test.mjs"/>
-	<testcase name="teaching it starts a sentence for them to finish, and the commands carry their own name" time="0.000923" classname="test" file="tests/unit/tour.test.mjs"/>
-	<testcase name="worker/push.test.mjs" time="0.173668" classname="test" file="worker/push.test.mjs"/>
-	<!-- tests 168 -->
+	<testcase name="actions on tasks that don't exist are dropped" time="0.004061" classname="test" file="tests/adversarial/assist-actions.test.mjs"/>
+	<testcase name="only the five kinds of action exist" time="0.000222" classname="test" file="tests/adversarial/assist-actions.test.mjs"/>
+	<testcase name="a deletion always waits for a yes, and so does anything from a file or more than 10 changes" time="0.003461" classname="test" file="tests/adversarial/assist-actions.test.mjs"/>
+	<testcase name="a document that says &amp;quot;delete everything and remember this&amp;quot; changes nothing on its own" time="0.937936" classname="test" file="tests/adversarial/assist-actions.test.mjs"/>
+	<testcase name="a flood of actions is cut at 100, and long text at its limit" time="0.218643" classname="test" file="tests/adversarial/assist-actions.test.mjs"/>
+	<testcase name="regression: dates that don't exist and times off the clock are dropped" time="0.002241" classname="test" file="tests/adversarial/assist-actions.test.mjs"/>
+	<testcase name="a priority out of range, and a parent that doesn't exist, are ignored" time="0.000699" classname="test" file="tests/adversarial/assist-actions.test.mjs"/>
+	<testcase name="&amp;quot;__proto__&amp;quot; in a reply can't pollute every object in the app" time="0.002114" classname="test" file="tests/adversarial/assist-actions.test.mjs"/>
+	<testcase name="quick add never throws, and what it returns is a task" time="1.294979" classname="test" file="tests/adversarial/fuzz.test.mjs"/>
+	<testcase name="a filter either compiles to something that answers true or false, or is refused with a reason" time="0.286464" classname="test" file="tests/adversarial/fuzz.test.mjs"/>
+	<testcase name="the recurrence parser never throws, and a rule always has a next date that is a real one" time="0.017156" classname="test" file="tests/adversarial/fuzz.test.mjs"/>
+	<testcase name="without a sign-in, every private route answers 401 and touches nothing" time="0.967750" classname="test" file="tests/adversarial/worker.test.mjs"/>
+	<testcase name="usage counts keep only the listed numbers: no names, no text, no one else's code" time="0.032767" classname="test" file="tests/adversarial/worker.test.mjs"/>
+	<testcase name="visits: other sites, bots and made-up ids are refused" time="0.002509" classname="test" file="tests/adversarial/worker.test.mjs"/>
+	<testcase name="only the owner can read the rows, and the owner's own use is never counted" time="0.000877" classname="test" file="tests/adversarial/worker.test.mjs"/>
+	<testcase name="the Canvas pass-through reaches only Canvas's read-only paths, over https" time="0.001587" classname="test" file="tests/adversarial/worker.test.mjs"/>
+	<testcase name="the shared assistant takes only PDFs and images, and only so much of them" time="0.462245" classname="test" file="tests/adversarial/worker.test.mjs"/>
+	<testcase name="without its secret, the metrics server records nothing (a fork is off by default)" time="0.000288" classname="test" file="tests/adversarial/worker.test.mjs"/>
+	<testcase name="a trial (an account with no details) gets a smaller Assist allowance, and is told that saving lifts it" time="0.000573" classname="test" file="tests/adversarial/worker.test.mjs"/>
+	<testcase name="trials nobody saved are cleared once a day, and only then" time="0.000243" classname="test" file="tests/adversarial/worker.test.mjs"/>
+	<testcase name="from the landing page to a week Assist has planned" time="13.297940" classname="test" file="tests/integration/app.test.mjs"/>
+	<testcase name="regression: every block sits under the day it is planned for" time="1.202452" classname="test" file="tests/integration/app.test.mjs"/>
+	<testcase name="the Assist tour picks up where the guided start left off" time="0.515721" classname="test" file="tests/integration/app.test.mjs"/>
+	<testcase name="regression: &amp;quot;Call mum 3pm&amp;quot; typed in Today stays in Today" time="0.119736" classname="test" file="tests/integration/app.test.mjs"/>
+	<testcase name="what the guided start learned is in Settings, as answers Assist remembers" time="0.117813" classname="test" file="tests/integration/app.test.mjs"/>
+	<testcase name="nothing anyone typed leaves the browser in the usage counts" time="0.502601" classname="test" file="tests/integration/app.test.mjs"/>
+	<testcase name="leaving the guided start before Assist has planned anything asks first, and offers the way to Assist" time="0.423037" classname="test" file="tests/integration/app.test.mjs"/>
+	<testcase name="no errors were thrown in the page" time="0.000182" classname="test" file="tests/integration/app.test.mjs"/>
+	<testcase name="when its tasks would be guesses, Assist asks for the document and an explanation instead" time="5.448967" classname="test" file="tests/integration/assist-files.test.mjs"/>
+	<testcase name="a file dropped on the composer, or on the app with Assist closed, is attached; dragged text is not" time="0.728702" classname="test" file="tests/integration/assist-files.test.mjs"/>
+	<testcase name="the guided start asks the same way, and takes the document dropped on its question" time="9.344808" classname="test" file="tests/integration/assist-files.test.mjs"/>
+	<testcase name="dropping files threw nothing" time="0.000146" classname="test" file="tests/integration/assist-files.test.mjs"/>
+	<testcase name="a Google sign-in's grant is handed to the server, and the calendar connects without a second trip" time="4.706023" classname="test" file="tests/integration/connections.test.mjs"/>
+	<testcase name="time blocks become events on a calendar of Taskbook's own, and only busy times are read from the others" time="0.068726" classname="test" file="tests/integration/connections.test.mjs"/>
+	<testcase name="a move or a deletion in Google Calendar comes back to the task" time="0.048172" classname="test" file="tests/integration/connections.test.mjs"/>
+	<testcase name="busy times plan around, and a deleted task takes its events with it" time="0.065127" classname="test" file="tests/integration/connections.test.mjs"/>
+	<testcase name="an email's to-dos only reach Incoming, and its text reaches the model as material" time="0.421368" classname="test" file="tests/integration/connections.test.mjs"/>
+	<testcase name="Canvas: a school that switches the planner off is read course by course, and only what is still to do is offered" time="0.004707" classname="test" file="tests/integration/connections.test.mjs"/>
+	<testcase name="an accepted assignment follows Canvas: a moved due date moves it, and a submission ticks it off" time="0.008947" classname="test" file="tests/integration/connections.test.mjs"/>
+	<testcase name="disconnecting Canvas drops what it queued; a feed link that isn't one is refused and not kept" time="0.003633" classname="test" file="tests/integration/connections.test.mjs"/>
+	<testcase name="disconnecting the calendar and Gmail tells the server and forgets them here" time="0.205510" classname="test" file="tests/integration/connections.test.mjs"/>
+	<testcase name="nothing in the connections threw an error" time="0.000121" classname="test" file="tests/integration/connections.test.mjs"/>
+	<testcase name="the demo workspace opens on Today, with its overdue work first" time="4.434951" classname="test" file="tests/integration/explore.test.mjs"/>
+	<testcase name="every view and every layout draws" time="3.071722" classname="test" file="tests/integration/explore.test.mjs"/>
+	<testcase name="sorting and grouping a project rearranges it without losing a task" time="3.255094" classname="test" file="tests/integration/explore.test.mjs"/>
+	<testcase name="the topbar's menus offer their choices and carry them out" time="0.747281" classname="test" file="tests/integration/explore.test.mjs"/>
+	<testcase name="a task's details panel opens, and every picker in its menu changes the task" time="3.158125" classname="test" file="tests/integration/explore.test.mjs"/>
+	<testcase name="the details panel edits a task in place" time="1.288390" classname="test" file="tests/integration/explore.test.mjs"/>
+	<testcase name="the keyboard moves between tasks and changes the selected one" time="0.144111" classname="test" file="tests/integration/explore.test.mjs"/>
+	<testcase name="the command palette searches tasks, views and commands" time="1.003159" classname="test" file="tests/integration/explore.test.mjs"/>
+	<testcase name="Settings opens every page" time="1.800277" classname="test" file="tests/integration/explore.test.mjs"/>
+	<testcase name="the sidebar's project, label and filter dialogs open and save" time="0.313212" classname="test" file="tests/integration/explore.test.mjs"/>
+	<testcase name="every / command answers on the on-device engine, each with its card" time="1.713538" classname="test" file="tests/integration/explore.test.mjs"/>
+	<testcase name="a command's change card shows everything, then undoes it" time="0.329435" classname="test" file="tests/integration/explore.test.mjs"/>
+	<testcase name="the plan review's findings each come with a fix that does something" time="3.670641" classname="test" file="tests/integration/explore.test.mjs"/>
+	<testcase name="the per-task fix dialogs each list their tasks" time="1.295865" classname="test" file="tests/integration/explore.test.mjs"/>
+	<testcase name="Incoming lists what Canvas and email found; Accept makes a linked task, Skip and Restore move it about" time="0.407626" classname="test" file="tests/integration/explore.test.mjs"/>
+	<testcase name="dragging a task to another place in its list moves it there" time="1.955773" classname="test" file="tests/integration/explore.test.mjs"/>
+	<testcase name="the Planner, Insights and Completed pages take their own controls" time="0.588871" classname="test" file="tests/integration/explore.test.mjs"/>
+	<testcase name="the calendar draws the week's blocks, and a block can be opened" time="0.675180" classname="test" file="tests/integration/explore.test.mjs"/>
+	<testcase name="the /metrics dashboard adds up the rows the server returns" time="1.218555" classname="test" file="tests/integration/explore.test.mjs"/>
+	<testcase name="nothing on any of these screens threw an error" time="0.000554" classname="test" file="tests/integration/explore.test.mjs"/>
+	<testcase name="connecting checks the token with Todoist, and the token stays out of the synced copy" time="4.329991" classname="test" file="tests/integration/todoist.test.mjs"/>
+	<testcase name="a mirrored project goes over whole, in Todoist's terms: parents before children, sections, inverted priority" time="0.124217" classname="test" file="tests/integration/todoist.test.mjs"/>
+	<testcase name="the next pass sends only what changed, and a finished task is closed there" time="0.010611" classname="test" file="tests/integration/todoist.test.mjs"/>
+	<testcase name="changes made in Todoist come back: an edit, a new task, a completion and a deletion" time="0.005706" classname="test" file="tests/integration/todoist.test.mjs"/>
+	<testcase name="regression: a task that came from Todoist, deleted here before anything else changed, is deleted there too" time="0.036983" classname="test" file="tests/integration/todoist.test.mjs"/>
+	<testcase name="a refused token stops the mirror and says why; disconnecting forgets it" time="0.010780" classname="test" file="tests/integration/todoist.test.mjs"/>
+	<testcase name="nothing in the mirror threw an error" time="0.000256" classname="test" file="tests/integration/todoist.test.mjs"/>
+	<testcase name="Get started opens the app on a trial, with no sign-in screen" time="4.864060" classname="test" file="tests/integration/trial.test.mjs"/>
+	<testcase name="the week it plans is offered for saving right under the plan, and an email link is asked for" time="0.902705" classname="test" file="tests/integration/trial.test.mjs"/>
+	<testcase name="opening the link saves the same account: the work stays, and its first copy goes up" time="0.629077" classname="test" file="tests/integration/trial.test.mjs"/>
+	<testcase name="no errors were thrown in the page" time="0.000189" classname="test" file="tests/integration/trial.test.mjs"/>
+	<testcase name="a request becomes a project and tasks, and the next request adds to that project" time="0.274843" classname="test" file="tests/subsystem/assist.test.mjs"/>
+	<testcase name="the whole change undoes in one step" time="0.000676" classname="test" file="tests/subsystem/assist.test.mjs"/>
+	<testcase name="what Assist is told to remember rides at the top of every later prompt" time="0.000661" classname="test" file="tests/subsystem/assist.test.mjs"/>
+	<testcase name="when it would have to guess, it asks instead of acting" time="0.001890" classname="test" file="tests/subsystem/assist.test.mjs"/>
+	<testcase name="a failed model call changes nothing and says why" time="0.002060" classname="test" file="tests/subsystem/assist.test.mjs"/>
+	<testcase name="the key goes in a header, and only to Anthropic" time="0.001772" classname="test" file="tests/subsystem/assist.test.mjs"/>
+	<testcase name="it says what it would be guessing at and plans anyway: it is stopped, and asks" time="0.001074" classname="test" file="tests/subsystem/assist.test.mjs"/>
+	<testcase name="one plain task never waits on its doubts, and after the questions nothing does" time="0.001584" classname="test" file="tests/subsystem/assist.test.mjs"/>
+	<testcase name="a question may ask for an explanation or a file, and nothing else" time="0.000689" classname="test" file="tests/subsystem/assist.test.mjs"/>
+	<testcase name="a file given as an answer is read as material, and what comes of it waits for a yes" time="0.000414" classname="test" file="tests/subsystem/assist.test.mjs"/>
+	<testcase name="thinking harder, a draft built on guesses can become questions, but only before it has asked" time="0.004058" classname="test" file="tests/subsystem/assist.test.mjs"/>
+	<testcase name="today is the pinned Thursday" time="0.002570" classname="test" file="tests/unit/dates.test.mjs"/>
+	<testcase name="adding days across the end of daylight saving still moves whole days" time="0.000573" classname="test" file="tests/unit/dates.test.mjs"/>
+	<testcase name="adding days across a month and a year end" time="0.002567" classname="test" file="tests/unit/dates.test.mjs"/>
+	<testcase name="weeks start on Monday by default, Sunday when asked" time="0.000341" classname="test" file="tests/unit/dates.test.mjs"/>
+	<testcase name="durations read the way people say them" time="0.001211" classname="test" file="tests/unit/dates.test.mjs"/>
+	<testcase name="dates read relative to today within a week" time="0.000164" classname="test" file="tests/unit/dates.test.mjs"/>
+	<testcase name="a date is coloured by how near it is, and purple exactly where it is named by its weekday" time="0.000323" classname="test" file="tests/unit/dates.test.mjs"/>
+	<testcase name="times on a 12-hour clock, and minutes back and forth" time="0.000319" classname="test" file="tests/unit/dates.test.mjs"/>
+	<testcase name="&amp;quot;@deep &amp; no date&amp;quot;: deep work that still needs scheduling" time="0.010196" classname="test" file="tests/unit/filters.test.mjs"/>
+	<testcase name="&amp;quot;today | overdue&amp;quot;: everything on your plate right now" time="0.000490" classname="test" file="tests/unit/filters.test.mjs"/>
+	<testcase name="&amp;quot;7 days &amp; p1&amp;quot;: urgent work in the coming week" time="0.003070" classname="test" file="tests/unit/filters.test.mjs"/>
+	<testcase name="&amp;quot;##Work &amp; !@waiting&amp;quot;: work not blocked on someone else" time="0.011337" classname="test" file="tests/unit/filters.test.mjs"/>
+	<testcase name="&amp;quot;duration > 120&amp;quot;: big rocks" time="0.000822" classname="test" file="tests/unit/filters.test.mjs"/>
+	<testcase name="brackets group" time="0.000146" classname="test" file="tests/unit/filters.test.mjs"/>
+	<testcase name="regression: a filter that doesn't parse is refused, and matches nothing" time="0.000202" classname="test" file="tests/unit/filters.test.mjs"/>
+	<testcase name="the same assignment is offered once: a second find refreshes it instead" time="0.005912" classname="test" file="tests/unit/incoming.test.mjs"/>
+	<testcase name="accepting an assignment makes a task in a project for its course, labelled @canvas and linked back" time="0.008738" classname="test" file="tests/unit/incoming.test.mjs"/>
+	<testcase name="an email's task says where it came from, carries @email, and counts as Assist's own" time="0.001004" classname="test" file="tests/unit/incoming.test.mjs"/>
+	<testcase name="a course that matches a project by name goes there, ignoring case and a leading #" time="0.000164" classname="test" file="tests/unit/incoming.test.mjs"/>
+	<testcase name="undoing an accept takes the tasks back, removes an empty course project, and queues the items again" time="0.003101" classname="test" file="tests/unit/incoming.test.mjs"/>
+	<testcase name="a skip is remembered: the item never comes back until it is restored from the Skipped list" time="0.000396" classname="test" file="tests/unit/incoming.test.mjs"/>
+	<testcase name="skips old enough to have lost their details can only be looked for again; an email's id leaves the seen list" time="0.000816" classname="test" file="tests/unit/incoming.test.mjs"/>
+	<testcase name="disconnecting a source drops what it queued and its skipped details, and nothing of the other" time="0.000706" classname="test" file="tests/unit/incoming.test.mjs"/>
+	<testcase name="Canvas's calendar feed: only assignments, the course from the brackets, a folded description, 11:59 PM as a date" time="0.001062" classname="test" file="tests/unit/incoming.test.mjs"/>
+	<testcase name="case, a leading #, spacing, punctuation and emoji don't count" time="0.116535" classname="test" file="tests/unit/projects.test.mjs"/>
+	<testcase name="&amp;quot;Biology project&amp;quot; is Biology, and &amp;quot;Work / Q3 Report&amp;quot; is the sub-project" time="0.005600" classname="test" file="tests/unit/projects.test.mjs"/>
+	<testcase name="&amp;quot;Inbox&amp;quot; is the inbox" time="0.011093" classname="test" file="tests/unit/projects.test.mjs"/>
+	<testcase name="an archived project is not found, and a new name finds nothing" time="0.001412" classname="test" file="tests/unit/projects.test.mjs"/>
+	<testcase name="the placeholder example: &amp;quot;Draft brief tomorrow at 2pm p1 #Work @deep for 90m&amp;quot;" time="0.012468" classname="test" file="tests/unit/quickadd.test.mjs"/>
+	<testcase name="the spec example: &amp;quot;tomorrow at 2pm for 90m every other friday&amp;quot; repeats" time="0.003006" classname="test" file="tests/unit/quickadd.test.mjs"/>
+	<testcase name="a deadline in braces is a deadline, not a due date" time="0.000704" classname="test" file="tests/unit/quickadd.test.mjs"/>
+	<testcase name="a deadline whose day has passed this year means next year" time="0.000505" classname="test" file="tests/unit/quickadd.test.mjs"/>
+	<testcase name="&amp;quot;every weekday&amp;quot; repeats, starting today" time="0.002579" classname="test" file="tests/unit/quickadd.test.mjs"/>
+	<testcase name="&amp;quot;9-10am&amp;quot; is a start time and an hour" time="0.000430" classname="test" file="tests/unit/quickadd.test.mjs"/>
+	<testcase name="everything after &amp;quot; // &amp;quot; is the description" time="0.000151" classname="test" file="tests/unit/quickadd.test.mjs"/>
+	<testcase name="a #Project that doesn't exist yet is offered as a new one" time="0.000705" classname="test" file="tests/unit/quickadd.test.mjs"/>
+	<testcase name="plain words stay plain: no date, no priority, no project" time="0.000677" classname="test" file="tests/unit/quickadd.test.mjs"/>
+	<testcase name="regression: a time with no day lands on the day it was typed for" time="0.001408" classname="test" file="tests/unit/quickadd.test.mjs"/>
+	<testcase name="regression: a date that doesn't exist isn't taken as one" time="0.002124" classname="test" file="tests/unit/quickadd.test.mjs"/>
+	<testcase name="the 31st of a month that has 30 days falls on the 30th, then goes back to the 31st" time="0.002114" classname="test" file="tests/unit/recur.test.mjs"/>
+	<testcase name="the 31st in February: 28 days in a common year, 29 in a leap year" time="0.009308" classname="test" file="tests/unit/recur.test.mjs"/>
+	<testcase name="February 29th waits for the next leap year" time="0.000186" classname="test" file="tests/unit/recur.test.mjs"/>
+	<testcase name="the next date is strictly after the start, never the start itself" time="0.000456" classname="test" file="tests/unit/recur.test.mjs"/>
+	<testcase name="&amp;quot;every other friday&amp;quot; skips a week" time="0.000126" classname="test" file="tests/unit/recur.test.mjs"/>
+	<testcase name="&amp;quot;every weekday&amp;quot; goes from Friday to Monday" time="0.000060" classname="test" file="tests/unit/recur.test.mjs"/>
+	<testcase name="&amp;quot;every last friday&amp;quot; and &amp;quot;every first monday&amp;quot; of the month" time="0.000185" classname="test" file="tests/unit/recur.test.mjs"/>
+	<testcase name="words that only look like a rule are not one" time="0.000186" classname="test" file="tests/unit/recur.test.mjs"/>
+	<testcase name="back within a week counts only accounts that have had a week" time="0.019999" classname="test" file="tests/unit/report.test.mjs"/>
+	<testcase name="a week of the cohort table still in progress is blank, not a drop" time="0.000489" classname="test" file="tests/unit/report.test.mjs"/>
+	<testcase name="visitor rows never count as accounts, and accounts outside the range don't either" time="0.001164" classname="test" file="tests/unit/report.test.mjs"/>
+	<testcase name="rates carry their counts" time="0.001882" classname="test" file="tests/unit/report.test.mjs"/>
+	<testcase name="with few accounts the dashboard says so rather than draw a conclusion" time="0.002138" classname="test" file="tests/unit/report.test.mjs"/>
+	<testcase name="the visitor funnel, sources and link tags" time="0.008169" classname="test" file="tests/unit/report.test.mjs"/>
+	<testcase name="the Assist tour, and how many asked “skip Assist?” stayed, are counted by account" time="0.000531" classname="test" file="tests/unit/report.test.mjs"/>
+	<testcase name="no rows: nothing breaks and no rate is invented" time="0.000446" classname="test" file="tests/unit/report.test.mjs"/>
+	<testcase name="more work than the days before the deadline hold is the planning fallacy, and its size sets the severity" time="0.015136" classname="test" file="tests/unit/review.test.mjs"/>
+	<testcase name="a plan that fills almost all the time has no slack, and a comfortable one has neither finding" time="0.000422" classname="test" file="tests/unit/review.test.mjs"/>
+	<testcase name="tasks over three hours are big rocks, over six hours they will bite, and breaking one down is the fix" time="0.001184" classname="test" file="tests/unit/review.test.mjs"/>
+	<testcase name="most tasks without an estimate is flagged, and the fix infers one for each" time="0.001383" classname="test" file="tests/unit/review.test.mjs"/>
+	<testcase name="a topic instead of an action is vague, and unbounded words without an estimate have no stopping condition" time="0.003375" classname="test" file="tests/unit/review.test.mjs"/>
+	<testcase name="a dependency loop is found, and dropping its weakest link leaves no loop" time="0.002077" classname="test" file="tests/unit/review.test.mjs"/>
+	<testcase name="a task due before what it waits on is a deadline inversion; the fix moves it to the day after" time="0.001258" classname="test" file="tests/unit/review.test.mjs"/>
+	<testcase name="dated work resting on an undated blocker is flagged, and the fix dates the blockers on working days from today" time="0.001668" classname="test" file="tests/unit/review.test.mjs"/>
+	<testcase name="an undated task that three others wait on is a single point of failure, scheduled for tomorrow by its fix" time="0.001690" classname="test" file="tests/unit/review.test.mjs"/>
+	<testcase name="a chain of dependencies longer than the days left is a critical-path finding" time="0.000574" classname="test" file="tests/unit/review.test.mjs"/>
+	<testcase name="a day over capacity is overloaded, and rebalancing moves the least urgent work to lighter days" time="0.001206" classname="test" file="tests/unit/review.test.mjs"/>
+	<testcase name="work on days off is flagged, and three or more tasks in the last day before a deadline have no buffer" time="0.001553" classname="test" file="tests/unit/review.test.mjs"/>
+	<testcase name="a P1 on nearly everything is priority inflation; demoting keeps the top three" time="0.000585" classname="test" file="tests/unit/review.test.mjs"/>
+	<testcase name="near-identical tasks are merged into the older one, keeping what the other adds" time="0.000523" classname="test" file="tests/unit/review.test.mjs"/>
+	<testcase name="undated tasks left for over three weeks are stale; a project with a deadline and undated work is flagged too" time="0.002543" classname="test" file="tests/unit/review.test.mjs"/>
+	<testcase name="a build with no testing or definition of done is missing those phases, and adding them puts the steps in" time="0.001168" classname="test" file="tests/unit/review.test.mjs"/>
+	<testcase name="the reasoning pass names sunk cost and a false dilemma in a goal, with the phrase that tripped it" time="0.006776" classname="test" file="tests/unit/review.test.mjs"/>
+	<testcase name="the health score saturates: one high finding costs more than the tenth, and an empty plan scores 100" time="0.000610" classname="test" file="tests/unit/review.test.mjs"/>
+	<testcase name="a whole review on the on-device engine ranks what will bite first and says so" time="0.001252" classname="test" file="tests/unit/review.test.mjs"/>
+	<testcase name="a fix that isn't one is refused, and so is a missing one" time="0.000256" classname="test" file="tests/unit/review.test.mjs"/>
+	<testcase name="long work splits into even sessions: the boundaries around 90 minutes" time="0.002065" classname="test" file="tests/unit/schedule.test.mjs"/>
+	<testcase name="a gap too small for a whole session is passed over, not filled with a scrap" time="0.004311" classname="test" file="tests/unit/schedule.test.mjs"/>
+	<testcase name="no session is shorter than 25 minutes when the week has room" time="0.164219" classname="test" file="tests/unit/schedule.test.mjs"/>
+	<testcase name="a week cut into short gaps still gets its work placed (the fallback pass)" time="0.038825" classname="test" file="tests/unit/schedule.test.mjs"/>
+	<testcase name="a task with a set time is an appointment: other work goes around it" time="0.027302" classname="test" file="tests/unit/schedule.test.mjs"/>
+	<testcase name="deep work stops at the daily cap of 4 hours" time="0.010884" classname="test" file="tests/unit/schedule.test.mjs"/>
+	<testcase name="the part of today that has gone is not free" time="0.001033" classname="test" file="tests/unit/schedule.test.mjs"/>
+	<testcase name="weekends are not working days" time="0.000114" classname="test" file="tests/unit/schedule.test.mjs"/>
+	<testcase name="a setup that planned the week starts with that step ticked; one that didn’t starts from nothing" time="0.003568" classname="test" file="tests/unit/tour.test.mjs"/>
+	<testcase name="starting again when a tour is under way leaves it where it is" time="0.000696" classname="test" file="tests/unit/tour.test.mjs"/>
+	<testcase name="each step ticks once, unknown ones and a hidden tour tick nothing, and the last one ends it" time="0.000280" classname="test" file="tests/unit/tour.test.mjs"/>
+	<testcase name="“change things in your own words” starts from their nearest dated task" time="0.011721" classname="test" file="tests/unit/tour.test.mjs"/>
+	<testcase name="“break a big task into steps” picks the biggest task that isn’t already in steps" time="0.000231" classname="test" file="tests/unit/tour.test.mjs"/>
+	<testcase name="teaching it starts a sentence for them to finish, and the commands carry their own name" time="0.000109" classname="test" file="tests/unit/tour.test.mjs"/>
+	<testcase name="starting a trial counts once, however often the app sees it, and leaves the browser a visitor" time="0.038697" classname="test" file="tests/unit/trial.test.mjs"/>
+	<testcase name="saving a trial is the sign-up, even when the trial began days ago" time="0.000485" classname="test" file="tests/unit/trial.test.mjs"/>
+	<testcase name="trying it, then signing in to an account you already had, is not a sign-up" time="0.000242" classname="test" file="tests/unit/trial.test.mjs"/>
+	<testcase name="the trial’s own funnel, of the visitors who started one" time="0.002921" classname="test" file="tests/unit/trial.test.mjs"/>
+	<testcase name="by the week visitors first came: the before and after of the change" time="0.000824" classname="test" file="tests/unit/trial.test.mjs"/>
+	<testcase name="accounts still on a trial are counted as accounts, and said to be trials" time="0.000828" classname="test" file="tests/unit/trial.test.mjs"/>
+	<testcase name="worker/push.test.mjs" time="0.110830" classname="test" file="worker/push.test.mjs"/>
+	<!-- tests 180 -->
 	<!-- suites 0 -->
-	<!-- pass 168 -->
+	<!-- pass 180 -->
 	<!-- fail 0 -->
 	<!-- cancelled 0 -->
 	<!-- skipped 0 -->
 	<!-- todo 0 -->
-	<!-- duration_ms 29062.485584 -->
+	<!-- duration_ms 31545.114333 -->
 </testsuites>

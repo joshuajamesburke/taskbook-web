@@ -14,13 +14,19 @@ flowchart TD
   H -- yes, and no ?home --> APP["the app at /app"]
   H -- a sign-in or calendar callback came back here --> APP
   H -- no --> L[landing page]
-  L -- Sign in or Get started --> SI["/app?signin: the gate"]
-  A[someone opens /app] --> AH{app.html head script:<br/>session, or ?signin, or a callback?}
+  L -- Sign in --> SI["/app?signin: the gate"]
+  L -- Get started --> TR["/app?try: a trial, straight into the guided start"]
+  A[someone opens /app] --> AH{app.html head script:<br/>session, ?signin, ?try, or a callback?}
   AH -- no --> L
   AH -- yes --> APPX[the app]
 ```
 
 `/?home` shows the landing page even to a signed-in user, so links from the app and the privacy page use it.
+
+**Get started makes a trial** (an account with no details, see
+[Accounts and sync](sync-and-accounts.md#trials-trying-it-before-signing-up)), so a visitor sees their own week planned
+before anything is asked of them; the line under the buttons says so. A browser that has been signed in before, or a
+trial that can't start, gets the gate instead.
 
 ## The one hard rule
 

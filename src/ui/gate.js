@@ -2,9 +2,11 @@
    gate.js — the sign-in screen in front of the app. Taskbook needs an
    account, so until this browser holds a session this is all there is:
    Google's own button (the redirect flow behind it where the button
-   can't run) or a one-time link by email. No passwords.
+   can't run) or a one-time link by email. No passwords. Someone new
+   who came here by Sign in is offered a trial instead (Get started's
+   way in, /app?try), unless this browser has had an account.
    --------------------------------------------------------------- */
-import { visitCount } from '../visit.js';
+import { visitCount, isMember } from '../visit.js';
 import { el, logoMark } from '../util.js';
 import { renderGoogleButton, signInWithGoogle, signIn } from '../sync.js';
 import { connectGcal } from '../gcal.js';
@@ -16,7 +18,7 @@ let gate = null, status = null;
 const dark = () => (document.documentElement.dataset.theme
   || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')) === 'dark';
 
-function build() {
+function build(trial) {
   status = el('p', { class: 'gate-status', role: 'status' });
 
   const withCalendar = el('input', { type: 'checkbox' });
@@ -47,6 +49,7 @@ function build() {
       el('a', { class: 'gate-brand', href: '/?home' }, logoMark(28), el('span', {}, 'Taskbook')),
       el('h1', { class: 'gate-title' }, 'Sign in to Taskbook'),
       el('p', { class: 'gate-lede' }, 'Your tasks are kept in your account, so they’re there on every device. New here? Signing in creates one.'),
+      !trial || isMember() ? null : el('a', { class: 'gate-try', href: '/app?try' }, 'Or try it first, without an account'),
       google,
       el('label', { class: 'flex clickable gate-check' }, withCalendar, el('span', { class: 'small' }, 'Also connect my Google Calendar')),
       el('div', { class: 'gate-or' }, 'or'),
@@ -61,9 +64,10 @@ function say(text, bad = false) {
   status.classList.toggle('bad', bad);
 }
 
-/** Put the gate up, or update its message if it already is. */
-export function showGate({ note = '', error = '' } = {}) {
-  if (!gate) { gate = build(); document.body.append(gate); enter(gate); visitCount('gate_view'); }
+/** Put the gate up, or update its message if it already is. `trial: false` after one has just failed to start, so
+    the screen doesn't offer the same dead end again. */
+export function showGate({ note = '', error = '', trial = true } = {}) {
+  if (!gate) { gate = build(trial); document.body.append(gate); enter(gate); visitCount('gate_view'); }
   if (error) say(error, true);
   else if (note) say(note);
 }

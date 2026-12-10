@@ -41,9 +41,10 @@ Open <http://localhost:4173> for the landing page and <http://localhost:4173/app
 30-line static server; the browser loads the source files directly, with **no build step**. Edit a file and
 reload.
 
-The app requires an account, so `/app` shows the sign-in screen first. Sign in with Google or an emailed link. If
-the link doesn't bring you back to localhost, `http://localhost:4173/app` needs adding to the Supabase project's
-redirect URLs (ask the owner).
+The app requires an account, so `/app?signin` shows the sign-in screen first. Sign in with Google or an emailed link.
+If the link doesn't bring you back to localhost, `http://localhost:4173/app` needs adding to the Supabase project's
+redirect URLs (ask the owner). The landing page's Get started (`/app?try`) instead starts a trial on an account with
+no details, which can be saved to a real one later; that needs anonymous sign-ins switched on in Supabase.
 
 A new account starts empty. To explore with sample data, run this in the browser console:
 

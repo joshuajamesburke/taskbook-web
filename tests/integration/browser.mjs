@@ -7,7 +7,8 @@
    requests: the Claude API answers from a queue, Taskbook's own /api/*
    answers "ok" (or what a test says) and records what was sent, a test
    can stand in for Todoist, Google Calendar and Gmail, and Supabase is
-   blocked.
+   blocked, unless a test asks to stand in for it too (openApp({ supabase:
+   true }), the trial's tests).
 
    It also records which lines of the app's code the browser ran
    (V8's precise coverage) and, when the suite runs under c8, writes
@@ -28,9 +29,10 @@ export const hasChrome = () => existsSync(CHROME);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // the services a test can stand in for; anything sent to one with no stand-in is answered 503, so no test reaches the real one
 const FAKEABLE = ['api.todoist.com', 'www.googleapis.com', 'gmail.googleapis.com'];
+export const SUPABASE = 'vzgfjwswkotvvykwiqzd.supabase.co';
 const freePort = () => new Promise((ok) => { const s = createServer().listen(0, () => { const { port } = s.address(); s.close(() => ok(port)); }); });
 
-export async function openApp({ width = 1280, height = 860 } = {}) {
+export async function openApp({ width = 1280, height = 860, supabase = false } = {}) {
   const port = await freePort(), cdpPort = await freePort();
   const origin = `http://127.0.0.1:${port}`;
   const server = spawn(process.execPath, [join(ROOT, 'serve.mjs'), String(port)], { stdio: 'ignore' });
@@ -104,8 +106,8 @@ export async function openApp({ width = 1280, height = 860 } = {}) {
   await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable');
   await send('Profiler.enable');
   await send('Profiler.startPreciseCoverage', { callCount: true, detailed: true });
-  await send('Network.setBlockedURLs', { urls: ['*supabase.co*', '*accounts.google.com*'] });
-  await send('Fetch.enable', { patterns: [...['api.anthropic.com', ...FAKEABLE].map((h) => ({ urlPattern: `https://${h}/*` })), { urlPattern: origin + '/api/*' }] });
+  await send('Network.setBlockedURLs', { urls: [...(supabase ? [] : ['*supabase.co*']), '*accounts.google.com*'] });
+  await send('Fetch.enable', { patterns: [...['api.anthropic.com', ...FAKEABLE, ...(supabase ? [SUPABASE] : [])].map((h) => ({ urlPattern: `https://${h}/*` })), { urlPattern: origin + '/api/*' }] });
 
   return {
     origin, ev, until, errors, sent, sleep,

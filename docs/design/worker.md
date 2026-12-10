@@ -57,7 +57,10 @@ flowchart TD
 2. **Bump the day's count before calling the model** (`bump_ai_usage`, atomic in Postgres). Two tabs can't both
    slip past the limit, and a call that then fails still counts. That is the conservative choice for a cost cap.
    If the count itself can't be reached, the call is let through rather than blocked.
-3. Over 25 → 429 with `limit: true`. The browser falls back to the on-device engine and says so.
+3. Over 25 → 429 with `limit: true`. The browser falls back to the on-device engine and says so. A **trial** (an
+   anonymous account, `is_anonymous` on the user) gets 15 (`TRIAL_CALLS`): enough to plan a week and try each step
+   of the Assist tour, while an account anyone can make without an address can't draw the full allowance. Its 429
+   says so and carries `trial: true`.
 4. Build the request server-side:
    - the system text is `GUARD` plus the browser's system text cut to 8,000 characters, and the prompt is cut to
      60,000;
@@ -65,7 +68,13 @@ flowchart TD
    - output is capped at 4,096 tokens, plus a thinking budget (2,048, or 8,192 with `think: 'high'`);
    - at most 3 attachments, PDFs and images only, 10 MB in all;
    - JSON output is requested (`responseMimeType`).
-5. Return the text, the model name and the day's usage, so Settings can show "12 of 25 used today".
+5. Return the text, the model name and the day's usage against that account's limit, so Settings can show "12 of
+   25 used today".
+
+**Trials left unsaved** are deleted once a day: the every-minute cron calls `delete_stale_trials` (defined in
+`worker/trial.sql`, run by the service role only) at 04:17 UTC, for anonymous accounts with no session used in 30
+days (`TRIAL_DAYS`), with every row in `public` that points at them. Without the function in the database the call
+is a 404 and nothing happens.
 
 `GUARD` keeps the shared key for planning. It is prepended on the server, so a modified browser can't remove it,
 and it says "when unsure, help".

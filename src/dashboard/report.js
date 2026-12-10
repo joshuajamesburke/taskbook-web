@@ -184,6 +184,8 @@ export function buildReport(allRows, { days = 30, today = new Date().toISOString
     cameBack: rate(cameBack, cameBackOf),
     firstDay: { task: rate(firstDay(['add_manual', 'add_ai', 'in_accept']), newcomers.length), assist: rate(firstDay(['ask', ...CMD_KEYS]), newcomers.length) },
     cohorts, funnel, skipped: users(['ob_skip']), skipSaved, tour, assist, features, connections, audience, problems, connecting,
+    // accounts still on a trial (Get started, not yet saved): they count as accounts everywhere, so say how many there are
+    trials: list.filter((a) => a.snapshot.trial).length,
     newAssist: rate(newAssist, newPids.length),
     engagement: {
       minutes: accountDays ? total('active_min') / accountDays : 0,
@@ -273,7 +275,8 @@ export function buildVisitReport(allRows, { days = 30, today = new Date().toISOS
     { label: 'Saw the landing page', n: viewers },
     { label: 'Stayed 15 seconds', n: has(['lp_engaged']) },
     { label: 'Pressed Get started or Sign in', n: has(CTA) },
-    { label: 'Reached the sign-in screen', n: has(['gate_view']) },
+    // Get started makes a trial rather than showing the sign-in screen, so either is the step after pressing it
+    { label: 'Started a trial or reached sign-in', n: has(['trial_start', 'gate_view']) },
     { label: 'Created an account', n: signups },
   ].map((s) => ({ ...s, of: visitors }));
   if (acct) funnel.push({ label: 'Used Assist (new accounts)', n: acct.newAssist.n, of: visitors, accounts: true });
@@ -292,8 +295,29 @@ export function buildVisitReport(allRows, { days = 30, today = new Date().toISOS
   const share = (key, labels) => group(key, labels).map((g) => ({ label: g.label, n: g.visitors, of: visitors }));
   const viewing = list.filter((a) => a.counts.lp_view > 0);
 
+  // the before and after of a change to the way in: each visitor under the week (Monday, UTC) they first appeared
+  const weekOf = (n) => n - ((new Date(n * 864e5).getUTCDay() + 6) % 7);
+  const weekly = new Map();
+  for (const a of list) {
+    const w = weekOf(Math.min(...a.days));
+    const g = weekly.get(w) || { visitors: 0, pressed: 0, trials: 0, signups: 0 };
+    g.visitors++;
+    if (CTA.some((k) => k !== 'lp_signin_top' && a.counts[k] > 0)) g.pressed++;
+    if (a.counts.trial_start > 0) g.trials++;
+    if (a.counts.signup > 0) g.signups++;
+    weekly.set(w, g);
+  }
+  const trials = has(['trial_start']);
+
   const report = {
     days, visitors, viewers, signups, pageviews: total('lp_view'), daily,
+    weeks: [...weekly.entries()].sort((a, b) => b[0] - a[0]).map(([w, g]) => ({ week: dayS(w), ...g })),
+    // trying it before signing up: of the visitors who started a trial, how far they got
+    trial: {
+      started: trials, failed: total('trial_fail'), google: total('save_google'), email: total('save_email'),
+      steps: [['trial_start', 'Started a trial'], ['trial_planned', 'Assist planned a week in it'], ['save_shown', 'Were offered a save'],
+        ['trial_saved', 'Saved it to an account']].map(([k, label]) => ({ label, n: has([k]), of: trials })),
+    },
     returning: rate(list.filter((a) => a.days.size > 1 && !(a.counts.signup > 0)).length, visitors),
     converted: rate(signups, visitors),
     funnel,
@@ -321,6 +345,8 @@ function visitReadouts(v) {
   if (v.visitors < MIN_ACCOUNTS) return v.visitors ? [{ level: 'note', text: `${v.visitors} visitor${v.visitors === 1 ? '' : 's'} so far: too few for the funnel to mean much yet.` }] : [];
   const out = [];
   out.push({ level: pct(v.converted) < 10 ? 'watch' : 'good', text: `${v.signups} of ${v.visitors} visitors created an account (${pct(v.converted)}%).` });
+  const t = v.trial, kept = t.steps[3].n;
+  if (t.started) out.push({ level: t.started < MIN_ACCOUNTS ? 'note' : kept / t.started < 0.2 ? 'watch' : 'good', text: `${kept} of ${t.started} trial${t.started === 1 ? '' : 's'} ${kept === 1 ? 'was' : 'were'} saved to an account.` });
   // only the steps the same visitors took: the last is the new accounts', a different group
   const steps = v.funnel.filter((x) => !x.accounts);
   let worst = null;

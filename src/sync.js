@@ -2,6 +2,13 @@
    sync.js — optional cloud copy in Supabase. One row per user holds
    the same blob localStorage does; this browser stays the working
    copy, so the app still runs offline and signed out.
+
+   A trial is an anonymous Supabase account: Get started makes one, so
+   a visitor plans their week before giving anything about themselves.
+   It has a session (Assist's allowance and the Worker need one) but no
+   cloud copy: its work stays in this browser until it is saved, by
+   linking Google or an email to the same account, or failing that by
+   signing in, when the usual first-sign-in rules bring the work along.
    --------------------------------------------------------------- */
 import { count, flushMetrics } from './metrics.js';
 import { el } from './util.js';
@@ -14,11 +21,15 @@ const SUPABASE_URL = 'https://vzgfjwswkotvvykwiqzd.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_r8mBWguvrFsEh6usCwmopw_RXm-8ozU';
 const SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const META = 'taskbook.sync';          // { userId, dirty, cloudAt } — which account this browser mirrors
+const TRIAL = 'taskbook.trial';        // the trial account's id while this browser has one, to tell a save from a switch
 // Uploads wait for a pause: typing a title is one upload, not one per key. Short enough that a second device sees it soon.
 const PUSH_DELAY = 1500;
 
 /** status: 'off' | 'syncing' | 'synced' | 'error' */
-export const sync = { user: null, status: 'off', lastSyncedAt: null, error: null, ready: false, googleGrantMissing: false };   // ready: sign-in state is known and any first download has landed
+export const sync = { user: null, status: 'off', lastSyncedAt: null, error: null, ready: false, googleGrantMissing: false, saved: null };   // ready: sign-in state is known and any first download has landed
+/** Using Taskbook on an account with no details yet. sync.saved says how a trial ended: 'linked' (same account,
+    now with Google or an email) or 'switched' (signed in to another account, which took the trial's work). */
+export const isTrial = () => !!sync.user?.is_anonymous;
 
 const listeners = new Set();
 export const onSyncChange = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
@@ -61,9 +72,17 @@ function connect() {
         // genuinely fresh approval. Recorded so the calendar can say so instead of failing quietly.
         sync.googleGrantMissing = true;
       }
-      if (user?.id === sync.user?.id) { if (user) sync.user = user; return; }
+      if (user?.id === sync.user?.id) {
+        if (!user) return;
+        // the trial's account has just been given Google or an email: same account, now worth a cloud copy
+        const saved = sync.user.is_anonymous && !user.is_anonymous;
+        sync.user = user;
+        if (saved) { noteSaved(user); setTimeout(() => reconcile(user), 0); }
+        return;
+      }
       sync.user = user;
       if (!user) { clearTimeout(pushTimer); pushTimer = null; sync.lastSyncedAt = null; setStatus('off'); return; }
+      if (user.is_anonymous) { try { localStorage.setItem(TRIAL, user.id); } catch { /* private mode */ } } else noteSaved(user);
       setTimeout(() => reconcile(user), 0); // Supabase calls must not be awaited inside this callback
     });
     return sb;
@@ -90,7 +109,7 @@ function queuePush() {
    the row's updated_at. docs/known-gaps.md #1, docs/proposals/sync-merge.md. */
 async function push() {
   clearTimeout(pushTimer); pushTimer = null;
-  const user = sync.user; if (!user) return;
+  const user = sync.user; if (!user || user.is_anonymous) return;
   const at = edits;
   setStatus('syncing');
   try {
@@ -142,6 +161,8 @@ function chooseCopy(row) {
 let reconciling = false;
 async function reconcile(user) {
   if (reconciling) return;
+  // A trial keeps no cloud copy: nothing to fetch or compare, and nothing of theirs on our server until they save.
+  if (user.is_anonymous) { sync.ready = true; setStatus('off'); return; }
   reconciling = true;
   setStatus('syncing');
   try {
@@ -195,7 +216,12 @@ export async function renderGoogleButton(container, { onSignedIn, dark = false }
     use_fedcm_for_prompt: true,
     callback: async (res) => {
       try {
-        const { error } = await sb.auth.signInWithIdToken({ provider: 'google', token: res.credential, nonce: raw });
+        const creds = { provider: 'google', token: res.credential, nonce: raw };
+        // A trial is saved by giving its own account this Google identity, so nothing changes hands. That fails when
+        // linking is off in Supabase or this Google account already has Taskbook; signing in to it then brings the
+        // trial's work along (reconcile asks which copy to keep if the account has work of its own).
+        if (isTrial() && !(await sb.auth.linkIdentity(creds)).error) { onSignedIn?.(); return; }
+        const { error } = await sb.auth.signInWithIdToken(creds);
         if (error) throw error;
         onSignedIn?.();
       } catch (e) {
@@ -238,6 +264,31 @@ export function calendarWasRequested({ keep = false } = {}) {
     if (want && !keep) sessionStorage.removeItem('taskbook.gcalwant');
     return want;
   } catch { return false; }
+}
+
+/** Start a trial: an account with no details, so a visitor can plan before signing up. Fails if Supabase has
+    anonymous sign-ins off, or this address has made too many lately; the caller shows the sign-in screen instead. */
+export async function startTrial() {
+  const sb = await connect();
+  const { error } = await sb.auth.signInAnonymously();
+  if (error) throw error;
+}
+
+/** Save a trial with an email: Supabase sends a link that, opened in this browser, adds the address to the same
+    account. An address that already has Taskbook gets an ordinary sign-in link instead. Says which it sent. */
+export async function saveWithEmail(email) {
+  const sb = await connect();
+  const { error } = await sb.auth.updateUser({ email }, { emailRedirectTo: location.origin + '/app' });
+  if (!error) return 'saved';
+  if (error.code === 'email_exists' || /already (been )?registered|already exists/i.test(error.message || '')) { await signIn(email); return 'existing'; }
+  throw error;
+}
+
+/* How a trial ended, worked out once, the first time a real account is seen after one. */
+function noteSaved(user) {
+  let was = null;
+  try { was = localStorage.getItem(TRIAL); localStorage.removeItem(TRIAL); } catch { /* private mode */ }
+  if (was) sync.saved = was === user.id ? 'linked' : 'switched';
 }
 
 export async function signIn(email) {

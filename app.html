@@ -6,11 +6,12 @@
 <title>Taskbook</title>
 <script>
   // Someone who isn't signed in belongs on the landing page, which explains Taskbook before asking
-  // for an account. The sign-in screen is for those who asked for it (/app?signin, the landing's
-  // buttons) or are partway through signing in (a link or Google coming back here). This runs before
-  // the app loads, so a visitor sent away never has a first-run workspace saved for them.
+  // for an account. The app is for those who asked for it (/app?signin for the sign-in screen,
+  // /app?try for a trial, the landing's buttons) or are partway through signing in (a link or Google
+  // coming back here). This runs before the app loads, so a visitor sent away never has a first-run
+  // workspace saved for them.
   (() => {
-    const asked = /[#&?](signin|access_token|code|error_description|gcal|gmail)(=|&|$)/.test(location.search + location.hash);
+    const asked = /[#&?](signin|try|access_token|code|error_description|gcal|gmail)(=|&|$)/.test(location.search + location.hash);
     let signedIn = true;
     try { signedIn = Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch { /* storage blocked: let the app say so */ }
     if (!signedIn && !asked) location.replace('/');

@@ -1,0 +1,349 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Code coverage report for src/ui/save.js</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../prettify.css" />
+    <link rel="stylesheet" href="../../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../../favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        <h1><a href="../../index.html">All files</a> / <a href="index.html">src/ui</a> save.js</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">86.36% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>76/88</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">55% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>11/20</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">75% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>6/8</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">86.36% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>76/88</span>
+            </div>
+        
+            
+        </div>
+        <p class="quiet">
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
+        </p>
+        <template id="filterTemplate">
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
+        </template>
+    </div>
+    <div class='status-line high'></div>
+    <pre><table class="coverage">
+<tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
+<a name='L2'></a><a href='#L2'>2</a>
+<a name='L3'></a><a href='#L3'>3</a>
+<a name='L4'></a><a href='#L4'>4</a>
+<a name='L5'></a><a href='#L5'>5</a>
+<a name='L6'></a><a href='#L6'>6</a>
+<a name='L7'></a><a href='#L7'>7</a>
+<a name='L8'></a><a href='#L8'>8</a>
+<a name='L9'></a><a href='#L9'>9</a>
+<a name='L10'></a><a href='#L10'>10</a>
+<a name='L11'></a><a href='#L11'>11</a>
+<a name='L12'></a><a href='#L12'>12</a>
+<a name='L13'></a><a href='#L13'>13</a>
+<a name='L14'></a><a href='#L14'>14</a>
+<a name='L15'></a><a href='#L15'>15</a>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a>
+<a name='L24'></a><a href='#L24'>24</a>
+<a name='L25'></a><a href='#L25'>25</a>
+<a name='L26'></a><a href='#L26'>26</a>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a>
+<a name='L87'></a><a href='#L87'>87</a>
+<a name='L88'></a><a href='#L88'>88</a>
+<a name='L89'></a><a href='#L89'>89</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">267x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">267x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">11x</span>
+<span class="cline-any cline-yes">11x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">11x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">/* ---------------------------------------------------------------
+   save.js — saving a trial. Get started makes an account with no
+   details (a trial, sync.js), so a visitor sees their own week planned
+   before anything is asked of them. This is the asking: Google's
+   button, or an emailed link. Both add to the same account, so the
+   work stays where it is and nothing is copied anywhere.
+&nbsp;
+   Asked at the moment it is worth most, under the plan the guided
+   start just made; after that a card in the sidebar and Settings →
+   Sync hold the same block, and nothing nags.
+   --------------------------------------------------------------- */
+import { el, keep } from '../util.js';
+import { renderGoogleButton, saveWithEmail, isTrial, onSyncChange, sync } from '../sync.js';
+import { visitCount } from '../visit.js';
+import { emit } from '../store.js';
+import { modal, toast } from './shell.js';
+&nbsp;
+const dark = () =&gt; (document.documentElement.dataset.theme
+<span class="branch-0 cbranch-no" title="branch not covered" >  || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'))</span> === 'dark';
+&nbsp;
+/** Google's button, or an address to send a link to, with a line saying what happened. `onSaved` runs when Google
+    has finished; an emailed link finishes later, when it is opened. */
+export function saveBlock({ onSaved } = {}) {
+  const status = el('p', { class: 'gate-status', role: 'status' });
+  const say = (text, bad = false) =&gt; { status.textContent = text; status.classList.toggle('bad', bad); };
+&nbsp;
+  const google = el('div', { class: 'gbtn' });
+  renderGoogleButton(google, { dark: dark(), onSignedIn: <span class="fstat-no" title="function not covered" >() =&gt; { visitCount('save_google'); onSaved?.(); } </span>})
+    .catch(() =&gt; google.replaceWith(el('p', { class: 'hint' }, 'Google’s button can’t load here. Use an email link instead.')));
+&nbsp;
+  // kept, because the guided start and Settings redraw while someone may be typing here
+  const email = keep(el('input', { class: 'inp', type: 'email', placeholder: 'you@example.com', autocomplete: 'email', spellcheck: 'false', 'aria-label': 'Email address' }), 'save-email');
+  // outlined, not lime: Google's button leads, and wherever this sits there is already one primary action nearby
+  const send = el('button', {
+    class: 'btn ghost', type: 'button', onClick: async () =&gt; {
+      const v = email.value.trim();
+      if (!v || !email.checkValidity()) <span class="branch-0 cbranch-no" title="branch not covered" >{ email.focus(); return; }</span>
+      send.disabled = true;
+      try {
+        const how = await saveWithEmail(v);
+        visitCount('save_email');
+        say(how === 'existing'
+<span class="branch-0 cbranch-no" title="branch not covered" >          ? `${v} already has a Taskbook account, so we sent a sign-in link. Open it in this browser, then choose which copy to keep.`</span>
+          : `Link sent to ${v}. Open it in this browser to save. Everything stays here in the meantime.`);
+      } <span class="branch-0 cbranch-no" title="branch not covered" >catch (e) { say(`Couldn’t send the link: ${e.message || e}`, true); }</span>
+      finally { send.disabled = false; }
+    },
+  }, 'Email me a link');
+  email.addEventListener('keydown', (e) =&gt; { if (e.key === 'Enter') { e.preventDefault(); send.click(); } });
+&nbsp;
+  return el('div', { class: 'save' }, google, el('div', { class: 'gate-or' }, 'or'), el('div', { class: 'gate-row' }, email, send), status);
+}
+&nbsp;
+/** The same, as a dialog: from the sidebar card, or anywhere a trial runs into what saving gives. */
+export <span class="fstat-no" title="function not covered" >function openSave() {</span>
+<span class="cstat-no" title="statement not covered" >  if (!isTrial()) return;</span>
+<span class="cstat-no" title="statement not covered" >  visitCount('save_shown');</span>
+<span class="cstat-no" title="statement not covered" >  const m = modal({</span>
+<span class="cstat-no" title="statement not covered" >    title: 'Save your work',</span>
+<span class="cstat-no" title="statement not covered" >    body: el('div', { class: 'save-dialog' },</span>
+<span class="cstat-no" title="statement not covered" >      el('p', { class: 'dialog-text' }, 'You’re trying Taskbook without an account, so your tasks are only in this browser. Save them to an account to keep them, open them on your other devices, and get 25 Assist requests a day instead of 15. There’s no password.'),</span>
+<span class="cstat-no" title="statement not covered" >      saveBlock({ onSaved: () =&gt; m.close() })),</span>
+<span class="cstat-no" title="statement not covered" >    footer: [el('button', { class: 'btn ghost', onClick: () =&gt; m.close() }, 'Not now')],</span>
+<span class="cstat-no" title="statement not covered" >  });</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;
+/** While a trial lasts: a short card at the top of the sidebar. */
+export function saveCard() {
+  if (!isTrial()) return null;
+  return el('div', { class: 'sb-save', role: 'group', 'aria-label': 'Save your work' },
+    el('div', { class: 'sbs-t' }, 'You’re trying Taskbook'),
+    el('p', { class: 'sbs-p' }, 'Your tasks are only in this browser until you save them to an account.'),
+    el('button', { class: 'btn ghost sm', type: 'button', onClick: openSave }, 'Save my work'));
+}
+&nbsp;
+/** Redraw when a trial begins or ends, since sign-in changes don't on their own and the sidebar's card goes with it.
+    And say so when a trial has been saved, however it happened: Google here, or an emailed link, which opens a new
+    page that never saw the trial (sync.saved is how it knows). */
+export function watchSaves() {
+  let said = false, trial = isTrial();
+  onSyncChange(() =&gt; {
+    if (isTrial() !== trial) <span class="branch-0 cbranch-no" title="branch not covered" >{ trial = isTrial(); emit(); }</span>
+    if (said || !sync.saved <span class="branch-0 cbranch-no" title="branch not covered" >|| !sync.user <span class="branch-0 cbranch-no" title="branch not covered" ></span>|| isTrial())</span> return;
+<span class="cstat-no" title="statement not covered" ><span class="branch-0 cbranch-no" title="branch not covered" >    said = true;</span></span>
+<span class="cstat-no" title="statement not covered" >    // switched: into an account that already existed, where they may have chosen its copy over the trial's</span>
+    toast(sync.saved === 'switched' ? 'Signed in to your account.' <span class="branch-0 cbranch-no" title="branch not covered" >: 'Saved. Your work is in your account now.')</span>;
+  });
+}
+&nbsp;</pre></td></tr></table></pre>
+
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
+                at 2026-12-10T19:55:30.208Z
+            </div>
+        <script src="../../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../../sorter.js"></script>
+        <script src="../../block-navigation.js"></script>
+    </body>
+</html>
+    

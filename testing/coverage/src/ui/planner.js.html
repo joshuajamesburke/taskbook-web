@@ -23,16 +23,16 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">92.18% </span>
+                <span class="strong">92.96% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>118/128</span>
+                <span class='fraction'>119/128</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">88.46% </span>
+                <span class="strong">84.48% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>46/52</span>
+                <span class='fraction'>49/58</span>
             </div>
         
             
@@ -44,9 +44,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">92.18% </span>
+                <span class="strong">92.96% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>118/128</span>
+                <span class='fraction'>119/128</span>
             </div>
         
             
@@ -191,21 +191,21 @@
 <a name='L126'></a><a href='#L126'>126</a>
 <a name='L127'></a><a href='#L127'>127</a>
 <a name='L128'></a><a href='#L128'>128</a>
-<a name='L129'></a><a href='#L129'>129</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">6x</span>
-<span class="cline-any cline-yes">6x</span>
-<span class="cline-any cline-yes">6x</span>
-<span class="cline-any cline-yes">6x</span>
-<span class="cline-any cline-yes">6x</span>
-<span class="cline-any cline-yes">6x</span>
-<span class="cline-any cline-yes">6x</span>
-<span class="cline-any cline-yes">6x</span>
-<span class="cline-any cline-yes">6x</span>
-<span class="cline-any cline-yes">6x</span>
-<span class="cline-any cline-yes">6x</span>
-<span class="cline-any cline-yes">6x</span>
-<span class="cline-any cline-yes">6x</span>
-<span class="cline-any cline-yes">6x</span>
-<span class="cline-any cline-yes">6x</span>
+<a name='L129'></a><a href='#L129'>129</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
@@ -244,9 +244,9 @@
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
@@ -309,7 +309,7 @@
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">7x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
@@ -373,9 +373,9 @@ export function renderPlanner(host) {
     over.length
       ? el('div', { class: 'c2b critical mt-16' },
         `${over.length} day${over.length &gt; 1 ? 's are' : ' is'} over capacity — ${over.slice(0, 3).map((p) =&gt; `${fmtDate(p.day, { weekday: false })} by ${fmtDur(p.total - p.capacity)}`).join(', ')}. Days like this do not compress; they push their overflow into the following day.`)
-<span class="branch-0 cbranch-no" title="branch not covered" >      : el('div', { class: 'c2b mt-16' }, offDays.length</span>
-<span class="cstat-no" title="statement not covered" >        ? `Nothing is over capacity, though ${offDays.length} day${offDays.length &gt; 1 ? 's' : ''} you don't work ${offDays.length &gt; 1 ? 'have' : 'has'} work on ${offDays.length &gt; 1 ? 'them' : 'it'} — ${offDays.slice(0, 3).map((p) =&gt; fmtDate(p.day, { weekday: false })).join(', ')}.`</span>
-        : 'Nothing is over capacity in this window.')));
+      : el('div', { class: 'c2b mt-16' }, offDays.length
+        ? `Nothing is over capacity, though ${offDays.length} day${offDays.length &gt; 1 ? 's' <span class="branch-0 cbranch-no" title="branch not covered" >: ''}</span> you don't work ${offDays.length &gt; 1 ? 'have' <span class="branch-0 cbranch-no" title="branch not covered" >: 'has'}</span> work on ${offDays.length &gt; 1 ? 'them' <span class="branch-0 cbranch-no" title="branch not covered" >: 'it'}</span> — ${offDays.slice(0, 3).map((p) =&gt; fmtDate(p.day, { weekday: false })).join(', ')}.`
+<span class="branch-0 cbranch-no" title="branch not covered" >        : 'Nothing is over capacity in this window.')</span>));
 &nbsp;
   /* ---------------- what next ---------------- */
   const filters = state.ui.plannerFilter || {};
@@ -454,7 +454,7 @@ export function renderPlanner(host) {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-10T03:27:43.945Z
+                at 2026-12-10T19:55:30.208Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

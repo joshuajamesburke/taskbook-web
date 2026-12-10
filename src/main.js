@@ -5,7 +5,7 @@ import { $, el, clamp } from './util.js';
 import { rubber, reduced } from './ui/motion.js';
 import { state, load, save, emit, subscribe } from './store.js';
 import { count, startMetrics } from './metrics.js';
-import { deviceInfo, noteSignedIn } from './visit.js';
+import { deviceInfo, noteSignedIn, isMember, visitCount } from './visit.js';
 import { blank, demo, clearAll } from './seed.js';
 import { renderSidebar } from './ui/sidebar.js';
 import { renderMain } from './ui/views.js';
@@ -14,7 +14,7 @@ import { renderAI } from './ui/aipanel.js';
 import { installShortcuts } from './ui/shortcuts.js';
 import { toast } from './ui/shell.js';
 import { critique, provider, aiCorrected } from './ai/engine.js';
-import { startSync, sync, hasStoredSession, onSyncChange } from './sync.js';
+import { startSync, sync, hasStoredSession, onSyncChange, startTrial, isTrial } from './sync.js';
 import { startTodoist, todoist } from './todoist.js';
 import { startGcal, gcal } from './gcal.js';
 import { startCanvas, canvasMeta } from './canvas.js';
@@ -23,6 +23,7 @@ import { showGate, hideGate } from './ui/gate.js';
 import { dragLock } from './ui/drag.js';
 import { startOnboarding, runOnboarding } from './ui/onboard.js';
 import { restartTour } from './ui/tour.js';
+import { watchSaves } from './ui/save.js';
 import { noteActiveDay, maybeAskRecommend } from './ui/nps.js';
 import { startReminders, remind } from './reminders.js';
 
@@ -131,6 +132,7 @@ function usageSnapshot() {
     ai_done_30: Math.min(5000, ai.filter((t) => t.completed).length),
     ai_fixed_30: Math.min(5000, ai.filter(aiCorrected).length),
     notes: Math.min(5000, state.memory.notes.length),
+    trial: isTrial(),
   };
 }
 
@@ -153,10 +155,14 @@ function open() {
   // how long until there was something to use; past half a minute it was a sign-in, not the load
   const loaded = performance.now();
   if (loaded < 30000) count(loaded < 1500 ? 'load_fast' : loaded < 4000 ? 'load_ok' : 'load_slow');
-  // the end of the visitor funnel: this browser's first sign-in, and whether it made a new account
+  // the end of the visitor funnel: this browser's first sign-in, and whether it made a new account (a trial starting
+  // is counted too, and saving it is the sign-up)
   const signedIn = () => {
     const u = sync.user;
-    if (u) noteSignedIn({ fresh: Date.now() - Date.parse(u.created_at || 0) < 30 * 60e3, provider: u.app_metadata?.provider });
+    if (!u) return;
+    const providers = u.app_metadata?.providers || [u.app_metadata?.provider];
+    noteSignedIn({ fresh: Date.now() - Date.parse(u.created_at || 0) < 30 * 60e3, provider: providers.includes('google') ? 'google' : 'email',
+      trial: !!u.is_anonymous, saved: sync.saved });
   };
   onSyncChange(signedIn);
   signedIn();
@@ -166,6 +172,7 @@ function open() {
   startCanvas();
   startGmail();
   startOnboarding();
+  watchSaves();
   startReminders();
   setTimeout(autoReview, 1600);
   // a day of use, and on the third, after they've had a moment to get going, the one recommend question
@@ -173,21 +180,50 @@ function open() {
   setTimeout(maybeAskRecommend, 25000);
 }
 
-// The landing page sends Sign in and Get started to /app?signin; the gate is that screen, so the
-// flag only needs to come off the address.
-if (new URLSearchParams(location.search).has('signin')) history.replaceState(null, '', location.pathname + location.hash);
+// The landing page sends Sign in to /app?signin, which is the gate, and Get started to /app?try, which makes a trial
+// (an account with no details yet) so a visitor sees their own week planned before being asked to sign up. Either
+// flag only needs to come off the address. A browser that has had an account, or holds work of its own, gets the gate:
+// its person most likely has an account already, and a trial would start them over.
+const asked = new URLSearchParams(location.search);
+if (asked.has('signin') || asked.has('try')) history.replaceState(null, '', location.pathname + location.hash);
+const ownWork = () => state.tasks.length || state.projects.some((p) => !p.inbox) || state.labels.length || state.filters.length;
+let trying = asked.has('try') && !hasStoredSession() && !isMember() && !ownWork();
+let trialFailed = false;
+if (trying) {
+  startTrial().then(() => { trying = false; }, (e) => {
+    console.warn('trial unavailable', e);
+    if (trying) visitCount('trial_fail');      // once, whether this or the timeout below gives up first
+    trying = false; trialFailed = true;
+    gate();
+  });
+}
 // A sign-in link coming back, or one that failed (an expired or reused link says so here).
 const back = new URLSearchParams(location.hash.slice(1) + '&' + location.search.slice(1));
 let arriving = back.has('access_token') || back.has('code');
 const failed = back.get('error_description');
+let failShown = false;
 if (failed) history.replaceState(null, '', location.pathname);
-setTimeout(() => { arriving = false; gate(); }, 8000);   // a link that never resolves leaves the form usable
+// a link that never resolves leaves the form usable, and so does a trial that never starts (the SDK's CDN unreachable)
+setTimeout(() => {
+  arriving = false;
+  if (trying && !sync.user) { trying = false; trialFailed = true; visitCount('trial_fail'); }
+  gate();
+}, 8000);
 
 function gate() {
   const signedIn = hasStoredSession() || !!sync.user;
   document.body.classList.toggle('gated', !signedIn);
-  if (signedIn) { hideGate(); open(); return; }
-  showGate(failed ? { error: `${failed}. Send yourself a new link below.` } : arriving ? { note: 'Signing you in…' } : {});
+  if (signedIn) {
+    hideGate(); open();
+    // a link that failed while a session was already here (a trial's save link that had expired, say)
+    if (failed && !failShown) { failShown = true; toast(`${failed}.`, { ms: 9000 }); }
+    return;
+  }
+  if (trying) return;      // a moment of blank paper while the trial's account is made
+  showGate(failed ? { error: `${failed}. Send yourself a new link below.` }
+    : arriving ? { note: 'Signing you in…' }
+    : trialFailed ? { note: 'Trying Taskbook without an account isn’t available just now. Sign in to start; it takes a moment.', trial: false }
+    : {});
 }
 onSyncChange(gate);
 gate();

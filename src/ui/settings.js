@@ -5,7 +5,8 @@ import { setMetrics } from '../metrics.js';
 import { el, icon, DOW, fmtDur, hhmmToMin, relTime, colorOf } from '../util.js';
 import { state, save, emit, resetAll, inbox, projectTree, addNote, updateNote, removeNote } from '../store.js';
 import { modal, toast, confirmDialog, segmented } from './shell.js';
-import { sync, signIn, renderGoogleButton, signOut, onSyncChange } from '../sync.js';
+import { sync, signIn, renderGoogleButton, signOut, onSyncChange, isTrial } from '../sync.js';
+import { saveBlock } from './save.js';
 import { todoist, connectTodoist, disconnectTodoist, setTodoistProject, flushTodoist, onTodoistChange } from '../todoist.js';
 import { CLAUDE_MODELS, GEMINI_MODELS, testProvider, llmStatus, sharedLimit } from '../ai/llm.js';
 import { calibration } from '../ai/engine.js';
@@ -181,7 +182,9 @@ export function openSettings(tab = 'general') {
           ? (sync.user
             ? (sharedLimit.reached
               ? 'You have used today\'s assistant calls — it is back on the on-device engine until tomorrow. Adding your own key below removes the limit.'
-              : 'Included, nothing to set up: 25 assistant calls a day on Taskbook\'s own model. Past that it falls back to the on-device engine until the next day.')
+              : isTrial()
+                ? 'Included, nothing to set up: 15 assistant calls a day while you try Taskbook, and 25 once you save your work (Settings → Sync). Past that it falls back to the on-device engine until the next day.'
+                : 'Included, nothing to set up: 25 assistant calls a day on Taskbook\'s own model. Past that it falls back to the on-device engine until the next day.')
             : 'Sign in (Settings → Sync) to use Taskbook\'s assistant. Signed out, the on-device engine runs instead.')
           : null),
 
@@ -247,6 +250,25 @@ export function openSettings(tab = 'general') {
   }
 
   function account() {
+    if (isTrial()) {
+      return el('div', {},
+        el('div', { class: 'card2' }, el('div', { class: 'c2b' },
+          'You’re trying Taskbook on an account with no name or email yet, so your tasks are only in this browser. Save them to an account to keep them and pick them up on your other devices. Nothing you’ve made changes, and there’s no password.')),
+        field('Save your work', saveBlock(), 'Google or an emailed link. Either one keeps this same account, with everything in it.'),
+        el('div', { class: 'hr' }),
+        field('End the trial', el('button', {
+          class: 'btn ghost', onClick: async () => {
+            const ok = await confirmDialog({
+              title: 'End the trial?',
+              message: 'Your tasks stay in this browser, and come along if you sign in here later. The trial itself can’t be opened again.',
+              confirmLabel: 'End it',
+            });
+            if (!ok) return;
+            try { await signOut(); } catch (err) { toast('Could not end it: ' + err.message); }
+          },
+        }, 'End the trial'), 'Back to the sign-in screen, for an account you already have.'),
+      );
+    }
     if (!sync.user) {
       const email = el('input', { class: 'inp', type: 'email', placeholder: 'you@example.com', autocomplete: 'email', spellcheck: 'false' });
       const send = el('button', {
@@ -562,7 +584,7 @@ export function openSettings(tab = 'general') {
           const a = el('a', { href: URL.createObjectURL(blob), download: `taskbook-${new Date().toISOString().slice(0, 10)}.json` });
           document.body.append(a); a.click(); a.remove();
         },
-      }, icon('download'), 'Download JSON'), sync.user
+      }, icon('download'), 'Download JSON'), sync.user && !isTrial()
         ? 'Everything lives in this browser\'s localStorage, with a copy synced to your account.'
         : 'Everything lives in this browser\'s localStorage. Export before clearing site data.'),
       field('Import', el('input', {
@@ -582,7 +604,7 @@ export function openSettings(tab = 'general') {
       field('Reset', el('button', {
         class: 'btn danger',
         onClick: async () => {
-          const message = sync.user
+          const message = sync.user && !isTrial()
             ? 'All tasks, projects and settings in this browser will be erased. You are signed in, so your account copy loads again when the page reopens — sign out first to erase this browser only.'
             : 'All tasks, projects and settings will be erased and the demo data reloaded. This cannot be undone.';
           if (await confirmDialog({ title: 'Delete everything?', message, confirmLabel: 'Erase', danger: true })) resetAll();

@@ -54,13 +54,15 @@ From top to bottom:
    | Completed | | |
    | Daily brief | | Opens Assist and runs `/brief`. |
 
-4. **The Assist tour card** while the tour is on (see [Setup, gate and tour](setup-and-gate.md)).
-5. **Favourites:** projects, filters and labels marked favourite.
-6. **Projects:** a tree, with a twisty for sub-projects, a colour dot and an open-task count. Each project row
+4. **You're trying Taskbook**, on a trial only: the tasks are only in this browser, and Save my work (see
+   [Setup, gate and tour](setup-and-gate.md#trying-it-first-and-saving)). It leaves once the trial is saved.
+5. **The Assist tour card** while the tour is on (see [Setup, gate and tour](setup-and-gate.md)).
+6. **Favourites:** projects, filters and labels marked favourite.
+7. **Projects:** a tree, with a twisty for sub-projects, a colour dot and an open-task count. Each project row
    is a drop target for tasks. Its ⋯ menu offers Edit project, Add to (or Remove from) favourites, Review this
    plan, Break into phases, Time-block the project, Add sub-project, Add section, Archive (or Unarchive) and
    Delete project.
-7. **Labels** and **Filters**, each collapsible, with their own ⋯ menus.
+8. **Labels** and **Filters**, each collapsible, with their own ⋯ menus.
 
 Choosing a view clears the selected task and, on mobile, closes the drawer.
 

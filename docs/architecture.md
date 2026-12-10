@@ -79,12 +79,15 @@ sequenceDiagram
   participant G as ui/gate.js
   B->>H: GET /app
   H->>H: Supabase session in localStorage?
-  alt no session and no sign-in coming back
+  alt no session, no ?signin or ?try, and no sign-in coming back
     H->>B: location.replace('/')  (the landing page)
   end
   B->>M: import src/main.js
   M->>S: load() or blank()
   M->>Y: startSync()
+  opt ?try (Get started), a browser never signed in, with no work of its own
+    M->>Y: startTrial(): an anonymous account, no cloud copy until it is saved
+  end
   M->>M: gate()
   alt not signed in
     M->>G: showGate()  (nothing renders, no keys, no network)

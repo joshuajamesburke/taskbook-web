@@ -6,13 +6,15 @@
    A browser gets a random id the first time it is counted, kept in its
    own storage and never sent with an account: signing up is counted
    against the visit, after which this browser is a member and its
-   visits are no longer the funnel. Browsers that ask not to be tracked
+   visits are no longer the funnel. A trial (an account with no details
+   yet, sync.js) is still a visitor: starting one, planning in it and
+   saving it are counted here, and only saving makes a member. Browsers that ask not to be tracked
    (Global Privacy Control, Do Not Track), bots, and the privacy page's
    "Stop counting this browser" are left out. Numbers only, on a closed
    list in the Worker, as with metrics.js. This never touches the store,
    so the landing page can load it.
    --------------------------------------------------------------- */
-const KEY = 'taskbook.visit';       // { id, day, source, ref }: made on the first visit that is counted
+const KEY = 'taskbook.visit';       // { id, day, source, ref, trial }: made on the first visit that is counted
 const MEMBER = 'taskbook.member';   // this browser has been signed in
 const OFF = 'taskbook.nocount';     // the privacy page's switch
 const SEND_MS = 2000;               // visitors to a landing page leave quickly: send soon, and again on the way out
@@ -90,11 +92,21 @@ addEventListener('pagehide', () => sendVisits(true));
 document.addEventListener('visibilitychange', () => { if (document.hidden) sendVisits(true); });
 
 /** The bottom of the funnel, once per browser: the first time it is signed in. An existing account signing in on a
-    browser that was never counted as a visitor (everyone already signed in when this began) is no visit at all. */
-export function noteSignedIn({ fresh, provider }) {
+    browser that was never counted as a visitor (everyone already signed in when this began) is no visit at all.
+    A trial counts once as started and leaves the browser a visitor. `saved` is how a trial ended (sync.saved): a
+    trial linked to Google or an email is a sign-up even though its account is older than the half hour that
+    otherwise tells a new account from an old one. */
+export function noteSignedIn({ fresh, provider, trial = false, saved = null }) {
   if (isMember()) return;
+  if (trial) {
+    const r = record();
+    if (r && !r.trial) { put(KEY, JSON.stringify({ ...r, trial: true })); visitCount('trial_start'); sendVisits(); }
+    return;
+  }
+  if (saved === 'linked') fresh = true;
   if (!fresh && !get(KEY)) { put(MEMBER, '1'); return; }
   if (fresh) {
+    if (saved) visitCount('trial_saved', 1, { signingIn: true });
     const r = record();
     const days = r ? Math.round((Date.parse(utcDay()) - Date.parse(r.day)) / 864e5) : 0;
     visitCount('signup', 1, { signingIn: true });

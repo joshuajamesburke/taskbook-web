@@ -19,9 +19,10 @@ const env = {
   SUPABASE_URL: 'https://db.test', SUPABASE_PUBLISHABLE_KEY: 'pub', SUPABASE_SERVICE_ROLE_KEY: 'svc', METRICS_SALT: 'pepper',
   METRICS_ADMINS: 'owner@example.com', GEMINI_API_KEY: 'gem', ASSETS: { fetch: () => new Response('asset') },
 };
-let calls, real;
+let calls, real, used;
 beforeEach(() => {
   calls = [];
+  used = 1;
   real = globalThis.fetch;
   globalThis.fetch = async (url, init = {}) => {
     const u = String(url);
@@ -30,9 +31,10 @@ beforeEach(() => {
       const a = new Headers(init.headers).get('authorization');
       if (a === 'Bearer alice') return Response.json({ id: 'aaaa-1111', email: 'alice@example.com' });
       if (a === 'Bearer owner') return Response.json({ id: 'bbbb-2222', email: 'Owner@Example.com' });
+      if (a === 'Bearer trial') return Response.json({ id: 'cccc-3333', is_anonymous: true });
       return new Response('{}', { status: 401 });
     }
-    if (u.includes('/rest/v1/rpc/bump_ai_usage')) return Response.json(1);
+    if (u.includes('/rest/v1/rpc/bump_ai_usage')) return Response.json(used);
     if (u.includes('/rest/v1/metrics_daily?select')) return Response.json([]);
     if (u.includes('/rest/v1/')) return new Response(null, { status: 204 });
     if (u.startsWith('https://generativelanguage.googleapis.com/')) return Response.json({ candidates: [{ content: { parts: [{ text: '{"reply":"ok"}' }] } }] });
@@ -120,4 +122,28 @@ test('the shared assistant takes only PDFs and images, and only so much of them'
 test('without its secret, the metrics server records nothing (a fork is off by default)', async () => {
   assert.equal((await call('/api/metrics', { token: 'alice', body: { counts: { ask: 1 } }, e: { ...env, METRICS_SALT: undefined } })).status, 501);
   assert.equal(writes().length, 0);
+});
+
+test('a trial (an account with no details) gets a smaller Assist allowance, and is told that saving lifts it', async () => {
+  used = 16;
+  const trial = await call('/api/ai', { token: 'trial', body: { prompt: 'plan my week' } });
+  assert.equal(trial.status, 429);
+  const why = await trial.json();
+  assert.equal(why.trial, true);
+  assert.match(why.error, /save your work to an account for 25/);
+  assert.equal(reached('generativelanguage'), false, 'the model was never called');
+  const saved = await call('/api/ai', { token: 'alice', body: { prompt: 'plan my week' } });
+  assert.equal(saved.status, 200, 'the same count is well inside a saved account’s 25');
+  assert.equal((await saved.json()).limit, 25);
+});
+
+test('trials nobody saved are cleared once a day, and only then', async () => {
+  const tick = (iso) => worker.scheduled({ scheduledTime: Date.parse(iso) }, env, { waitUntil: () => {} });
+  await tick('2026-11-12T04:16:00Z');
+  await tick('2026-11-12T16:17:00Z');
+  assert.equal(calls.some((c) => c.u.includes('delete_stale_trials')), false);
+  await tick('2026-11-12T04:17:00Z');
+  const del = calls.filter((c) => c.u.includes('/rest/v1/rpc/delete_stale_trials'));
+  assert.equal(del.length, 1);
+  assert.deepEqual(del[0].body, { p_days: 30 });
 });

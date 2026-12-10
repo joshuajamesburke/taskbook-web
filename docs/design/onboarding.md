@@ -45,6 +45,13 @@ flowchart LR
    and shows the week.
 5. With no model, or a failed call, each line goes through `parseQuickAdd` instead and is still planned.
 
+**On a trial** (Get started makes one: an account with no details, see
+[Accounts and sync](sync-and-accounts.md#trials-trying-it-before-signing-up)), the planned week is where saving is
+offered: a **Keep this week** block under the plan, with Google's button and an email row (`ui/save.js`). It is the
+moment the visitor has the most to lose and has already seen what Taskbook does. Open Taskbook goes on without it;
+after that the offer is only a card in the sidebar and Settings → Sync, and nothing pops up again. Counted as the
+visit counts `trial_planned` and `save_shown`.
+
 The exchange is saved as an Assist thread: the questions, an applied action card and a time-block change card,
 both undoable. Finishing opens Upcoming with that thread in the panel. Without a plan it finishes on Incoming if
 something is waiting there, otherwise on Today.

@@ -13,7 +13,7 @@ Each explains how the subsystem works, why it is designed that way, and what was
 | State, rendering, persistence, undo | [state-and-rendering.md](design/state-and-rendering.md) | `store.js`, `main.js`, `util.js` |
 | Assist: engines, Ask, questions, approval, memory, commands, files, voice | [assist.md](design/assist.md) | `ai/llm.js`, `ai/chat.js`, `ui/aipanel.js`, `ui/commands.js` |
 | The on-device planning engine: breakdown, review, time-blocking, coaching | [planning-engine.md](design/planning-engine.md) | `ai/decompose.js`, `ai/critique.js`, `ai/schedule.js`, `ai/coach.js` |
-| Accounts, sign-in and sync | [sync-and-accounts.md](design/sync-and-accounts.md) | `sync.js`, `ui/gate.js` |
+| Accounts, sign-in and sync | [sync-and-accounts.md](design/sync-and-accounts.md) | `sync.js`, `ui/gate.js`, `ui/save.js`, `worker/trial.sql` |
 | Todoist mirror | [todoist.md](design/todoist.md) | `todoist.js` |
 | Google Calendar | [google-calendar.md](design/google-calendar.md) | `gcal.js` |
 | Incoming: Canvas and Gmail | [incoming.md](design/incoming.md) | `incoming.js`, `canvas.js`, `gmail.js` |

@@ -39,7 +39,7 @@ document.addEventListener('click', (e) => {
   const a = e.target.closest?.('a[href]');
   const href = a?.getAttribute('href') || '';
   if (href === '#see') { visitCount('lp_watch'); return; }
-  if (!href.startsWith('/app?signin')) return;
+  if (!href.startsWith('/app?signin') && !href.startsWith('/app?try')) return;
   visitCount(a.closest('.lp-top') ? (a.classList.contains('lp-signin') ? 'lp_signin_top' : 'lp_cta_top') : a.closest('.lp-hero') ? 'lp_cta_hero' : 'lp_cta_end');
   sendVisits(true);       // the page is about to go
 }, true);

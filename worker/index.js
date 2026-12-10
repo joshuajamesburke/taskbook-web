@@ -20,6 +20,11 @@ const SHARED_MODEL = 'gemini-3.5-flash-lite';   // pinned here so nobody can ask
 // The shared key is Taskbook's to pay for: 25 calls a day covers planning a week, a few briefs and reviews, and a
 // conversation, while keeping the worst case per account small. Past it the browser falls back to the on-device engine.
 const DAILY_CALLS = 25;
+// A trial (an anonymous account, made by Get started) gets fewer: enough to plan a week and try each step of the Assist
+// tour, while an account anyone can make without an address can't draw a full allowance. Saving it lifts this.
+const TRIAL_CALLS = 15;
+// An unsaved trial no one has used for this long is deleted, with anything stored for it (delete_stale_trials).
+const TRIAL_DAYS = 30;
 const MAX_OUTPUT = 4096;                       // room for a document's worth of tasks in one reply
 const ATTACHMENT_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'image/gif'];
 const MAX_ATTACHMENT_B64 = 14_000_000;         // ~10 MB of file, across all attachments
@@ -227,8 +232,13 @@ async function assistant(request, env) {
   const user = await userFrom(request, env);
   if (!user) return json({ error: 'sign in to use the shared assistant' }, 401);
 
+  const limit = user.is_anonymous ? TRIAL_CALLS : DAILY_CALLS;
   const used = await bumpUsage(env, user.id);
-  if (used > DAILY_CALLS) return json({ error: `daily limit of ${DAILY_CALLS} assistant calls reached`, limit: true }, 429);
+  if (used > limit) {
+    return json({ error: user.is_anonymous
+      ? `a trial gets ${TRIAL_CALLS} assistant calls a day; save your work to an account for ${DAILY_CALLS}`
+      : `daily limit of ${DAILY_CALLS} assistant calls reached`, limit: true, trial: !!user.is_anonymous }, 429);
+  }
 
   const body = await request.json().catch(() => ({}));
   const prompt = String(body.prompt || '').slice(0, 60000);
@@ -265,7 +275,16 @@ async function assistant(request, env) {
   if (!res.ok) return json({ error: data.error?.message || `the model refused (HTTP ${res.status})` }, 502);
   const text = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text).filter(Boolean).join('');
   if (!text) return json({ error: `no answer (${data.candidates?.[0]?.finishReason || 'empty'})` }, 502);
-  return json({ text, model: SHARED_MODEL, used, limit: DAILY_CALLS });
+  return json({ text, model: SHARED_MODEL, used, limit });
+}
+
+/** Unsaved trials no one has used in TRIAL_DAYS days, and what was stored for them (worker/trial.sql). Without the
+    function in the database this is a 404 and nothing happens. */
+async function deleteStaleTrials(env) {
+  if (!env.SUPABASE_SERVICE_ROLE_KEY) return;
+  await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/delete_stale_trials`, {
+    method: 'POST', headers: restHeaders(env), body: JSON.stringify({ p_days: TRIAL_DAYS }),
+  }).catch(() => {});
 }
 
 /** One atomic bump, so two tabs can't both slip past the allowance. */
@@ -380,6 +399,8 @@ const VISIT_COUNTS = new Set([
   'lp_sec_features', 'lp_sec_privacy', 'lp_sec_faq', 'lp_sec_start', 'privacy_view',
   'gate_view', 'gate_google', 'gate_email', 'gate_error',
   'signup', 'signup_google', 'signup_email', 'signup_day0', 'signup_week', 'signup_later', 'signin_returning',
+  // trying it first: a trial started (or couldn't be), a week planned in it, the save offered and taken up
+  'trial_start', 'trial_fail', 'trial_planned', 'save_shown', 'save_google', 'save_email', 'trial_saved',
 ]);
 const oneOf = (...allowed) => (v) => allowed.includes(v);
 const flag = (v) => v === true || v === false;
@@ -391,7 +412,7 @@ const METRIC_SNAPSHOT = {
   browser: oneOf('chrome', 'edge', 'safari', 'firefox', 'other'),
   theme: oneOf('light', 'dark', 'system'),
   tasks: SIZE, projects: SIZE,
-  gcal: flag, todoist: flag, canvas: flag, gmail: flag, remind: flag, installed: flag,
+  gcal: flag, todoist: flag, canvas: flag, gmail: flag, remind: flag, installed: flag, trial: flag,
   done_7: upTo5000, ai_made_30: upTo5000, ai_done_30: upTo5000, ai_fixed_30: upTo5000, notes: upTo5000,
 };
 const VISIT_SNAPSHOT = {
@@ -631,5 +652,8 @@ export default {
   },
   async scheduled(event, env, ctx) {
     ctx.waitUntil(sendDue(env));
+    // once a day, at a quiet hour, on the same every-minute trigger
+    const at = new Date(event.scheduledTime);
+    if (at.getUTCHours() === 4 && at.getUTCMinutes() === 17) ctx.waitUntil(deleteStaleTrials(env));
   },
 };

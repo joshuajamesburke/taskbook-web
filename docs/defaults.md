@@ -112,7 +112,8 @@ settings already hold the old value. To move one, do what `aiMode` does: record 
 
 | Limit | Value | Why |
 |---|---|---|
-| Shared Assist calls | 25 per account per day | Bounds the cost of the shared key |
+| Shared Assist calls | 25 per account per day; 15 on a trial | Bounds the cost of the shared key. A trial needs no address, so it gets less, still enough to plan a week and take the tour |
+| An unsaved trial is kept | 30 days without a session used | Then `delete_stale_trials` removes it and anything that points at it |
 | Tasks sent to the model | 400, by relevance | Keeps prompts within budget on large workspaces |
 | Conversation history sent | 12 turns | |
 | Changes applied without approval | 10 | More waits for a yes |

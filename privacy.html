@@ -23,15 +23,16 @@
   </a>
   <span class="lp-grow"></span>
   <a class="lp-signin" href="/app?signin">Sign in</a>
-  <a class="lp-btn lp-btn-lime" href="/app?signin">Get started</a>
+  <a class="lp-btn lp-btn-lime" href="/app?try">Get started</a>
 </header>
 
 <main class="lp-doc" id="main">
   <h1 class="lp-h2">Privacy</h1>
-  <span class="lp-updated">Last updated 7 December 2026</span>
+  <span class="lp-updated">Last updated 10 December 2026</span>
 
-  <p class="lp-body">Taskbook is a task manager that runs in your browser. You sign in so your tasks can follow you
-    between devices, and every connection to another service beyond that is optional and switched on by you.</p>
+  <p class="lp-body">Taskbook is a task manager that runs in your browser. You can try it before signing up, and you
+    sign in so your tasks can follow you between devices. Every connection to another service beyond that is optional
+    and switched on by you.</p>
 
   <div class="lp-short">
     <p><strong>The short version.</strong> Your tasks live in your browser, with a copy in Taskbook’s database so
@@ -45,6 +46,7 @@
     <tr><th>What</th><th>Where it lives</th></tr>
     <tr><td>Tasks, projects, labels, settings, Assist conversations and Assist’s memory</td><td>Your browser’s local storage, on your device</td></tr>
     <tr><td>Your email address</td><td>Supabase (Taskbook’s database host), to identify your account</td></tr>
+    <tr><td>A trial account, if you press Get started without signing in: no email, name or password</td><td>Supabase, deleted after 30 days unused unless you save it</td></tr>
     <tr><td>A copy of all of that</td><td>Supabase, readable only by your account</td></tr>
     <tr><td>Google Calendar and Gmail access, if you connect them</td><td>Supabase, readable only by Taskbook’s server</td></tr>
     <tr><td>Tasks waiting in Incoming, and the ids of emails already read</td><td>With your tasks, in your browser and your account’s copy</td></tr>
@@ -56,6 +58,11 @@
     or stores a password. Signing in with Google gives Taskbook the email address on that account and nothing else
     about it. Ticking “Also connect my Google Calendar” on the sign-in screen also grants the calendar permissions
     described below, which you can revoke at any time in your Google account or by disconnecting in Settings.</p>
+  <p>Get started first makes a trial: an account with no email, name or password, so you can try Taskbook before
+    signing up. While it lasts your tasks stay in your browser, and no copy of them is uploaded. Assist’s requests go
+    through Taskbook’s server under that account, as they would under any other. Saving your work with Google or an
+    email link adds that to the same account, and the copy starts then. A trial that isn’t saved and isn’t used for 30
+    days is deleted, with anything stored for it.</p>
 
   <h2>Google Calendar</h2>
   <p>If you connect Google Calendar, Taskbook asks for the narrowest permissions that do the job:</p>
@@ -163,7 +170,8 @@
     the first time it is counted and kept in it. That id is never attached to an account, even after you sign up: the
     sign-up is counted against the visit, and from then on this browser’s visits aren’t counted at all. What is counted:
     each page view, how far down the landing page you scroll, whether you stayed fifteen seconds or watched the demo to
-    the end, which button you pressed, reaching the sign-in screen, and whether you then made an account (with Google
+    the end, which button you pressed, reaching the sign-in screen, starting a trial, whether Assist planned a week in
+    it, being offered a save and which way you chose, and whether you then made an account (with Google
     or an email link, and how many days after your first visit), plus phone or computer, browser, country, and where
     your first visit came from: a search engine, social media, a school site, another website, or a tag like ?ref=class
     on the link you followed. Browsers that send Global Privacy Control or Do Not Track, and known bots, aren’t counted.</p>

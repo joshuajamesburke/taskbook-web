@@ -11,6 +11,7 @@ import { dropZone } from './drag.js';
 import { openAI } from './aipanel.js';
 import { incomingConnected } from './incoming.js';
 import { tourCard } from './tour.js';
+import { saveCard } from './save.js';
 import { runFilter, validateFilter, FILTER_EXAMPLES } from '../filters.js';
 
 export function renderSidebar(host) {
@@ -49,6 +50,8 @@ export function renderSidebar(host) {
     item({ ico: 'dailyBrief', name: 'Daily brief', onClick: () => openAI('brief') }),
   );
   host.append(nav);
+  const trial = saveCard();                // a trial's work is in this browser only until it is saved
+  if (trial) host.append(trial);
   const tour = tourCard();                 // a new account's six things to try in Assist, until they're done or hidden
   if (tour) host.append(tour);
 
