@@ -17,6 +17,8 @@ const GOOGLE_TOKEN = 'https://oauth2.googleapis.com/token';
 const GOOGLE_REVOKE = 'https://oauth2.googleapis.com/revoke';
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models';
 const SHARED_MODEL = 'gemini-3.5-flash-lite';   // pinned here so nobody can ask for an expensive one
+// The shared key is Taskbook's to pay for: 25 calls a day covers planning a week, a few briefs and reviews, and a
+// conversation, while keeping the worst case per account small. Past it the browser falls back to the on-device engine.
 const DAILY_CALLS = 25;
 const MAX_OUTPUT = 4096;                       // room for a document's worth of tasks in one reply
 const ATTACHMENT_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'image/gif'];
@@ -40,6 +42,8 @@ const KINDS = {
   gcal: { scopes: SCOPES, table: 'google_tokens', incremental: 'true' },
   gmail: { scopes: 'https://www.googleapis.com/auth/gmail.readonly', table: 'gmail_tokens', incremental: 'false' },
 };
+// A consent screen left open longer than this has its signed state refused: long enough to read Google's screen,
+// short enough that a leaked callback URL is soon useless.
 const STATE_TTL = 10 * 60 * 1000;
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -298,6 +302,7 @@ async function disconnect(request, env, kind = 'gcal') {
    Canvas calendar feed (a /feeds/calendars/….ics link) and a short list of read-only API paths, only for a
    signed-in Taskbook user, and keeps nothing: the user's Canvas token passes through and is never stored. */
 const CANVAS_API = /^\/api\/v1\/(planner\/items|users\/self\/profile|users\/self\/courses|courses\/\d+\/assignments(\/\d+)?)(\?[^#]*)?$/;
+// A school's whole calendar feed is a few hundred KB; past 3 MB it isn't a Canvas feed, and a Worker shouldn't buffer it.
 const MAX_FEED = 3_000_000;
 // Some schools' firewalls turn away a request that doesn't say what it is, and a Worker's fetch says nothing by default.
 const CANVAS_UA = 'Taskbook/1.0 (+https://taskbook.me)';
@@ -396,6 +401,7 @@ const VISIT_SNAPSHOT = {
 };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|prerender|curl|wget|python|httpclient/i;
+// Supabase's REST API caps a response at 1,000 rows by default, so the dashboard pages through them at that size.
 const METRIC_ROWS_PAGE = 1000;
 
 function cleanMetrics(body, names = METRIC_COUNTS, facts = METRIC_SNAPSHOT, cap = 5000) {
@@ -480,6 +486,8 @@ async function metricRows(request, env, url) {
 const pushReady = (env) => !!(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY && env.SUPABASE_SERVICE_ROLE_KEY);
 // The Worker posts to whatever address a subscription names, so only the real push services are accepted.
 const PUSH_HOSTS = /(^|\.)(fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com|push\.apple\.com)$/;
+// A week of reminders is rarely more than a few dozen; 100 bounds a runaway upload. Ten devices covers a person's
+// phones, laptops and browsers, and bounds the fan-out of one reminder.
 const MAX_REMINDERS = 100, MAX_DEVICES = 10;
 const rest = (env, path, init = {}) => fetch(`${env.SUPABASE_URL}/rest/v1/${path}`, { ...init, headers: { ...restHeaders(env), ...(init.headers || {}) } });
 const subsOf = async (env, userId) => {

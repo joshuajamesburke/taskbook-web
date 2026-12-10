@@ -51,6 +51,8 @@ const TASKS = [
 ];
 const BUSY = [[0, hm(15), hm(16)], [1, hm(11), hm(12)], [2, hm(14), hm(15)], [3, hm(9), hm(10)], [4, hm(14), hm(15)]];
 // planSchedule's output for this week, in the order it returns blocks: [day, start, end, title, priority, session]
+// TODO(hero-plan): copied by hand, so a scheduler change can leave it stale. A unit test running planSchedule on this
+// week and comparing would catch the drift. docs/known-gaps.md #8.
 const PLAN = [
   [0, hm(9), hm(10, 20), 'Build the presentation slides', 2, ' (1/3)'],
   [0, hm(10, 30), hm(11, 50), 'Build the presentation slides', 2, ' (2/3)'],

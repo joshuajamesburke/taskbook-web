@@ -26,6 +26,7 @@ import { addIncoming, dropIncoming } from './incoming.js';
 import { toast } from './ui/shell.js';
 
 const META = 'taskbook.canvas';    // { feed, base, token, lastAt } — this browser only, never uploaded
+// Assignments change a few times a week, not a minute: half-hourly keeps Incoming fresh without leaning on a school's server.
 const EVERY = 30 * 60 * 1000;
 
 /** status: 'off' | 'idle' | 'syncing' | 'error' */

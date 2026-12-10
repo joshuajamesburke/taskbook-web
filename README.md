@@ -1,211 +1,168 @@
 # Taskbook
 
-A task manager with Todoist's feature set underneath and a planning assistant on top.
+**A task manager with a planning assistant that breaks work down, fits it into your real week, and finds the
+holes in your plan.** Live at <https://taskbook.me>.
 
-The assistant does three things a normal to-do app can't: it **breaks work into
-startable pieces**, it **fits that work into your actual calendar**, and it
-**argues with your plan** — checking the arithmetic, the dependency graph and
-the reasoning in how the plan is written.
+![Taskbook: Assist planning a week from a brain dump](landing/og.jpg)
 
-It runs entirely in the browser. No build step and no backend of its own beyond a small Worker; you sign in (Google or an emailed link) and a copy is kept in Supabase, while the browser stays the working copy.
+You tell Assist what's on your plate (typed, spoken, or a PDF dropped on it). It asks the few things it can't
+guess, turns your answers into tasks, and places them in your working hours around your meetings. Underneath is a
+full task manager: projects, sections, sub-tasks, labels, filters, recurring tasks, a calendar, and Todoist's
+quick-add syntax.
+
+## What it does
+
+| | |
+|---|---|
+| **Assist** | One conversation. Ask in your own words ("move everything due Friday to Monday"), or run a command: `/brief`, `/breakdown`, `/review`, `/timeblock`, `/extract`, `/week`. Every change shows as a card with Undo. It asks before it guesses, and remembers how you work. |
+| **Time-blocking** | Places tasks into free time: working hours, lunch, busy calendar time, dependencies, deadlines, a deep-work cap, no session over 90 minutes. |
+| **Plan review** | Checks the arithmetic (does it fit?), the dependency graph (can it start?) and the reasoning (is "just" doing a lot of work?). Every finding has a one-click fix. |
+| **Quick add** | `Draft report #Work @deep p1 tomorrow at 2pm for 90m every other friday {sep 30}` sets everything in one line. |
+| **Connections** | Google Calendar (busy times in, blocks out), a two-way Todoist mirror, Canvas assignments and email to-dos in a review list (Incoming). All optional. |
+| **Everywhere** | Works offline, syncs across devices, installs as an app, reminds you by push notification. A native Mac app shares the same account. |
+
+## Quick start
+
+You need **Node 22 or later**. There are no packages to install.
 
 ```bash
-node serve.mjs
+git clone https://github.com/joshuajamesburke/taskbook-web.git
 ```
 
-Then open <http://localhost:4173/app> for the app (<http://localhost:4173> is the landing page). Data lives
-in `localStorage`; a new account starts with an empty Inbox. To try everything on sample data, run
-`taskbook.demo()` in the browser console (it replaces the tasks in that browser), and `taskbook.clear()` to empty
-it again. Both keep your settings and Assist's memory, and ⌘Z undoes either.
-
----
-
-## The task manager
-
-Everything you'd expect from Todoist, and a few things it doesn't have.
-
-**Tasks** — priorities P1–P4, labels, projects, sections, unlimited sub-task
-nesting, descriptions, comments, recurring schedules, due dates *and* separate
-hard deadlines, drag-and-drop reordering, completion history.
-
-**Natural-language quick add.** One line sets everything:
-
-```
-Draft the launch retro doc #Atlas-Launch @deep p1 next tuesday at 2pm for 90m {sep 19} // include the rollback timeline
+```bash
+cd taskbook-web
 ```
 
-| Syntax | Sets |
-|---|---|
-| `#Project` `#"Two Words"` | project (created if new) |
-| `/Section` | section |
-| `@label` | label (created if new) |
-| `p1`–`p4`, `!!1` | priority |
-| `tomorrow`, `next tuesday`, `in 3 days`, `sep 19`, `12/25`, `eow` | due date |
-| `at 2pm`, `14:00`, `9–11am` | time (a range also sets the estimate) |
-| `for 90m`, `2h30` | estimate |
-| `every other monday`, `every weekday`, `every last friday` | recurrence |
-| `{sep 19}` | hard deadline |
-| `+deep` `+light` `+social` | energy type |
-| `// text` | description |
-
-**Recurrence** handles `every day`, `every N days`, `every weekday`, `every
-other tuesday`, `every mon, wed, fri`, `every 15th`, `every first monday`,
-`every last friday`, `every jan 5`, with month-end clamping (`every 31st` →
-Sep 30, Oct 31).
-
-**Filters** are a real query language, not a keyword match:
-
-```
-(p1 | p2) & 7 days & !@waiting
-##Work & no date & duration > 120
-due before: +14 days & deadline
-blocked | blocking
+```bash
+npm start
 ```
 
-`&` `|` `!` `( )` compose; atoms include `today`, `overdue`, `N days`,
-`p1`–`p4`, `#Project`, `##Project` (with sub-projects), `@label`, `/Section`,
-`no date`, `no label`, `no estimate`, `recurring`, `subtask`, `blocked`,
-`blocking`, `search: text`, `due before: friday`, `deadline: +7 days`,
-`duration > 120`.
+Open <http://localhost:4173> for the landing page and <http://localhost:4173/app> for the app. `serve.mjs` is a
+30-line static server; the browser loads the source files directly, with **no build step**. Edit a file and
+reload.
 
-**Views** — Today, Upcoming (day/week/month calendar), per-project list, board
-and calendar, Planner, Insights, Completed. Sort by priority, due date, name,
-estimate or smart urgency; group by priority, due date, project, label or energy.
+The app requires an account, so `/app` shows the sign-in screen first. Sign in with Google or an emailed link. If
+the link doesn't bring you back to localhost, `http://localhost:4173/app` needs adding to the Supabase project's
+redirect URLs (ask the owner).
 
-**Beyond Todoist** — task **dependencies** with cycle detection, **time
-estimates** and **energy types** that drive scheduling, **hard deadlines**
-distinct from due dates, a **capacity model** (your real working hours, not the
-length of your day), and a **workload view** that shows the next two weeks
-against the hours you actually have.
+A new account starts empty. To explore with sample data, run this in the browser console:
 
-**Keyboard** — `Q` quick add · `⌘K` palette · `A` assistant · `G`+`T/I/U/P/S/C`
-navigate · `E` complete · `T` date · `P`+`1–4` priority · `L` labels · `B` break
-down · `Z` time-block · `⌘Z` undo · `?` full list.
+```js
+taskbook.demo()    // loads the demo workspace (⌘Z undoes it)
+taskbook.clear()   // empties it again
+```
 
----
+## Setting up as a new engineer
 
-## The assistant
+1. **Read [Architecture](docs/architecture.md)** (10 minutes). It covers the module map, the one rule that matters
+   most (every change to `state` goes through `save(); emit()`), and where data lives.
+2. **Run the tests:**
 
-Six tabs, all reachable from the ✦ button or `A`.
+   ```bash
+   npm test
+   ```
 
-### Break down
-Classifies the task — writing, research, build, design, launch, planning,
-learning, debugging, meeting, event, admin, errand, hiring, migration,
-verification, habit, finance — and expands it against a template for that kind
-of work, sized to a total estimate and split so each step fits one sitting.
+   About 30 seconds. Integration tests drive headless Chrome and skip themselves if Chrome isn't installed (set
+   `CHROME_PATH` to point at it). No test reaches a real service.
+3. **Make a change, see it, test it.** There is no linter or typechecker, so check UI changes in the browser. A
+   bug fix gets a regression test that fails without it. See [Testing](docs/design/testing.md).
+4. **Coverage** (optional; fetches c8 through npx):
 
-Steps are editable before you accept them, granularity is adjustable, and
-"chain them in order" wires the sub-tasks into a dependency chain. Projects get
-the same treatment as gated phases.
+   ```bash
+   npm run coverage
+   ```
 
-The ordering carries opinions. A build starts with a thin end-to-end slice
-because that retires integration risk early. Writing drafts the introduction
-last. Research states its stopping condition first, since open-ended research is
-the most common way this kind of task overruns.
+   This rebuilds `testing/`, which is committed and published at <https://taskbook.me/testing/>.
 
-### Review plan — the flaw finder
-Two independent passes.
+### Working on the server parts
 
-**Structural** — arithmetic and graph properties:
+Most work needs no server. The Worker (`worker/index.js`) holds the secrets for the shared assistant, Google
+refresh tokens, push and metrics. Without its secrets every `/api/*` route answers 501, and the app falls back
+gracefully: Assist uses its on-device engine (or your own key from Settings → Assistant), Calendar uses a
+browser-only sign-in, and reminders work while the app is open. See [The Worker](docs/design/worker.md) for routes
+and secrets.
 
-- total estimated work vs. real capacity before the deadline (the planning fallacy, measured)
-- days over capacity, and by how much
-- tasks over ~3h with no sub-steps
-- the critical path vs. the time remaining — the part no amount of parallel effort shortens
-- circular dependencies
-- dependencies due *after* the task that needs them
-- commitments resting on blockers that have no date at all
-- a task blocking three or more others while carrying no date itself
-- no buffer between the last piece of work and the deadline
-- missing phases for the kind of project: verification, rollback, rehearsal, communication, a definition of done
-- tasks that aren't next actions, work with no stopping condition, missing estimates, priority inflation, stale items, near-duplicates, work landing on non-working days
+### Deploying
 
-**Reasoning** — informal fallacies and cognitive biases in how the plan is
-*written*, over project goals, task titles, descriptions and comments:
+A push to `main` deploys to Cloudflare (`npx wrangler deploy`, empty build command). `wrangler.jsonc` must exist
+and name the Worker `taskbook`. `.assetsignore` keeps the Worker source, docs and config off the public site.
 
-sunk cost · false dilemma · hasty generalisation · appeal to authority ·
-post hoc / false cause · bandwagon · circular reasoning · slippery slope ·
-overconfidence and absolutes · the "just" fallacy · unfalsifiable goals ·
-scope-creep markers · anchoring on a single estimate · survivorship bias ·
-assumption stated as fact · appeal to novelty · correlation treated as
-causation · moving goalposts
-
-Each finding quotes the phrase that triggered it, explains why it matters, and
-where possible offers a one-click fix: fill in estimates, rebalance overloaded
-days, schedule the blockers, pull work forward, break the cycle, demote priority
-inflation, add the missing step, or open a triage sheet that shows what to cut
-to make the plan fit.
-
-The health score is saturating rather than linear — the tenth problem shouldn't
-cost what the first did, or every messy plan collapses to the same number.
-
-### Time-block
-Packs work into real calendar slots: working hours and days, lunch, breaks
-between blocks, dependency order, hard deadlines as walls and due dates as
-targets, a daily deep-work ceiling, and energy matching — concentration work
-lands in the morning where it's cheapest, admin fills the afternoon. Long tasks
-split into evenly sized sessions rather than one unbroken block. It tells you
-what it did and why, and what it couldn't place.
-
-### Brief
-The day's load against your capacity, what's overdue, what's due but blocked,
-the three-to-five things worth committing to, and which of them need the morning.
-
-### Extract
-Paste meeting notes or a brain-dump. Only actual commitments come back —
-decisions, status updates and headers are dropped. Dates, urgency and owners are
-read from the wording; "Dana needs the Q3 numbers by Friday" becomes "Send Dana
-the Q3 numbers", due Friday.
-
-### Week
-What the week produced, what slipped, intake vs. completion rate, your strongest
-day, and the tasks that have quietly been open for a month.
-
----
-
-## On-device vs. Claude
-
-Everything above runs **locally by default** — deterministic, offline, instant.
-The archetype library, the fallacy patterns, the capacity arithmetic and the
-scheduler are all ordinary code.
-
-Adding a Claude API key (Settings → Assistant) swaps the model in for the parts
-where judgement helps: breakdowns of unusual work, plan flaws a rule can't
-express, and note extraction. The local engine stays as the fallback if a call
-fails. The key is stored in this browser only and sent directly to
-`api.anthropic.com` — a key in a browser is visible to anything running on the
-page, so use one you can revoke.
-
----
-
-## Layout
+## How the code is laid out
 
 ```
-index.html           the landing page (src/landing/, styles/landing.css, landing/ images)
-app.html             the app, served at /app
-privacy.html         the privacy page, served at /privacy
-serve.mjs            static file server for local preview
-styles/app.css       design system: tokens, dark/light, layout
+app.html              the app: loads src/main.js as a module
+index.html            the landing page (src/landing/)
+privacy.html          the privacy policy
+metrics.html          the owner's usage dashboard (src/dashboard/)
+sw.js                 service worker: offline and push notifications
 src/
-  util.js            DOM helpers, date maths, icon set
-  store.js           state, persistence, undo, dependency graph
-  nlp.js             quick-add parser
-  recur.js           recurrence rules
-  filters.js         filter query language (lexer + recursive-descent parser)
-  seed.js            a new account's empty Inbox, and the demo workspace
-  ai/
-    decompose.js     archetype detection + step templates
-    critique.js      structural pass + reasoning pass
-    schedule.js      time-block planner
-    coach.js         next-up ranking, daily brief, weekly review, extraction
-    engine.js        orchestration + one-click fix application
-    llm.js           optional Claude API adapter
-  ui/                shell, sidebar, views, board, calendar, planner, stats,
-                     task rows, detail panel, composer, pickers, command
-                     palette, assistant panel, settings, shortcuts
+  main.js             boot, the sign-in gate, the render loop
+  store.js            the single state object, mutations, persistence, undo
+  util.js             el() for building DOM, dates, formatting
+  ui/                 render functions, one module per part of the screen
+    aipanel.js        Assist: the conversation, cards and the / menu
+    commands.js       what each / command does
+    views.js          Today, Inbox, Upcoming, projects, labels, filters
+    task.js           the task row      detail.js   the details panel
+    composer.js       quick add         drag.js     moving tasks
+    onboard.js        the guided start  tour.js     the Assist tour
+    settings.js       Settings          motion.js   springs and transitions
+  ai/                 the assistant
+    engine.js         the only module the UI imports from here
+    llm.js            which model answers, and the calls
+    chat.js           Ask: prompt, validation, approval, applying changes
+    decompose.js      breakdown   critique.js  plan review
+    schedule.js       time-blocking   coach.js  briefs, reviews, notes
+  sync.js             Supabase sign-in and cloud copy
+  todoist.js gcal.js canvas.js gmail.js incoming.js reminders.js metrics.js
+  nlp.js recur.js filters.js     quick add, recurrence, filter queries
+styles/               tokens.css (design tokens), app.css, landing.css
+worker/               the Cloudflare Worker and its SQL
+tests/                unit, adversarial, subsystem, integration
+docs/                 everything below
 ```
 
-The demo workspace (`taskbook.demo()`) has a deliberately flawed launch project — over
-capacity, big unsplit tasks, a missing rollback plan, and a goal written with a
-sunk-cost appeal, a false dilemma and a "we just need to". The review finds all
-of it.
+## Documentation
+
+**[docs/](docs/README.md)** is the full index.
+
+**Design docs** explain how each subsystem works and why:
+
+- [Architecture](docs/architecture.md): the overview, with diagrams
+- [State, rendering and persistence](docs/design/state-and-rendering.md)
+- [Assist](docs/design/assist.md): engines, Ask, questions, approval, memory, commands, files, voice
+- [The planning engine](docs/design/planning-engine.md): breakdown, plan review, time-blocking, coaching
+- [Accounts and sync](docs/design/sync-and-accounts.md)
+- [Todoist mirror](docs/design/todoist.md) · [Google Calendar](docs/design/google-calendar.md) ·
+  [Incoming: Canvas and Gmail](docs/design/incoming.md)
+- [The Worker](docs/design/worker.md) · [Reminders, push and offline](docs/design/reminders.md) ·
+  [Usage metrics](docs/design/metrics.md)
+- [Quick add, recurrence and filters](docs/design/parsing.md)
+- [The guided start and the tour](docs/design/onboarding.md) · [The landing page](docs/design/landing.md)
+- [Testing](docs/design/testing.md) · [The Mac app](docs/design/mac-app.md)
+
+**UI/UX specs** describe what it should look like and how it responds:
+
+- [User stories](docs/ui/user-stories.md) · [Design system](docs/ui/design-system.md)
+- [App shell and views](docs/ui/app-shell.md) · [Tasks](docs/ui/tasks.md) ·
+  [Assist panel](docs/ui/assist-panel.md) · [Gate, setup and Settings](docs/ui/setup-and-gate.md)
+- [Interactions](docs/ui/interactions.md): keyboard, drag, undo, toasts, motion
+
+**Reference:** [Defaults](docs/defaults.md) · [Known gaps](docs/known-gaps.md)
+
+**Designs for what's next:** [Field-level sync merge](docs/proposals/sync-merge.md) ·
+[Assist's questions on the Mac](docs/proposals/mac-assist-questions.md) ·
+[Forward to Taskbook](docs/proposals/forward-to-taskbook.md) ·
+[Outlook calendars](docs/proposals/outlook-calendar.md) · [Shared projects](docs/proposals/shared-projects.md)
+
+## Ground rules
+
+- **No build step, no framework, no dependencies.** Anything new must run unbundled from source in a browser.
+- **Never change `state` without `save(); emit()`.** Take a `snapshot(label)` before anything destructive.
+- **A text field in a redrawn view needs `keep()`**, or a background sync will discard what is being typed.
+- **Assist proposes; Taskbook disposes.** Model output goes through `sanitize` and `needsApproval`. Don't loosen
+  them.
+- **Credentials never go in `state`.** Model keys are stripped before upload; integration tokens live in their own
+  `localStorage` keys.
+- **Colours come from `styles/tokens.css`.** Lime is a fill, never text.
+- [`CLAUDE.md`](CLAUDE.md) has the full list, written for AI coding agents but useful to anyone.

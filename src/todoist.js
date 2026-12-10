@@ -1,8 +1,10 @@
 /* ---------------------------------------------------------------
-   todoist.js — one-way mirror of chosen projects into Todoist.
-   Taskbook stays the source of truth. Each save is diffed against a
-   fingerprint of what Todoist last received, and only the difference
-   is sent, batched through the v1 Sync endpoint.
+   todoist.js — a two-way mirror of chosen projects with Todoist.
+   Each pass pulls Todoist's changes since the last sync token, then
+   diffs every mirrored task against a fingerprint of what Todoist last
+   received and sends only the difference, batched through the v1 Sync
+   endpoint. (It began one-way; edits made on a phone in Todoist were
+   then overwritten, which is why it pulls first.)
    --------------------------------------------------------------- */
 import { count } from './metrics.js';
 import { ymd, pad } from './util.js';
@@ -16,7 +18,7 @@ import { sync } from './sync.js';
 
 const ENDPOINT = 'https://api.todoist.com/api/v1/sync';
 const META = 'taskbook.todoist';   // { token, user, inboxId, known } — this browser only, never uploaded
-const DELAY = 2000;
+const DELAY = 2000;                // after a save, so a burst of edits is one request
 const MAX_COMMANDS = 100;          // the API's per-request ceiling
 const BULK_DELETE = 3;             // deleting more than this in one pass asks first
 

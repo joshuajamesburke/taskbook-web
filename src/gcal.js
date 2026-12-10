@@ -22,13 +22,14 @@ const SCOPES = [
   'https://www.googleapis.com/auth/calendar.calendarlist.readonly',
 ];
 const META = 'taskbook.gcal';   // { connected, token, expiresAt, syncToken, known, busy, busyAt, calendars } — this browser only
+// After a save, wait this long before writing to Google, so a drag across the calendar is one update, not twenty.
 const DELAY = 3000;
 // How long to wait before looking again, backing off while nothing changes: a minute after activity,
 // half an hour once the day has gone quiet. Any local edit or tab focus drops back to the first step.
 const POLL_STEPS = [60000, 3 * 60000, 10 * 60000, 30 * 60000];
-const BUSY_DAYS = 21;
-const BUSY_TTL = 15 * 60000;
-const CALENDARS_TTL = 60 * 60000;
+const BUSY_DAYS = 21;                 // the scheduler plans 14 days ahead; a week more covers a plan started next week
+const BUSY_TTL = 15 * 60000;          // meetings are booked hours ahead, so a quarter-hour-old busy list is current enough
+const CALENDARS_TTL = 60 * 60000;     // the list of calendars changes rarely; an hour saves a call on every pass
 const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 /** status: 'off' | 'idle' | 'syncing' | 'expired' | 'error' */

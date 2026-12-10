@@ -1,8 +1,11 @@
 /* ---------------------------------------------------------------
-   llm.js — optional model adapter: Claude or Gemini.
-   The app ships with a fully offline heuristic engine; when the user
-   supplies an API key in Settings, these calls take over and the
-   heuristic output becomes the fallback if the request fails.
+   llm.js — which model answers, and the calls to it.
+   By default that is Taskbook's shared key (Gemini through the
+   Worker's /api/ai, for signed-in users, within a daily allowance).
+   A user may supply their own Claude or Gemini key instead. With
+   neither, or when a call fails, the on-device engine's result is
+   used, which is why that engine has to keep working. (This began as
+   an optional key-only adapter; the shared key came later.)
    --------------------------------------------------------------- */
 import { state } from '../store.js';
 import { sync, supabaseToken } from '../sync.js';

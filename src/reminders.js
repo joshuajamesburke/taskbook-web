@@ -33,9 +33,12 @@ const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
 const write = (m) => { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch { /* private mode */ } };
 
 const GRACE = 3 * 60e3;          // opened a moment late, a reminder still shows; later than this it would only confuse
+// TODO(reminders-horizon): the Worker only knows what a device uploaded, so a week with no device opened ends push
+// reminders until one is. docs/known-gaps.md #2.
 const HORIZON_DAYS = 7;          // how far ahead the Worker is told about
-const MAX_SENT = 100;
+const MAX_SENT = 100;            // the Worker's limit too (MAX_REMINDERS): a week of reminders, with room
 
+// The choices offered for "remind me": the ones calendar apps offer, which people already know how to pick between.
 export const OFFSETS = [0, 5, 10, 15, 30, 60, 120, 1440];
 export const offsetLabel = (m) => (m === 0 ? 'When it starts' : m < 60 ? `${m} minutes before` : m === 60 ? '1 hour before' : m < 1440 ? `${m / 60} hours before` : '1 day before');
 const inWords = (m) => (m === 0 ? 'now' : m < 60 ? `in ${m} minutes` : m === 60 ? 'in 1 hour' : m < 1440 ? `in ${m / 60} hours` : 'tomorrow');

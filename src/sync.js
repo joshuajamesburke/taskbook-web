@@ -14,6 +14,7 @@ const SUPABASE_URL = 'https://vzgfjwswkotvvykwiqzd.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_r8mBWguvrFsEh6usCwmopw_RXm-8ozU';
 const SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const META = 'taskbook.sync';          // { userId, dirty, cloudAt } — which account this browser mirrors
+// Uploads wait for a pause: typing a title is one upload, not one per key. Short enough that a second device sees it soon.
 const PUSH_DELAY = 1500;
 
 /** status: 'off' | 'syncing' | 'synced' | 'error' */
@@ -84,6 +85,9 @@ function queuePush() {
   pushTimer = setTimeout(push, PUSH_DELAY);
 }
 
+/* TODO(sync-merge): this replaces the whole cloud copy. With two devices open, an upload from one that hasn't pulled
+   the other's latest edit overwrites it. Planned fix: per-field clocks, a merge on pull, and an upload conditional on
+   the row's updated_at. docs/known-gaps.md #1, docs/proposals/sync-merge.md. */
 async function push() {
   clearTimeout(pushTimer); pushTimer = null;
   const user = sync.user; if (!user) return;

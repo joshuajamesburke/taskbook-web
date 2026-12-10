@@ -201,6 +201,8 @@ view.addEventListener('scroll', () => topbar.classList.toggle('scrolled', view.s
    Double-click resets it, the arrow keys nudge it, and the width is kept
    per device. */
 const resizer = $('#resizer');
+// Narrower than 180 cuts project names to a few letters; wider than 420 takes more from the list than it gives.
+// 256 is the design's width (--sb-w in app.css).
 const SB_MIN = 180, SB_MAX = 420, SB_DEFAULT = 256;
 const setSb = (w) => document.documentElement.style.setProperty('--sb-w', Math.round(w) + 'px');
 // A critically damped spring run by hand: --sb-w is a plain custom property, so CSS

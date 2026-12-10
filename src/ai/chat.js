@@ -181,6 +181,8 @@ export async function askAssistant(history, text, attachments = [], { noQuestion
   };
 }
 
+/* TODO(mac-questions): the Mac app gets these prompts too, but doesn't yet read a question's `input` or hold actions on
+   `unsure`, so it can't take a file as an answer. docs/known-gaps.md #5, docs/proposals/mac-assist-questions.md. */
 const plansNew = (actions) => actions.some((a) => a.type === 'project') || actions.filter((a) => a.type === 'add').length > 1;
 
 /* What it was unsure of, asked in the user's own words, or for the document itself where that is what's missing. */

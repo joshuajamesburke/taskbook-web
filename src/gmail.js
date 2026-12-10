@@ -19,10 +19,12 @@ import { toast } from './ui/shell.js';
 
 const META = 'taskbook.gmail';     // { connected, lastScan } — this browser only
 const API = 'https://gmail.googleapis.com/gmail/v1/users/me';
+// Three days of the primary tab, not sent by them and not chat: what a person would still act on. Promotions, social
+// and updates are mostly not to-dos, and older mail has had its chance (a scan runs every 6 hours).
 const QUERY = 'newer_than:3d category:primary -from:me -in:chats';
 const PER_SCAN = 15;               // emails sent to the model at most, newest first
 const EVERY = 6 * 3600e3;          // automatic scans; each one with new email is one model call
-const MAX_SEEN = 1000;
+const MAX_SEEN = 1000;             // ids already read; far more than 3 days of mail, and small in the synced blob
 
 /** status: 'off' | 'idle' | 'scanning' | 'error' */
 export const gmail = { status: 'off', lastScan: null, error: null };

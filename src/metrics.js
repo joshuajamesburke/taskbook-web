@@ -15,7 +15,7 @@ import { sync, supabaseToken } from './sync.js';
 import { toast } from './ui/shell.js';
 
 const FIRST_MS = 3000;      // soon after opening, so someone who looks and leaves is still counted
-const EVERY_MS = 60000;
+const EVERY_MS = 60000;     // counts are summed per day on the server, so a minute's delay loses nothing and keeps requests few
 
 let pending = {}, timer = 0, sending = false, quiet = false, started = false;
 let token = null;           // the last one seen: a page being closed has no time to ask for it

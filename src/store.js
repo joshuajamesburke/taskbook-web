@@ -5,31 +5,36 @@
 import { uid, today, ymd, addDays, dayDiff, parseYmd, sortBy, sum } from './util.js';
 import { nextOccurrence } from './recur.js';
 
+// The localStorage key for the whole saved blob. Versioned so a future incompatible shape can live beside it, though
+// so far every change has been additive and handled in applyPersisted instead.
 const KEY = 'taskbook.v1';
 
 const DEFAULT_SETTINGS = {
-  theme: 'light',
-  weekStart: 1,
+  theme: 'light',           // 'light' | 'dark' | 'system'
+  weekStart: 1,             // Monday; 0 is Sunday
+  // Working hours, read by the scheduler and the brief. A common office day until the guided start asks.
   workStart: '09:00',
   workEnd: '17:30',
   workDays: [1, 2, 3, 4, 5],
-  deepWorkCapMin: 240,
-  dailyCapMin: 390,
-  breakMin: 10,
+  deepWorkCapMin: 240,      // about four hours of focused work a day, past which quality drops
+  dailyCapMin: 390,         // a realistic day is less than the whole window; the guided start sets ¾ of it
+  breakMin: 10,             // a buffer after each time block, so back-to-back blocks don't overrun
   lunch: { start: '12:30', len: 45 },
-  dailyGoal: 5,
+  dailyGoal: 5,             // Insights' targets
   weeklyGoal: 30,
   aiMode: 'shared',         // 'shared' (Taskbook's key) | 'local' | 'claude' | 'gemini'
   aiModeChosen: false,      // true once the user picks one, so the default can move without overriding them
-  apiKey: '',
+  apiKey: '',               // the user's own Claude key; blanked by sync.js before every upload
   model: 'claude-opus-5-5',
-  geminiKey: '',
+  geminiKey: '',            // the user's own Gemini key; blanked the same way
   geminiModel: 'gemini-3.5-flash-lite',
-  autoCritique: true,
+  autoCritique: true,       // a quiet structural review once a session, speaking only for a problem that will cause a miss
   learn: true,              // Assist may note habits it notices, from corrections and follow-ups, in its memory
   askActuals: true,         // now and then, ask how long a finished task really took
   thinkMore: false,         // models reason longer, and a second call looks over any answer that changes tasks
   showCompleted: false,
+  // TODO(smartSort): nothing reads this; smart ordering is the Sort menu's "Smart (urgency)". Stop writing it, but keep
+  // it readable, since the Mac app keeps unknown fields. See docs/known-gaps.md #9.
   smartSort: true,
   onboarded: false,         // the guided start has been through (or skipped) on this account
   metrics: true,            // count which features get used (never what tasks say); off deletes what was recorded
@@ -67,7 +72,7 @@ export const state = {
     layout: {},                    // per-project view override
     collapsed: {}, expanded: {},
     sidebarCollapsed: false,
-    aiPanel: null,                 // {tab, ctx}
+    aiPanel: null,                 // {key, run?: {cmd, ctx}, prime?}: open, and what to run or write in on opening
     calRange: 'week', calAnchor: today(),
     multiSelect: new Set(),
   },
@@ -204,7 +209,11 @@ export function load() {
 }
 export function resetAll() { localStorage.removeItem(KEY); location.reload(); }
 
-/* ---------------- undo ---------------- */
+/* ---------------- undo ----------------
+   A copy of the work itself before each destructive change, popped by ⌘Z and the Undo toasts. 60 steps is far more
+   than anyone walks back, and bounds the memory a long session holds.
+   TODO(undo-persist): the stack is in memory only, so a reload empties it (Assist's change cards keep their own inverse
+   and still undo). A bounded copy in sessionStorage would survive a reload without syncing. docs/known-gaps.md #3. */
 const undoStack = [];
 export function snapshot(label) {
   undoStack.push({
@@ -226,6 +235,7 @@ export const canUndo = () => undoStack.length > 0;
 /* ---------------- activity log ---------------- */
 export function logActivity(type, text, meta = {}) {
   state.activity.push({ id: uid('act'), type, text, at: Date.now(), ...meta });
+  // enough for Insights' heat map and streaks; only the last 400 are saved (persisted), to keep the synced blob small
   if (state.activity.length > 500) state.activity.splice(0, state.activity.length - 500);
 }
 
@@ -383,6 +393,7 @@ export function toggleTask(id) {
   }
   save(); emit();
 }
+// Points for finishing, in the spirit of Todoist's karma: more for what mattered more, a little extra for keeping a date.
 export const karmaFor = (t) => ({ 1: 8, 2: 6, 3: 4, 4: 3 }[t.priority] || 3) + (t.due ? 2 : 0);
 
 export function moveTask(id, { projectId, sectionId, parentId, beforeId, afterId }) {
@@ -505,6 +516,7 @@ export function karmaStats() {
   let streak = 0, cur = today();
   if (!byDay[cur]) cur = addDays(cur, -1);
   while ((byDay[cur] || 0) >= 1) { streak++; cur = addDays(cur, -1); }
+  // Each level takes two to three times the last, so the first come within days of use and the last take years.
   const levels = [['Beginner', 0], ['Novice', 200], ['Intermediate', 700], ['Professional', 1800], ['Expert', 4000], ['Master', 9000], ['Grandmaster', 20000], ['Enlightened', 50000]];
   let li = 0; for (let i = 0; i < levels.length; i++) if (karma >= levels[i][1]) li = i;
   const nextAt = levels[li + 1]?.[1] ?? null;
@@ -518,6 +530,7 @@ export function karmaStats() {
 
 /** Estimated minutes of work due on a given day (for load balancing). */
 export function loadForDay(day) {
+  // an unestimated task counts as half an hour: small enough not to cry wolf, big enough that ten of them show
   return sum(state.tasks.filter((t) => !t.completed && t.due?.date === day).map((t) => t.duration || 30));
 }
 export function capacityForDay(day) {

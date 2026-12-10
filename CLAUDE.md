@@ -14,6 +14,15 @@ npm start          # node serve.mjs → http://localhost:4173 (landing) and /app
 `serve.mjs` is a ~30-line static file server for local preview only. It is not used in production and is
 excluded from the deploy. There is no linter and no typechecker; verify UI changes in the browser.
 
+## Docs
+
+`docs/` holds the human-facing documentation, indexed from `README.md` and `docs/README.md`: an architecture
+overview, one design doc per subsystem (`docs/design/`), UI/UX specs (`docs/ui/`), `docs/defaults.md`,
+`docs/known-gaps.md` (intended vs actual behaviour, each with a matching `TODO(name)` in the code) and designs for
+unbuilt features (`docs/proposals/`). This file is the condensed version for agents. **A change to behaviour updates
+the doc that describes it in the same commit**, and closing a known gap removes its entry and its TODO. `docs` is in
+`.assetsignore`, so it is on GitHub but not on taskbook.me.
+
 ## Tests
 
 ```bash

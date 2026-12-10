@@ -17,8 +17,8 @@ import { count, counting } from '../metrics.js';
 import { leave } from './motion.js';
 import { toast } from './shell.js';
 
-const ON_DAY = 3;
-const TRIES = 3;
+const ON_DAY = 3;   // by the third day of use they've planned, come back and used it: enough to judge it, early enough to still be here
+const TRIES = 3;    // ignored this many times, it stops asking for good; a question that keeps coming back is a nag
 const localDay = () => new Date().toDateString();
 
 /** Count this as a day of use, once a day. */

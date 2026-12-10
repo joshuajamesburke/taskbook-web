@@ -13,7 +13,7 @@ import { uid } from './util.js';
 import { state, save, emit, addTask, addProject, addLabel, snapshot, projectNamed } from './store.js';
 import { count } from './metrics.js';
 
-const MAX_SKIPPED = 600;
+const MAX_SKIPPED = 600;           // skipped keys, so nothing comes back; a few semesters of assignments, small in the synced blob
 const MAX_SKIPPED_ITEMS = 60;      // skips that keep their details, so they can be listed and restored
 const COURSE_COLORS = ['indigo', 'teal', 'tomato', 'amber', 'violet', 'green', 'sky', 'pink'];
 
