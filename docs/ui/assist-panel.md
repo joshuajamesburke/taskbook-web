@@ -46,7 +46,8 @@
   where it is.
 - **Esc closes it, even mid-sentence.** The draft comes back on reopening. The panel's fields keep keys away from
   the global shortcuts, so they handle Esc themselves.
-- Opened from a project (`A` in a project view), it starts on that project's review.
+- `A` and the Assist button open it ready for a question, in a project too. It reviews a plan only when asked:
+  `/review`, or a control that opens the review (Review plan, Review this plan, a project's progress button).
 
 ### Header
 

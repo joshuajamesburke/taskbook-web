@@ -224,17 +224,18 @@ async function adopt(request, env) {
 
 /* ---------------- the shared assistant ---------------- */
 /**
- * Taskbook's own key lives here, never in the browser. Signed-in users get a daily allowance;
- * past it they fall back to the on-device engine, which is why that engine still exists.
+ * Taskbook's own key lives here, never in the browser. Signed-in users get a daily allowance (whoever runs
+ * Taskbook has none); past it they fall back to the on-device engine, which is why that engine still exists.
  */
 async function assistant(request, env) {
   if (!env.GEMINI_API_KEY) return json({ error: 'the shared assistant is not configured' }, 501);
   const user = await userFrom(request, env);
   if (!user) return json({ error: 'sign in to use the shared assistant' }, 401);
 
-  const limit = user.is_anonymous ? TRIAL_CALLS : DAILY_CALLS;
-  const used = await bumpUsage(env, user.id);
-  if (used > limit) {
+  const unlimited = isOwner(env, user);
+  const limit = unlimited ? null : user.is_anonymous ? TRIAL_CALLS : DAILY_CALLS;
+  const used = await bumpUsage(env, user.id);        // counted even without a limit, so Settings can say how many
+  if (!unlimited && used > limit) {
     return json({ error: user.is_anonymous
       ? `a trial gets ${TRIAL_CALLS} assistant calls a day; save your work to an account for ${DAILY_CALLS}`
       : `daily limit of ${DAILY_CALLS} assistant calls reached`, limit: true, trial: !!user.is_anonymous }, 429);
@@ -275,7 +276,7 @@ async function assistant(request, env) {
   if (!res.ok) return json({ error: data.error?.message || `the model refused (HTTP ${res.status})` }, 502);
   const text = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text).filter(Boolean).join('');
   if (!text) return json({ error: `no answer (${data.candidates?.[0]?.finishReason || 'empty'})` }, 502);
-  return json({ text, model: SHARED_MODEL, used, limit });
+  return json({ text, model: SHARED_MODEL, used, limit, unlimited });
 }
 
 /** Unsaved trials no one has used in TRIAL_DAYS days, and what was stored for them (worker/trial.sql). Without the
@@ -440,15 +441,17 @@ const bumpRow = (env, pid, counts, snapshot) => fetch(`${env.SUPABASE_URL}/rest/
 });
 /** The code a row is filed under: stable for an account, and no use without the secret. */
 const metricsId = async (env, user) => b64url(await hmac(env.METRICS_SALT, user.id));
-/** Whoever runs Taskbook, by email (METRICS_ADMINS, comma-separated). Their own use isn't counted: while there are few accounts it would swamp everyone else's. */
-const metricsOwner = (env, user) => String(env.METRICS_ADMINS || '').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean).includes(String(user.email || '').toLowerCase());
+/** Whoever runs Taskbook, by email (METRICS_ADMINS, comma-separated). They can read the metrics, their own use isn't
+    counted (while there are few accounts it would swamp everyone else's), and the shared assistant has no daily limit
+    for them. Supabase only puts an address on an account once it is confirmed, so nobody can claim one of these. */
+const isOwner = (env, user) => String(env.METRICS_ADMINS || '').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean).includes(String(user.email || '').toLowerCase());
 const metricsReady = (env) => !!(env.METRICS_SALT && env.SUPABASE_SERVICE_ROLE_KEY);
 
 async function recordMetrics(request, env) {
   if (!metricsReady(env)) return json({ error: 'metrics are not configured' }, 501);
   const user = await userFrom(request, env);
   if (!user) return json({ error: 'sign in to Taskbook first' }, 401);
-  if (metricsOwner(env, user)) return json({ ok: true, owner: true });
+  if (isOwner(env, user)) return json({ ok: true, owner: true });
   const { counts, snapshot } = cleanMetrics(await request.json().catch(() => ({})));
   if (!Object.keys(counts).length && !Object.keys(snapshot).length) return json({ ok: true });
   const country = countryOf(request);
@@ -492,7 +495,7 @@ async function metricRows(request, env, url) {
   if (!metricsReady(env)) return json({ error: 'metrics are not configured' }, 501);
   const user = await userFrom(request, env);
   if (!user) return json({ error: 'sign in to Taskbook first' }, 401);
-  if (!metricsOwner(env, user)) return json({ error: 'this account can’t see metrics' }, 403);
+  if (!isOwner(env, user)) return json({ error: 'this account can’t see metrics' }, 403);
   const offset = Math.max(0, Number(url.searchParams.get('offset')) || 0);
   const res = await fetch(`${env.SUPABASE_URL}/rest/v1/metrics_daily?select=pid,day,counts,snapshot&order=day.asc,pid.asc&limit=${METRIC_ROWS_PAGE}&offset=${offset}`, { headers: restHeaders(env) });
   if (!res.ok) return json({ error: `could not read metrics (${res.status})` }, 502);

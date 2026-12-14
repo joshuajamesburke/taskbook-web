@@ -12,7 +12,7 @@ is held. They are off behind the gate and during the guided start. `?` shows thi
 | **Global** | |
 | `Q` | Quick add (in a project, adds there; in Today, due today) |
 | `⌘K` / `Ctrl+K`, `/` | Command palette and search |
-| `A` | Open Assist (in a project: its plan review) |
+| `A` | Open Assist |
 | `M` | Toggle the sidebar |
 | `?` | Keyboard shortcuts |
 | `⌘Z` / `Ctrl+Z` | Undo the last change (not while typing in a field) |

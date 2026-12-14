@@ -15,7 +15,8 @@
     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_r8mBWguvrFsEh6usCwmopw_RXm-8ozU"
   }
   // Secrets (never in this file): GOOGLE_CLIENT_SECRET, SUPABASE_SERVICE_ROLE_KEY, STATE_SECRET,
-  // METRICS_SALT and METRICS_ADMINS (usage metrics; without the salt nothing is recorded)
+  // METRICS_SALT and METRICS_ADMINS (usage metrics; without the salt nothing is recorded. METRICS_ADMINS also
+  // lists the accounts with no daily limit on the shared assistant)
   // VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY (reminder pushes; make the pair with `node worker/vapid.mjs`, and
   // paste worker/push.sql into Supabase; without them reminders only show while Taskbook is open)
   // npx wrangler secret put GOOGLE_CLIENT_SECRET

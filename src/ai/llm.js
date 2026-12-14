@@ -29,7 +29,7 @@ export function provider() {
 }
 
 /** What the shared assistant last reported: which model answered, and how much of the day is spent. */
-export const sharedLimit = { reached: false, at: 0, model: null, used: 0, limit: 0 };
+export const sharedLimit = { reached: false, at: 0, model: null, used: 0, limit: 0, unlimited: false };
 export const llmReady = () => !!provider();
 
 /** Why the last call fell back to the on-device engine — callers swallow the error, so it is kept here. */
@@ -111,7 +111,7 @@ async function askShared({ system, prompt, schemaHint, maxTokens = 1600, tempera
     throw new Error(data.error || 'daily assistant limit reached');
   }
   if (!res.ok) throw new Error(data.error || `assistant unavailable (HTTP ${res.status})`);
-  Object.assign(sharedLimit, { reached: false, model: data.model || null, used: data.used || 0, limit: data.limit || 0 });
+  Object.assign(sharedLimit, { reached: false, model: data.model || null, used: data.used || 0, limit: data.limit || 0, unlimited: !!data.unlimited });
   return data.text;
 }
 

@@ -182,6 +182,8 @@ export function openSettings(tab = 'general') {
           ? (sync.user
             ? (sharedLimit.reached
               ? 'You have used today\'s assistant calls — it is back on the on-device engine until tomorrow. Adding your own key below removes the limit.'
+              : sharedLimit.unlimited                 // known once the Worker has answered this session
+                ? `Included, nothing to set up, and this account has no daily limit. ${sharedLimit.used} assistant call${sharedLimit.used === 1 ? '' : 's'} so far today.`
               : isTrial()
                 ? 'Included, nothing to set up: 15 assistant calls a day while you try Taskbook, and 25 once you save your work (Settings → Sync). Past that it falls back to the on-device engine until the next day.'
                 : 'Included, nothing to set up: 25 assistant calls a day on Taskbook\'s own model. Past that it falls back to the on-device engine until the next day.')

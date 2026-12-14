@@ -137,6 +137,22 @@ test('a trial (an account with no details) gets a smaller Assist allowance, and 
   assert.equal((await saved.json()).limit, 25);
 });
 
+test('whoever runs Taskbook has no daily limit on Assist, and nobody else shares that', async () => {
+  used = 500;
+  const owner = await call('/api/ai', { token: 'owner', body: { prompt: 'plan my week' } });
+  assert.equal(owner.status, 200);
+  const got = await owner.json();
+  assert.deepEqual([got.unlimited, got.limit, got.used], [true, null, 500], 'their calls are still counted');
+  calls = [];
+  // asking for it in the request changes nothing, and neither does a server with no owners listed
+  const claim = { prompt: 'plan my week', unlimited: true, email: 'owner@example.com' };
+  for (const token of ['alice', 'trial']) assert.equal((await call('/api/ai', { token, body: claim })).status, 429, token);
+  for (const token of ['owner', 'trial']) {
+    assert.equal((await call('/api/ai', { token, body: claim, e: { ...env, METRICS_ADMINS: undefined } })).status, 429, `${token}, no owners`);
+  }
+  assert.equal(reached('generativelanguage'), false, 'the model was never called');
+});
+
 test('trials nobody saved are cleared once a day, and only then', async () => {
   const tick = (iso) => worker.scheduled({ scheduledTime: Date.parse(iso) }, env, { waitUntil: () => {} });
   await tick('2026-11-12T04:16:00Z');

@@ -32,7 +32,7 @@ flowchart TD
 
 | Route | Method | Purpose |
 |---|---|---|
-| `/api/ai` | POST | The shared assistant: Gemini Flash-Lite, 25 calls per account per day |
+| `/api/ai` | POST | The shared assistant: Gemini Flash-Lite, 25 calls per account per day (no limit for `METRICS_ADMINS`) |
 | `/api/gcal/start` | POST | Returns Google's consent URL with HMAC-signed state (10-minute TTL) |
 | `/api/gcal/callback` | GET | Exchanges the code for a refresh token and stores it. Also serves Gmail; the kind is in the state. |
 | `/api/gcal/token` | POST | Returns a fresh short-lived access token |
@@ -60,7 +60,8 @@ flowchart TD
 3. Over 25 → 429 with `limit: true`. The browser falls back to the on-device engine and says so. A **trial** (an
    anonymous account, `is_anonymous` on the user) gets 15 (`TRIAL_CALLS`): enough to plan a week and try each step
    of the Assist tour, while an account anyone can make without an address can't draw the full allowance. Its 429
-   says so and carries `trial: true`.
+   says so and carries `trial: true`. Accounts in `METRICS_ADMINS` (whoever runs Taskbook) have no limit: their calls
+   are still counted, and the answer carries `limit: null` and `unlimited: true`.
 4. Build the request server-side:
    - the system text is `GUARD` plus the browser's system text cut to 8,000 characters, and the prompt is cut to
      60,000;
@@ -88,7 +89,7 @@ and it says "when unsure, help".
 | `STATE_SECRET` | secret | Signing OAuth state |
 | `GEMINI_API_KEY` | secret | `/api/ai` |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | secret | `/api/push/*` and the cron (`node worker/vapid.mjs` makes the pair) |
-| `METRICS_SALT`, `METRICS_ADMINS` | secret | `/api/metrics*`, `/api/visit` |
+| `METRICS_SALT`, `METRICS_ADMINS` | secret | `/api/metrics*`, `/api/visit`; `METRICS_ADMINS` also lifts the limit on `/api/ai` |
 | `GOOGLE_CLIENT_ID`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | var in `wrangler.jsonc` | Public values |
 
 Secrets go in with `npx wrangler secret put NAME`, **never** in `wrangler.jsonc`.

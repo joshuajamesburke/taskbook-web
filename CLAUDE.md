@@ -104,9 +104,9 @@ that engine must keep working. A user can also supply their own key — Claude
 hardcoding a provider name, and strip any new key from `cloudData()` in `sync.js`. `engine.js` is the only module the UI imports from —
 it re-exports everything and resolves `fix` descriptors into real mutations. Keep that boundary.
 
-**Ask** (`ai/chat.js` + `ui/chat.js`) is the conversational assistant — the first Assist tab, and what
-Assist opens outside a project. Each turn sends a compact task list (`buildContext`, trimmed to 400 by
-relevance) plus earlier turns, and gets back `{reply, actions}`. **The model only proposes**: `sanitize`
+**Ask** (`ai/chat.js` + `ui/chat.js`) is the conversational assistant, and what Assist opens on everywhere: `A` in a
+project used to run its plan review, and the user wants a review only when they ask for one. Each turn sends a
+compact task list (`buildContext`, trimmed to 400 by relevance) plus earlier turns, and gets back `{reply, actions}`. **The model only proposes**: `sanitize`
 keeps a closed set of actions (`add`, `update`, `complete`, `delete`, and `project` to create one) that refer
 to real task ids, and `applyActions` applies them as one `snapshot`. A project is found by name through `projectNamed`
 (store.js), which ignores case, a leading `#`, spacing, punctuation and emoji: an exact match made a second "School"
@@ -360,7 +360,8 @@ Callers authenticate with their Supabase JWT, which the Worker checks against `/
   `/api/ai` returns 501 and everyone falls back to on-device). Vars in `wrangler.jsonc`: `GOOGLE_CLIENT_ID`,
   `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`.
 - `/api/ai` pins the model and caps output tokens server-side: the browser cannot ask for an expensive
-  one. The allowance is bumped atomically before the call, so two tabs can't both slip past it. A trial's is 15.
+  one. The allowance is bumped atomically before the call, so two tabs can't both slip past it. A trial's is 15, and
+  accounts in `METRICS_ADMINS` have none (`isOwner`; their calls are still counted).
 - Needs `public.google_tokens` and `public.gmail_tokens` (`user_id` PK → `auth.users`, `refresh_token`,
   `updated_at`) with RLS on and **no policies**: only the service role touches them, so no user can read another's grant.
 - Missing secrets make every `/api/*` return 501, which the front end reads as "no server" and falls
@@ -409,7 +410,7 @@ counts add up atomically in `bump_metrics`, the snapshot keeps the latest values
   quote a task). From Calendar, Gmail and Canvas, only whether each is connected: Google's Limited Use terms apply to the rest.
   The privacy page lists exactly what is counted; change it when `METRIC_COUNTS` or the snapshot changes in kind.
 - Without the `METRICS_SALT` secret every route answers 501 and the browser goes quiet for the session, so a fork records nothing.
-- `METRICS_ADMINS` (secret, comma-separated emails) says who can read rows. Those accounts aren't counted: with few users the owner's own testing would swamp everyone else's.
+- `METRICS_ADMINS` (secret, comma-separated emails) says who can read rows. Those accounts have no daily limit on the shared assistant, and aren't counted: with few users the owner's own testing would swamp everyone else's.
 - `settings.metrics` is the switch (Settings → General); off also deletes that account's rows (`/api/metrics/forget`). Each account is told once, after the first batch lands (`settings.metricsSeen`).
 - **Visitors** (`src/visit.js`, no store imports, so the landing loads it): a browser that hasn't signed up gets a random
   id in `localStorage['taskbook.visit']` (with its first-visit day, `source` bucket and `?ref=` tag) and its counts go to

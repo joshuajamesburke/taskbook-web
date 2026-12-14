@@ -52,7 +52,7 @@ account without the salt.
 
 - `settings.metrics` is the switch (Settings → General). Turning it off also deletes that account's rows
   (`/api/metrics/forget`). Each account is told once, after its first batch lands (`metricsSeen`).
-- Accounts in `METRICS_ADMINS` aren't counted. With few users, the owner's own testing would swamp everyone
+- Accounts in `METRICS_ADMINS` aren't counted (nor limited on the shared assistant). With few users, the owner's own testing would swamp everyone
   else's.
 - Without `METRICS_SALT`, every route answers 501 and the browser goes quiet for the session. A fork records
   nothing.

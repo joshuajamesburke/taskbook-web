@@ -238,6 +238,24 @@ test('the keyboard moves between tasks and changes the selected one', { skip, ti
   await app.ev("T.shell.closeMenu(); taskbook.state.ui.aiPanel = null; taskbook.emit(); true");
 });
 
+test('regression: A in a project opens Assist without reviewing the plan; /review still does', { skip, timeout: 30000 }, async () => {
+  await app.ev(`(async () => {
+    await T.closeAll();
+    await T.go({ type: 'project', id: taskbook.state.projects.find((p) => p.name === 'Atlas Launch').id }, { selectedTask: null, aiPanel: null });
+    document.activeElement?.blur(); return true;
+  })()`);
+  const said = () => app.ev('taskbook.state.chat.threads.reduce((n, t) => n + t.messages.length, 0)');
+  const before = await said();
+  await app.key(null, 'a');
+  await app.until("!!document.querySelector('.ai-panel textarea')");
+  await new Promise((r) => setTimeout(r, 400));                 // a review would have written its turn by now
+  assert.equal(await said(), before, 'nothing was asked on their behalf');
+  assert.equal(await app.ev("document.activeElement === document.querySelector('.ai-panel textarea')"), true, 'and it is ready to type in');
+  await app.ev("T.ai.openAI('/review', { projectId: taskbook.state.ui.view.id }); true");
+  await app.until(`taskbook.state.chat.threads.reduce((n, t) => n + t.messages.length, 0) > ${before}`);
+  await app.ev("T.shell.closeMenu(); taskbook.state.ui.aiPanel = null; taskbook.emit(); true");
+});
+
 test('the command palette searches tasks, views and commands', { skip, timeout: 30000 }, async () => {
   const r = await app.ev(`(async () => {
     T.cmdk.openCmdK(''); await T.frame();
