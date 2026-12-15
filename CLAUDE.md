@@ -487,6 +487,9 @@ the gate cold.
   page itself with reduced motion (top bar, eyebrow, lede and buttons hidden; the headline at 52px on one line).
   Re-render it when the hero changes. `design/` (the designer's
   handoff) is local only: not committed, and kept out of a manual deploy by `.assetsignore`.
+- `video/` is the ad: a Remotion project, and the one place with npm dependencies. It is only for rendering and
+  is kept out of the deploy by `.assetsignore`. It draws with `kit.js` and the app's CSS and tells `week.js`'s story,
+  so a change to either means re-rendering it, and a change to week.js's data means copying it into `video/src/AppStory.jsx`.
 
 ## The Mac app
 

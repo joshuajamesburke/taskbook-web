@@ -1,0 +1,48 @@
+/* A rendered frame is a still: CSS transitions and keyframes would be caught at whatever point the
+   browser happened to reach, so they are off, and the scenes draw every in-between state themselves. */
+.tb-video *,
+.tb-video *::before,
+.tb-video *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+.tb-video {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--tb-bg);
+  color: var(--tb-text);
+  font: 400 15px/22px var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The app's window, at the size the landing draws it (1280×800), floating on the paper. */
+.tb-video .tb-window {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 800px;
+  overflow: hidden;
+  background: var(--canvas);
+  border: 1px solid var(--tb-border);
+  border-radius: 16px;
+  box-shadow: 0 30px 80px var(--tb-shadow);
+  transform-origin: 0 0;
+}
+
+/* The pointer is drawn over the window at the camera's scale, then scaled back a little so it reads as a pointer,
+   not a billboard. */
+.tb-video .lp-cursor {
+  opacity: 1;
+  z-index: 60;
+}
+
+/* the drawn caret and the thinking dots, which blink by frame (see AppStory.jsx) */
+.tb-video .lp-caret {
+  opacity: var(--blink, 1);
+}
+.tb-video .dots i {
+  opacity: var(--dot, 1);
+}
