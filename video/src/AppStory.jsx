@@ -26,20 +26,20 @@ import { S, SHOTS, BAR } from './timeline.mjs';
 export { S };
 
 /* ------------------------------ the week (week.js) ------------------------------ */
-const MON0 = addDays(startOfWeek(today(), 1), 7);
-const DAYS = Array.from({ length: 7 }, (_, i) => addDays(MON0, i));
+export const MON0 = addDays(startOfWeek(today(), 1), 7);
+export const DAYS = Array.from({ length: 7 }, (_, i) => addDays(MON0, i));
 const THU = 3;
 const hm = (h, m = 0) => h * 60 + m;
-const trim = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
+export const trim = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 
-const DUMP = 'presentation next friday, need slides and a practice run. report due thursday, about half done. renew passport, call mom';
-const QUESTIONS = [
+export const DUMP = 'presentation next friday, need slides and a practice run. report due thursday, about half done. renew passport, call mom';
+export const QUESTIONS = [
   { header: 'Slides', question: 'How long will the slides take?', options: ['About 2 hours', 'Half a day', 'A full day'] },
   { header: 'Practice run', question: 'When should the practice run be?', options: ['Thursday afternoon', 'Friday morning'] },
 ];
-const PICKS = [1, 0];
-const PROJECT = 'Friday presentation';
-const TASKS = [
+export const PICKS = [1, 0];
+export const PROJECT = 'Friday presentation';
+export const TASKS = [
   ['Build the presentation slides', 2, 240, THU, null, PROJECT],
   ['Practice run', 4, 45, THU, '15:00', PROJECT],
   ['Finish the report', 2, 120, THU, null, null],
@@ -47,7 +47,7 @@ const TASKS = [
   ['Call mom', 4, 15, null, null, null],
 ];
 const BUSY = [[0, hm(15), hm(16)], [1, hm(11), hm(12)], [2, hm(14), hm(15)], [3, hm(9), hm(10)], [4, hm(14), hm(15)]];
-const PLAN = [
+export const PLAN = [
   [0, hm(9), hm(10, 20), 'Build the presentation slides', 2, ' (1/3)'],
   [0, hm(10, 30), hm(11, 50), 'Build the presentation slides', 2, ' (2/3)'],
   [0, hm(13, 15), hm(14, 35), 'Build the presentation slides', 2, ' (3/3)'],
@@ -101,7 +101,7 @@ const lastKeyAt = (t) => {
 
 /* ------------------------------ build ------------------------------ */
 // chat.js describe(), line for line
-const line = ([title, p, min, d, time, project]) => ({
+export const line = ([title, p, min, d, time, project]) => ({
   verb: 'Add', text: title,
   meta: [d == null ? null : [fmtDate(DAYS[d]), time ? fmtTime(time) : null].filter(Boolean).join(', '),
     p < 4 ? `P${p}` : null, fmtDur(min), project ? '#' + project : null].filter(Boolean).join(' · '),
@@ -288,7 +288,7 @@ function calibrate(c) {
 /* ------------------------------ the camera ------------------------------ */
 // It never shows past the window's edge while it is close in; pulled right back, the window floats on the paper.
 const W = 1920, H = 1080;
-function clampCam({ fx, fy, z }) {
+export function clampCam({ fx, fy, z }) {
   const hw = W / 2 / z, hh = H / 2 / z;
   return {
     fx: 1280 >= 2 * hw ? Math.min(1280 - hw, Math.max(hw, fx)) : 640,
@@ -296,8 +296,8 @@ function clampCam({ fx, fy, z }) {
     z,
   };
 }
-const mix = (a, b, k) => ({ fx: lerp(a.fx, b.fx, k), fy: lerp(a.fy, b.fy, k), z: lerp(a.z, b.z, k) });
-const FULL = { fx: 640, fy: 400, z: 1.28 };
+export const mix = (a, b, k) => ({ fx: lerp(a.fx, b.fx, k), fy: lerp(a.fy, b.fy, k), z: lerp(a.z, b.z, k) });
+export const FULL = { fx: 640, fy: 400, z: 1.28 };
 const PANEL = { fx: 640, fy: 400, z: 1.5 };
 const CAL = { fx: 600, fy: 420, z: 1.6 };
 
@@ -319,7 +319,7 @@ function camera(c, t) {
 }
 
 /** A quick push in on a beat that decays like a struck thing: 0 before `at`, up in two frames, gone in a beat. */
-const pulse = (t, at) => (t < at ? 0 : Math.min(1, (t - at) / 0.06) * Math.exp(-Math.max(0, t - at - 0.06) / 0.14));
+export const pulse = (t, at) => (t < at ? 0 : Math.min(1, (t - at) / 0.06) * Math.exp(-Math.max(0, t - at - 0.06) / 0.14));
 
 function draw(c, t, from) {
   if (!c.spots) calibrate(c);

@@ -1,6 +1,6 @@
 # Taskbook ad: storyboard
 
-38 seconds, 1920×1080, 30 fps, cut to a 120 BPM soundtrack (19 bars of 2 seconds). One person's real week, start to
+46 seconds, 1920×1080, 30 fps, cut to a 120 BPM soundtrack (23 bars of 2 seconds). One person's real week, start to
 finish, in the app's own UI.
 
 Taskbook's design rules apply to the ad as well. Every frame of the app is the app's own CSS (`styles/`) on the
@@ -18,7 +18,8 @@ comes from the edit, not from decoration:
 - **Still excluded:** gradients, glows, particles, light leaks, emoji and stock footage.
 
 The content is the landing page's "Plan your week" demo (`landing/week.js`): its brain dump, its two questions, its
-project and its `planSchedule` placements.
+project and its `planSchedule` placements. The /breakdown shot is laid out as the landing's hero lays out its own
+(`landing/hero.js`): the project's list with Assist open beside it.
 
 | Bars | Time | Shot | What happens |
 |------|------|------|--------------|
@@ -31,7 +32,9 @@ project and its `planSchedule` placements.
 | 11–13 | 20–26 | Calendar | Auto time-block on the downbeat. Seven blocks drop in on eighth notes around four meetings, then the camera pulls back to the whole window. |
 | 14 | 26–28 | Card, ink | **Every change has *Undo*.** |
 | 15–16 | 28–32 | Assist | Undo on the downbeat. The card reads "undone" and the blocks lift out, last one first. |
-| 17–19 | 32–38 | End band | The logo's bars run across an ink frame, the check draws in, then *Hand it anything. Get back tasks you can **start**.* and taskbook.me. The last chord hits and rings out. |
+| 17 | 32–34 | Card, lime | **Big tasks become *steps*.** |
+| 18–20 | 34–40 | List | The Friday presentation project in the list view. `/bre` opens the / menu and Tab locks in the `/breakdown` chip. *Build the presentation slides into 4 steps* is typed, and Enter runs it. The camera whips to the list, where four steps open under the task one eighth note apart. Then it pulls back to the window, with *Added 4 steps* and its change card in Assist. All of it is done from the keyboard, so there's no pointer. |
+| 21–23 | 40–46 | End band | The logo's bars run across an ink frame, the check draws in, then *Hand it anything. Get back tasks you can **start**.* and taskbook.me. The last chord hits and rings out. |
 
 **Sound.** `scripts/music.mjs` synthesizes the cue from oscillators and seeded noise, so there's nothing to license.
 It's a house groove in C (I–V–vi–IV), with a riser and a clap roll into every card and one long chord at the end.

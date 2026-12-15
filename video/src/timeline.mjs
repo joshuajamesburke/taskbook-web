@@ -25,6 +25,8 @@ const PLAN = [
   { kind: 'app', from: 10, bars: 3 },
   { kind: 'card', card: 3, bars: 1 },
   { kind: 'app', from: 16, bars: 2 },
+  { kind: 'card', card: 4, bars: 1 },
+  { kind: 'breakdown', bars: 3 },
   { kind: 'end', bars: 3 },
 ];
 
@@ -51,6 +53,9 @@ export const S = {
   press: 12.0, run: 12.05, done: 12.5,
   undo: 18.0,
 };
+/** The /breakdown shot's moments, in its own seconds from its cut (see Breakdown.jsx): the / menu on the
+    first offbeat, Tab on beat 3, Enter on 6, the steps from the next downbeat, and the pull back to the window. */
+export const B = { slash: 0.25, tab: 1.0, ctx0: 1.1, ctx1: 2.3, run: 2.5, done: 3.0, wide: 4.5 };
 /** Presses, for clicks on the soundtrack. */
 export const PRESSES = [S.send, S.pick1, S.pick2, S.cont, S.press, S.undo];
 
@@ -61,3 +66,8 @@ export function frameOf(storyT) {
   }
   return null;
 }
+/** The frames of the /breakdown shot's key presses (Tab and Enter). */
+export const breakdownPresses = () => {
+  const s = SHOTS.find((x) => x.kind === 'breakdown');
+  return [B.tab, B.run].map((t) => s.start + Math.round(t * FPS));
+};

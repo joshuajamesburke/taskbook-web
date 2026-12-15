@@ -1,6 +1,6 @@
 # Taskbook ad
 
-A 38-second ad for Taskbook, made with [Remotion](https://www.remotion.dev). `STORYBOARD.md` has the shot list.
+A 46-second ad for Taskbook, made with [Remotion](https://www.remotion.dev). `STORYBOARD.md` has the shot list.
 
 It is drawn with the app's own stylesheets, fonts and the landing page's DOM kit (`../src/landing/kit.js`), imported
 from the repo, and its content is the landing's "Plan your week" demo (`../src/landing/week.js`). A change to either
@@ -24,7 +24,8 @@ npm run render    # writes the soundtrack, then renders out/taskbook-ad.mp4
 - `src/Wipe.jsx` is the cut into each card: the logo's two bars sweeping across the frame.
 - `src/AppStory.jsx` is the app: the brain dump, Assist's questions, Auto time-block and Undo, with its own clock
   and camera.
-- `src/TitleCard.jsx` is the four claims between the app shots, alternating lime and ink.
+- `src/Breakdown.jsx` is `/breakdown` in the project's list view, after Undo: four steps open under the slides task.
+- `src/TitleCard.jsx` is the five claims between the app shots, alternating lime and ink.
 - `src/EndCard.jsx` is the landing's closing band: the mark's bars, the check, and taskbook.me.
 - `src/clock.js` pins today to Saturday 14 November 2026, so the dates read the same on every render.
 
