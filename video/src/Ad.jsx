@@ -1,59 +1,55 @@
 /* ---------------------------------------------------------------
-   Ad.jsx — the whole ad: the app's story, cut with four claims and
-   the closing band. Hard cuts throughout, so each claim lands on its
-   own frame. STORYBOARD.md has the shot list.
+   Ad.jsx — the whole ad, cut to the soundtrack's beat grid
+   (timeline.mjs): the cold open, the app's story with a claim card
+   at each turn, and the closing band. Every cut into a card or the
+   band is hidden behind the mark's bars (Wipe.jsx); every cut back
+   into the app is a hard cut on the downbeat. STORYBOARD.md has the
+   shot list; scripts/music.mjs writes public/music.wav and sfx.wav.
    --------------------------------------------------------------- */
-import { Sequence, Series, useVideoConfig } from 'remotion';
+import { Sequence, Series, staticFile } from 'remotion';
 import { Audio } from '@remotion/media';
 import { mouseClick } from '@remotion/sfx';
-import { AppStory, PARTS, PRESSES } from './AppStory.jsx';
+import { AppStory } from './AppStory.jsx';
 import { TitleCard } from './TitleCard.jsx';
 import { EndCard } from './EndCard.jsx';
+import { Intro } from './Intro.jsx';
+import { Wipe } from './Wipe.jsx';
+import { FPS, SHOTS, TOTAL_F, WIPES, WIPE_F, PRESSES, frameOf } from './timeline.mjs';
 
-export const FPS = 30;
-const CARD = 54;                  // 1.8s: long enough to read twice
-const END = 135;
+export { FPS };
+export const DURATION = TOTAL_F;
 
 const CARDS = [
-  { n: '01', kicker: 'Assist', words: 'Hand it anything.', hl: 'anything' },
-  { n: '02', kicker: 'Questions', words: 'It asks before it guesses.', hl: 'asks' },
-  { n: '03', kicker: '/timeblock', words: 'Then it plans your week.', hl: 'week' },
-  { n: '04', kicker: 'Undo', words: 'Every change has Undo.', hl: 'Undo' },
+  { n: '01', kicker: 'Assist', words: 'Hand it anything.', hl: 'anything', look: 'lime' },
+  { n: '02', kicker: 'Questions', words: 'It asks before it guesses.', hl: 'asks', look: 'ink' },
+  { n: '03', kicker: '/timeblock', words: 'Then it plans your week.', hl: 'week', look: 'lime' },
+  { n: '04', kicker: 'Undo', words: 'Every change has Undo.', hl: 'Undo', look: 'ink' },
 ];
 
-/** Each shot with its length in frames, in order: a stretch of the app, then a card, ending on the band. */
-const shots = [];
-PARTS.forEach(([a, b], i) => {
-  shots.push({ kind: 'app', from: a, frames: Math.round((b - a) * FPS) });
-  if (CARDS[i]) shots.push({ kind: 'card', card: CARDS[i], frames: CARD });
-});
-shots.push({ kind: 'end', frames: END });
-export const DURATION = shots.reduce((n, s) => n + s.frames, 0);
-
-/** The frame a moment of the app's story falls on, once the cards are cut in. */
-function frameOf(storyT) {
-  let at = 0;
-  for (const s of shots) {
-    if (s.kind === 'app' && storyT >= s.from && storyT < s.from + s.frames / FPS) return at + Math.round((storyT - s.from) * FPS);
-    at += s.frames;
-  }
-  return null;
-}
+const name = (s) => (s.kind === 'card' ? CARDS[s.card].words : s.kind === 'app' ? `App from ${s.from}s` : s.kind === 'end' ? 'End band' : 'Cold open');
 
 export function Ad() {
-  const { fps } = useVideoConfig();
   return (
     <>
       <Series>
-        {shots.map((s, i) => (
-          <Series.Sequence key={i} durationInFrames={s.frames} name={s.kind === 'card' ? s.card.words : s.kind === 'app' ? `App ${s.from}s` : 'End band'}>
-            {s.kind === 'app' ? <AppStory from={s.from} /> : s.kind === 'card' ? <TitleCard {...s.card} /> : <EndCard />}
+        {SHOTS.map((s) => (
+          <Series.Sequence key={s.start} durationInFrames={s.frames} name={name(s)}>
+            {s.kind === 'app' ? <AppStory from={s.from} />
+              : s.kind === 'card' ? <TitleCard {...CARDS[s.card]} />
+                : s.kind === 'end' ? <EndCard /> : <Intro />}
           </Series.Sequence>
         ))}
       </Series>
+      {WIPES.map((w) => (
+        <Sequence key={w.frame} from={w.frame - WIPE_F} durationInFrames={2 * WIPE_F + 2} name="Wipe">
+          <Wipe color={w.color} />
+        </Sequence>
+      ))}
+      <Audio src={staticFile('music.wav')} volume={0.8} />
+      <Audio src={staticFile('sfx.wav')} volume={0.5} />
       {PRESSES.map((t) => frameOf(t)).filter((f) => f != null).map((f) => (
-        <Sequence key={f} from={f - Math.round(0.03 * fps)} durationInFrames={Math.round(0.5 * fps)} name="Click">
-          <Audio src={mouseClick} volume={0.35} />
+        <Sequence key={f} from={f - 1} durationInFrames={15} name="Click">
+          <Audio src={mouseClick} volume={0.3} />
         </Sequence>
       ))}
     </>

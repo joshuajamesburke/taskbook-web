@@ -46,3 +46,14 @@
 .tb-video .dots i {
   opacity: var(--dot, 1);
 }
+
+/* where a press lands: a ring in the accent's text colour (never a lime glow), out and gone in under half a second */
+.tb-video .tb-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 59;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+}

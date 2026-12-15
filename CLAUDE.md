@@ -490,6 +490,7 @@ the gate cold.
 - `video/` is the ad: a Remotion project, and the one place with npm dependencies. It is only for rendering and
   is kept out of the deploy by `.assetsignore`. It draws with `kit.js` and the app's CSS and tells `week.js`'s story,
   so a change to either means re-rendering it, and a change to week.js's data means copying it into `video/src/AppStory.jsx`.
+  It is cut to a 120 BPM beat grid (`video/src/timeline.mjs`) that `video/scripts/music.mjs` also reads to synthesize the soundtrack.
 
 ## The Mac app
 

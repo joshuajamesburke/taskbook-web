@@ -1,25 +1,40 @@
 # Taskbook ad: storyboard
 
-34 seconds, 1920×1080, 30 fps. One person's real week, start to finish, in the app's own UI.
+38 seconds, 1920×1080, 30 fps, cut to a 120 BPM soundtrack (19 bars of 2 seconds). One person's real week, start to
+finish, in the app's own UI.
 
 Taskbook's design rules apply to the ad as well. Every frame of the app is the app's own CSS (`styles/`) on the
-landing page's DOM kit (`src/landing/kit.js`), so the ad can't promise anything the app doesn't do. Type is the app's
-own Bricolage Grotesque, Schibsted Grotesk and JetBrains Mono. Lime is a fill, never text. There are no gradients,
-glows, particles, light leaks or emoji, and no stock footage. The cuts are hard, and the motion is critically
-damped, as in `ui/motion.js`. The content is the landing page's "Plan your week" demo (`landing/week.js`): its brain
-dump, its two questions, its project and its `planSchedule` placements.
+landing page's DOM kit (`src/landing/kit.js`), so the ad can't promise anything the app doesn't do. The type is the app's own
+Bricolage Grotesque, Schibsted Grotesk and JetBrains Mono. Lime is a fill, never text on a light ground. The energy
+comes from the edit, not from decoration:
 
-| # | Time | Shot | What happens |
-|---|------|------|--------------|
-| 1 | 0.0–3.5 | Assist composer, 3× | The brain dump is typed the way it comes out: *presentation next friday, need slides and a practice run. report due thursday, about half done. renew passport, call mom* |
-| 2 | 3.5–5.3 | Card | **Hand it *anything*.** |
-| 3 | 5.3–8.5 | Assist panel | The camera pulls back from the composer. Send. Thinking. *Two quick questions, so this fits:* the question card arrives. |
-| 4 | 8.5–10.3 | Card | **It *asks* before it guesses.** |
-| 5 | 10.3–16.5 | Assist panel | The pointer picks *Half a day*, then *Thursday afternoon*, then Continue. The applied card lists the project and five tasks. |
-| 6 | 16.5–18.3 | Card | **Then it plans your *week*.** |
-| 7 | 18.3–24.5 | Calendar | Auto time-block. Seven blocks land around four meetings, each day's load bar fills, and the camera pulls back to the whole window. |
-| 8 | 24.5–26.3 | Card | **Every change has *Undo*.** |
-| 9 | 26.3–29.5 | Assist panel | The pointer presses Undo on the time-block card, the card reads "undone", and the blocks lift out of the week. |
-| 10 | 29.5–34.0 | End band | The logo's two lime bars run across an ink frame, the check draws itself in, then *Hand it anything. Get back tasks you can **start**.* and taskbook.me. |
+- **Cut on the beat.** Every press, answer and landing block is on a beat. The cards are one bar long, and cuts
+  back into the app land on the downbeat with a small zoom-in that settles.
+- **The mark's bars are the wipes.** The logo's two ruled bars sweep across the frame to hide each cut into a card,
+  and the slit between them shows the shot changing.
+- **The cards alternate the mark's colours.** Lime and ink fill the whole frame, and the words slam in on eighth notes.
+- **Presses punch.** The camera pushes in on each press and an olive ring marks where it landed. Blocks and rows
+  land on eighth and sixteenth notes.
+- **Still excluded:** gradients, glows, particles, light leaks, emoji and stock footage.
 
-Sound: a quiet click on each press. There's no music bed, so add one licensed track under it before it runs anywhere.
+The content is the landing page's "Plan your week" demo (`landing/week.js`): its brain dump, its two questions, its
+project and its `planSchedule` placements.
+
+| Bars | Time | Shot | What happens |
+|------|------|------|--------------|
+| 1–2 | 0–4 | Cold open | A ruled notebook page. The brain dump lands one phrase per beat: *presentation next friday / need slides / and a practice run / report due thursday / about half done / renew passport, call mom*. The deadlines get a lime marker, the page leans in, and the riser builds. |
+| 3 | 4–6 | Card, lime | **Hand it *anything*.** The drop. |
+| 4–5 | 6–10 | Assist | The dump pours into the composer, then Send on the downbeat throws the camera back. Thinking, then *Two quick questions, so this fits:* |
+| 6 | 10–12 | Card, ink | **It *asks* before it guesses.** |
+| 7–9 | 12–18 | Assist | *Half a day*, *Thursday afternoon* and Continue, a beat apart. The applied card's six lines land on sixteenths. |
+| 10 | 18–20 | Card, lime | **Then it plans your *week*.** |
+| 11–13 | 20–26 | Calendar | Auto time-block on the downbeat. Seven blocks drop in on eighth notes around four meetings, then the camera pulls back to the whole window. |
+| 14 | 26–28 | Card, ink | **Every change has *Undo*.** |
+| 15–16 | 28–32 | Assist | Undo on the downbeat. The card reads "undone" and the blocks lift out, last one first. |
+| 17–19 | 32–38 | End band | The logo's bars run across an ink frame, the check draws in, then *Hand it anything. Get back tasks you can **start**.* and taskbook.me. The last chord hits and rings out. |
+
+**Sound.** `scripts/music.mjs` synthesizes the cue from oscillators and seeded noise, so there's nothing to license.
+It's a house groove in C (I–V–vi–IV), with a riser and a clap roll into every card and one long chord at the end.
+A whoosh that travels left to right with each wipe goes on its own track (`sfx.wav`), along with a click on each
+press. A licensed track can replace `public/music.wav` and keep the whooshes, as long as it's 120 BPM with its
+downbeat at 0:00.

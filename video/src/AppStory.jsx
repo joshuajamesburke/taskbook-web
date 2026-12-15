@@ -20,7 +20,10 @@ import {
   topbar, cursor, weekGrid, calToolbar, assistPanel, userMsg, botMsg, changeCard, actionCard, questionCard, drawnField,
 } from '../../src/landing/kit.js';
 import { useDom } from './useDom.js';
-import { seg, lerp, ease, inOut, land, fix } from './motion.js';
+import { seg, lerp, ease, inOut, arrive, land, fix } from './motion.js';
+import { S, SHOTS, BAR } from './timeline.mjs';
+
+export { S };
 
 /* ------------------------------ the week (week.js) ------------------------------ */
 const MON0 = addDays(startOfWeek(today(), 1), 7);
@@ -55,25 +58,22 @@ const PLAN = [
 ];
 const PH = 'Ask about your tasks, or tell me what to change…';
 
-/* ------------------------------ the story's clock, in seconds ------------------------------ */
-export const S = {
-  type0: 0.3, type1: 3.15, send: 3.85, ask: 5.0,
-  pick1: 7.55, pick2: 8.35, cont: 9.15, answer: 10.2,
-  press: 13.95, run: 14.05, done: 14.7,
-  undo: 20.1,
-};
-/** Where the ad cuts away to a card: [story start, story end] for each stretch of the app. */
-export const PARTS = [[0, 3.5], [3.5, 6.7], [6.7, 12.9], [12.9, 19.1], [19.1, 22.3]];
-/** Presses, for the clicks on the soundtrack. */
-export const PRESSES = [S.send, S.pick1, S.pick2, S.cont, S.press, S.undo];
+/* ------------------------------ the story's clock, in seconds (timeline.mjs) ------------------------------
+   Every press, answer and landing is on a beat of the soundtrack: S.send is a downbeat, the picks are a beat apart,
+   the blocks land on eighth notes. */
+/** Each stretch of the app between cards: [story start, story end]. */
+export const PARTS = SHOTS.filter((s) => s.kind === 'app').map((s) => [s.from, s.from + s.bars * BAR]);
 
 // the pointer: [from, to, leaving at, arriving at], in stretches when it is on screen
 const LEGS = [
-  ['in', 'opt1', 6.85, 7.4], ['opt1', 'opt2', 7.72, 8.2], ['opt2', 'cont', 8.55, 9.0],
-  ['in', 'button', 13.15, 13.8],
-  ['in', 'undo', 19.3, 19.95],
+  ['in', 'opt1', 4.02, 4.42], ['opt1', 'opt2', 4.72, 5.42], ['opt2', 'cont', 5.72, 6.42],
+  ['in', 'button', 11.15, 11.92],
+  ['in', 'undo', 17.15, 17.92],
 ];
-const SHOWN = [[6.75, 9.55], [13.0, 14.45], [19.15, 20.75]];
+const SHOWN = [[4.0, 6.85], [11.05, 12.4], [17.05, 18.5]];
+// what is pressed, for the ring and the camera's punch; Send is pressed with Enter, so it has no pointer
+const RINGS = [['send', S.send], ['opt1', S.pick1], ['opt2', S.pick2], ['cont', S.cont], ['button', S.press], ['undo', S.undo]];
+const PUNCHES = [S.send, S.pick1, S.pick2, S.cont, S.answer, S.press, S.done, S.undo];
 
 /* ------------------------------ typing, as people type ------------------------------ */
 const rand = (i) => { const x = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return x - Math.floor(x); };
@@ -164,6 +164,7 @@ function build() {
     empty, sent, think1, asked, qCard, think2, made, run, think3, blocked, blockedCard, undoneCard,
     madeRows: [...made.querySelectorAll('.change-list li')], blockedRows: [...blocked.querySelectorAll('.change-list li')],
     pointer, z: 1, spots: null, cardKey: '',
+    rings: RINGS.map(() => { const r = el('span', { class: 'tb-ring' }); app.append(r); return r; }),
   };
 }
 
@@ -174,19 +175,19 @@ const appear = (node, t, at) => {
   node.style.transform = k < 1 ? `translateY(${fix(8 * (1 - ease(k)))}px)` : '';
 };
 const press = (node, t, at, cls = 'lp-press') => node?.classList.toggle(cls, t >= at - 0.14 && t < at + 0.02);
-const placeAt = (i) => S.done + 0.15 + i * 0.16;
-const goneAt = (i) => S.undo + 0.12 + (PLAN.length - 1 - i) * 0.05;
+const placeAt = (i) => S.done + i * 0.25;                              // eighth notes
+const goneAt = (i) => S.undo + 0.125 + (PLAN.length - 1 - i) * 0.125;  // sixteenths, last placed first
 
 function state(c, t) {
   /* the question card: asking, one picked and on to the next, both picked, then answered */
   const answered = t >= S.cont;
   const picks = [t >= S.pick1 ? PICKS[0] : undefined, t >= S.pick2 ? PICKS[1] : undefined];
-  const key = answered ? 'done' : picks.join();
+  const key = answered ? 'done' : picks.join() + (t >= S.pick1 + 0.3 ? '>' : '');
   if (key !== c.cardKey) {
     c.cardKey = key;
     const next = answered
       ? questionCard({ questions: QUESTIONS, answers: QUESTIONS.map((q, i) => q.options[PICKS[i]]) })
-      : questionCard({ questions: QUESTIONS, step: t >= S.pick1 ? 1 : 0, picks });
+      : questionCard({ questions: QUESTIONS, step: t >= S.pick1 + 0.3 ? 1 : 0, picks });   // the pick shows, then it moves on
     c.qCard.replaceWith(next);
     c.qCard = next;
   }
@@ -206,8 +207,8 @@ function state(c, t) {
   c.blocked.hidden = t < S.done;
   appear(c.sent, t, S.send);
   appear(c.asked, t, S.ask); appear(c.made, t, S.answer); appear(c.blocked, t, S.done);
-  c.madeRows.forEach((li, i) => appear(li, t, S.answer + 0.2 + i * 0.08));
-  c.blockedRows.forEach((li, i) => appear(li, t, S.done + 0.2 + i * 0.08));
+  c.madeRows.forEach((li, i) => appear(li, t, S.answer + 0.125 + i * 0.125));
+  c.blockedRows.forEach((li, i) => appear(li, t, S.done + 0.125 + i * 0.125));
   // the dots pulse as app.css's `pulse` does: 1.2s, each a beat behind the one before
   for (const m of [c.think1, c.think2, c.think3]) {
     m.querySelectorAll('.dots i').forEach((d, i) => {
@@ -229,11 +230,11 @@ function state(c, t) {
   c.wk.measure();
   const loads = DAYS.map(() => 0);
   c.placed.forEach((b, i) => {
-    const kin = seg(t, placeAt(i), placeAt(i) + 0.5);
+    const kin = seg(t, placeAt(i), placeAt(i) + 0.4);
     const kout = seg(t, goneAt(i), goneAt(i) + 0.25);
     b.hidden = kin <= 0 || kout >= 1;
     b.style.opacity = fix(Math.min(1, kin * 3) * (1 - ease(kout)));
-    b.style.transform = `translateY(${fix(-14 * (1 - land(kin)) - 6 * ease(kout))}px)`;
+    b.style.transform = `translateY(${fix(-22 * (1 - land(kin)) - 8 * ease(kout))}px) scale(${fix(1 + 0.06 * (1 - land(kin)), 4)})`;
     if (t >= placeAt(i) + 0.1 && t < goneAt(i) + 0.1) loads[PLAN[i][0]] += PLAN[i][2] - PLAN[i][1];
   });
   c.wk.drawHeads(loads);
@@ -241,7 +242,7 @@ function state(c, t) {
   const k = t < S.answer ? 0
     : t < S.done ? seg(t, S.answer, S.answer + 0.3)
       : t < S.undo ? 1 - ease(seg(t, S.done, S.done + 0.3))
-        : ease(seg(t, S.undo + 0.45, S.undo + 0.75));
+        : ease(seg(t, S.undo + 1.0, S.undo + 1.3));
   c.strip.hidden = k <= 0;
   if (!c.stripH) { c.strip.hidden = false; c.strip.style.maxHeight = ''; c.stripH = c.strip.offsetHeight; c.strip.hidden = k <= 0; }
   Object.assign(c.strip.style, {
@@ -278,6 +279,7 @@ function calibrate(c) {
     button: at(S.press - 0.01, () => c.button),
     undo: at(S.undo - 0.01, () => c.blockedCard.querySelectorAll('.change-f .btn')[1]),
   };
+  { state(c, S.send - 0.01); const r = rectIn(c, c.send); c.spots.send = { x: r.x + r.w / 2 - 5, y: r.y + r.h / 2 - 3 }; }
   // and what the camera holds on: cards that change height when answered or undone would jerk it
   const mid = (t, node) => { state(c, t); const r = rectIn(c, node); return { fx: r.x + r.w / 2, fy: r.y + r.h / 2 }; };
   c.held = { asked: mid(S.pick1 - 0.01, c.asked), blocked: mid(S.undo - 0.01, c.blocked) };
@@ -303,25 +305,43 @@ function camera(c, t) {
   const on = (node, z) => { const r = rectIn(c, node); return clampCam({ fx: r.x + r.w / 2, fy: r.y + r.h / 2, z }); };
   // the composer grows upward as the dump wraps, so the camera keeps to its foot, which stays put
   const foot = (z) => { const r = rectIn(c, c.ai.box); return clampCam({ fx: r.x + r.w / 2, fy: r.y + r.h - 70, z }); };
-  if (t < PARTS[0][1]) return foot(lerp(2.85, 3.05, inOut(seg(t, 0, 3.5))));
-  if (t < PARTS[1][1]) {
-    const k = inOut(seg(t, 3.6, 4.6));
-    return clampCam(mix(foot(2.4), { ...PANEL, fy: 460 }, k));
+  if (t < PARTS[0][1]) {
+    // close on the dump as it pours in, then thrown back on the Send downbeat to see Assist answer
+    const k = arrive(seg(t, S.send + 0.03, S.send + 0.6));
+    return clampCam(mix(foot(lerp(2.8, 3.1, seg(t, 0, S.send))), { ...PANEL, fy: 460 }, k));
   }
-  if (t < PARTS[2][1]) {
-    const k = inOut(seg(t, S.answer + 0.1, S.answer + 1.0));
+  if (t < PARTS[1][1]) {
+    const k = inOut(seg(t, S.answer + 0.05, S.answer + 0.55));
     return clampCam(mix(clampCam({ ...c.held.asked, z: 1.75 }), on(c.made, 1.75), k));
   }
-  if (t < PARTS[3][1]) return clampCam(mix(CAL, FULL, inOut(seg(t, 16.7, 18.0))));
-  return clampCam(mix(clampCam({ ...c.held.blocked, z: 1.75 }), FULL, inOut(seg(t, S.undo + 0.3, S.undo + 1.3))));
+  if (t < PARTS[2][1]) return clampCam(mix(CAL, FULL, inOut(seg(t, 14.0, 15.0))));
+  return clampCam(mix(clampCam({ ...c.held.blocked, z: 1.75 }), FULL, inOut(seg(t, S.undo + 0.25, S.undo + 1.25))));
 }
 
-function draw(c, t) {
+/** A quick push in on a beat that decays like a struck thing: 0 before `at`, up in two frames, gone in a beat. */
+const pulse = (t, at) => (t < at ? 0 : Math.min(1, (t - at) / 0.06) * Math.exp(-Math.max(0, t - at - 0.06) / 0.14));
+
+function draw(c, t, from) {
   if (!c.spots) calibrate(c);
   state(c, t);
   const cam = camera(c, t);
+  // every shot cuts in a little close and settles (the cut lands on the downbeat), and each press punches in
+  cam.z *= 1 + 0.08 * (1 - arrive(seg(t - from, 0, 0.45)));
+  cam.z *= 1 + 0.035 * Math.max(...PUNCHES.map((p) => pulse(t, p)));
   c.z = cam.z;
   c.win.style.transform = `translate(${fix(W / 2 - cam.fx * cam.z)}px, ${fix(H / 2 - cam.fy * cam.z)}px) scale(${fix(cam.z, 4)})`;
+
+  /* a ring where each press lands */
+  RINGS.forEach(([spot, at], i) => {
+    const r = c.rings[i], k = seg(t, at, at + 0.3), p = c.spots[spot];
+    r.hidden = k <= 0 || k >= 1;
+    if (r.hidden) return;
+    const d = 14 + 46 * arrive(k);
+    Object.assign(r.style, {
+      width: fix(d) + 'px', height: fix(d) + 'px', opacity: fix(0.85 * (1 - k)),
+      transform: `translate(${fix(p.x + 5 - d / 2)}px, ${fix(p.y + 3 - d / 2)}px)`,
+    });
+  });
 
   /* the pointer comes up from below, presses, and goes */
   const shown = SHOWN.find(([a, b]) => t >= a && t < b);
@@ -343,6 +363,6 @@ function draw(c, t) {
 export function AppStory({ from }) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const host = useDom(build, draw, from + frame / fps);
+  const host = useDom(build, (c, t) => draw(c, t, from), from + frame / fps);
   return <AbsoluteFill className="tb-video" ref={host} />;
 }
